@@ -2,7 +2,7 @@
 title: "Download"
 ---
 
-# Download Weave 0.5
+# Download Weave 0.66
 
 Download Weave for your operating system, open it, and choose **Install MayaFlux**. Weave installs MayaFlux and everything the framework needs. You can then choose **Create Project** to make a project with CMake presets. Use any editor or IDE you prefer.
 
@@ -15,7 +15,7 @@ Download Weave for your operating system, open it, and choose **Install MayaFlux
 <div class="card collapsible download-details-card">
 <div class="collapsible-header">
   <h2>macOS</h2>
-  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.5.0/Weave-macos.dmg"><strong>Download Weave 0.5 for macOS</strong></a></p>
+  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.6.0/Weave-macos.dmg"><strong>Download Weave 0.6 for macOS</strong></a></p>
   <p class="hint">Click to expand</p>
 </div>
 <div class="collapsible-body">
@@ -72,7 +72,7 @@ Run the executable named after your project from the `build/` folder.
 <div class="card collapsible">
 <div class="collapsible-header">
   <h2>Linux</h2>
-  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.5.0/Weave-linux.AppImage"><strong>Download Weave 0.5 for Linux</strong></a></p>
+  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.6.0/Weave-linux.AppImage"><strong>Download Weave 0.6 for Linux</strong></a></p>
   <p class="hint">Click to expand</p>
 </div>
 <div class="collapsible-body">
@@ -121,7 +121,7 @@ Run the executable named after your project from the `build/` folder.
 <div class="card collapsible download-details-card">
 <div class="collapsible-header">
   <h2>Windows</h2>
-  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.5.0/Weave-windows.zip"><strong>Download Weave 0.5 for Windows</strong></a></p>
+  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.6.0/Weave-windows.exe"><strong>Download Weave 0.6 for Windows</strong></a></p>
   <p class="hint">Click to expand</p>
 </div>
 <div class="collapsible-body">
@@ -162,7 +162,7 @@ Run the executable named after your project from the `build\` folder.
 
 ## Check a new project
 
-Each project created with Weave 0.5 includes a validation script. Run `./validate.sh` on macOS or Linux, or `.\validate.bat` on Windows, from the project folder to check its files, tools, and MayaFlux installation. After building, use `./run-report.sh` or `.\run-report.bat` to collect logs when reporting a problem. These scripts are included in newly created projects; existing projects keep their files.
+Each project created with Weave 0.6 includes a validation script. Run `./validate.sh` on macOS or Linux, or `.\validate.bat` on Windows, from the project folder to check its files, tools, and MayaFlux installation. After building, use `./run-report.sh` or `.\run-report.bat` to collect logs when reporting a problem. These scripts are included in newly created projects; existing projects keep their files.
 
 ---
 
