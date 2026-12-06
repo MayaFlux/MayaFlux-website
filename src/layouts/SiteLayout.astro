@@ -1,0 +1,50 @@
+---
+import 'prismjs/themes/prism-tomorrow.css';
+import '../styles/pilot.css';
+import NavItem from '../components/NavItem.astro';
+import { mainMenu } from '../data/siteStructure';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Digital-First Multimedia Computation Framework' } = Astro.props;
+const isHome = Astro.url.pathname === '/';
+const publish = import.meta.env.PROD && import.meta.env.MAYAFLUX_PUBLISH === '1';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    {!publish && <meta name="robots" content="noindex" />}
+    <title>{isHome ? 'MayaFlux' : `${title} | MayaFlux`}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/railscasts.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script is:inline defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  </head>
+  <body>
+    <nav class="navbar" aria-label="Main navigation">
+      <div class="container">
+        <a href="/" class="logo">MayaFlux</a>
+        <ul class="nav-links">
+          {mainMenu.map((item) => <NavItem item={item} />)}
+        </ul>
+      </div>
+    </nav>
+    <main><slot /></main>
+    <footer><div class="container"><p>&copy; 2025 MayaFlux. Digital-First Multimedia Computation.</p></div></footer>
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', () => {
+        window.hljs?.configure({ ignoreUnescapedHTML: true });
+        window.hljs?.highlightAll();
+      });
+    </script>
+    <script>
+      import '../scripts/page-interface';
+    </script>
+    {publish && <script is:inline data-goatcounter="https://mayaflux.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>}
+  </body>
+</html>

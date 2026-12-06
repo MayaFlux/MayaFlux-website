@@ -1,0 +1,5 @@
+---
+interface Props { src: string; width?: string; height?: string; }
+const { src, width, height } = Astro.props;
+---
+<figure class="tutorial-figure"><img src={src} style={`width: ${width ?? 'auto'}; height: ${height ?? 'auto'}`} loading="lazy" alt="Workshop illustration" /></figure>

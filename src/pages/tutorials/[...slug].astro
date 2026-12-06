@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import TutorialPage from '../../components/TutorialPage.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('tutorials');
+  return entries.filter((entry) => entry.data.url !== '/tutorials/').map((entry) => ({
+    params: { slug: entry.data.url.slice('/tutorials/'.length).replace(/\/$/, '') },
+    props: { entry },
+  }));
+}
+const { entry } = Astro.props;
+---
+<TutorialPage entry={entry} />

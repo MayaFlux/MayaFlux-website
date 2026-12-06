@@ -1,1 +1,5 @@
-public/
+/node_modules/
+/dist/
+/.astro/
+/legacy/hugo/public/
+__pycache__/

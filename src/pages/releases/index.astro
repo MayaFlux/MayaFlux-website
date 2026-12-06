@@ -1,0 +1,7 @@
+---
+import { getCollection } from 'astro:content';
+import StandardPage from '../../components/StandardPage.astro';
+const entry = (await getCollection('releases')).find((candidate) => candidate.data.url === '/releases/');
+if (!entry) throw new Error('Astro releases index not found');
+---
+<StandardPage entry={entry} />

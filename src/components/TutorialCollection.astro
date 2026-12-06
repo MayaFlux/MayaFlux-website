@@ -1,0 +1,10 @@
+---
+import { getCollection, render } from 'astro:content';
+
+interface Props { page: string; }
+const { page } = Astro.props;
+const entry = (await getCollection('tutorials')).find((candidate) => candidate.data.url === `${page.replace(/\/$/, '')}/`);
+if (!entry) throw new Error(`Tutorial collection not found: ${page}`);
+const { Content } = await render(entry);
+---
+<Content />

@@ -1,0 +1,14 @@
+---
+import type { MenuItem } from '../data/siteStructure';
+
+interface Props { item: MenuItem; }
+const { item } = Astro.props;
+---
+<li class:list={{ dropdown: item.children?.length }}>
+  {item.href ? <a href={item.href}>{item.label}</a> : <span class="dropdown-label" tabindex="0">{item.label}</span>}
+  {item.children?.length && (
+    <ul class="dropdown-menu">
+      {item.children.map((child) => <Astro.self item={child} />)}
+    </ul>
+  )}
+</li>

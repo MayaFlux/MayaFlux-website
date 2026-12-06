@@ -1,0 +1,7 @@
+---
+import { getCollection } from 'astro:content';
+import TutorialPage from '../../components/TutorialPage.astro';
+const entry = (await getCollection('tutorials')).find((candidate) => candidate.data.url === '/tutorials/');
+if (!entry) throw new Error('Tutorial index not found');
+---
+<TutorialPage entry={entry} />

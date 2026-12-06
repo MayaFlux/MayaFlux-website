@@ -1,0 +1,26 @@
+---
+import { sectionChildren, siteEntries } from '../data/siteStructure';
+import { excerpt, plainText, summaryHtml } from '../lib/summaries';
+
+interface Props { url: string; }
+const { url } = Astro.props;
+const items = sectionChildren(await siteEntries(), url).map((entry) => {
+  const description = 'description' in entry.data && entry.data.description;
+  const summary = 'summary' in entry.data && entry.data.summary;
+  return {
+    url: entry.data.url,
+    title: entry.data.title,
+    description: description || excerpt(plainText(summary || summaryHtml(entry.body))),
+  };
+});
+---
+{items.length > 0 && (
+  <ul class="section-index">
+    {items.map((item) => (
+      <li class="section-index-item">
+        <a href={item.url}>{item.title}</a>
+        {item.description && <p>{item.description}</p>}
+      </li>
+    ))}
+  </ul>
+)}

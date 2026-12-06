@@ -1,0 +1,29 @@
+---
+import { pageInfo, sectionChildren, siteEntries } from '../data/siteStructure';
+
+interface Props { url: string; }
+const { url } = Astro.props;
+const info = pageInfo[url];
+const sequence = info?.kind === 'page' && info.parent && info.parent !== '/'
+  ? sectionChildren(await siteEntries(), info.parent).filter((entry) => pageInfo[entry.data.url]?.kind === 'page')
+  : [];
+const index = sequence.findIndex((entry) => entry.data.url === url);
+const previous = index >= 0 ? sequence[index + 1] : undefined;
+const next = index > 0 ? sequence[index - 1] : undefined;
+---
+{(previous || next) && (
+  <nav class="prev-next" aria-label="Page navigation">
+    {previous && (
+      <a class="prev-next__prev" href={previous.data.url}>
+        <span class="prev-next__label">← Previous</span>
+        <span class="prev-next__title">{previous.data.title}</span>
+      </a>
+    )}
+    {next && (
+      <a class="prev-next__next" href={next.data.url}>
+        <span class="prev-next__label">Next →</span>
+        <span class="prev-next__title">{next.data.title}</span>
+      </a>
+    )}
+  </nav>
+)}

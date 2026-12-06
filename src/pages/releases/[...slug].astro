@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import StandardPage from '../../components/StandardPage.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('releases');
+  return entries.filter((entry) => entry.data.url !== '/releases/').map((entry) => ({
+    params: { slug: entry.data.url.slice('/releases/'.length).replace(/\/$/, '') },
+    props: { entry },
+  }));
+}
+const { entry } = Astro.props;
+---
+<StandardPage entry={entry} />

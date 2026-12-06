@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+
+interface Props {
+  title: string;
+  step?: string;
+  summary?: string;
+  outcome?: string;
+  page?: string;
+  open?: boolean;
+}
+
+const { title, step, summary, outcome, page, open = false } = Astro.props;
+const match = step?.match(/^(\d+) of (\d+)$/);
+const index = match ? Number(match[1]) - 1 : 0;
+const total = match ? Number(match[2]) : 0;
+let Content;
+if (page) {
+  const entry = (await getCollection('tutorials')).find((candidate) => candidate.data.url === `${page.replace(/\/$/, '')}/`);
+  if (!entry) throw new Error(`Tutorial page not found: ${page}`);
+  Content = (await render(entry)).Content;
+}
+---
+<details class="tutorial-lesson" open={open}>
+  <summary class="tutorial-lesson__summary">
+    {total > 0 ? (
+      <span class="tutorial-lesson__progress" aria-hidden="true">
+        <span class="tp-dots">
+          {Array.from({ length: total }, (_, position) => (
+            <span class:list={['tp-dot', { 'tp-done': position < index, 'tp-current': position === index }]} />
+          ))}
+        </span>
+      </span>
+    ) : <span class="tutorial-lesson__eyebrow">Tutorial</span>}
+    <span class="tutorial-lesson__title">{title}</span>
+    {summary && <span class="tutorial-lesson__description">{summary}</span>}
+    {outcome && <span class="tutorial-lesson__outcome"><strong>Outcome:</strong> {outcome}</span>}
+    <span class="tutorial-lesson__toggle" aria-hidden="true">Read lesson</span>
+  </summary>
+  <div class="tutorial-lesson__body">
+    {Content ? <Content /> : <slot />}
+  </div>
+</details>

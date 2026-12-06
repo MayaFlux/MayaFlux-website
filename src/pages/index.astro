@@ -1,0 +1,14 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+const home = (await getCollection('pages')).find((entry) => entry.data.url === '/');
+if (!home) throw new Error('Astro landing page not found');
+const { Content } = await render(home);
+---
+<SiteLayout title="MayaFlux">
+  <iframe src="/logo.svg" title="MayaFlux animated logo" {...{ scrolling: 'no' }} style="display:block;width:100%;height:640px;border:none;"></iframe>
+  <div class="container home-container">
+    <div class="card-grid"><Content /></div>
+  </div>
+</SiteLayout>
