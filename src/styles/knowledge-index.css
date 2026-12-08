@@ -1,0 +1,135 @@
+.knowledge {
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-block: 2.75rem;
+}
+
+.knowledge h1 {
+    margin-bottom: 1.4rem;
+}
+
+.knowledge h1 small {
+    font-size: 0.48em;
+    font-weight: normal;
+}
+
+.knowledge-views {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.knowledge-search label, .knowledge-search input {
+    display: block;
+}
+
+.knowledge-search input {
+    width: min(100%, 43rem);
+    margin-top: 0.4rem;
+    padding: 0.55rem 0.7rem;
+    color: inherit;
+    font: inherit;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+}
+
+.knowledge-columns:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(15rem, 2fr) minmax(0, 3fr);
+    gap: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+.knowledge :is(h2, h3, p) {
+    overflow-wrap: anywhere;
+}
+
+.knowledge-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.knowledge-list li {
+    margin: 0;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(180, 180, 180, 0.3);
+    overflow-wrap: anywhere;
+}
+
+.knowledge-list p {
+    margin: 0.3rem 0 0;
+}
+
+.knowledge-meta, .knowledge-status {
+    font-size: 0.88rem;
+}
+
+.knowledge-more {
+    margin-top: 0.85rem;
+    font: inherit;
+    cursor: pointer;
+}
+
+.knowledge-graph {
+    position: relative;
+    min-height: 21rem;
+    margin-block: 1rem;
+    overflow: hidden;
+    border: 1px solid rgba(180, 180, 180, 0.42);
+    border-radius: 0.4rem;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+.knowledge-map-scroll {
+    overflow: auto;
+    max-height: 34rem;
+    border: 1px solid rgba(180, 180, 180, 0.42);
+    border-radius: 0.4rem;
+}
+
+.knowledge-map {
+    position: relative;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+.knowledge-graph canvas, .knowledge-map canvas, .knowledge-graph-nodes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.knowledge-map .knowledge-graph-node {
+    width: 7.4rem;
+}
+
+.knowledge-graph-node {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    width: clamp(4.5rem, 20%, 8rem);
+    min-height: 2.6rem;
+    box-sizing: border-box;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid currentColor;
+    border-radius: 0.45rem;
+    background: #242020;
+    color: #f0ddbc;
+    font-size: 0.76rem;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.knowledge-graph-node[data-kind="symbol"] { color: #c6e7f1; }
+.knowledge-graph-node[data-kind="workflow"] { color: #d4efad; }
+.knowledge-graph-node[data-kind="passage"] { color: #f2cfb6; }
+.knowledge-graph-node[aria-current=true] { outline: 2px solid currentColor; }
+.knowledge [aria-current=true] { font-weight: bold; }
+
+@media (max-width: 48rem) {
+    .knowledge-columns:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+    .knowledge-columns > [data-selection] { grid-row: 1; }
+}

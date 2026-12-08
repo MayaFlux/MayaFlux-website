@@ -103,6 +103,11 @@
     }
   ],
   "pages": {
+    "/knowledge/": {
+      "kind": "page",
+      "parent": "/",
+      "unlisted": true
+    },
     "/posters/": {
       "kind": "section",
       "parent": "/"

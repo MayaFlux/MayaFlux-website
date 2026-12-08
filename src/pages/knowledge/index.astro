@@ -1,0 +1,52 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/knowledge-index.css';
+---
+<SiteLayout title="Knowledge Index" description="Search MayaFlux writing and explore related passages, workflows, and API references." noindex>
+  <div class="container knowledge" data-knowledge-index>
+    <h1>Knowledge Index <small>Experimental</small></h1>
+    <nav class="knowledge-views" aria-label="Knowledge index views">
+      <a href="#explore" data-view="explore">Explore</a>
+      <a href="#map" data-view="map">Site map</a>
+    </nav>
+    <div class="knowledge-search">
+      <label for="knowledge-query">Search passages, workflows, and API names</label>
+      <input id="knowledge-query" type="search" autocomplete="off" disabled />
+    </div>
+    <p class="knowledge-status" role="status" data-status>Loading the knowledge index…</p>
+    <noscript><p>Enable JavaScript to search and explore the index.</p></noscript>
+    <section class="knowledge-overview" aria-labelledby="knowledge-map-title" data-overview hidden>
+      <h2 id="knowledge-map-title">Site map</h2>
+      <p>Articles connect through links and shared workflow mentions. Select a node to see its passages and references.</p>
+      <div class="knowledge-map-scroll" tabindex="0" aria-label="Scrollable site map">
+        <div class="knowledge-map" data-map>
+          <canvas aria-hidden="true"></canvas>
+          <div class="knowledge-graph-nodes"></div>
+        </div>
+      </div>
+    </section>
+    <div class="knowledge-columns" hidden>
+      <section aria-labelledby="knowledge-results-title">
+        <h2 id="knowledge-results-title" data-results-title>Explore</h2>
+        <ol class="knowledge-list" data-results></ol>
+        <button class="knowledge-more" type="button" data-more-results hidden>Show more results</button>
+      </section>
+      <section aria-labelledby="knowledge-selection-title" data-selection hidden>
+        <p class="knowledge-meta" data-kind></p>
+        <h2 id="knowledge-selection-title" data-selection-title></h2>
+        <p data-excerpt></p>
+        <a data-source>Open source</a>
+        <div class="knowledge-graph" data-graph>
+          <canvas aria-hidden="true"></canvas>
+          <div class="knowledge-graph-nodes"></div>
+        </div>
+        <h3>Connections</h3>
+        <ol class="knowledge-list" data-connections></ol>
+        <button class="knowledge-more" type="button" data-more-connections hidden>Show more connections</button>
+      </section>
+    </div>
+  </div>
+</SiteLayout>
+<script>
+  import '../../scripts/knowledge-index';
+</script>

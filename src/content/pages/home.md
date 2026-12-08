@@ -144,6 +144,7 @@ url: "/"
 <li><strong>The world outside.</strong> Cameras, video, 3D models, volumes, tables of data, MIDI, pen tablets and microphones come in and go out through the same system.</li>
 </ul>
 <p>The code, the <a href="https://github.com/MayaFlux/MayaFlux/blob/main/docs/Digital_Architecture.md">architecture guide</a> and the <a href="https://mayaflux.github.io/MayaFlux/">reference documentation</a> are on <a href="https://github.com/MayaFlux/MayaFlux">GitHub</a>.</p>
+<p><a href="/knowledge/">Explore the experimental knowledge index</a></p>
 </div>
 
 <div class="card wide">

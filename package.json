@@ -10,13 +10,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "python3 -B scripts/verify-site-pages.py && python3 -B scripts/verify-tutorials.py",
+    "test": "python3 -B scripts/verify-site-pages.py && python3 -B scripts/verify-tutorials.py && python3 -B scripts/verify-knowledge-index.py",
     "test:legacy": "python3 -B scripts/verify-interface-parity.py && python3 -B scripts/verify-cutover.py"
   },
   "dependencies": {
     "@astrojs/mdx": "6.0.3",
     "astro": "6.4.8",
     "marked": "^16.4.1",
+    "parse5": "7.3.0",
     "prismjs": "1.30.0"
   },
   "devDependencies": {
