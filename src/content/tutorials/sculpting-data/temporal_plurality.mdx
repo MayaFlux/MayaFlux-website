@@ -318,8 +318,8 @@ The eight cards that follow move from the simplest attachment (a callback on an 
 
 <p>
   <strong>Yantra and completion time.</strong> <code>ComputeMatrix</code> and the
-  granular workflow run computation on background threads and deliver results
-  through callbacks. The callback is a temporal event of its own: it fires when
+  asynchronous endings of <code>Granular::Grains</code> run computation on
+  background threads and deliver results through callbacks. The callback is a temporal event of its own: it fires when
   the computation finishes. That is a third axis beside the sample clock and the
   frame clock, and unlike them it has no rate. Completion time is
   nondeterministic, and nothing bounds it unless you add a bound, so a design
