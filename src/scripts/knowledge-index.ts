@@ -1,22 +1,6 @@
 import { addCopyButton } from './code-copy';
-
-type Kind = 'page' | 'passage' | 'symbol' | 'source' | 'workflow';
-type KnowledgeNode = {
-  id: string;
-  kind: Kind;
-  label: string;
-  text?: string;
-  description?: string;
-  version?: string;
-  compatibility?: '0.5' | 'nightly';
-  lesson?: { href: string; title: string; series: string; position: number; total: number };
-  format?: 'heading' | 'prose' | 'code';
-  href?: string;
-  page?: string;
-};
-type Edge = { source: string; target: string; kind: 'contains' | 'reference' | 'source' | 'workflow' | 'link' };
-type Index = { nodes: KnowledgeNode[]; edges: Edge[] };
-type Neighbor = { node: KnowledgeNode; edge: Edge };
+import { indexKnowledgeGraph } from '../data/knowledge';
+import type { KnowledgeEdge as Edge, KnowledgeIndex as Index, KnowledgeKind as Kind, KnowledgeNode, KnowledgeNeighbor as Neighbor } from '../data/knowledge';
 type Point = { node: KnowledgeNode; x: number; y: number };
 
 const root = document.querySelector<HTMLElement>('[data-knowledge-index]')!;
@@ -236,19 +220,7 @@ function showOverview(index: Index, nodes: Map<string, KnowledgeNode>, startingP
 }
 
 function display(index: Index) {
-  const nodes = new Map(index.nodes.map((node) => [node.id, node]));
-  const neighbors = new Map<string, Neighbor[]>();
-  for (const edge of index.edges) {
-    const source = nodes.get(edge.source);
-    const target = nodes.get(edge.target);
-    if (!source || !target) continue;
-    const from = neighbors.get(source.id) ?? [];
-    const to = neighbors.get(target.id) ?? [];
-    from.push({ node: target, edge });
-    to.push({ node: source, edge });
-    neighbors.set(source.id, from);
-    neighbors.set(target.id, to);
-  }
+  const { nodes, neighbors } = indexKnowledgeGraph(index);
   const searchable = index.nodes.map((node) => ({
     node,
     label: node.label.toLowerCase(),

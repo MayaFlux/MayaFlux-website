@@ -63,6 +63,10 @@ def main():
     links = {(edge["source"], edge["target"], edge["kind"]) for edge in index["edges"]}
     assert len(links) == len(index["edges"]), "Duplicate edges"
     assert all(source in nodes and target in nodes for source, target, _ in links)
+    evidence = {
+        (edge["source"], edge["target"], edge["kind"]): edge.get("evidence", [])
+        for edge in index["edges"]
+    }
     anchors = {}
     for node in nodes.values():
         if node["kind"] != "passage":
@@ -115,6 +119,17 @@ def main():
         for p in schedule
     )
     assert any("visual_materiality_i" in p["href"] and p["format"] == "code" for p in schedule)
+    schedule_id = "symbol:MayaFlux::schedule_metro"
+    assert any(
+        p["href"].startswith(RENDERING_MODEL + "#") and "Neither window polls" in p["text"]
+        and evidence[p["id"], schedule_id, "reference"] == ["prose"]
+        for p in schedule
+    ), "The schedule_metro explanation must be marked as prose evidence"
+    assert any(
+        "visual_materiality_i" in p["href"] and evidence[p["id"], schedule_id, "reference"] == ["code"]
+        and "\n" in p["text"]
+        for p in schedule
+    ), "The schedule_metro snippet must retain its code evidence and line breaks"
     maps = related("workflow:time-maps", "workflow")
     assert len({urlsplit(p["href"]).path for p in maps}) > 1, "Time maps should link across pages"
     assert any(
@@ -125,6 +140,15 @@ def main():
     ), "The time-map explanation should resolve to its paragraph inside the nested disclosure"
     architecture = "source:https://github.com/MayaFlux/MayaFlux/blob/main/docs/Digital_Architecture.md"
     assert any(p["href"].startswith("/#") for p in related(architecture, "source"))
+    assert any(
+        p["href"].startswith("/#") and evidence[p["id"], architecture, "source"] == ["authored-link"]
+        for p in related(architecture, "source")
+    ), "The repository reference must be marked as an authored link"
+    assert any(
+        "Download MayaFlux" in p["text"] and evidence[p["id"], "page:/download/", "link"] == ["authored-link"]
+        for p in related("page:/download/", "link")
+    ), "The authored link to the download page must retain its source passage"
+    assert all(kinds and len(set(kinds)) == len(kinds) for kinds in evidence.values())
     assert not any(
         target == "symbol:MayaFlux::Kriya::Course::compose"
         and "02-sampling-and-taps" in nodes[source].get("href", "")
@@ -150,6 +174,12 @@ def main():
     assert 'name="robots" content="noindex"' in preview
     assert 'data-overview' in preview and 'data-graph' in preview
     assert 'data-code-preview' in preview and 'data-code-body' in preview
+    workspace = DIST / "knowledge" / "workspace" / "index.html"
+    assert workspace.is_file(), "Missing static React workspace route"
+    workspace_html = workspace.read_text()
+    assert 'name="robots" content="noindex"' in workspace_html
+    assert 'data-knowledge-workspace' in workspace_html and '<astro-island' in workspace_html
+    assert 'page:/knowledge/workspace/' not in nodes
     print(f"Verified static Contents links against indexed headings on {len(outlines)} article routes")
     print(f"Verified {len(nodes)} knowledge nodes, {len(links)} edges, and {len(anchors)} source pages")
 

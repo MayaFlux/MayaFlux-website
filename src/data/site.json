@@ -51,6 +51,11 @@
       "parent": "/",
       "unlisted": true
     },
+    "/knowledge/workspace/": {
+      "kind": "page",
+      "parent": "/knowledge/",
+      "unlisted": true
+    },
     "/posters/": {
       "kind": "section",
       "parent": "/"

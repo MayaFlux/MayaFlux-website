@@ -20,10 +20,11 @@ const WORKFLOWS = [
   ['gpu-readback', 'GPU readback', /\b(?:GPU readback|read(?:ing)? back from the GPU)\b/i],
 ];
 
-function* descend(node) {
+function* descend(node, excluded) {
   for (const child of node.childNodes ?? []) {
+    if (excluded?.has(child.tagName)) continue;
     yield child;
-    yield* descend(child);
+    yield* descend(child, excluded);
   }
 }
 
@@ -66,8 +67,9 @@ function inventory({ targets }) {
   return { unique, aliases, urls };
 }
 
-function references(element, text, format, catalog) {
+function references(elements, text, format, catalog) {
   const names = new Set(text.match(/\bMayaFlux(?:::[A-Za-z_]\w*)+\b/g) ?? []);
+  const linked = new Set();
   if (format === 'code') {
     for (const [, path] of text.matchAll(/#[ \t]*include[ \t]*[<"](MayaFlux\/[^>"]+)[>"]/g)) names.add(path);
   }
@@ -76,14 +78,14 @@ function references(element, text, format, catalog) {
   for (const [, name] of text.matchAll(/(?<![\w:.>])([a-z_]\w*)\s*\(/g)) {
     names.add('MayaFlux::' + name);
   }
-  for (const item of descend(element)) {
+  for (const item of elements) {
     if (format !== 'code' && item.tagName === 'code') {
       const name = clean(textOf(item));
       if (/^[a-z]\w*_\w*$/.test(name)) names.add('MayaFlux::' + name);
     }
     if (item.tagName === 'a') {
       const matches = catalog.urls.get(attr(item, 'href'));
-      if (matches?.length === 1) names.add(matches[0]);
+      if (matches?.length === 1) linked.add(matches[0]);
     }
   }
   if (format !== 'code') {
@@ -92,11 +94,12 @@ function references(element, text, format, catalog) {
       if (matches?.length === 1 && /[a-z][A-Z]/.test(word)) names.add(matches[0]);
     }
   }
-  return [...names].filter((name) => catalog.unique.has(name)).sort();
+  return [...new Set([...names, ...linked])].filter((name) => catalog.unique.has(name)).sort()
+    .map((name) => [name, [...(names.has(name) ? [format] : []), ...(linked.has(name) ? ['authored-link'] : [])]]);
 }
 
-function localLinks(element, route) {
-  return [...descend(element)].flatMap((node) => {
+function localLinks(elements, route) {
+  return elements.flatMap((node) => {
     const href = node.tagName === 'a' && attr(node, 'href');
     if (!href) return [];
     try {
@@ -110,8 +113,8 @@ function localLinks(element, route) {
   });
 }
 
-function sourceLinks(element) {
-  return [...descend(element)].flatMap((node) => {
+function sourceLinks(elements) {
+  return elements.flatMap((node) => {
     const href = node.tagName === 'a' && attr(node, 'href');
     const path = href && /^https:\/\/github\.com\/MayaFlux\/MayaFlux\/(?:blob|tree)\/[^/]+\/(.+?)(?:[?#].*)?$/i.exec(href)?.[1];
     return path ? [{ href, label: path }] : [];
@@ -228,7 +231,8 @@ function scan(html, route, catalog) {
     const start = node.sourceCodeLocation?.startTag;
     if (BLOCKS.has(node.tagName) && start) {
       const exclude = node.tagName === 'li' ? new Set([...SKIP, 'ol', 'ul', 'p', 'pre']) : SKIP;
-      const text = clean(textOf(node, exclude));
+      const sourceText = textOf(node, exclude);
+      const text = clean(sourceText);
       if (text) {
         if (format === 'heading') section = text;
         const existing = attr(node, 'id');
@@ -244,12 +248,14 @@ function scan(html, route, catalog) {
             ? [start.endOffset, `<span id="${anchor}"></span>`]
             : [start.endOffset - 1, ` id="${anchor}"`]);
         }
+        const elements = [...descend(node, exclude)];
         passages.push({
-          anchor: assigned ?? anchor, section, text, format, compatibility, lesson: inheritedLesson,
-          symbols: references(node, text, format, catalog),
+          anchor: assigned ?? anchor, section, text: format === 'code' ? sourceText.trimEnd() : text,
+          format, compatibility, lesson: inheritedLesson,
+          symbols: references(elements, text, format, catalog),
           workflows: format === 'code' ? [] : WORKFLOWS.filter(([, , pattern]) => pattern.test(text)).map(([id]) => id),
-          links: localLinks(node, route),
-          sources: sourceLinks(node),
+          links: localLinks(elements, route),
+          sources: sourceLinks(elements),
         });
       }
       if (node.tagName !== 'li') return section;
@@ -269,10 +275,11 @@ export async function buildKnowledgeIndex(directory) {
   const raw = JSON.parse(gunzipSync(await readFile(new URL('../src/data/knowledge-symbols.json.gz', import.meta.url))));
   const catalog = inventory(raw);
   const files = (await readdir(directory, { recursive: true })).filter((file) => /(?:^|[/\\])index\.html$/.test(file)).sort();
-  const pages = new Set(files.map(routeOf).filter((route) => route !== ROUTE));
+  const pages = new Set(files.map(routeOf).filter((route) => route !== ROUTE && route !== `${ROUTE}workspace/`));
   const nodes = new Map();
   const edges = new Map();
-  const connect = (source, target, kind) => edges.set(JSON.stringify([source, target, kind]), { source, target, kind });
+  const connect = (source, target, kind, evidence) =>
+    edges.set(JSON.stringify([source, target, kind]), { source, target, kind, evidence });
   const labels = new Map(WORKFLOWS.map(([id, label]) => [id, label]));
 
   for (const file of files) {
@@ -291,23 +298,23 @@ export async function buildKnowledgeIndex(directory) {
       const href = route + '#' + encodeURIComponent(anchor);
       const passage = { id: 'passage:' + href, kind: 'passage', label: section, text, format, compatibility, lesson, href, page: page.id };
       nodes.set(passage.id, passage);
-      connect(page.id, passage.id, 'contains');
-      for (const label of symbols) {
+      connect(page.id, passage.id, 'contains', [format]);
+      for (const [label, evidence] of symbols) {
         const id = 'symbol:' + label;
         nodes.set(id, { id, kind: 'symbol', label, href: catalog.unique.get(label) });
-        connect(passage.id, id, 'reference');
+        connect(passage.id, id, 'reference', evidence);
       }
       for (const key of workflows) {
         const id = 'workflow:' + key;
         nodes.set(id, { id, kind: 'workflow', label: labels.get(key) });
-        connect(passage.id, id, 'workflow');
+        connect(passage.id, id, 'workflow', [format]);
       }
       for (const { href: url, label } of sources) {
         const id = 'source:' + url;
         nodes.set(id, { id, kind: 'source', label, href: url });
-        connect(passage.id, id, 'source');
+        connect(passage.id, id, 'source', ['authored-link']);
       }
-      for (const link of links) if (pages.has(link)) connect(passage.id, 'page:' + link, 'link');
+      for (const link of links) if (pages.has(link)) connect(passage.id, 'page:' + link, 'link', ['authored-link']);
     }
     if (scanned.html !== original) await writeFile(path, scanned.html);
   }

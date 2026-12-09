@@ -1,0 +1,168 @@
+.knowledge-workspace-page {
+  padding-block: 2.75rem;
+  max-width: 82rem;
+}
+
+.knowledge-workspace-page a {
+  color: var(--primary);
+}
+
+.knowledge-workspace-page h1 {
+  margin-block: 0.5rem 1.5rem;
+}
+
+.workspace-search label,
+.workspace-search input {
+  display: block;
+}
+
+.workspace-search input {
+  width: min(100%, 40rem);
+  margin-block: 0.4rem 1.5rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+}
+
+.workspace-search input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.workspace-columns {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.5fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+}
+
+.workspace-columns :is(h2, h3, p),
+.workspace-list {
+  overflow-wrap: anywhere;
+}
+
+.workspace-list {
+  list-style: none;
+  padding: 0;
+}
+
+.workspace-list li {
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-list small {
+  display: block;
+}
+
+.workspace-meta,
+.workspace-list small {
+  color: var(--text-light);
+  font-size: 0.85rem;
+}
+
+.workspace-graph {
+  height: clamp(22rem, 57vh, 37rem);
+  margin-block: 1rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.workspace-graph .react-flow {
+  color-scheme: dark;
+  --xy-node-background-color-default: var(--bg-alt);
+  --xy-node-color-default: var(--text);
+  --xy-node-border-default: 1px solid var(--border);
+  --xy-edge-stroke-default: var(--text-light);
+}
+
+.workspace-graph .workspace-focus-node {
+  outline: 2px solid var(--primary);
+}
+
+.workspace-graph .react-flow__node {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  overflow-wrap: anywhere;
+}
+
+.workspace-graph .workspace-node-workflow {
+  color: var(--heading);
+}
+
+.workspace-graph .workspace-node-symbol {
+  color: var(--primary);
+}
+
+.workspace-graph .react-flow__edge:is(:focus-visible, .selected) .react-flow__edge-path {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.workspace-evidence {
+  margin-block: 1rem 1.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--bg-alt);
+}
+
+.workspace-evidence h3 {
+  margin-top: 0;
+}
+
+.workspace-evidence blockquote {
+  margin-inline: 0;
+}
+
+.workspace-evidence pre {
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.65rem 0.8rem;
+  background: var(--bg);
+}
+
+.workspace-evidence-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-connection {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.workspace-connection button {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--bg-alt);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.workspace-connection button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  border-color: var(--primary);
+}
+
+@media (max-width: 48rem) {
+  .workspace-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-columns > section:first-child .workspace-list {
+    max-height: 15rem;
+    overflow-y: auto;
+  }
+}

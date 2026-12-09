@@ -1,0 +1,14 @@
+---
+import '@xyflow/react/style.css';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import KnowledgeWorkspace from '../../components/knowledge/KnowledgeWorkspace';
+import '../../styles/knowledge-workspace.css';
+---
+<SiteLayout title="Knowledge Workspace" description="Explore references between MayaFlux articles, workflows, and code." noindex>
+  <div class="container knowledge-workspace-page">
+    <a href="/knowledge/">Knowledge Index</a>
+    <h1>Knowledge Workspace</h1>
+    <KnowledgeWorkspace client:load />
+    <noscript><p>Enable JavaScript to explore the graph workspace.</p></noscript>
+  </div>
+</SiteLayout>
