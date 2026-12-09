@@ -50,15 +50,8 @@ function wireCollapsibles() {
   }
 }
 
-function wireOutline() {
-  const article = document.querySelector('article');
-  const panel = document.querySelector('.toc-panel');
-  const sidebar = document.querySelector<HTMLElement>('.toc-sidebar');
-  const toggle = document.querySelector<HTMLButtonElement>('#toc-toggle');
-  const context = document.querySelector<HTMLElement>('#scroll-context');
-  const navbar = document.querySelector<HTMLElement>('.navbar');
-  if (!article || !panel || !sidebar || !toggle || !context) return;
-
+// The Astro dev server does not run the static article build.
+function createDevOutline(article: HTMLElement) {
   const headings = [...article.querySelectorAll<HTMLElement>('h1, h2, h3')]
     .filter((heading) => !heading.closest('.collapsible-body') && heading.textContent?.trim());
   const headingSet = new Set<Element>(headings);
@@ -67,11 +60,6 @@ function wireOutline() {
     .filter((element) => !headingSet.has(element))
     .map((element) => element.id));
   const list = document.createElement('ul');
-  const links = new Map<HTMLElement, HTMLLIElement>();
-  const setOpen = (open: boolean) => {
-    sidebar.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-  };
   for (const heading of headings) {
     const base = heading.id || heading.textContent!.trim().toLowerCase().replace(/[^\w]+/g, '-');
     let id = base;
@@ -84,13 +72,38 @@ function wireOutline() {
     const link = document.createElement('a');
     link.href = `#${encodeURIComponent(id)}`;
     link.textContent = heading.textContent;
-    link.addEventListener('click', () => setOpen(false));
     item.append(link);
     list.append(item);
-    links.set(heading, item);
   }
-  panel.append(list);
+  return list;
+}
 
+function wireOutline() {
+  const article = document.querySelector('article');
+  const panel = document.querySelector('.toc-panel');
+  const sidebar = document.querySelector<HTMLElement>('.toc-sidebar');
+  const toggle = document.querySelector<HTMLButtonElement>('#toc-toggle');
+  const context = document.querySelector<HTMLElement>('#scroll-context');
+  const navbar = document.querySelector<HTMLElement>('.navbar');
+  if (!article || !panel || !sidebar || !toggle || !context) return;
+
+  const builtOutline = panel.querySelector('[data-article-outline]');
+  const list = builtOutline ?? createDevOutline(article);
+  if (!builtOutline) panel.append(list);
+  const links = new Map<HTMLElement, HTMLElement>();
+  for (const link of list.querySelectorAll<HTMLAnchorElement>('li > a[href^="#"]')) {
+    const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (heading && article.contains(heading) && link.parentElement) links.set(heading, link.parentElement);
+  }
+  const headings = [...links.keys()];
+  const setOpen = (open: boolean) => {
+    sidebar.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+
+  list.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a[href^="#"]')) setOpen(false);
+  });
   toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
   document.addEventListener('click', (event) => {
     if (!sidebar.contains(event.target as Node)) setOpen(false);

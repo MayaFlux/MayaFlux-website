@@ -118,9 +118,8 @@ function sourceLinks(element) {
   });
 }
 
-// Materialize IDs the existing outline would otherwise add in the browser.
+// Use the established browser allocation order, including repeated lesson headings.
 function outlineIds(elements, article) {
-  if (article.tagName !== 'article' || !elements.some((element) => attr(element, 'id') === 'toc-panel')) return new Map();
   const headings = [...descend(article)].filter((element) => {
     if (!['h1', 'h2', 'h3'].includes(element.tagName) || !textOf(element).trim()) return false;
     for (let parent = element.parentNode; parent && parent !== article; parent = parent.parentNode) {
@@ -138,9 +137,21 @@ function outlineIds(elements, article) {
     let id = base;
     for (let suffix = 2; used.has(id) || (id !== original && reserved.has(id)); suffix++) id = base + '-' + suffix;
     used.add(id);
-    if (!original) ids.set(element, id);
+    ids.set(element, id);
   }
   return ids;
+}
+
+function escapeHtml(text) {
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function outlineList(outline) {
+  const items = [...outline].map(([heading, id]) => {
+    const padding = heading.tagName === 'h3' ? '1rem' : heading.tagName === 'h2' ? '0.5rem' : '0';
+    return `<li style="padding-left: ${padding}"><a href="#${encodeURIComponent(id)}">${escapeHtml(textOf(heading))}</a></li>`;
+  });
+  return `<ul data-article-outline>${items.join('')}</ul>`;
 }
 
 function scan(html, route, catalog) {
@@ -164,8 +175,22 @@ function scan(html, route, catalog) {
   };
   const patches = [];
   const passages = [];
-  const assignedHeadings = outlineIds(elements, root);
-  for (const id of assignedHeadings.values()) counts.set(id, 1);
+  const panel = root.tagName === 'article' && elements.find((element) => attr(element, 'id') === 'toc-panel');
+  const panelEnd = panel?.sourceCodeLocation?.endTag?.startOffset;
+  const assignedHeadings = panelEnd === undefined ? new Map() : outlineIds(elements, root);
+  const outlineAnchors = new Set(assignedHeadings.values());
+  for (const [heading, id] of assignedHeadings) {
+    const original = attr(heading, 'id');
+    if (!original) counts.set(id, 1);
+    if (original === id) continue;
+    const start = heading.sourceCodeLocation.startTag;
+    const location = start.attrs?.id;
+    const attribute = `id="${escapeHtml(id)}"`;
+    patches.push(location
+      ? [location.startOffset, attribute, location.endOffset]
+      : [start.endOffset - 1, ' ' + attribute]);
+  }
+  if (assignedHeadings.size) patches.push([panelEnd, outlineList(assignedHeadings)]);
 
   function visit(node, section, inheritedCompatibility) {
     if (SKIP.has(node.tagName)) return section;
@@ -185,22 +210,20 @@ function scan(html, route, catalog) {
       if (text) {
         if (format === 'heading') section = text;
         const existing = attr(node, 'id');
-        let anchor = existing;
         const assigned = assignedHeadings.get(node);
-        if (assigned) {
-          anchor = assigned;
-          patches.push([start.endOffset - 1, ` id="${anchor}"`]);
-        } else if (!anchor || counts.get(anchor) !== 1) {
+        let anchor = existing || assigned;
+        if (!anchor || counts.get(anchor) !== 1) {
           const hash = createHash('sha256').update(section + '\0' + text).digest('hex').slice(0, 12);
           anchor = 'ki-' + hash;
-          for (let suffix = 2; counts.has(anchor); suffix++) anchor = 'ki-' + hash + '-' + suffix;
+          for (let suffix = 2; counts.has(anchor) || outlineAnchors.has(anchor); suffix++) anchor = 'ki-' + hash + '-' + suffix;
           counts.set(anchor, 1);
+          // Keep the old index fragment when a repeated heading gains a distinct heading ID.
           patches.push(existing
             ? [start.endOffset, `<span id="${anchor}"></span>`]
             : [start.endOffset - 1, ` id="${anchor}"`]);
         }
         passages.push({
-          anchor, section, text, format, compatibility,
+          anchor: assigned ?? anchor, section, text, format, compatibility,
           symbols: references(node, text, format, catalog),
           workflows: format === 'code' ? [] : WORKFLOWS.filter(([, , pattern]) => pattern.test(text)).map(([id]) => id),
           links: localLinks(node, route),
@@ -214,8 +237,8 @@ function scan(html, route, catalog) {
   }
 
   visit(root, title);
-  for (const [offset, insert] of patches.sort(([a], [b]) => b - a)) {
-    html = html.slice(0, offset) + insert + html.slice(offset);
+  for (const [offset, insert, end = offset] of patches.sort(([a], [b]) => b - a)) {
+    html = html.slice(0, offset) + insert + html.slice(end);
   }
   return { html, page, passages };
 }

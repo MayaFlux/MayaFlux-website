@@ -3,7 +3,7 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
@@ -19,17 +19,29 @@ class Anchors(HTMLParser):
         self.counts = {}
         self.locations = {}
         self.disclosure_depth = 0
+        self.in_contents = False
+        self.has_contents_panel = False
+        self.contents = []
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         if tag == "details":
             self.disclosure_depth += 1
-        anchor = dict(attrs).get("id")
+        attributes = dict(attrs)
+        anchor = attributes.get("id")
+        if tag == "div" and anchor == "toc-panel":
+            self.has_contents_panel = True
+            self.in_contents = True
+        href = attributes.get("href", "")
+        if self.in_contents and tag == "a" and href.startswith("#"):
+            self.contents.append(unquote(href[1:]))
         if anchor:
             self.counts[anchor] = self.counts.get(anchor, 0) + 1
             self.locations[anchor] = (tag, self.disclosure_depth)
 
     def handle_endtag(self, tag):
+        if tag == "div":
+            self.in_contents = False
         if tag == "details":
             self.disclosure_depth -= 1
 
@@ -60,6 +72,22 @@ def main():
         href = route + "#" + fragment
         heading = nodes.get("passage:" + href)
         assert heading and heading["format"] == "heading" and heading["text"] == title, href
+        assert fragment in anchors[route].contents, f"Missing static Contents link: {href}"
+
+    outlines = {route: page for route, page in anchors.items() if page.has_contents_panel}
+    for route, outline in outlines.items():
+        assert outline.contents and len(outline.contents) == len(set(outline.contents)), route
+        for fragment in outline.contents:
+            assert outline.counts.get(fragment) == 1, (route, fragment)
+            assert outline.locations[fragment][0] in {"h1", "h2", "h3"}, (route, fragment)
+            href = route + "#" + quote(fragment, safe="-_.!~*'()")
+            target = nodes.get("passage:" + href)
+            assert target and target["format"] == "heading", href
+    embedded = anchors[FOUNDATIONS]
+    for fragment in ("the-next-step", "the-next-step-2", "quiet-to-loud"):
+        assert fragment in embedded.contents, f"Missing embedded lesson heading: {fragment}"
+        assert embedded.locations[fragment][1] > 0, f"Heading is outside its lesson: {fragment}"
+    assert embedded.counts.get("ki-55c477bce8e5-2") == 1, "Lost a published index link to a repeated heading"
 
     def related(target, relationship):
         return [
@@ -102,6 +130,7 @@ def main():
     preview = (DIST / "knowledge" / "index.html").read_text()
     assert 'name="robots" content="noindex"' in preview
     assert 'data-overview' in preview and 'data-graph' in preview
+    print(f"Verified static Contents links against indexed headings on {len(outlines)} article routes")
     print(f"Verified {len(nodes)} knowledge nodes, {len(links)} edges, and {len(anchors)} source pages")
 
 
