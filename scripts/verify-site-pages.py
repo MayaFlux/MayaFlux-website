@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -15,6 +16,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 DIST = PROJECT / "dist"
 SITE = json.loads((PROJECT / "src/data/site.json").read_text())
 RELEASE_BASELINE = json.loads((PROJECT / "scripts/fixtures/release-public-baseline.json").read_text())
+PUBLIC_BASELINE = json.loads((PROJECT / "scripts/fixtures/site-public-baseline.json").read_text())
 
 
 class Links(HTMLParser):
@@ -58,6 +60,22 @@ def verify_release_baseline(sitemap_urls: set[str]) -> None:
         assert (DIST / urlparse(url).path.strip("/") / "index.html").is_file(), f"Published release route missing: {url}"
 
 
+def verify_public_baseline(sitemap_urls: set[str]) -> None:
+    assert set(PUBLIC_BASELINE["sitemap"]) <= sitemap_urls, "Published sitemap entries are missing"
+    for filename, published in PUBLIC_BASELINE["feeds"].items():
+        items = ElementTree.parse(DIST / filename).findall("./channel/item")
+        for item in items:
+            assert item.findtext("description"), f"Missing feed item description in {filename}"
+        links = {url for url, _ in published}
+        retained = [
+            [item.findtext("link"), item.findtext("pubDate")]
+            for item in items if item.findtext("link") in links
+        ]
+        assert retained == published, f"Published feed entries or dates changed in {filename}"
+    for path, digest in PUBLIC_BASELINE["assets"].items():
+        assert sha256((DIST / path).read_bytes()).hexdigest() == digest, f"Published asset changed: {path}"
+
+
 def main() -> None:
     expected_pages = {Path(path.lstrip("/")) / "index.html" for path in SITE["pages"]}
     pages = list(DIST.rglob("index.html"))
@@ -84,6 +102,7 @@ def main() -> None:
     sitemap = ElementTree.parse(DIST / "sitemap.xml")
     locations = {node.text for node in sitemap.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
     verify_release_baseline(locations)
+    verify_public_baseline(locations)
     assert locations == {
         "https://mayaflux.org" + path for path, info in SITE["pages"].items() if not info.get("unlisted")
     } | {"https://mayaflux.org/" + page.parent.as_posix() + "/" for page in release_pages}, "Sitemap inclusion differs"
@@ -94,6 +113,13 @@ def main() -> None:
     assert home.count("www.youtube.com/embed/") == 6
     assert len(re.findall(r'class="card collapsible(?: download-details-card)?"', download)) == 3
     assert download.count("<strong>Requires:</strong>") == 3
+    assert 'id="download-weave-05"' in download, "Published installer fragment is missing"
+    installers = re.findall(r'https://github\.com/MayaFlux/Weave/releases/download/([^/]+)/([^"]+)', download)
+    assert sorted(asset for _, asset in installers) == ["Weave-linux.AppImage", "Weave-macos.dmg", "Weave-windows.exe"]
+    assert len({version for version, _ in installers}) == 1, "Weave installers should use the same release"
+    assert download.count("Click to expand") == 3
+    release = (DIST / "releases/release/040/index.html").read_text()
+    assert "vertex_layout_for&amp;lt;Vertex&amp;gt;" not in release, "Double-escaped C++"
     assert news.count("www.youtube.com/embed/") == 6
     assert (DIST / "releases" / "news" / "the_shape_of_material" / "output.gif").is_file()
     poster = (DIST / "posters" / "cpponline-2026" / "index.html").read_text()

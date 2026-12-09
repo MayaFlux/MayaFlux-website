@@ -1,0 +1,471 @@
+{
+  "menu": [
+    "/",
+    "/download/",
+    "/personas/",
+    "/onboarding/",
+    "/tutorials/",
+    "/tutorials/workshops/",
+    "/tutorials/workshops/theisro1/",
+    "/tutorials/sculpting-data/",
+    "https://mayaflux.github.io/MayaFlux/",
+    "/releases/",
+    "/releases/news/the_shape_of_material/",
+    "/releases/release/050/",
+    "/releases/release/040/",
+    "/releases/release/030/",
+    "/releases/release/020/",
+    "/releases/release/010/",
+    "/releases/patch/04/",
+    "/releases/patch/03/",
+    "/releases/patch/02/",
+    "/releases/patch/01/",
+    "/posters/"
+  ],
+  "pages": {
+    "categories/index.html": {},
+    "download/index.html": {},
+    "index.html": {
+      "embeds": [
+        [
+          "https://www.youtube.com/embed/q3tGICMhUCg?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/8gf0ATnL8g8?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/FWHjHqsGtU8?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/LdvbbOaLIfA?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/8GmkjOVUtTA?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/Tb8Ni1jdcGI?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ]
+      ]
+    },
+    "onboarding/index.html": {},
+    "onboarding/max_msp/index.html": {},
+    "onboarding/openframeworks/index.html": {},
+    "onboarding/openframeworks/rendering-model/index.html": {},
+    "onboarding/pure_data/index.html": {},
+    "personas/game_dev_starting/index.html": {},
+    "personas/index.html": {},
+    "personas/musician_starting/index.html": {},
+    "personas/researcher_starting/index.html": {},
+    "personas/universal_starting/index.html": {},
+    "personas/visual_artist_starting/index.html": {},
+    "posters/cpponline-2026/index.html": {},
+    "posters/index.html": {
+      "sections": [
+        "/posters/cpponline-2026/"
+      ]
+    },
+    "releases/index.html": {
+      "sections": [
+        "/releases/release/010/",
+        "/releases/release/020/",
+        "/releases/news/the_shape_of_material/",
+        "/releases/release/030/",
+        "/releases/release/040/",
+        "/releases/release/050/",
+        "/releases/patch/01/",
+        "/releases/patch/02/",
+        "/releases/patch/03/",
+        "/releases/patch/04/"
+      ]
+    },
+    "releases/news/the_shape_of_material/index.html": {
+      "embeds": [
+        [
+          "https://www.youtube.com/embed/AJvscScCYPk?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/BhsETQyYRkk?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/83Lv4GAogd0?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/TRqSM659XAc?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/Uktq5FqyKlM?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/C2GYKMoOw0o?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ]
+      ]
+    },
+    "releases/patch/01/index.html": {},
+    "releases/patch/02/index.html": {},
+    "releases/patch/03/index.html": {},
+    "releases/patch/04/index.html": {},
+    "releases/release/010/index.html": {},
+    "releases/release/020/index.html": {},
+    "releases/release/030/index.html": {},
+    "releases/release/040/index.html": {},
+    "releases/release/050/index.html": {},
+    "tags/index.html": {},
+    "tutorials/index.html": {
+      "sections": [
+        "/tutorials/workshops/"
+      ]
+    },
+    "tutorials/sculpting-data/foundations/01-bring-it-in/index.html": {},
+    "tutorials/sculpting-data/foundations/02-sampling-and-taps/index.html": {},
+    "tutorials/sculpting-data/foundations/03-cut-measure-recompose/index.html": {},
+    "tutorials/sculpting-data/foundations/04-sound-moves-the-picture/index.html": {},
+    "tutorials/sculpting-data/foundations/05-a-picture-made-of-many/index.html": {},
+    "tutorials/sculpting-data/foundations/06-sound-takes-shape/index.html": {},
+    "tutorials/sculpting-data/foundations/07-simulations-you-play/index.html": {},
+    "tutorials/sculpting-data/foundations/index.html": {},
+    "tutorials/sculpting-data/foundations-old/index.html": {},
+    "tutorials/sculpting-data/index.html": {},
+    "tutorials/sculpting-data/processing_expression/01-processing-expressions/index.html": {},
+    "tutorials/sculpting-data/processing_expression/02-various-buffer-types/index.html": {},
+    "tutorials/sculpting-data/processing_expression/03-audio-input-routing/index.html": {},
+    "tutorials/sculpting-data/processing_expression/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/01-difference-detail/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/02-side-effect-detail/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/03-tiered-control-detail/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/04-onlywhen-detail/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/05-external-time-detail/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/06-creative-variations-detail/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/07-declarative-compositions/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/08-raw-routines/index.html": {},
+    "tutorials/sculpting-data/temporal_plurality/index.html": {},
+    "tutorials/sculpting-data/visual_materiality_i/index.html": {},
+    "tutorials/workshops/index.html": {
+      "sections": [
+        "/tutorials/workshops/theisro1/",
+        "/tutorials/workshops/theisro2/"
+      ]
+    },
+    "tutorials/workshops/theisro1/day_1/index.html": {
+      "neighbors": [
+        "/tutorials/workshops/theisro1/day_2/"
+      ],
+      "embeds": [
+        [
+          "https://www.youtube.com/embed/co1D_jowt5o?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/CyMtfdw5_tE?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/e7Ynd7a_C9c?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/gJysA-cDijc?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/p991oyR_J6s?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ]
+      ]
+    },
+    "tutorials/workshops/theisro1/day_2/index.html": {
+      "neighbors": [
+        "/tutorials/workshops/theisro1/day_3/",
+        "/tutorials/workshops/theisro1/day_1/"
+      ],
+      "embeds": [
+        [
+          "https://www.youtube.com/embed/R8vxa2F46D0?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/WqK4NtPA-Rc?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/e1IPmAHX0HI?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/pOVeXs83SVo?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/t3l54LwYKa0?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ]
+      ]
+    },
+    "tutorials/workshops/theisro1/day_3/index.html": {
+      "neighbors": [
+        "/tutorials/workshops/theisro1/day_2/"
+      ],
+      "embeds": [
+        [
+          "https://www.youtube.com/embed/jalEVSgc_x0?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/n6Ilj443qVk?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/IymO0-97-0Q?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/CZJ37WtT68U?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/cDh2KDbyCSk?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/bwNbl5DzFGA?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/JgiGWsAo25A?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ],
+        [
+          "https://www.youtube.com/embed/AEmyQfqs9OA?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
+          "strict-origin-when-cross-origin"
+        ]
+      ]
+    },
+    "tutorials/workshops/theisro1/index.html": {
+      "sections": [
+        "/tutorials/workshops/theisro1/day_1/",
+        "/tutorials/workshops/theisro1/day_2/",
+        "/tutorials/workshops/theisro1/day_3/"
+      ]
+    },
+    "tutorials/workshops/theisro2/index.html": {}
+  },
+  "feeds": {
+    "categories/index.xml": [],
+    "index.xml": [
+      [
+        "https://mayaflux.org/download/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/tutorials/workshops/theisro1/day_1/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/tutorials/workshops/theisro1/day_2/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/tutorials/workshops/theisro1/day_3/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/010/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/020/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/news/the_shape_of_material/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/030/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/040/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/050/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/posters/cpponline-2026/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/patch/01/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/patch/02/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/patch/03/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/patch/04/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/tutorials/workshops/theisro2/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ]
+    ],
+    "onboarding/index.xml": [],
+    "onboarding/openframeworks/index.xml": [],
+    "personas/index.xml": [],
+    "posters/index.xml": [
+      [
+        "https://mayaflux.org/posters/cpponline-2026/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ]
+    ],
+    "releases/index.xml": [
+      [
+        "https://mayaflux.org/releases/release/010/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/020/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/news/the_shape_of_material/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/030/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/040/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/release/050/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/patch/01/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/patch/02/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/patch/03/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/releases/patch/04/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ]
+    ],
+    "tags/index.xml": [],
+    "tutorials/index.xml": [],
+    "tutorials/sculpting-data/index.xml": [],
+    "tutorials/workshops/index.xml": [
+      [
+        "https://mayaflux.org/tutorials/workshops/theisro2/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ]
+    ],
+    "tutorials/workshops/theisro1/index.xml": [
+      [
+        "https://mayaflux.org/tutorials/workshops/theisro1/day_1/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/tutorials/workshops/theisro1/day_2/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ],
+      [
+        "https://mayaflux.org/tutorials/workshops/theisro1/day_3/",
+        "Mon, 01 Jan 0001 00:00:00 +0000"
+      ]
+    ]
+  },
+  "sitemap": [
+    "https://mayaflux.org/",
+    "https://mayaflux.org/categories/",
+    "https://mayaflux.org/download/",
+    "https://mayaflux.org/posters/",
+    "https://mayaflux.org/posters/cpponline-2026/",
+    "https://mayaflux.org/releases/",
+    "https://mayaflux.org/releases/news/the_shape_of_material/",
+    "https://mayaflux.org/releases/patch/01/",
+    "https://mayaflux.org/releases/patch/02/",
+    "https://mayaflux.org/releases/patch/03/",
+    "https://mayaflux.org/releases/patch/04/",
+    "https://mayaflux.org/releases/release/010/",
+    "https://mayaflux.org/releases/release/020/",
+    "https://mayaflux.org/releases/release/030/",
+    "https://mayaflux.org/releases/release/040/",
+    "https://mayaflux.org/releases/release/050/",
+    "https://mayaflux.org/tags/",
+    "https://mayaflux.org/tutorials/workshops/",
+    "https://mayaflux.org/tutorials/workshops/theisro1/",
+    "https://mayaflux.org/tutorials/workshops/theisro1/day_1/",
+    "https://mayaflux.org/tutorials/workshops/theisro1/day_2/",
+    "https://mayaflux.org/tutorials/workshops/theisro1/day_3/",
+    "https://mayaflux.org/tutorials/workshops/theisro2/"
+  ],
+  "assets": {
+    "logo.svg": "cdee583a26ced2da0f1a80e0707cb2d3e5b79bb6c7b918d37cf531bb4e2292ac",
+    "textures/dark_paper.png": "db60ae3bc5006c3ef1187ef8b14a6eeaabb2544333219b2e8f3bdc61e0134c19",
+    "t4_c4.wav": "8da701327c58480836e8104c9b82292b8488b0fed4fa8cbd27e40fa6f9364cca",
+    "t4_c6.mp4": "350fb1c3ccdc18e60ec4f4e4713eba2d23100ca7cad3c73e10cde251bc7f6f9d",
+    "releases/news/the_shape_of_material/output.gif": "284e14543fd0799e58969670d350c87e16e31e894f6e1abe449685f9cc44efdc",
+    "tutorials/workshops/theisro1/day_1/day_1.zip": "9961fb99607ebe12c58790f9dd15b3eff9e19e69c40a2198b823bd6930c5f28e",
+    "tutorials/workshops/theisro1/day_2/day_2.zip": "a5f935ed281fb61eef155a8bc372d17b963c7f8712a8a9104f0ebd8cc1f157c7",
+    "tutorials/workshops/theisro1/day_3/day_3.zip": "b23f144501e68d9998455addf8b2243875a785825df2647c983ebc3667ea4270"
+  }
+}

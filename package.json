@@ -10,8 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "python3 -B scripts/verify-site-pages.py && node scripts/verify-release-navigation.mjs && python3 -B scripts/verify-tutorials.py && python3 -B scripts/verify-knowledge-index.py",
-    "test:legacy": "python3 -B scripts/verify-interface-parity.py && python3 -B scripts/verify-cutover.py"
+    "test": "python3 -B scripts/verify-site-pages.py && python3 -B scripts/verify-public-navigation.py && node scripts/verify-release-navigation.mjs && python3 -B scripts/verify-tutorials.py && python3 -B scripts/verify-knowledge-index.py"
   },
   "dependencies": {
     "@astrojs/mdx": "6.0.3",
