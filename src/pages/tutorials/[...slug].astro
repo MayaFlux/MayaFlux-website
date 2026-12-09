@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import TutorialPage from '../../components/TutorialPage.astro';
+import ArticlePage from '../../components/ArticlePage.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('tutorials');
@@ -11,4 +11,4 @@ export async function getStaticPaths() {
 }
 const { entry } = Astro.props;
 ---
-<TutorialPage entry={entry} />
+<ArticlePage entry={entry} />

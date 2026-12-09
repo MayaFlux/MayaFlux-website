@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SectionIndex from './SectionIndex.astro';
+import PrevNext from './PrevNext.astro';
+import { ancestorUrls, siteEntries } from '../data/siteStructure';
+
+interface Props { entry: CollectionEntry<'pages' | 'releases' | 'guides' | 'tutorials'>; }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, url } = entry.data;
+const description = 'description' in entry.data ? entry.data.description : undefined;
+const release = entry.collection === 'releases' ? entry.data : undefined;
+const tutorial = entry.collection === 'tutorials';
+const compatibility = tutorial ? entry.data.compatibility :
+  entry.collection === 'guides' && /^\/(onboarding|personas)\//.test(url) ? '0.5' : undefined;
+const all = tutorial ? await getCollection('tutorials') : await siteEntries();
+const ancestors = ancestorUrls(url).flatMap((url) => {
+  const match = all.find((candidate) => candidate.data.url === url);
+  return match ? [{ url, title: match.data.title }] : [];
+});
+---
+<SiteLayout title={title} description={description}>
+  <div class:list={['container', 'content', tutorial ? 'tutorial-page' : 'standard-page']}>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span>
+      {ancestors.map((ancestor) => <><a href={ancestor.url}>{ancestor.title}</a><span aria-hidden="true">/</span></>)}
+      <span aria-current="page">{title}</span>
+    </nav>
+    <div class="scroll-context" id="scroll-context" aria-hidden="true"></div>
+    <aside class="toc-sidebar" id="toc-sidebar" aria-label="Table of contents">
+      <button class="toc-tab" id="toc-toggle" aria-expanded="false" aria-controls="toc-panel">Contents</button>
+      <div class="toc-panel" id="toc-panel"><p class="toc-heading">On this page</p></div>
+    </aside>
+    <article data-release-version={release?.release?.version} data-release-summary={release?.release ? release.summary : undefined} data-mayaflux-compatibility={compatibility}>
+      <h1>{title}</h1>
+      {tutorial && compatibility === 'nightly' && <p class="tutorial-lesson__eyebrow">Requires MayaFlux nightly</p>}
+      <Content />
+      <SectionIndex url={url} />
+    </article>
+    <PrevNext url={url} />
+  </div>
+</SiteLayout>

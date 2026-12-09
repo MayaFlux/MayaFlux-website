@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import StandardPage from '../../components/StandardPage.astro';
+import ArticlePage from '../../components/ArticlePage.astro';
 const entry = (await getCollection('pages')).find((candidate) => candidate.data.url === '/download/');
 if (!entry) throw new Error('Astro download page not found');
 ---
-<StandardPage entry={entry} />
+<ArticlePage entry={entry} />
