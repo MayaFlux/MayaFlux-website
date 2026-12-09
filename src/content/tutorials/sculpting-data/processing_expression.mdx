@@ -1,11 +1,21 @@
 ---
 title: "Processing Expression"
 url: "/tutorials/sculpting-data/processing_expression/"
+lessonSequence:
+  - id: processing-basics
+    group: sculpting-data/processing_expression/01-processing-expressions
+  - id: various-buffer-types
+    title: "Various Buffer Types"
+    open: true
+    page: sculpting-data/processing_expression/02-various-buffer-types
+  - id: audio-input-routing
+    title: "Audio Input, Routing, and Multi-Channel Distribution"
+    open: true
+    page: sculpting-data/processing_expression/03-audio-input-routing
 ---
 
 import FramingCard from '../../../components/FramingCard.astro';
-import TutorialCard from '../../../components/TutorialCard.astro';
-import TutorialCollection from '../../../components/TutorialCollection.astro';
+import TutorialSequence from '../../../components/TutorialSequence.astro';
 
 <FramingCard>
 
@@ -21,14 +31,4 @@ Now we expand the vocabulary of processors themselves. In MayaFlux, mathematics,
 
 </FramingCard>
 
-<TutorialCollection page={"/tutorials/sculpting-data/processing_expression/01-processing-expressions"} />
-
----
-
-<TutorialCard step={"6 of 7"} title={"Various Buffer Types"} page={"/tutorials/sculpting-data/processing_expression/02-various-buffer-types"} open={true}>
-</TutorialCard>
-
----
-
-<TutorialCard step={"7 of 7"} title={"Audio Input, Routing, and Multi-Channel Distribution"} page={"/tutorials/sculpting-data/processing_expression/03-audio-input-routing"} open={true}>
-</TutorialCard>
+<TutorialSequence sequence={props.lessonSequence} slots={props.lessonSlots} />

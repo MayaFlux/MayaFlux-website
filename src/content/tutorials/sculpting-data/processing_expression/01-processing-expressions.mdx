@@ -1,12 +1,28 @@
 ---
 title: "01 Processing Expressions"
 url: "/tutorials/sculpting-data/processing_expression/01-processing-expressions/"
+lessonSequence:
+  - id: polynomial-waveshaping
+    title: "Polynomial Waveshaping"
+    open: true
+  - id: recursive-polynomials-filters-and-feedback
+    title: "Recursive Polynomials (Filters and Feedback)"
+    open: true
+  - id: logic-as-decision-maker
+    title: "Logic as Decision Maker"
+    open: true
+  - id: combining-polynomial-logic
+    title: "Combining Polynomial + Logic"
+    open: true
+  - id: processing-chains-and-buffer-architecture
+    title: "Processing Chains and Buffer Architecture"
+    open: true
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import TutorialCard from '../../../../components/TutorialCard.astro';
 
-<TutorialCard step={"1 of 7"} title={"Polynomial Waveshaping"} open={true}>
+<TutorialCard lesson="polynomial-waveshaping" sequence={props.lessonSequence}>
 
 #### The Simplest Path
 
@@ -132,7 +148,7 @@ Think of it not as "processing audio" but as **sculpting the transfer function**
 
 </TutorialCard>
 
-<TutorialCard step={"2 of 7"} title={"Recursive Polynomials (Filters and Feedback)"} open={true}>
+<TutorialCard lesson="recursive-polynomials-filters-and-feedback" sequence={props.lessonSequence}>
 
 #### The Next Step
 
@@ -299,7 +315,7 @@ auto comb = vega.Polynomial(
 
 </TutorialCard>
 
-<TutorialCard step={"3 of 7"} title={"Logic as Decision Maker"} open={true}>
+<TutorialCard lesson="logic-as-decision-maker" sequence={props.lessonSequence}>
 
 #### The Simplest Path
 
@@ -467,7 +483,7 @@ proc->set_threshold_remap_values(1.0, 0.3);  // Pumping rhythm
 
 </TutorialCard>
 
-<TutorialCard step={"4 of 7"} title={"Combining Polynomial + Logic"} open={true}>
+<TutorialCard lesson="combining-polynomial-logic" sequence={props.lessonSequence}>
 
 #### The Pattern
 
@@ -581,7 +597,7 @@ auto poly_expand =
 
 </TutorialCard>
 
-<TutorialCard step={"5 of 7"} title={"Processing Chains and Buffer Architecture"} open={true}>
+<TutorialCard lesson="processing-chains-and-buffer-architecture" sequence={props.lessonSequence}>
 
 #### Tutorial: Explicit Chain Building
 

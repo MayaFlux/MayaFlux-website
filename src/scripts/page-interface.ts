@@ -167,7 +167,7 @@ function wireOutline() {
     }
     const target = document.getElementById(id);
     if (!target || !article.contains(target)) return;
-    for (let parent = target.parentElement; parent && parent !== article; parent = parent.parentElement) {
+    for (let parent: HTMLElement | null = target; parent && parent !== article; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
     refreshHeadings();
@@ -183,27 +183,9 @@ function wireOutline() {
   followFragment();
 }
 
-function syncLessonProgress() {
-  const cards = [...document.querySelectorAll('article > .tutorial-lesson, article .tutorial-row > .tutorial-lesson')];
-  if (cards.length < 2) return;
-  for (const [index, card] of cards.entries()) {
-    const progress = card.querySelector('.tutorial-lesson__progress');
-    if (!progress) continue;
-    const dots = document.createElement('span');
-    dots.className = 'tp-dots';
-    for (const position of cards.keys()) {
-      const dot = document.createElement('span');
-      dot.className = position < index ? 'tp-dot tp-done' : position === index ? 'tp-dot tp-current' : 'tp-dot';
-      dots.append(dot);
-    }
-    progress.replaceChildren(dots);
-  }
-}
-
 wireCopyButtons();
 wireCollapsibles();
 wireOutline();
-syncLessonProgress();
 for (const player of document.querySelectorAll<HTMLAudioElement>('audio[data-initial-volume]')) {
   player.volume = Number(player.dataset.initialVolume);
 }

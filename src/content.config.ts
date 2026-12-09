@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -9,6 +9,20 @@ const tutorials = defineCollection({
     url: z.string().startsWith('/tutorials/').endsWith('/'),
     description: z.string().optional(),
     compatibility: z.enum(['0.5', 'nightly']).default('0.5'),
+    lessonSequence: z.array(z.union([
+      z.strictObject({
+        id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        title: z.string().min(1),
+        page: reference('tutorials').optional(),
+        open: z.boolean().default(false),
+        summary: z.string().optional(),
+        outcome: z.string().optional(),
+      }),
+      z.strictObject({
+        id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        group: reference('tutorials'),
+      }),
+    ])).min(1).optional(),
   }),
 });
 

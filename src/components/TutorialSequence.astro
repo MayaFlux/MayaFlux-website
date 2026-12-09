@@ -1,0 +1,16 @@
+---
+import type { TutorialSequence } from '../data/tutorials';
+import TutorialCard from './TutorialCard.astro';
+import TutorialCollection from './TutorialCollection.astro';
+
+interface Props { sequence: TutorialSequence; slots?: TutorialSequence['slots']; }
+const { sequence, slots = sequence.slots } = Astro.props;
+---
+{slots.map((slot, index) => (
+  <>
+    {index > 0 && <hr />}
+    {'group' in slot
+      ? <TutorialCollection group={slot.id} sequence={sequence} />
+      : <TutorialCard lesson={slot.id} sequence={sequence} />}
+  </>
+))}

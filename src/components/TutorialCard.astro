@@ -1,39 +1,28 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { tutorialLessonAttributes, type TutorialSequence } from '../data/tutorials';
 
 interface Props {
-  title: string;
-  step?: string;
-  summary?: string;
-  outcome?: string;
-  page?: string;
-  open?: boolean;
+  lesson: string;
+  sequence: TutorialSequence;
 }
 
-const { title, step, summary, outcome, page, open = false } = Astro.props;
-const match = step?.match(/^(\d+) of (\d+)$/);
-const index = match ? Number(match[1]) - 1 : 0;
-const total = match ? Number(match[2]) : 0;
-let Content;
-let compatibility: '0.5' | 'nightly' | undefined;
-if (page) {
-  const entry = (await getCollection('tutorials')).find((candidate) => candidate.data.url === `${page.replace(/\/$/, '')}/`);
-  if (!entry) throw new Error(`Tutorial page not found: ${page}`);
-  compatibility = entry.data.compatibility;
-  Content = (await render(entry)).Content;
-}
+const { lesson, sequence } = Astro.props;
+const item = sequence?.lessons.find(({ id }) => id === lesson);
+if (!item) throw new Error(`Tutorial card "${lesson}" is missing from the lesson sequence`);
+const { title, summary, outcome, open, entry, fragment, position } = item;
+const Content = entry ? (await render(entry)).Content : undefined;
+const compatibility = entry?.data.compatibility;
 ---
-<details class="tutorial-lesson" open={open} data-mayaflux-compatibility={compatibility}>
+<details class="tutorial-lesson" id={fragment} open={open} data-mayaflux-compatibility={compatibility} {...tutorialLessonAttributes(sequence, item)}>
   <summary class="tutorial-lesson__summary">
-    {total > 0 ? (
-      <span class="tutorial-lesson__progress" aria-hidden="true">
-        <span class="tp-dots">
-          {Array.from({ length: total }, (_, position) => (
-            <span class:list={['tp-dot', { 'tp-done': position < index, 'tp-current': position === index }]} />
-          ))}
-        </span>
+    <span class="tutorial-lesson__progress" aria-hidden="true">
+      <span class="tp-dots">
+        {sequence.lessons.map(({ position: dot }) => (
+          <span class:list={['tp-dot', { 'tp-done': dot < position, 'tp-current': dot === position }]} />
+        ))}
       </span>
-    ) : <span class="tutorial-lesson__eyebrow">Tutorial</span>}
+    </span>
     <span class="tutorial-lesson__title">{title}</span>
     {compatibility === 'nightly' && <span class="tutorial-lesson__eyebrow">Requires MayaFlux nightly</span>}
     {summary && <span class="tutorial-lesson__description">{summary}</span>}
@@ -41,6 +30,6 @@ if (page) {
     <span class="tutorial-lesson__toggle" aria-hidden="true">Read lesson</span>
   </summary>
   <div class="tutorial-lesson__body">
-    {Content ? <Content /> : <slot />}
+    {Content ? <Content lessonSequence={sequence} /> : <slot />}
   </div>
 </details>

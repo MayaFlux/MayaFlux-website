@@ -1,10 +1,39 @@
 ---
 title: "Part I : Foundations of Form"
 url: "/tutorials/sculpting-data/foundations/"
+lessonSequence:
+  - id: bring-it-in
+    title: "Bring It In"
+    open: true
+    page: sculpting-data/foundations/01-bring-it-in
+  - id: sampling-and-taps
+    title: "Many Readings of One Sound"
+    open: true
+    page: sculpting-data/foundations/02-sampling-and-taps
+  - id: cut-measure-recompose
+    title: "Cut, Measure, Recompose"
+    open: true
+    page: sculpting-data/foundations/03-cut-measure-recompose
+  - id: sound-moves-the-picture
+    title: "Sound Moves the Picture"
+    open: true
+    page: sculpting-data/foundations/04-sound-moves-the-picture
+  - id: a-picture-made-of-many
+    title: "A Picture Made of Many"
+    open: true
+    page: sculpting-data/foundations/05-a-picture-made-of-many
+  - id: sound-takes-shape
+    title: "Sound Takes Shape"
+    open: true
+    page: sculpting-data/foundations/06-sound-takes-shape
+  - id: simulations-you-play
+    title: "Simulations You Can Play"
+    open: true
+    page: sculpting-data/foundations/07-simulations-you-play
 ---
 
 import FramingCard from '../../../components/FramingCard.astro';
-import TutorialCard from '../../../components/TutorialCard.astro';
+import TutorialSequence from '../../../components/TutorialSequence.astro';
 
 <FramingCard>
 
@@ -32,38 +61,7 @@ If a word or a call does not make sense yet, run the code and carry on. A later 
 
 </FramingCard>
 
-<TutorialCard step={"1 of 7"} title={"Bring It In"} page={"/tutorials/sculpting-data/foundations/01-bring-it-in"} open={true}>
-</TutorialCard>
-
----
-
-<TutorialCard step={"2 of 7"} title={"Many Readings of One Sound"} page={"/tutorials/sculpting-data/foundations/02-sampling-and-taps"} open={true}>
-</TutorialCard>
-
----
-
-<TutorialCard step={"3 of 7"} title={"Cut, Measure, Recompose"} page={"/tutorials/sculpting-data/foundations/03-cut-measure-recompose"} open={true}>
-</TutorialCard>
-
----
-
-<TutorialCard step={"4 of 7"} title={"Sound Moves the Picture"} page={"/tutorials/sculpting-data/foundations/04-sound-moves-the-picture"} open={true}>
-</TutorialCard>
-
----
-
-<TutorialCard step={"5 of 7"} title={"A Picture Made of Many"} page={"/tutorials/sculpting-data/foundations/05-a-picture-made-of-many"} open={true}>
-</TutorialCard>
-
----
-
-<TutorialCard step={"6 of 7"} title={"Sound Takes Shape"} page={"/tutorials/sculpting-data/foundations/06-sound-takes-shape"} open={true}>
-</TutorialCard>
-
----
-
-<TutorialCard step={"7 of 7"} title={"Simulations You Can Play"} page={"/tutorials/sculpting-data/foundations/07-simulations-you-play"} open={true}>
-</TutorialCard>
+<TutorialSequence sequence={props.lessonSequence} slots={props.lessonSlots} />
 
 ---
 

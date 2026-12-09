@@ -1,6 +1,22 @@
 ---
 title: "Part I : Foundations of Form"
 url: "/tutorials/sculpting-data/foundations-old/"
+lessonSequence:
+  - id: bring-it-in
+    title: "Bring It In"
+    open: true
+  - id: connect-to-buffers
+    title: "Connect to Buffers"
+    open: true
+  - id: buffers-own-chains
+    title: "Buffers Own Chains"
+    open: true
+  - id: timing-streams-and-bridges
+    title: "Timing, Streams, and Bridges"
+    open: true
+  - id: buffer-pipelines-teaser
+    title: "Buffer Pipelines (Teaser)"
+    open: true
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
@@ -24,7 +40,7 @@ End with **Try It → Recap** to consolidate.
 
 </FramingCard>
 
-<TutorialCard step={"1 of 9"} title={"Bring It In"} open={true}>
+<TutorialCard lesson="bring-it-in" sequence={props.lessonSequence}>
 
 ### The Simplest First Step
 
@@ -595,7 +611,7 @@ Everything here ran the data as it is. In the next section the sound stops being
 
 ---
 
-<TutorialCard step={"2 of 5"} title={"Connect to Buffers"} open={true}>
+<TutorialCard lesson="connect-to-buffers" sequence={props.lessonSequence}>
 
 #### The Next Step
 
@@ -852,7 +868,7 @@ In the next section, we'll modify these buffers' processing chains. We'll insert
 
 ---
 
-<TutorialCard step={"3 of 5"} title={"Buffers Own Chains"} open={true}>
+<TutorialCard lesson="buffers-own-chains" sequence={props.lessonSequence}>
 
 #### The Simplest Path
 
@@ -1085,7 +1101,7 @@ For a comprehensive tutorial on buffer processors and related concepts, visit th
 
 ---
 
-<TutorialCard step={"4 of 5"} title={"Timing, Streams, and Bridges"} open={true}>
+<TutorialCard lesson="timing-streams-and-bridges" sequence={props.lessonSequence}>
 
 #### The Current Continous Flow
 
@@ -1344,7 +1360,7 @@ This is the mental model for everything that follows. Pipelines, capture, routin
 
 ---
 
-<TutorialCard step={"5 of 5"} title={"Buffer Pipelines (Teaser)"} open={true}>
+<TutorialCard lesson="buffer-pipelines-teaser" sequence={props.lessonSequence}>
 
 ```cpp
 void compose() {

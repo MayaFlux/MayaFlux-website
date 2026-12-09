@@ -1,6 +1,25 @@
 ---
 title: "Visual Materiality Part I"
 url: "/tutorials/sculpting-data/visual_materiality_i/"
+lessonSequence:
+  - id: points-in-space
+    title: "Points in Space"
+    open: true
+  - id: collections-and-aggregation
+    title: "Collections and Aggregation"
+    open: true
+  - id: time-and-updates
+    title: "Time and Updates"
+    open: true
+  - id: audio-geometry
+    title: "Audio → Geometry"
+    open: true
+  - id: logic-events-visual-impulse
+    title: "Logic Events → Visual Impulse"
+    open: true
+  - id: topology-and-emergent-form
+    title: "Topology and Emergent Form"
+    open: true
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
@@ -24,7 +43,7 @@ MayaFlux's visual system follows the same architectural principles as audio proc
 
 </FramingCard>
 
-<TutorialCard step={"1 of 6"} title={"Points in Space"} open={true}>
+<TutorialCard lesson="points-in-space" sequence={props.lessonSequence}>
 
 #### The Simplest Visual Gesture
 ```cpp
@@ -298,7 +317,7 @@ You now understand the complete graphics stack:
 
 ---
 
-<TutorialCard step={"2 of 6"} title={"Collections and Aggregation"} open={true}>
+<TutorialCard lesson="collections-and-aggregation" sequence={props.lessonSequence}>
 
 Click this card to reveal the complete tutorial
 
@@ -689,7 +708,7 @@ void compose() {
 
 ---
 
-<TutorialCard step={"3 of 6"} title={"Time and Updates"} open={true}>
+<TutorialCard lesson="time-and-updates" sequence={props.lessonSequence}>
 
 Click this card to reveal the complete tutorial
 
@@ -1128,7 +1147,7 @@ void compose() {
 
 ---
 
-<TutorialCard step={"4 of 6"} title={"Audio → Geometry"} open={true}>
+<TutorialCard lesson="audio-geometry" sequence={props.lessonSequence}>
 
 Click this card to reveal the complete tutorial
 ```cpp
@@ -1307,7 +1326,7 @@ Sound and stillness invert. The drone grows loud, particles settle into structur
 
 ---
 
-<TutorialCard step={"5 of 6"} title={"Logic Events → Visual Impulse"} open={true}>
+<TutorialCard lesson="logic-events-visual-impulse" sequence={props.lessonSequence}>
 
 #### Logic as Form
 
@@ -1524,7 +1543,7 @@ Bass makes the form sway side to side. Treble makes it bounce up and down. Spect
 
 ---
 
-<TutorialCard step={"6 of 6"} title={"Topology and Emergent Form"} open={true}>
+<TutorialCard lesson="topology-and-emergent-form" sequence={props.lessonSequence}>
 
 ```cpp
 void compose() {

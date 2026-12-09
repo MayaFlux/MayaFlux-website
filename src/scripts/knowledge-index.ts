@@ -7,6 +7,7 @@ type KnowledgeNode = {
   description?: string;
   version?: string;
   compatibility?: '0.5' | 'nightly';
+  lesson?: { href: string; title: string; series: string; position: number; total: number };
   format?: 'heading' | 'prose' | 'code';
   href?: string;
   page?: string;
@@ -56,6 +57,11 @@ function versionLabel(node: KnowledgeNode) {
   if (node.compatibility === 'nightly') return 'Requires MayaFlux nightly';
   const version = node.compatibility ?? node.version;
   return version ? 'MayaFlux ' + version : '';
+}
+
+function lessonLabel(node: KnowledgeNode) {
+  const lesson = node.lesson;
+  return lesson ? `${lesson.series} · Lesson ${lesson.position} of ${lesson.total}` : '';
 }
 
 function nodeLink(node: KnowledgeNode, compact = false) {
@@ -187,7 +193,7 @@ function display(index: Index) {
   const searchable = index.nodes.map((node) => ({
     node,
     label: node.label.toLowerCase(),
-    text: [node.text ?? node.description, versionLabel(node)].filter(Boolean).join(' ').toLowerCase(),
+    text: [node.text ?? node.description, versionLabel(node), node.lesson?.title, lessonLabel(node)].filter(Boolean).join(' ').toLowerCase(),
   }));
   const startingPoints = index.nodes.filter(({ kind }) => kind === 'workflow' || kind === 'page')
     .sort((a, b) => Number(b.kind === 'workflow') - Number(a.kind === 'workflow') || a.label.localeCompare(b.label));
@@ -198,7 +204,7 @@ function display(index: Index) {
     const label = document.createElement('small');
     label.className = 'knowledge-meta';
     const page = node.page && nodes.get(node.page);
-    label.textContent = [node.format === 'code' ? 'Code example' : kinds[node.kind], page ? page.label : '',
+    label.textContent = [node.format === 'code' ? 'Code example' : kinds[node.kind], lessonLabel(node) || (page ? page.label : ''),
       versionLabel(node), edge ? connectionLabels[edge.kind] : '']
       .filter(Boolean).join(' · ');
     item.append(nodeLink(node), document.createElement('br'), label);
@@ -242,7 +248,10 @@ function display(index: Index) {
     selection.hidden = !selected;
     if (!selected) return;
     const node = selected;
-    field('[data-kind]').textContent = [kinds[node.kind], versionLabel(node)].filter(Boolean).join(' · ');
+    field('[data-kind]').textContent = [kinds[node.kind], lessonLabel(node), versionLabel(node)].filter(Boolean).join(' · ');
+    const lessonLink = field<HTMLAnchorElement>('[data-lesson-source]');
+    lessonLink.hidden = !node.lesson;
+    lessonLink.href = node.lesson?.href ?? '#';
     field('[data-selection-title]').textContent = node.label;
     const excerpt = field('[data-excerpt]');
     const summary = node.text ?? node.description;

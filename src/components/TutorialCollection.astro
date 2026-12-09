@@ -1,10 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import type { TutorialSequence } from '../data/tutorials';
 
-interface Props { page: string; }
-const { page } = Astro.props;
-const entry = (await getCollection('tutorials')).find((candidate) => candidate.data.url === `${page.replace(/\/$/, '')}/`);
-if (!entry) throw new Error(`Tutorial collection not found: ${page}`);
+interface Props { group: string; sequence: TutorialSequence; }
+const { group, sequence } = Astro.props;
+const entry = sequence.groups.get(group);
+if (!entry) throw new Error(`Tutorial group "${group}" is missing from the lesson sequence`);
 const { Content } = await render(entry);
 ---
-<Content />
+<Content lessonSequence={sequence} lessonSlots={entry.data.lessonSequence} />

@@ -1,6 +1,39 @@
 ---
 title: "Temporal Plurality"
 url: "/tutorials/sculpting-data/temporal_plurality/"
+lessonSequence:
+  - id: difference-detail
+    title: "Card 1: Declare Once vs. Control"
+    open: true
+    page: sculpting-data/temporal_plurality/01-difference-detail
+  - id: side-effect-detail
+    title: "Card 2: Control as Side Effect"
+    open: true
+    page: sculpting-data/temporal_plurality/02-side-effect-detail
+  - id: tiered-control-detail
+    title: "Card 3: Tiered Control"
+    open: true
+    page: sculpting-data/temporal_plurality/03-tiered-control-detail
+  - id: onlywhen-detail
+    title: "Card 4: ONLYWHENs"
+    open: true
+    page: sculpting-data/temporal_plurality/04-onlywhen-detail
+  - id: external-time-detail
+    title: "Card 5: External Time"
+    open: true
+    page: sculpting-data/temporal_plurality/05-external-time-detail
+  - id: creative-variations-detail
+    title: "Card 6: Creative Variations"
+    open: true
+    page: sculpting-data/temporal_plurality/06-creative-variations-detail
+  - id: declarative-compositions
+    title: "Card 7: Declarative Compositions"
+    open: true
+    page: sculpting-data/temporal_plurality/07-declarative-compositions
+  - id: raw-routines
+    title: "Card 8: Raw Routines"
+    open: true
+    page: sculpting-data/temporal_plurality/08-raw-routines
 ---
 
 import FramingCard from '../../../components/FramingCard.astro';
@@ -32,7 +65,7 @@ The eight cards that follow move from the simplest attachment (a callback on an 
 <section class="tutorial-section">
   <div class="tutorial-row">
     
-<TutorialCard step={"1 of 8"} title={"Card 1: Declare Once vs. Control"} page={"/tutorials/sculpting-data/temporal_plurality/01-difference-detail"} open={true}>
+<TutorialCard lesson="difference-detail" sequence={props.lessonSequence}>
 </TutorialCard>
 
 
@@ -46,7 +79,7 @@ The eight cards that follow move from the simplest attachment (a callback on an 
 <section class="tutorial-section">
   <div class="tutorial-row">
     
-<TutorialCard step={"2 of 8"} title={"Card 2: Control as Side Effect"} page={"/tutorials/sculpting-data/temporal_plurality/02-side-effect-detail"} open={true}>
+<TutorialCard lesson="side-effect-detail" sequence={props.lessonSequence}>
 </TutorialCard>
 
 
@@ -62,7 +95,7 @@ The eight cards that follow move from the simplest attachment (a callback on an 
 <section class="tutorial-section">
   <div class="tutorial-row">
     
-<TutorialCard step={"3 of 8"} title={"Card 3: Tiered Control"} page={"/tutorials/sculpting-data/temporal_plurality/03-tiered-control-detail"} open={true}>
+<TutorialCard lesson="tiered-control-detail" sequence={props.lessonSequence}>
 </TutorialCard>
 
 
@@ -80,7 +113,7 @@ The eight cards that follow move from the simplest attachment (a callback on an 
 <section class="tutorial-section">
   <div class="tutorial-row">
     
-<TutorialCard step={"4 of 8"} title={"Card 4: ONLYWHENs"} page={"/tutorials/sculpting-data/temporal_plurality/04-onlywhen-detail"} open={true}>
+<TutorialCard lesson="onlywhen-detail" sequence={props.lessonSequence}>
 </TutorialCard>
 
 
@@ -96,7 +129,7 @@ The eight cards that follow move from the simplest attachment (a callback on an 
 <section class="tutorial-section">
   <div class="tutorial-row">
     
-<TutorialCard step={"5 of 8"} title={"Card 5: External Time"} page={"/tutorials/sculpting-data/temporal_plurality/05-external-time-detail"} open={true}>
+<TutorialCard lesson="external-time-detail" sequence={props.lessonSequence}>
 </TutorialCard>
 
 
@@ -115,7 +148,7 @@ The eight cards that follow move from the simplest attachment (a callback on an 
 <section class="tutorial-section">
   <div class="tutorial-row">
     
-<TutorialCard step={"6 of 8"} title={"Card 6: Creative Variations"} page={"/tutorials/sculpting-data/temporal_plurality/06-creative-variations-detail"} open={true}>
+<TutorialCard lesson="creative-variations-detail" sequence={props.lessonSequence}>
 </TutorialCard>
 
 
@@ -129,11 +162,11 @@ The eight cards that follow move from the simplest attachment (a callback on an 
   <header class="tutorial-group">
   </header>
   <div class="tutorial-row">
-<TutorialCard step={"7 of 8"} title={"Card 7: Declarative Compositions"} page={"/tutorials/sculpting-data/temporal_plurality/07-declarative-compositions"} open={true}>
+<TutorialCard lesson="declarative-compositions" sequence={props.lessonSequence}>
 </TutorialCard>
   </div>
   <div class="tutorial-row">
-<TutorialCard step={"8 of 8"} title={"Card 8: Raw Routines"} page={"/tutorials/sculpting-data/temporal_plurality/08-raw-routines"} open={true}>
+<TutorialCard lesson="raw-routines" sequence={props.lessonSequence}>
 </TutorialCard>
   </div>
 </section>

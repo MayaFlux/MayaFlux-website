@@ -52,6 +52,26 @@ class CodeBlocks(HTMLParser):
             self.blocks[-1] += value
 
 
+class LessonCards(HTMLParser):
+    def __init__(self, html: str):
+        super().__init__()
+        self.cards = []
+        self.neighbors = {}
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        classes = attributes.get("class", "").split()
+        if tag == "details" and "tutorial-lesson" in classes:
+            self.cards.append((attributes, []))
+        if "tp-dot" in classes:
+            self.cards[-1][1].append("current" if "tp-current" in classes else "done" if "tp-done" in classes else "next")
+        if tag == "a" and "prev-next__prev" in classes:
+            self.neighbors["previous"] = attributes.get("href")
+        if tag == "a" and "prev-next__next" in classes:
+            self.neighbors["next"] = attributes.get("href")
+
+
 def main() -> None:
     expected = {page_url(path) for path in SOURCE.rglob("*") if path.suffix in {".md", ".mdx"}}
     built = {"/" + str(path.relative_to(DIST).parent).strip("/") + "/" for path in (DIST / "tutorials").rglob("index.html")}
@@ -74,12 +94,20 @@ def main() -> None:
         "foundations": 7,
         "foundations-old": 5,
         "processing_expression": 7,
+        "processing_expression/01-processing-expressions": 5,
         "temporal_plurality": 8,
         "visual_materiality_i": 6,
     }
     for section, count in card_counts.items():
         page = DIST / "tutorials" / "sculpting-data" / section / "index.html"
-        assert page.read_text().count('class="tutorial-lesson"') == count, section
+        html = page.read_text()
+        cards = LessonCards(html).cards
+        assert len(cards) == count, section
+        for index, (attributes, dots) in enumerate(cards):
+            assert dots == ["done"] * index + ["current"] + ["next"] * (count - index - 1), (section, index)
+            assert "open" in attributes, (section, index)
+            assert attributes["id"].startswith("lesson-"), (section, index)
+            assert f'href="#{attributes["id"]}"' in html, (section, attributes["id"])
 
     foundations = DIST / "tutorials/sculpting-data/foundations"
     standalone = (foundations / "03-cut-measure-recompose/index.html").read_text()
@@ -87,6 +115,10 @@ def main() -> None:
     for document in (standalone, embedded):
         assert 'data-mayaflux-compatibility="nightly"' in document
         assert 'Requires MayaFlux nightly' in document
+    assert LessonCards(standalone).neighbors == {
+        "previous": "/tutorials/sculpting-data/foundations/02-sampling-and-taps/",
+        "next": "/tutorials/sculpting-data/foundations/04-sound-moves-the-picture/",
+    }
 
     day_three = CodeBlocks()
     day_three.feed((DIST / "tutorials" / "workshops" / "theisro1" / "day_3" / "index.html").read_text())

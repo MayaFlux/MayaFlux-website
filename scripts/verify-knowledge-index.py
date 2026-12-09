@@ -127,6 +127,14 @@ def main():
     for route in (FOUNDATIONS, GRANULAR_LESSON):
         href = route + "#the-next-step-warn-needs-mayaflux-development-version"
         assert nodes["passage:" + href].get("compatibility") == "nightly", href
+        lesson = nodes["passage:" + href].get("lesson", {})
+        assert (lesson.get("position"), lesson.get("total")) == (3, 7), href
+        assert lesson.get("href") == FOUNDATIONS + "#lesson-cut-measure-recompose", href
+    processing = "/tutorials/sculpting-data/processing_expression/"
+    for route, total in ((processing, 7), (processing + "01-processing-expressions/", 5)):
+        href = route + "#lesson-polynomial-waveshaping"
+        lesson = next(node.get("lesson") for node in nodes.values() if node.get("lesson", {}).get("href") == href)
+        assert (lesson["position"], lesson["total"]) == (1, total), href
     preview = (DIST / "knowledge" / "index.html").read_text()
     assert 'name="robots" content="noindex"' in preview
     assert 'data-overview' in preview and 'data-graph' in preview

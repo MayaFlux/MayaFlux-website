@@ -154,6 +154,17 @@ function outlineList(outline) {
   return `<ul data-article-outline>${items.join('')}</ul>`;
 }
 
+function tutorialLesson(node) {
+  const href = attr(node, 'data-lesson-href');
+  return href ? {
+    href,
+    series: attr(node, 'data-lesson-series'),
+    title: attr(node, 'data-lesson-title'),
+    position: Number(attr(node, 'data-lesson-position')),
+    total: Number(attr(node, 'data-lesson-total')),
+  } : undefined;
+}
+
 function scan(html, route, catalog) {
   const dom = parse(html, { sourceCodeLocationInfo: true });
   const elements = [...descend(dom)];
@@ -165,6 +176,15 @@ function scan(html, route, catalog) {
   const main = elements.find(({ tagName }) => tagName === 'main');
   if (!main) return null;
   const root = [...descend(main)].find(({ tagName }) => tagName === 'article') ?? main;
+  const expectedLessons = attr(root, 'data-lesson-sequence');
+  if (expectedLessons) {
+    const actualLessons = [...descend(root)].filter((node) =>
+      node.tagName === 'details' && attr(node, 'class')?.split(/\s+/).includes('tutorial-lesson'))
+      .map((node) => attr(node, 'id')).join(' ');
+    if (actualLessons !== expectedLessons) {
+      throw new Error(`Tutorial cards must follow the lesson sequence on ${route}. Expected "${expectedLessons}", rendered "${actualLessons}".`);
+    }
+  }
   const title = clean(textOf([...descend(root)].find(({ tagName }) => tagName === 'h1') ??
     elements.find(({ tagName }) => tagName === 'title') ?? root));
   const page = {
@@ -172,6 +192,7 @@ function scan(html, route, catalog) {
     version: attr(root, 'data-release-version'),
     description: attr(root, 'data-release-summary'),
     compatibility: attr(root, 'data-mayaflux-compatibility'),
+    lesson: tutorialLesson(root),
   };
   const patches = [];
   const passages = [];
@@ -192,13 +213,14 @@ function scan(html, route, catalog) {
   }
   if (assignedHeadings.size) patches.push([panelEnd, outlineList(assignedHeadings)]);
 
-  function visit(node, section, inheritedCompatibility) {
+  function visit(node, section, inheritedCompatibility, inheritedLesson) {
     if (SKIP.has(node.tagName)) return section;
     const compatibility = attr(node, 'data-mayaflux-compatibility') ?? inheritedCompatibility;
     if (node.tagName === 'details') {
+      const lesson = tutorialLesson(node) ?? inheritedLesson;
       const summary = node.childNodes.find(({ tagName }) => tagName === 'summary');
       if (summary) section = clean(textOf(summary));
-      for (const child of node.childNodes) section = visit(child, section, compatibility);
+      for (const child of node.childNodes) section = visit(child, section, compatibility, lesson);
       return null;
     }
     const format = node.tagName === 'pre' ? 'code' :
@@ -223,7 +245,7 @@ function scan(html, route, catalog) {
             : [start.endOffset - 1, ` id="${anchor}"`]);
         }
         passages.push({
-          anchor: assigned ?? anchor, section, text, format, compatibility,
+          anchor: assigned ?? anchor, section, text, format, compatibility, lesson: inheritedLesson,
           symbols: references(node, text, format, catalog),
           workflows: format === 'code' ? [] : WORKFLOWS.filter(([, , pattern]) => pattern.test(text)).map(([id]) => id),
           links: localLinks(node, route),
@@ -232,11 +254,11 @@ function scan(html, route, catalog) {
       }
       if (node.tagName !== 'li') return section;
     }
-    for (const child of node.childNodes ?? []) section = visit(child, section, compatibility) ?? section;
+    for (const child of node.childNodes ?? []) section = visit(child, section, compatibility, inheritedLesson) ?? section;
     return section;
   }
 
-  visit(root, title);
+  visit(root, title, undefined, page.lesson);
   for (const [offset, insert, end = offset] of patches.sort(([a], [b]) => b - a)) {
     html = html.slice(0, offset) + insert + html.slice(end);
   }
@@ -265,9 +287,9 @@ export async function buildKnowledgeIndex(directory) {
     }
     const page = { id: 'page:' + route, kind: 'page', href: route, ...scanned.page };
     nodes.set(page.id, page);
-    for (const { anchor, section, text, format, compatibility, symbols, workflows, links, sources } of scanned.passages) {
+    for (const { anchor, section, text, format, compatibility, lesson, symbols, workflows, links, sources } of scanned.passages) {
       const href = route + '#' + encodeURIComponent(anchor);
-      const passage = { id: 'passage:' + href, kind: 'passage', label: section, text, format, compatibility, href, page: page.id };
+      const passage = { id: 'passage:' + href, kind: 'passage', label: section, text, format, compatibility, lesson, href, page: page.id };
       nodes.set(passage.id, passage);
       connect(page.id, passage.id, 'contains');
       for (const label of symbols) {
