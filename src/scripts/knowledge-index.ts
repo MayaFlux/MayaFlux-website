@@ -68,7 +68,8 @@ function drawEdges() {
   const context = canvas.getContext('2d');
   if (!context) return;
   context.scale(scale, scale);
-  context.strokeStyle = 'rgba(210, 193, 156, .55)';
+  context.strokeStyle = getComputedStyle(graph).getPropertyValue('--text-light').trim();
+  context.globalAlpha = .55;
   context.lineWidth = 1.1;
   context.beginPath();
   for (const { x, y } of points.slice(1)) {
@@ -139,6 +140,9 @@ function showOverview(index: Index, nodes: Map<string, KnowledgeNode>, startingP
   const context = surface.getContext('2d');
   if (!context) return;
   context.scale(scale, scale);
+  const palette = getComputedStyle(map);
+  const workflowStroke = palette.getPropertyValue('--heading').trim();
+  const linkStroke = palette.getPropertyValue('--text-light').trim();
   const drawn = new Set<string>();
   for (const edge of index.edges) {
     if (edge.kind !== 'workflow' && edge.kind !== 'link') continue;
@@ -148,7 +152,8 @@ function showOverview(index: Index, nodes: Map<string, KnowledgeNode>, startingP
     const key = [from.node.id, to.node.id].sort().join('\0');
     if (drawn.has(key)) continue;
     drawn.add(key);
-    context.strokeStyle = edge.kind === 'workflow' ? 'rgba(192, 229, 144, .4)' : 'rgba(218, 203, 171, .23)';
+    context.strokeStyle = edge.kind === 'workflow' ? workflowStroke : linkStroke;
+    context.globalAlpha = edge.kind === 'workflow' ? .45 : .3;
     context.beginPath();
     context.moveTo(from.x, from.y);
     context.lineTo(to.x, to.y);
