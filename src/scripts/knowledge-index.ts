@@ -1,3 +1,5 @@
+import { addCopyButton } from './code-copy';
+
 type Kind = 'page' | 'passage' | 'symbol' | 'source' | 'workflow';
 type KnowledgeNode = {
   id: string;
@@ -31,6 +33,9 @@ const moreConnections = field<HTMLButtonElement>('[data-more-connections]');
 const graph = field('[data-graph]');
 const canvas = field<HTMLCanvasElement>('[data-graph] canvas');
 const graphNodes = field('[data-graph] .knowledge-graph-nodes');
+const codePreview = field<HTMLDetailsElement>('[data-code-preview]');
+const codeStatus = field('[data-code-status]');
+const codeBody = field('[data-code-body]');
 const kinds: Record<Kind, string> = { page: 'Article', passage: 'Passage', symbol: 'API reference', source: 'Repository source', workflow: 'Workflow' };
 const connectionLabels: Record<Edge['kind'], string> = {
   contains: 'Article or passage',
@@ -48,6 +53,60 @@ let resultLimit = batchSize;
 let connectionLimit = batchSize;
 let selected: KnowledgeNode | undefined;
 let points: Point[] = [];
+let cachedArticle: { path: string; content: Promise<DocumentFragment> } | undefined;
+
+function articleContent(path: string) {
+  if (cachedArticle?.path === path) return cachedArticle.content;
+  const pending = fetch(path, { mode: 'same-origin' }).then(async (response) => {
+    if (!response.ok) throw new Error('Article unavailable');
+    // Keep article images and embeds inert while extracting the rendered code.
+    const template = document.createElement('template');
+    template.innerHTML = await response.text();
+    return template.content;
+  });
+  cachedArticle = { path, content: pending };
+  void pending.catch(() => {
+    if (cachedArticle?.content === pending) cachedArticle = undefined;
+  });
+  return pending;
+}
+
+function updateCodePreview(node: KnowledgeNode | undefined) {
+  const href = node?.format === 'code' ? node.href : undefined;
+  codePreview.hidden = !href;
+  if (href === codePreview.dataset.source) return;
+  codePreview.open = false;
+  if (href) codePreview.dataset.source = href;
+  else delete codePreview.dataset.source;
+  codeBody.replaceChildren();
+  codeStatus.textContent = '';
+}
+
+codePreview.addEventListener('toggle', async () => {
+  const href = codePreview.dataset.source;
+  if (!codePreview.open || !href || codeBody.firstElementChild) return;
+  codeStatus.textContent = 'Loading code…';
+  try {
+    const url = new URL(href, location.href);
+    if (url.origin !== location.origin || !url.hash) throw new Error('Invalid code source');
+    const source = await articleContent(url.pathname);
+    const block = source.getElementById(decodeURIComponent(url.hash.slice(1)))?.closest<HTMLPreElement>('pre.astro-code');
+    const code = block?.querySelector('code');
+    if (!block || !code) throw new Error('Code block unavailable');
+    if (href !== codePreview.dataset.source || !codePreview.open) return;
+    const preview = document.createElement('pre');
+    preview.className = 'astro-code';
+    preview.style.cssText = block.style.cssText;
+    preview.append(document.importNode(code, true));
+    addCopyButton(preview);
+    codeBody.replaceChildren(preview);
+    codeStatus.textContent = '';
+  } catch {
+    if (href === codePreview.dataset.source && codePreview.open) {
+      codeStatus.textContent = 'Code preview unavailable. Use Read this passage to open the source.';
+    }
+  }
+});
 
 function clip(text: string, limit: number) {
   return text.length > limit ? text.slice(0, limit).trimEnd() + '…' : text;
@@ -246,6 +305,7 @@ function display(index: Index) {
 
   function renderSelection() {
     selection.hidden = !selected;
+    updateCodePreview(selected);
     if (!selected) return;
     const node = selected;
     field('[data-kind]').textContent = [kinds[node.kind], lessonLabel(node), versionLabel(node)].filter(Boolean).join(' · ');
@@ -255,7 +315,7 @@ function display(index: Index) {
     field('[data-selection-title]').textContent = node.label;
     const excerpt = field('[data-excerpt]');
     const summary = node.text ?? node.description;
-    excerpt.hidden = !summary;
+    excerpt.hidden = !summary || node.format === 'code';
     excerpt.textContent = summary ?? '';
     const source = field<HTMLAnchorElement>('[data-source]');
     source.hidden = !node.href;

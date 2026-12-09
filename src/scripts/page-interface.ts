@@ -1,24 +1,4 @@
-function wireCopyButtons() {
-  for (const block of document.querySelectorAll('pre code')) {
-    const pre = block.parentElement;
-    if (!pre) continue;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'copy-btn';
-    button.textContent = 'copy';
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(block.textContent ?? '');
-        button.textContent = 'copied';
-      } catch {
-        button.textContent = 'copy failed';
-      }
-      setTimeout(() => button.textContent = 'copy', 1500);
-    });
-    pre.style.position = 'relative';
-    pre.append(button);
-  }
-}
+import { addCopyButton } from './code-copy';
 
 function wireCollapsibles() {
   const cards = [...document.querySelectorAll<HTMLElement>('.collapsible')];
@@ -183,7 +163,7 @@ function wireOutline() {
   followFragment();
 }
 
-wireCopyButtons();
+document.querySelectorAll<HTMLPreElement>('pre').forEach(addCopyButton);
 wireCollapsibles();
 wireOutline();
 for (const player of document.querySelectorAll<HTMLAudioElement>('audio[data-initial-volume]')) {

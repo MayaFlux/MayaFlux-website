@@ -37,6 +37,11 @@ import '../../styles/knowledge-index.css';
         <p data-excerpt></p>
         <a data-source>Open source</a>
         <a data-lesson-source hidden>Open lesson in tutorial</a>
+        <details class="knowledge-code-preview" data-code-preview hidden>
+          <summary>Preview code</summary>
+          <p data-code-status role="status"></p>
+          <div class="content" data-code-body></div>
+        </details>
         <div class="knowledge-graph" data-graph>
           <canvas aria-hidden="true"></canvas>
           <div class="knowledge-graph-nodes"></div>

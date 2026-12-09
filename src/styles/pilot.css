@@ -10,13 +10,13 @@
   white-space: pre;
 }
 
-.content pre[class*="language-"] {
-  padding: 0;
+.content pre.astro-code {
+  padding: 0.5rem 0.75rem;
   border-radius: 0;
-  background: var(--code-bg);
+  background: var(--code-bg) !important;
 }
 
-.content pre code[class*="language-"] {
+.content pre.astro-code code {
   border: 0;
   text-shadow: none;
 }

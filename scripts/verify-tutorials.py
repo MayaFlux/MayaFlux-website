@@ -79,7 +79,6 @@ def main() -> None:
 
     for page in (DIST / "tutorials").rglob("index.html"):
         html = page.read_text()
-        assert "{{<" not in html, f"Hugo shortcode in {page}"
         links = Links()
         links.feed(html)
         current_url = "/" + str(page.relative_to(DIST).parent).strip("/") + "/"

@@ -55,6 +55,22 @@
     overflow-wrap: anywhere;
 }
 
+.knowledge-code-preview {
+    margin-block: 0.75rem;
+}
+
+.knowledge-code-preview summary {
+    cursor: pointer;
+}
+
+.knowledge-code-preview .content {
+    padding: 0;
+}
+
+.knowledge-code-preview [data-code-status]:empty {
+    display: none;
+}
+
 .knowledge-list {
     list-style: none;
     margin: 0;

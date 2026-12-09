@@ -1,5 +1,4 @@
 ---
-import 'prismjs/themes/prism-tomorrow.css';
 import '../styles/pilot.css';
 import NavItem from '../components/NavItem.astro';
 import { mainMenu } from '../data/siteStructure';
@@ -23,9 +22,7 @@ const menu = await mainMenu();
     <meta name="description" content={description} />
     {(!publish || noindex) && <meta name="robots" content="noindex" />}
     <title>{isHome ? 'MayaFlux' : `${title} | MayaFlux`}</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/railscasts.min.css" />
     <link rel="stylesheet" href="/css/style.css" />
-    <script is:inline defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   </head>
   <body>
     <nav class="navbar" aria-label="Main navigation">
@@ -38,12 +35,6 @@ const menu = await mainMenu();
     </nav>
     <main><slot /></main>
     <footer><div class="container"><p>&copy; 2025 MayaFlux. Digital-First Multimedia Computation.</p></div></footer>
-    <script is:inline>
-      document.addEventListener('DOMContentLoaded', () => {
-        window.hljs?.configure({ ignoreUnescapedHTML: true });
-        window.hljs?.highlightAll();
-      });
-    </script>
     <script>
       import '../scripts/page-interface';
     </script>

@@ -22,6 +22,8 @@ class Anchors(HTMLParser):
         self.in_contents = False
         self.has_contents_panel = False
         self.contents = []
+        self.in_highlighted_pre = False
+        self.highlighted_anchors = set()
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
@@ -29,6 +31,8 @@ class Anchors(HTMLParser):
             self.disclosure_depth += 1
         attributes = dict(attrs)
         anchor = attributes.get("id")
+        if tag == "pre":
+            self.in_highlighted_pre = "astro-code" in attributes.get("class", "").split()
         if tag == "div" and anchor == "toc-panel":
             self.has_contents_panel = True
             self.in_contents = True
@@ -38,12 +42,16 @@ class Anchors(HTMLParser):
         if anchor:
             self.counts[anchor] = self.counts.get(anchor, 0) + 1
             self.locations[anchor] = (tag, self.disclosure_depth)
+            if self.in_highlighted_pre:
+                self.highlighted_anchors.add(anchor)
 
     def handle_endtag(self, tag):
         if tag == "div":
             self.in_contents = False
         if tag == "details":
             self.disclosure_depth -= 1
+        if tag == "pre":
+            self.in_highlighted_pre = False
 
 
 def main():
@@ -63,7 +71,10 @@ def main():
         if url.path not in anchors:
             html = DIST / url.path.strip("/") / "index.html"
             anchors[url.path] = Anchors(html.read_text())
-        assert anchors[url.path].counts.get(unquote(url.fragment)) == 1, node["href"]
+        fragment = unquote(url.fragment)
+        assert anchors[url.path].counts.get(fragment) == 1, node["href"]
+        if node.get("format") == "code":
+            assert fragment in anchors[url.path].highlighted_anchors, f"Preview source is missing: {node['href']}"
 
     for route, fragment, title in (
         (RENDERING_MODEL, "a-window-watching-itself", "A window watching itself"),
@@ -138,6 +149,7 @@ def main():
     preview = (DIST / "knowledge" / "index.html").read_text()
     assert 'name="robots" content="noindex"' in preview
     assert 'data-overview' in preview and 'data-graph' in preview
+    assert 'data-code-preview' in preview and 'data-code-body' in preview
     print(f"Verified static Contents links against indexed headings on {len(outlines)} article routes")
     print(f"Verified {len(nodes)} knowledge nodes, {len(links)} edges, and {len(anchors)} source pages")
 
