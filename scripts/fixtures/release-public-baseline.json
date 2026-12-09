@@ -1,0 +1,45 @@
+{
+  "menu": [
+    ["News", [
+      ["The Shape of Material", "/releases/news/the_shape_of_material/"]
+    ]],
+    ["Stable Releases", [
+      ["0.5.0", "/releases/release/050/"],
+      ["0.4.0", "/releases/release/040/"],
+      ["0.3.0", "/releases/release/030/"],
+      ["0.2.0", "/releases/release/020/"],
+      ["0.1.0", "/releases/release/010/"]
+    ]],
+    ["Patch Releases", [
+      ["0.4", "/releases/patch/04/"],
+      ["0.3", "/releases/patch/03/"],
+      ["0.2", "/releases/patch/02/"],
+      ["0.1", "/releases/patch/01/"]
+    ]]
+  ],
+  "landing": [
+    ["Initial Release", "0.1.0", "/releases/release/010/"],
+    ["Initial Release", "0.2.0", "/releases/release/020/"],
+    ["Initial Release", "0.3.0", "/releases/release/030/"],
+    ["Initial Release", "0.4.0", "/releases/release/040/"],
+    ["Initial Release", "0.5.0", "/releases/release/050/"],
+    ["Patch release", "0.1.1, 0.1.2", "/releases/patch/01/"],
+    ["Patch release", "0.2.1", "/releases/patch/02/"],
+    ["Patch release", "0.3.1 to 0.3.4", "/releases/patch/03/"],
+    ["Patch release", "0.4.1", "/releases/patch/04/"],
+    ["The 3D paradigm", "The shape of material, whats new in 0.3", "/releases/news/the_shape_of_material/"]
+  ],
+  "feed": "/releases/index.xml",
+  "feedItems": [
+    ["MayaFlux 0.1.0: Infrastructure for Digital Creativity", "/releases/release/010/"],
+    ["MayaFlux 0.2.0: Live Signal Matrix, Physical Modelling, and Input as Nodes", "/releases/release/020/"],
+    ["MayaFlux 0.3: The Shape of the Material", "/releases/news/the_shape_of_material/"],
+    ["MayaFlux 0.3.0: The Full Stack", "/releases/release/030/"],
+    ["MayaFlux 0.4.0: A Substrate", "/releases/release/040/"],
+    ["MayaFlux 0.5.0: The Substrate at Work", "/releases/release/050/"],
+    ["Patch Notes 0.1.1 and 0.1.2", "/releases/patch/01/"],
+    ["Patch Notes 0.2.1", "/releases/patch/02/"],
+    ["Patch Notes 0.3.1 to 0.3.4", "/releases/patch/03/"],
+    ["Patch Notes 0.4.1", "/releases/patch/04/"]
+  ]
+}

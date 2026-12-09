@@ -13,6 +13,7 @@ interface Props {
 const { title, description = 'Digital-First Multimedia Computation Framework', noindex = false } = Astro.props;
 const isHome = Astro.url.pathname === '/';
 const publish = import.meta.env.PROD && import.meta.env.MAYAFLUX_PUBLISH === '1';
+const menu = await mainMenu();
 ---
 <!doctype html>
 <html lang="en">
@@ -31,7 +32,7 @@ const publish = import.meta.env.PROD && import.meta.env.MAYAFLUX_PUBLISH === '1'
       <div class="container">
         <a href="/" class="logo">MayaFlux</a>
         <ul class="nav-links">
-          {mainMenu.map((item) => <NavItem item={item} />)}
+          {menu.map((item) => <NavItem item={item} />)}
         </ul>
       </div>
     </nav>

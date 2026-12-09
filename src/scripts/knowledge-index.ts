@@ -4,6 +4,9 @@ type KnowledgeNode = {
   kind: Kind;
   label: string;
   text?: string;
+  description?: string;
+  version?: string;
+  compatibility?: '0.5' | 'nightly';
   format?: 'heading' | 'prose' | 'code';
   href?: string;
   page?: string;
@@ -47,6 +50,12 @@ let points: Point[] = [];
 
 function clip(text: string, limit: number) {
   return text.length > limit ? text.slice(0, limit).trimEnd() + '…' : text;
+}
+
+function versionLabel(node: KnowledgeNode) {
+  if (node.compatibility === 'nightly') return 'Requires MayaFlux nightly';
+  const version = node.compatibility ?? node.version;
+  return version ? 'MayaFlux ' + version : '';
 }
 
 function nodeLink(node: KnowledgeNode, compact = false) {
@@ -178,7 +187,7 @@ function display(index: Index) {
   const searchable = index.nodes.map((node) => ({
     node,
     label: node.label.toLowerCase(),
-    text: node.text?.toLowerCase() ?? '',
+    text: [node.text ?? node.description, versionLabel(node)].filter(Boolean).join(' ').toLowerCase(),
   }));
   const startingPoints = index.nodes.filter(({ kind }) => kind === 'workflow' || kind === 'page')
     .sort((a, b) => Number(b.kind === 'workflow') - Number(a.kind === 'workflow') || a.label.localeCompare(b.label));
@@ -189,12 +198,14 @@ function display(index: Index) {
     const label = document.createElement('small');
     label.className = 'knowledge-meta';
     const page = node.page && nodes.get(node.page);
-    label.textContent = [node.format === 'code' ? 'Code example' : kinds[node.kind], page ? page.label : '', edge ? connectionLabels[edge.kind] : '']
+    label.textContent = [node.format === 'code' ? 'Code example' : kinds[node.kind], page ? page.label : '',
+      versionLabel(node), edge ? connectionLabels[edge.kind] : '']
       .filter(Boolean).join(' · ');
     item.append(nodeLink(node), document.createElement('br'), label);
-    if (node.text) {
+    const summary = node.text ?? node.description;
+    if (summary) {
       const excerpt = document.createElement('p');
-      excerpt.textContent = clip(node.text, 240);
+      excerpt.textContent = clip(summary, 240);
       item.append(excerpt);
     }
     return item;
@@ -231,11 +242,12 @@ function display(index: Index) {
     selection.hidden = !selected;
     if (!selected) return;
     const node = selected;
-    field('[data-kind]').textContent = kinds[node.kind];
+    field('[data-kind]').textContent = [kinds[node.kind], versionLabel(node)].filter(Boolean).join(' · ');
     field('[data-selection-title]').textContent = node.label;
     const excerpt = field('[data-excerpt]');
-    excerpt.hidden = !node.text;
-    excerpt.textContent = node.text ?? '';
+    const summary = node.text ?? node.description;
+    excerpt.hidden = !summary;
+    excerpt.textContent = summary ?? '';
     const source = field<HTMLAnchorElement>('[data-source]');
     source.hidden = !node.href;
     source.href = node.href ?? '#';

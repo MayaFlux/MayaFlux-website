@@ -1,0 +1,23 @@
+---
+import { releaseEntries } from '../data/releases';
+const groups = [
+  { heading: 'Initial Release', links: await releaseEntries('stable') },
+  { heading: 'Patch release', links: await releaseEntries('patch') },
+  { sectionTitle: 'News', heading: 'The 3D paradigm', links: await releaseEntries('news') },
+];
+---
+{groups.filter(({ links }) => links.length).map(({ sectionTitle, heading, links }) => (
+  <>
+    {sectionTitle && <><br /><h1>{sectionTitle}</h1></>}
+    <div class="card">
+      <div class="header">
+        <h2>{heading}</h2>
+        <p>
+          {links.map(({ href, landingLabel }, index) => (
+            <>{index > 0 && <br />}<a href={href}><strong>{landingLabel}</strong></a></>
+          ))}
+        </p>
+      </div>
+    </div>
+  </>
+))}

@@ -14,6 +14,7 @@ from xml.etree import ElementTree
 PROJECT = Path(__file__).resolve().parents[1]
 DIST = PROJECT / "dist"
 SITE = json.loads((PROJECT / "src/data/site.json").read_text())
+RELEASE_BASELINE = json.loads((PROJECT / "scripts/fixtures/release-public-baseline.json").read_text())
 
 
 class Links(HTMLParser):
@@ -40,10 +41,34 @@ def verify_links(page: Path) -> None:
         assert target.is_file() or (target / "index.html").is_file(), f"Broken local link in {page}: {value}"
 
 
+def verify_release_baseline(sitemap_urls: set[str]) -> None:
+    origin = "https://mayaflux.org"
+    published = [(title, origin + path) for title, path in RELEASE_BASELINE["feedItems"]]
+    expected_urls = {url for _, url in published}
+    feed_path = RELEASE_BASELINE["feed"]
+    feed = ElementTree.parse(DIST / feed_path.lstrip("/"))
+    items = [
+        (item.findtext("title"), item.findtext("link"), item.findtext("guid"))
+        for item in feed.findall("./channel/item")
+        if item.findtext("link") in expected_urls
+    ]
+    assert items == [(title, url, url) for title, url in published], f"Published release feed changed: {items}"
+    for url in expected_urls | {origin + "/releases/"}:
+        assert url in sitemap_urls, f"Published release missing from sitemap: {url}"
+        assert (DIST / urlparse(url).path.strip("/") / "index.html").is_file(), f"Published release route missing: {url}"
+
+
 def main() -> None:
     expected_pages = {Path(path.lstrip("/")) / "index.html" for path in SITE["pages"]}
     pages = list(DIST.rglob("index.html"))
     built_pages = {page.relative_to(DIST) for page in pages}
+    release_pages = {
+        path for path in built_pages
+        if path.parts[0] == "releases" and path != Path("releases/index.html")
+    }
+    # New releases are discovered through Astro content. The fixed baseline
+    # independently protects already-published URLs below.
+    expected_pages.update(release_pages)
     assert expected_pages == built_pages, f"HTML route mismatch: {expected_pages ^ built_pages}"
     for page in pages:
         verify_links(page)
@@ -58,9 +83,10 @@ def main() -> None:
         ElementTree.parse(DIST / feed_path)
     sitemap = ElementTree.parse(DIST / "sitemap.xml")
     locations = {node.text for node in sitemap.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+    verify_release_baseline(locations)
     assert locations == {
         "https://mayaflux.org" + path for path, info in SITE["pages"].items() if not info.get("unlisted")
-    }, "Sitemap inclusion differs"
+    } | {"https://mayaflux.org/" + page.parent.as_posix() + "/" for page in release_pages}, "Sitemap inclusion differs"
 
     home = (DIST / "index.html").read_text()
     download = (DIST / "download" / "index.html").read_text()
@@ -82,10 +108,9 @@ def main() -> None:
         assert (DIST / asset).is_file(), f"Missing asset: {asset}"
 
     feed = ElementTree.parse(DIST / "releases" / "index.xml")
-    assert len(feed.findall("./channel/item")) == sum(
-        info.get("parent") == "/releases/" and info["kind"] == "page" and not info.get("unlisted")
-        for info in SITE["pages"].values()
-    )
+    release_links = [item.findtext("link") for item in feed.findall("./channel/item")]
+    assert len(release_links) == len(release_pages)
+    assert set(release_links) == {"https://mayaflux.org/" + page.parent.as_posix() + "/" for page in release_pages}
     print(f"Verified {len(pages)} HTML routes, {len(expected_feeds)} feeds, sitemap, poster panels, media, and local links")
 
 

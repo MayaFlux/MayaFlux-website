@@ -156,17 +156,24 @@ function scan(html, route, catalog) {
   const root = [...descend(main)].find(({ tagName }) => tagName === 'article') ?? main;
   const title = clean(textOf([...descend(root)].find(({ tagName }) => tagName === 'h1') ??
     elements.find(({ tagName }) => tagName === 'title') ?? root));
+  const page = {
+    label: title,
+    version: attr(root, 'data-release-version'),
+    description: attr(root, 'data-release-summary'),
+    compatibility: attr(root, 'data-mayaflux-compatibility'),
+  };
   const patches = [];
   const passages = [];
   const assignedHeadings = outlineIds(elements, root);
   for (const id of assignedHeadings.values()) counts.set(id, 1);
 
-  function visit(node, section) {
+  function visit(node, section, inheritedCompatibility) {
     if (SKIP.has(node.tagName)) return section;
+    const compatibility = attr(node, 'data-mayaflux-compatibility') ?? inheritedCompatibility;
     if (node.tagName === 'details') {
       const summary = node.childNodes.find(({ tagName }) => tagName === 'summary');
       if (summary) section = clean(textOf(summary));
-      for (const child of node.childNodes) section = visit(child, section);
+      for (const child of node.childNodes) section = visit(child, section, compatibility);
       return null;
     }
     const format = node.tagName === 'pre' ? 'code' :
@@ -193,7 +200,7 @@ function scan(html, route, catalog) {
             : [start.endOffset - 1, ` id="${anchor}"`]);
         }
         passages.push({
-          anchor, section, text, format,
+          anchor, section, text, format, compatibility,
           symbols: references(node, text, format, catalog),
           workflows: format === 'code' ? [] : WORKFLOWS.filter(([, , pattern]) => pattern.test(text)).map(([id]) => id),
           links: localLinks(node, route),
@@ -202,7 +209,7 @@ function scan(html, route, catalog) {
       }
       if (node.tagName !== 'li') return section;
     }
-    for (const child of node.childNodes ?? []) section = visit(child, section) ?? section;
+    for (const child of node.childNodes ?? []) section = visit(child, section, compatibility) ?? section;
     return section;
   }
 
@@ -210,7 +217,7 @@ function scan(html, route, catalog) {
   for (const [offset, insert] of patches.sort(([a], [b]) => b - a)) {
     html = html.slice(0, offset) + insert + html.slice(offset);
   }
-  return { html, title, passages };
+  return { html, page, passages };
 }
 
 export async function buildKnowledgeIndex(directory) {
@@ -233,11 +240,11 @@ export async function buildKnowledgeIndex(directory) {
       pages.delete(route);
       continue;
     }
-    const page = { id: 'page:' + route, kind: 'page', label: scanned.title, href: route };
+    const page = { id: 'page:' + route, kind: 'page', href: route, ...scanned.page };
     nodes.set(page.id, page);
-    for (const { anchor, section, text, format, symbols, workflows, links, sources } of scanned.passages) {
+    for (const { anchor, section, text, format, compatibility, symbols, workflows, links, sources } of scanned.passages) {
       const href = route + '#' + encodeURIComponent(anchor);
-      const passage = { id: 'passage:' + href, kind: 'passage', label: section, text, format, href, page: page.id };
+      const passage = { id: 'passage:' + href, kind: 'passage', label: section, text, format, compatibility, href, page: page.id };
       nodes.set(passage.id, passage);
       connect(page.id, passage.id, 'contains');
       for (const label of symbols) {

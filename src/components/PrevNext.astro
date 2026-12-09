@@ -1,11 +1,11 @@
 ---
-import { pageInfo, sectionChildren, siteEntries } from '../data/siteStructure';
+import { entryPageInfo, pageInfoFor, sectionChildren, siteEntries } from '../data/siteStructure';
 
 interface Props { url: string; }
 const { url } = Astro.props;
-const info = pageInfo[url];
+const info = pageInfoFor(url);
 const sequence = info?.kind === 'page' && info.parent && info.parent !== '/'
-  ? sectionChildren(await siteEntries(), info.parent).filter((entry) => pageInfo[entry.data.url]?.kind === 'page')
+  ? sectionChildren(await siteEntries(), info.parent).filter((entry) => entryPageInfo(entry)?.kind === 'page')
   : [];
 const index = sequence.findIndex((entry) => entry.data.url === url);
 const previous = index >= 0 ? sequence[index + 1] : undefined;

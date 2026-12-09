@@ -9,6 +9,9 @@ import { ancestorUrls, siteEntries } from '../data/siteStructure';
 interface Props { entry: CollectionEntry<'pages'> | CollectionEntry<'releases'> | CollectionEntry<'guides'>; }
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const release = entry.collection === 'releases' ? entry.data.release : undefined;
+const releaseSummary = release && entry.collection === 'releases' ? entry.data.summary : undefined;
+const compatibility = entry.collection === 'guides' && /^\/(onboarding|personas)\//.test(entry.data.url) ? '0.5' : undefined;
 const all = await siteEntries();
 const ancestors = ancestorUrls(entry.data.url).map((url) => {
   const match = all.find((candidate) => candidate.data.url === url);
@@ -27,7 +30,7 @@ const ancestors = ancestorUrls(entry.data.url).map((url) => {
       <button class="toc-tab" id="toc-toggle" aria-expanded="false" aria-controls="toc-panel">Contents</button>
       <div class="toc-panel" id="toc-panel"><p class="toc-heading">On this page</p></div>
     </aside>
-    <article>
+    <article data-release-version={release?.version} data-release-summary={releaseSummary} data-mayaflux-compatibility={compatibility}>
       <h1>{entry.data.title}</h1>
       <Content />
       <SectionIndex url={entry.data.url} />

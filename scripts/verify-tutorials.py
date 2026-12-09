@@ -81,6 +81,13 @@ def main() -> None:
         page = DIST / "tutorials" / "sculpting-data" / section / "index.html"
         assert page.read_text().count('class="tutorial-lesson"') == count, section
 
+    foundations = DIST / "tutorials/sculpting-data/foundations"
+    standalone = (foundations / "03-cut-measure-recompose/index.html").read_text()
+    embedded = (foundations / "index.html").read_text()
+    for document in (standalone, embedded):
+        assert 'data-mayaflux-compatibility="nightly"' in document
+        assert 'Requires MayaFlux nightly' in document
+
     day_three = CodeBlocks()
     day_three.feed((DIST / "tutorials" / "workshops" / "theisro1" / "day_3" / "index.html").read_text())
     assert any("void compose() { day3_a_static_tint(); }" in block for block in day_three.blocks)

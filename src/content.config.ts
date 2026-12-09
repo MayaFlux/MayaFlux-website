@@ -8,6 +8,7 @@ const tutorials = defineCollection({
     title: z.string().min(1),
     url: z.string().startsWith('/tutorials/').endsWith('/'),
     description: z.string().optional(),
+    compatibility: z.enum(['0.5', 'nightly']).default('0.5'),
   }),
 });
 
@@ -25,6 +26,25 @@ const releases = defineCollection({
     title: z.string().min(1),
     url: z.string().startsWith('/releases/').endsWith('/'),
     summary: z.string().optional(),
+    release: z.object({
+      category: z.enum(['stable', 'patch', 'news']),
+      version: z.string().regex(/^\d+\.\d+(?:\.\d+)?$/),
+      menuLabel: z.string().min(1).optional(),
+      landingLabel: z.string().min(1).optional(),
+      date: z.iso.date().optional(),
+    }).optional(),
+  }).superRefine(({ url, release }, context) => {
+    if (url === '/releases/') {
+      if (release) context.addIssue({ code: 'custom', path: ['release'], message: 'Landing page cannot declare release metadata' });
+      return;
+    }
+    if (!release) {
+      context.addIssue({ code: 'custom', path: ['release'], message: 'Release entries require release metadata' });
+      return;
+    }
+    if (release.category === 'stable' && release.version.split('.').length !== 3) {
+      context.addIssue({ code: 'custom', path: ['release', 'version'], message: 'Stable releases require major.minor.patch' });
+    }
   }),
 });
 

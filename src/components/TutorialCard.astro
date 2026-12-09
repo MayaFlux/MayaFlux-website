@@ -15,13 +15,15 @@ const match = step?.match(/^(\d+) of (\d+)$/);
 const index = match ? Number(match[1]) - 1 : 0;
 const total = match ? Number(match[2]) : 0;
 let Content;
+let compatibility: '0.5' | 'nightly' | undefined;
 if (page) {
   const entry = (await getCollection('tutorials')).find((candidate) => candidate.data.url === `${page.replace(/\/$/, '')}/`);
   if (!entry) throw new Error(`Tutorial page not found: ${page}`);
+  compatibility = entry.data.compatibility;
   Content = (await render(entry)).Content;
 }
 ---
-<details class="tutorial-lesson" open={open}>
+<details class="tutorial-lesson" open={open} data-mayaflux-compatibility={compatibility}>
   <summary class="tutorial-lesson__summary">
     {total > 0 ? (
       <span class="tutorial-lesson__progress" aria-hidden="true">
@@ -33,6 +35,7 @@ if (page) {
       </span>
     ) : <span class="tutorial-lesson__eyebrow">Tutorial</span>}
     <span class="tutorial-lesson__title">{title}</span>
+    {compatibility === 'nightly' && <span class="tutorial-lesson__eyebrow">Requires MayaFlux nightly</span>}
     {summary && <span class="tutorial-lesson__description">{summary}</span>}
     {outcome && <span class="tutorial-lesson__outcome"><strong>Outcome:</strong> {outcome}</span>}
     <span class="tutorial-lesson__toggle" aria-hidden="true">Read lesson</span>

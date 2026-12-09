@@ -38,64 +38,7 @@
     },
     {
       "label": "Releases",
-      "href": "/releases/",
-      "children": [
-        {
-          "label": "News",
-          "children": [
-            {
-              "label": "The Shape of Material",
-              "href": "/releases/news/the_shape_of_material/"
-            }
-          ]
-        },
-        {
-          "label": "Stable Releases",
-          "children": [
-            {
-              "label": "0.5.0",
-              "href": "/releases/release/050/"
-            },
-            {
-              "label": "0.4.0",
-              "href": "/releases/release/040/"
-            },
-            {
-              "label": "0.3.0",
-              "href": "/releases/release/030/"
-            },
-            {
-              "label": "0.2.0",
-              "href": "/releases/release/020/"
-            },
-            {
-              "label": "0.1.0",
-              "href": "/releases/release/010/"
-            }
-          ]
-        },
-        {
-          "label": "Patch Releases",
-          "children": [
-            {
-              "label": "0.4",
-              "href": "/releases/patch/04/"
-            },
-            {
-              "label": "0.3",
-              "href": "/releases/patch/03/"
-            },
-            {
-              "label": "0.2",
-              "href": "/releases/patch/02/"
-            },
-            {
-              "label": "0.1",
-              "href": "/releases/patch/01/"
-            }
-          ]
-        }
-      ]
+      "href": "/releases/"
     },
     {
       "label": "Posters",
@@ -189,46 +132,6 @@
     "/releases/": {
       "kind": "section",
       "parent": "/"
-    },
-    "/releases/news/the_shape_of_material/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/patch/01/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/patch/02/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/patch/03/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/patch/04/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/release/010/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/release/020/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/release/030/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/release/040/": {
-      "kind": "page",
-      "parent": "/releases/"
-    },
-    "/releases/release/050/": {
-      "kind": "page",
-      "parent": "/releases/"
     },
     "/tutorials/": {
       "kind": "section",

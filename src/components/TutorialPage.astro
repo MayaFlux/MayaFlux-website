@@ -27,8 +27,9 @@ const breadcrumbs = ancestorUrls(entry.data.url).flatMap((url) => {
       <button class="toc-tab" id="toc-toggle" aria-expanded="false" aria-controls="toc-panel">Contents</button>
       <div class="toc-panel" id="toc-panel"><p class="toc-heading">On this page</p></div>
     </aside>
-    <article>
+    <article data-mayaflux-compatibility={entry.data.compatibility}>
       <h1>{entry.data.title}</h1>
+      {entry.data.compatibility === 'nightly' && <p class="tutorial-lesson__eyebrow">Requires MayaFlux nightly</p>}
       <Content />
       <SectionIndex url={entry.data.url} />
     </article>
