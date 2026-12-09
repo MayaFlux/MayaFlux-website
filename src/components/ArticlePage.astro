@@ -5,6 +5,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import SectionIndex from './SectionIndex.astro';
 import PrevNext from './PrevNext.astro';
 import { ancestorUrls, siteEntries } from '../data/siteStructure';
+import { knowledgeFragment } from '../data/knowledge';
 import { tutorialLessonAttributes, tutorialLessonLink, tutorialPlacement, tutorialSequence } from '../data/tutorials';
 
 interface Props { entry: CollectionEntry<'pages' | 'releases' | 'guides' | 'tutorials'>; }
@@ -32,11 +33,14 @@ const ancestors = ancestorUrls(url).flatMap((url) => {
 ---
 <SiteLayout title={title} description={description}>
   <div class:list={['container', 'content', tutorial ? 'tutorial-page' : 'standard-page']}>
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><span aria-hidden="true">/</span>
-      {ancestors.map((ancestor) => <><a href={ancestor.url}>{ancestor.title}</a><span aria-hidden="true">/</span></>)}
-      <span aria-current="page">{title}</span>
-    </nav>
+    <div class="article-navigation">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        {ancestors.map((ancestor) => <><a href={ancestor.url}>{ancestor.title}</a><span aria-hidden="true">/</span></>)}
+        <span aria-current="page">{title}</span>
+      </nav>
+      <a class="article-references" href={'/knowledge/workspace/' + knowledgeFragment('page:' + url)}>References</a>
+    </div>
     <div class="scroll-context" id="scroll-context" aria-hidden="true"></div>
     <aside class="toc-sidebar" id="toc-sidebar" aria-label="Table of contents">
       <button class="toc-tab" id="toc-toggle" aria-expanded="false" aria-controls="toc-panel">Contents</button>

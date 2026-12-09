@@ -75,6 +75,7 @@ def main() -> None:
         current = Features(page)
         current.feed((DIST / page).read_text())
         assert in_baseline_order(current.menu_links, BASELINE["menu"]), f"Menu links differ on {page}"
+        assert current.menu_links.count("/knowledge/workspace/") == 1, f"Missing Knowledge menu link on {page}"
         assert in_baseline_order(current.section_links, expected.get("sections", [])), f"Section index differs on {page}"
         if "neighbors" in expected:
             assert current.page_links == expected["neighbors"], f"Previous/next links differ on {page}"

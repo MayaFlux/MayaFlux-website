@@ -124,6 +124,19 @@ summary:focus-visible {
 /* =========================================================
    Breadcrumb
 ========================================================= */
+.article-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+}
+
+.article-references {
+    color: var(--primary);
+    font-size: 0.85rem;
+}
+
 .breadcrumb {
     font-size: 0.85rem;
     color: var(--text-light);

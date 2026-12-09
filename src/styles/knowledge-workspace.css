@@ -63,6 +63,28 @@
   font-size: 0.85rem;
 }
 
+.workspace-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+.workspace-filters label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.workspace-filters select {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--bg-alt);
+  color: var(--text);
+  font: inherit;
+}
+
 .workspace-graph {
   height: clamp(22rem, 57vh, 37rem);
   margin-block: 1rem 1.5rem;
@@ -99,9 +121,17 @@
   color: var(--primary);
 }
 
-.workspace-graph .react-flow__edge:is(:focus-visible, .selected) .react-flow__edge-path {
+.workspace-graph .react-flow__edge:is(:focus-visible, .selected, .workspace-highlighted) .react-flow__edge-path {
   stroke: var(--primary);
   stroke-width: 3;
+}
+
+.workspace-graph .workspace-muted {
+  opacity: 0.32;
+}
+
+.workspace-graph .react-flow__node.workspace-highlighted {
+  outline: 2px solid var(--primary);
 }
 
 .workspace-evidence {
@@ -141,6 +171,11 @@
   align-items: start;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.workspace-connection[data-highlighted="true"] {
+  border-bottom-color: var(--primary);
+  background: var(--bg-alt);
 }
 
 .workspace-connection button {

@@ -25,7 +25,9 @@ footer {
     }
 
     .nav-links {
-        gap: 1rem;
+        gap: 0.4rem 0.85rem;
+        padding-inline-start: 0;
+        font-size: 0.875rem;
     }
 
     .container {

@@ -29,6 +29,8 @@ export interface KnowledgeIndex {
 
 export type KnowledgeNeighbor = { node: KnowledgeNode; edge: KnowledgeEdge };
 
+export const knowledgeFragment = (id: string) => '#node=' + encodeURIComponent(id);
+
 export function indexKnowledgeGraph(index: KnowledgeIndex) {
   const nodes = new Map(index.nodes.map((node) => [node.id, node]));
   const neighbors = new Map<string, KnowledgeNeighbor[]>();
@@ -45,4 +47,28 @@ export function indexKnowledgeGraph(index: KnowledgeIndex) {
     add(target.id, { node: source, edge });
   }
   return { nodes, neighbors };
+}
+
+export function knowledgeConnections(graph: ReturnType<typeof indexKnowledgeGraph>, focus: KnowledgeNode) {
+  const direct = graph.neighbors.get(focus.id) ?? [];
+  if (focus.kind !== 'page') return direct;
+
+  return direct.flatMap(({ node, edge }) => {
+    if (edge.kind === 'contains') {
+      const outgoing = graph.neighbors.get(node.id) ?? [];
+      return [{ node, edge }, ...outgoing.filter((connection) => connection.edge.kind !== 'contains')];
+    }
+    const article = node.page && graph.nodes.get(node.page);
+    return [{ node: article || node, edge }];
+  });
+}
+
+export function filterKnowledgeConnections(
+  connections: KnowledgeNeighbor[],
+  relationship: KnowledgeEdge['kind'] | 'all' | 'references',
+  evidence: EvidenceKind | 'all',
+) {
+  return connections.filter(({ edge }) =>
+    (relationship === 'all' || (relationship === 'references' ? edge.kind !== 'contains' : edge.kind === relationship)) &&
+    (evidence === 'all' || edge.evidence.includes(evidence)));
 }

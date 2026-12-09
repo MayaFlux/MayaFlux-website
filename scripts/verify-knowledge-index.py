@@ -88,6 +88,9 @@ def main():
         heading = nodes.get("passage:" + href)
         assert heading and heading["format"] == "heading" and heading["text"] == title, href
         assert fragment in anchors[route].contents, f"Missing static Contents link: {href}"
+        page_html = (DIST / route.strip("/") / "index.html").read_text()
+        reference_link = "/knowledge/workspace/#node=" + quote("page:" + route, safe="")
+        assert f'href="{reference_link}"' in page_html, f"Missing article References link on {route}"
 
     outlines = {route: page for route, page in anchors.items() if page.has_contents_panel}
     for route, outline in outlines.items():

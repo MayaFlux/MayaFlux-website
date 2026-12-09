@@ -37,6 +37,10 @@
       "href": "https://mayaflux.github.io/MayaFlux/"
     },
     {
+      "label": "Knowledge",
+      "href": "/knowledge/workspace/"
+    },
+    {
       "label": "Releases",
       "href": "/releases/"
     },
