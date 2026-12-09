@@ -3,6 +3,8 @@ title: "MayaFlux: Multi-Domain Real-Time Scheduling with C++20"
 url: "/posters/cpponline-2026/"
 ---
 
+import DisclosureCard from '../../../components/DisclosureCard.astro';
+
 **Ranjith Hegde** · [github.com/MayaFlux/MayaFlux](https://github.com/MayaFlux/MayaFlux) · [mayaflux.org](https://mayaflux.org)
 
 C++Online 2026 · Poster
@@ -88,15 +90,16 @@ alt="Example #1" width="100%" />
 
 <div class="two-column-grid breakout">
 
-<div class="card collapsible">
+<DisclosureCard id="poster-example-1" label="Example 1: Bouncing Bell">
 
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h3>Example 1: Bouncing Bell</h3>
 <p class="hint">
 Click to expand code
 </p>
 </div>
 
+<div slot="preview">
 <p>
 A modal resonator body with dynamic spatial identity. A sine oscillator provides continuous motion that becomes a structural timing source via zero-crossing detection.
 Each crossing excites the resonator, randomises its fundamental, and alternates its stereo position.
@@ -105,8 +108,8 @@ Each crossing excites the resonator, randomises its fundamental, and alternates 
 <p>
 Three visual modes share the same audio engine and switch at runtime. Mouse position maps directly to strike position and pitch.
 </p>
+</div>
 
-<div class="collapsible-body">
 
 ```cpp
 void bouncing_bell()
@@ -240,27 +243,26 @@ void bouncing_bell()
 }
 ```
 
-</div>
+</DisclosureCard>
 
-</div>
+<DisclosureCard id="poster-example-2" label="Example 1.2: Bouncing Bell Extended">
 
-<div class="card collapsible">
-
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h3>Example 1.2: Bouncing Bell Extended</h3>
 <p class="hint">
 Click to expand code
 </p>
 </div>
 
+<div slot="preview">
 <p>
 The resonator gains modal coupling between adjacent modes, a slow pitch drift oscillator mapped directly into the network's frequency parameter and into visual hue simultaneously, and a runtime-swappable rhythm source (slow sine, fast sine, random noise) wired through the same zero-crossing logic node. Mouse now maps to strike position on the resonator body rather than pitch. Space cycles the rhythm source at runtime without stopping anything.
 
 The audio engine is structurally identical. The relationships between signals changed.
 
 </p>
+</div>
 
-<div class="collapsible-body">
 
 ```cpp
 void bouncing_v2()
@@ -394,28 +396,29 @@ void bouncing_v2()
 }
 ```
 
-</div> </div> </div>
+</DisclosureCard> </div>
 
 ---
 
 # MayaFlux Architecture
 
-<div class="card collapsible">
+<DisclosureCard id="poster-example-3" label="1 · Lock-Free Coordination Across Thread Boundaries">
 
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h2>1 · Lock-Free Coordination Across Thread Boundaries</h2>
 <p class="hint">
 Click to expand
 </p>
 </div>
 
+<div slot="preview">
 <div class="section-preview">
 <p>
 Real-time threads cannot block. But processing graphs must evolve:  nodes added, buffers removed, processors swapped; often while audio callbacks are mid-flight at 48 kHz. MayaFlux solves this with a CAS-based pending operation pattern: any thread can mutate the graph at any time, real-time threads never block, and pending changes drain at cycle boundaries. The same pattern drives nodes, buffers, and processors identically.
 </p>
 </div>
+</div>
 
-<div class="collapsible-body">
 
 ### The Pattern: CAS-Based Pending Operations
 
@@ -519,27 +522,27 @@ void RootNode::postprocess()
 
 The entire node graph processes inside a `preprocess` → compute → `postprocess` window. Pending operations are drained at the boundary. External threads that attempt registration during processing either claim a pending slot (fast path) or `wait` on the atomic (slow path, rare).
 
-</div>
-</div>
+</DisclosureCard>
 
 ---
 
-<div class="card collapsible">
+<DisclosureCard id="poster-example-4" label="2 · C++20 Coroutines Weaving Temporal Intent">
 
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h2>2 · C++20 Coroutines Weaving Temporal Intent</h2>
 <p class="hint">
 Click to expand
 </p>
 </div>
 
+<div slot="preview">
 <div class="section-preview">
 <p>
 Traditional real-time systems fragment temporal logic across callbacks, timers, and state machines. Coroutines invert this: a single function body describes a complete temporal narrative: gates, triggers, delays, patterns, as sequential code. The scheduler determines <em>when</em> to resume; the coroutine describes <em>what</em> and <em>how long</em>. Timing is deterministic and jitter-free: one <code>co_await SampleDelay{48000}</code> is exactly one second at 48 kHz, every time.
 </p>
 </div>
+</div>
 
-<div class="collapsible-body">
 
 ### The Architecture: Vruta (Infrastructure) + Kriya (Patterns)
 
@@ -625,27 +628,27 @@ shape >> Time(2.f);  // Creates coroutine, registers with TaskScheduler
 
 Each of these constructs a `SoundRoutine` internally. `schedule_metro` builds a `SampleDelay` loop. `schedule_pattern` builds a conditional awaiter. The fluent `>>` operator on nodes creates `NodeTimer` coroutines that are automatically registered with the appropriate domain.
 
-</div>
-</div>
+</DisclosureCard>
 
 ---
 
-<div class="card collapsible">
+<DisclosureCard id="poster-example-5" label="3 · Compile-Time Data Unification">
 
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h2>3 · Compile-Time Data Unification</h2>
 <p class="hint">
 Click to expand
 </p>
 </div>
 
+<div slot="preview">
 <div class="section-preview">
 <p>
 Audio samples, pixel values, vertex positions, control voltages, at the machine level these are all just numbers. MayaFlux's type system treats them that way. Concepts like <code>ArithmeticData</code> and <code>ComputeData</code> constrain computation at compile time without encoding domain assumptions. <code>DataVariant</code> holds any numeric storage type. The same extractor, transformer, or analyzer works identically whether it's processing spectral data or a point cloud.
 </p>
 </div>
+</div>
 
-<div class="collapsible-body">
 
 ### The Foundation: Universal Concepts in pch.h
 
@@ -775,27 +778,27 @@ CastResult<To> try_convert(const From& value)
 
 No silent truncation. No unchecked casts. The conversion safety is expressed through concepts at compile time and diagnosed through `CastResult` at runtime.
 
-</div>
-</div>
+</DisclosureCard>
 
 ---
 
-<div class="card collapsible">
+<DisclosureCard id="poster-example-6" label="4 · Multi-Domain Coexistence: A Working Example">
 
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h2>4 · Multi-Domain Coexistence: A Working Example</h2>
 <p class="hint">
 Click to expand
 </p>
 </div>
 
+<div slot="preview">
 <div class="section-preview">
 <p>
 Each subsystem &#123;audio, graphics, input&#125; carries its own <code>ProcessingToken</code> that routes through independent node graphs, buffer hierarchies, and scheduler clocks. These tokens compose into <code>Domain</code> values via bitfield operations, making domain membership decomposable and extensible. A single <code>compose()</code> function can declare audio synthesis, Vulkan rendering, and cross-domain coordination without shared locks or unified timing.
 </p>
 </div>
+</div>
 
-<div class="collapsible-body">
 
 ### Processing Tokens: Independent Execution Contexts
 
@@ -885,27 +888,27 @@ void compose() {
 
 Audio processing runs at 48 kHz via `AUDIO_BACKEND` token. Graphics rendering runs at display refresh via `GRAPHICS_BACKEND` token. The metro coroutine bridges the two — its callback reads audio-domain state and writes to a graphics-domain node. The `| Audio` and `| Graphics` operators route nodes and buffers to their respective `RootNode` and `RootBuffer` hierarchies. No shared locks. Each domain processes its own graph independently; the coroutine provides temporal coordination.
 
-</div>
-</div>
+</DisclosureCard>
 
 ---
 
-<div class="card collapsible">
+<DisclosureCard id="poster-example-7" label="5 · Thread Architecture: Where the Boundaries Actually Are">
 
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h2>5 · Thread Architecture: Where the Boundaries Actually Are</h2>
 <p class="hint">
 Click to expand
 </p>
 </div>
 
+<div slot="preview">
 <div class="section-preview">
 <p>
 Three subsystems, three timing models, one coordination pattern. Audio is hardware-driven: RtAudio fires the callback, the sample counter advances. Graphics is self-driven: a dedicated thread ticks a <code>FrameClock</code> and paces its own frames. Input is event-driven: backend polling threads push to lock-free queues consumed by other subsystems. All three use the same <code>SubsystemProcessingHandle</code> interface -> same managers, different token-scoped views. Every thread boundary is crossed via CAS operations, atomic values, or coroutine-based coordination. No mutexes in any processing path.
 </p>
 </div>
+</div>
 
-<div class="collapsible-body">
 
 ### Engine: Composition, Not Unification
 
@@ -1129,8 +1132,7 @@ Each subsystem constructs its `SubsystemTokens` at initialization and receives a
 
 Every boundary between these threads is crossed via one of the mechanisms from Sections 1–4: CAS-claimed pending operations for graph mutation, lock-free ring buffers for event queues, atomic values for input→processing bridging, coroutines for temporal coordination, and processing tokens for domain routing. No mutexes in any processing path.
 
-</div>
-</div>
+</DisclosureCard>
 
 ---
 
@@ -1174,15 +1176,16 @@ alt="Rhythm as Topology" width="100%" />
 
 <div class="card-group columns breakout">
 
-<div class="card collapsible">
+<DisclosureCard id="poster-example-8" label="Example 2: Living Topology">
 
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h3>Example 2: Living Topology</h3>
 <p class="hint">
 Click to expand code
 </p>
 </div>
 
+<div slot="preview">
 <p>
 A four-voice rhythm engine drives a point cloud connected by proximity topology. Kick expands the field radially. Snare triggers topology regeneration and applies rotational shear. Hat cycles between proximity algorithms (minimum spanning tree, k-nearest, nearest neighbor, sequential) every 16 hits. Clap injects positional jitter into individual points.
 </p>
@@ -1190,8 +1193,8 @@ A four-voice rhythm engine drives a point cloud connected by proximity topology.
 <p>
 The topology IS the content. Rhythm becomes spatial relationship.
 </p>
+</div>
 
-<div class="collapsible-body">
 
 ```cpp
 void rhythm_topology_live()
@@ -1428,19 +1431,18 @@ void rhythm_topology_live()
 }
 ```
 
-</div>
+</DisclosureCard>
 
-</div>
+<DisclosureCard id="poster-example-9" label="Example 2.1: Living Curve">
 
-<div class="card collapsible">
-
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h3>Example 2.1: Living Curve </h3>
 <p class="hint">
 Click to expand code
 </p>
 </div>
 
+<div slot="preview">
 <p>
 The audio engine is identical. The visual substrate changes from discrete topology to continuous path.
 
@@ -1456,8 +1458,8 @@ What changed:
 Same rhythm. Same timing. Different spatial ontology entirely.
 
 </p>
+</div>
 
-<div class="collapsible-body">
 
 ```cpp
 void rhythm_path_live()
@@ -1668,17 +1670,18 @@ void rhythm_path_live()
 
 ```
 
-</div> </div>
+</DisclosureCard>
 
-<div class="card collapsible">
+<DisclosureCard id="poster-example-10" label="Example 2.2: Curve over texture">
 
-<div class="collapsible-header">
+<div class="collapsible-heading-content" slot="header">
 <h3>Example 2.2: Curve over texture</h3>
 <p class="hint">
 Click to expand code
 </p>
 </div>
 
+<div slot="preview">
 <p>
 The audio engine is still identical. The visual substrate gains a second layer: a textured backdrop driven by audio through custom fragment shaders and node-to-push-constant bindings.
 
@@ -1692,8 +1695,8 @@ What changed from Example 2:
 The audio engine drives both layers simultaneously. The curve deforms the same way. The texture warps from the same envelopes. Two visual ontologies layered from one rhythmic source.
 
 </p>
+</div>
 
-<div class="collapsible-body">
 
 ```cpp
 void rhythm_path_textured()
@@ -1971,7 +1974,7 @@ void rhythm_path_textured()
 }
 ```
 
-</div> </div> </div>
+</DisclosureCard> </div>
 
 ## Links
 

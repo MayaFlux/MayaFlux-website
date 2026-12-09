@@ -1,0 +1,16 @@
+---
+import DisclosureCard from './DisclosureCard.astro';
+import { weaveInstaller, weaveVersion, type WeavePlatform } from '../data/weave';
+
+interface Props { platform: WeavePlatform; class?: string; }
+const { platform, class: variant } = Astro.props;
+const { label, href } = weaveInstaller(platform);
+---
+<DisclosureCard id={`weave-${platform}-details`} label={label} class={variant}>
+  <Fragment slot="header">
+    <h2>{label}</h2>
+    <p><a href={href}><strong>Download Weave {weaveVersion} for {label}</strong></a></p>
+    <p class="hint">Click to expand</p>
+  </Fragment>
+  <slot />
+</DisclosureCard>

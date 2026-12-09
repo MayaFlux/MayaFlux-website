@@ -3,6 +3,7 @@
 ========================================================= */
 
 .collapsible {
+    display: block;
     cursor: pointer;
 }
 
@@ -10,6 +11,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.collapsible-heading-content {
+    display: contents;
 }
 
 .collapsible-body {

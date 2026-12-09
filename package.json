@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test:browser": "playwright test",
     "test": "python3 -B scripts/verify-site-pages.py && python3 -B scripts/verify-public-navigation.py && node scripts/verify-release-navigation.mjs && python3 -B scripts/verify-tutorials.py && python3 -B scripts/verify-knowledge-index.py && node scripts/verify-knowledge-evidence.mjs && node scripts/verify-code-rendering.mjs"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
+    "@playwright/test": "1.65.2",
     "@types/node": "^22.18.13",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

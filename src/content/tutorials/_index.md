@@ -1,6 +1,9 @@
 ---
 title: "Tutorials"
 url: "/tutorials/"
+navigation:
+  kind: "section"
+  unlisted: true
 ---
 
 This space contains structured learning paths for MayaFlux.  

@@ -203,16 +203,34 @@ function scan(html, route, catalog) {
   const panelEnd = panel?.sourceCodeLocation?.endTag?.startOffset;
   const assignedHeadings = panelEnd === undefined ? new Map() : outlineIds(elements, root);
   const outlineAnchors = new Set(assignedHeadings.values());
-  for (const [heading, id] of assignedHeadings) {
-    const original = attr(heading, 'id');
-    if (!original) counts.set(id, 1);
-    if (original === id) continue;
+  function patchHeadingId(heading, id) {
     const start = heading.sourceCodeLocation.startTag;
     const location = start.attrs?.id;
     const attribute = `id="${escapeHtml(id)}"`;
     patches.push(location
       ? [location.startOffset, attribute, location.endOffset]
       : [start.endOffset - 1, ' ' + attribute]);
+  }
+  for (const [heading, id] of assignedHeadings) {
+    const original = attr(heading, 'id');
+    if (!original) counts.set(id, 1);
+    if (original !== id) patchHeadingId(heading, id);
+  }
+  // Deep headings in embedded lessons can share a rendered ID. Keep the
+  // first destination and retain the existing indexed passage aliases.
+  const headingIds = new Set();
+  for (const heading of descend(root)) {
+    if (!HEADINGS.has(heading.tagName) || assignedHeadings.has(heading)) continue;
+    const original = attr(heading, 'id');
+    if (!original || !heading.sourceCodeLocation?.startTag) continue;
+    if (headingIds.has(original)) {
+      let suffix = 2;
+      while (counts.has(`${original}-${suffix}`) || outlineAnchors.has(`${original}-${suffix}`)) suffix++;
+      const id = `${original}-${suffix}`;
+      counts.set(id, 1);
+      patchHeadingId(heading, id);
+    }
+    headingIds.add(original);
   }
   if (assignedHeadings.size) patches.push([panelEnd, outlineList(assignedHeadings)]);
 

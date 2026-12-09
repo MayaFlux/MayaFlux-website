@@ -1,9 +1,14 @@
 ---
 title: "From openFrameworks: Names Versus Numbers"
 url: "/onboarding/openframeworks/"
+navigation:
+  kind: "section"
+  unlisted: true
 ---
 
-<div class="card wide">
+import Card from '../../../../components/Card.astro';
+
+<Card class="wide">
 <p>
 openFrameworks gave you a lifecycle and a canvas. <code>setup()</code> once, <code>update()</code> and <code>draw()</code> every frame, one window, one OpenGL context, primitives you call by name.
 </p>
@@ -15,9 +20,9 @@ MayaFlux gives you a substrate. There is no canvas, no draw call, no camera obje
 <p>
 <strong>This isn't a smaller version of the same idea. It's a different category, and almost everything that felt like a fixed constraint in openFrameworks turns out to be a decision MayaFlux never had to make.</strong>
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>What This Page Is</h2>
 
 <p>
@@ -27,9 +32,9 @@ The <a href="../">Rosetta Stone landing page</a> already made the general case f
 <p>
 Every section in every one of those three documents is built around a concrete question: what could you not build before, and what specific mechanism makes it buildable now. Not "this architecture is flexible." A named consequence, stated as a fact about what happens.
 </p>
-</div>
+</Card>
 
-<div class="card wide">
+<Card class="wide">
 <h2>The One Reframe That Explains Everything Else</h2>
 
 <p>
@@ -47,11 +52,11 @@ Time follows the same pattern, and it's the one most worth stating precisely rat
 <p>
 None of this is a metaphor. <code>set_view_transform_source</code> takes a <code>std::function&lt;ViewTransform()&gt;</code> and calls it every frame. Five formant resonator outputs can compute azimuth, elevation, radius, field of view, and roll directly from live audio node output, with no camera being "controlled by audio." A vertex buffer can be rewritten every frame while its index buffer only rebuilds when amplitude crosses a threshold, two independent operations on one signal, with no mesh-specific code path treating either as special.
 </p>
-</div>
+</Card>
 
 <div class="card-grid">
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="rendering-model/">Document 1: The Rendering Model (WIP)</a></h3>
 <p>
 <strong>What you learned:</strong> <code>setup/update/draw</code>, one window, <code>ofDrawX</code> primitives, meshes as a separate importer bolted onto the drawing API.
@@ -62,9 +67,9 @@ None of this is a metaphor. <code>set_view_transform_source</code> takes a <code
 <p>
 <em>"A mesh is two byte spans and a layout. Whether they came from an FBX file or a threshold crossing in an audio signal isn't visible to anything downstream, because nothing downstream asked."</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><span class="planned-link">Document 2: Constant, Live Dialogue With the GPU (Planned)</span></h3>
 <p>
 <strong>What you learned:</strong> <code>ofShader::load()</code> as a compile-and-forget black box, readback as a screenshot feature, compute shaders as an occasional escape hatch.
@@ -75,9 +80,9 @@ None of this is a metaphor. <code>set_view_transform_source</code> takes a <code
 <p>
 <em>"The rendered surface becomes source material for its own history."</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><span class="planned-link">Document 3: Time, Coordination, and the Live Loop (planned)</span></h3>
 <p>
 <strong>What you learned:</strong> <code>ofGetElapsedTimef()</code> polled once per frame, audio as an addon library, edit-compile-relaunch as the unavoidable cost of changing anything.
@@ -88,11 +93,11 @@ None of this is a metaphor. <code>set_view_transform_source</code> takes a <code
 <p>
 <em>"Moving toward the gyroid changes all three geometries simultaneously, not through any explicit connection between them, but because they all read the same atomic value each frame."</em>
 </p>
-</div>
+</Card>
 
 </div>
 
-<div class="card wide">
+<Card class="wide">
 <h2>Read Them in Any Order</h2>
 
 <p>
@@ -102,12 +107,12 @@ These three documents cover disjoint concerns, not escalating difficulty. There 
 <p>
 Where useful, sections link out to <code>membrane</code>, the 0.4 showcase example, and to worked audio-driven viewport and mesh examples, as concrete proof rather than description. If a claim in these documents doesn't point to running code, that's a gap worth telling us about.
 </p>
-</div>
+</Card>
 
-<div class="card wide">
+<Card class="wide">
 <h2>This Page Will Change</h2>
 
 <p>
 The three documents it links to are still being written, and the code underneath all of it keeps moving. What's here now is the baseline: accurate as of today, verified against the actual source rather than asserted from memory, and built to be revised rather than treated as final.
 </p>
-</div>
+</Card>

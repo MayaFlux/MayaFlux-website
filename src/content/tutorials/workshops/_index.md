@@ -1,6 +1,8 @@
 ---
 title: "Workshops"
 url: "/tutorials/workshops/"
+navigation:
+  kind: "section"
 ---
 
 This space contains materials from workshops and live sessions conducted for MayaFlux users and broader artistic communities.

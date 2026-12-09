@@ -1,6 +1,10 @@
 ---
 title: "Sculpting Data: Overview"
 url: "/tutorials/sculpting-data/"
+navigation:
+  kind: "section"
+  weight: 10
+  unlisted: true
 description: "How to navigate the Sculpting Data series: the philosophy, structure, and tutorial order."
 ---
 

@@ -3,6 +3,11 @@ title: "ISRO Workshop: Day 3"
 url: "/tutorials/workshops/theisro1/day_3/"
 ---
 
+import TutorialVideo from '../../../../../components/TutorialVideo.astro';
+import TutorialFigure from '../../../../../components/TutorialFigure.astro';
+import originalImage from '../../../../../../public/tutorials/workshops/theisro1/day_3/texture.png';
+import tintedImage from '../../../../../../public/tutorials/workshops/theisro1/day_3/tint.png';
+
 _Day 1: resonant bodies and stochastic timing drove point accumulation.
 Day 2: rhythm machines drove structural graphics through topology, physics, and composite buffers.
 Today: shaders. Data crosses from CPU to GPU through three mechanisms of increasing power.
@@ -29,11 +34,11 @@ Vertices are created with placeholder positions. The vertex shader computes actu
 
 Original:
 
-<figure class="tutorial-figure"><img src="/tutorials/workshops/theisro1/day_3/texture.png" style="width: 240px; height: 320px" alt="Workshop illustration" loading="lazy" /></figure>
+<TutorialFigure original={originalImage} href="/tutorials/workshops/theisro1/day_3/texture.png" width={240} height={320} alt="Untinted workshop texture" />
 
 Tinted:
 
-<figure class="tutorial-figure"><img src="/tutorials/workshops/theisro1/day_3/tint.png" style="width: 240px; height: 320px" alt="Workshop illustration" loading="lazy" /></figure>
+<TutorialFigure original={tintedImage} href="/tutorials/workshops/theisro1/day_3/tint.png" width={240} height={320} alt="Workshop texture with a pink tint" />
 
 ```cpp
 void compose() { day3_a_static_tint(); }
@@ -84,9 +89,9 @@ This is the manual approach: you own the metro, you build the struct, you push i
 ### Tutorial: Dual Stream (NodeBindingsProcessor)
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/jalEVSgc_x0?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="jalEVSgc_x0" />
 
-</br>
+<br />
 
 ```cpp
 void compose() { day3_c_dual_stream(); }
@@ -120,9 +125,9 @@ This replaces the lambda-wrapped Polynomial pattern `vega.Polynomial([](double) 
 ### Tutorial: Breathing Geometry
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/n6Ilj443qVk?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="n6Ilj443qVk" />
 
-</br>
+<br />
 
 ```cpp
 void compose() { day3_d_breathing_geometry(); }
@@ -135,9 +140,9 @@ This is the first example where push constants drive a vertex shader, not a frag
 ### Tutorial: Polar Warp (Camera)
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/IymO0-97-0Q?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="IymO0-97-0Q" />
 
-</br>
+<br />
 
 ```cpp
 void compose() { day3_e_polar_warp(); }
@@ -243,9 +248,9 @@ All three produce the same result at the GPU level: `buffer HistoryData { float 
 ### Tutorial: Network Descriptor (Camera + ResonatorNetwork SSBO)
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/CZJ37WtT68U?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="CZJ37WtT68U" />
 
-</br>
+<br />
 
 ```cpp
 void compose() { day3_h_network_descriptor(); }
@@ -301,9 +306,9 @@ Everything until now sent data to fragment or vertex shaders that operated on ex
 ### Tutorial: Phasor Ring
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/cDh2KDbyCSk?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="cDh2KDbyCSk" />
 
-</br>
+<br />
 
 ```cpp
 void compose() { day3_i_phasor_ring(); }
@@ -332,9 +337,9 @@ This is the pattern for all GPU geometry examples: the CPU declares intent (how 
 ### Tutorial: Wave Mesh
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/bwNbl5DzFGA?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="bwNbl5DzFGA" />
 
-</br>
+<br />
 
 ```cpp
 void compose() { day3_j_wave_mesh(); }
@@ -345,9 +350,9 @@ Run this. A 6400-point grid undulates. The vertex shader computes sine wave disp
 ### Tutorial: Orbit Cloud
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/JgiGWsAo25A?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="JgiGWsAo25A" />
 
-</br>
+<br />
 
 ```cpp
 void compose() { day3_k_orbit_cloud(); }
@@ -381,9 +386,9 @@ This is computed on the CPU (reading mode data from the ModalNetwork) and passed
 ### Tutorial: IFS Tree
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/AEmyQfqs9OA?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="AEmyQfqs9OA" />
 
-</br>
+<br />
 
 ```cpp
 void compose() { day3_l_ifs_tree(); }

@@ -1,9 +1,14 @@
 ---
 title: "Rosetta Stone: Unlearning to Relearn:"
 url: "/onboarding/"
+navigation:
+  kind: "section"
+  unlisted: true
 ---
 
-<div class="card wide">
+import Card from '../../../components/Card.astro';
+
+<Card class="wide">
 <p>
 You already know how to think creatively in computational space.
 </p>
@@ -19,9 +24,9 @@ This isn't about "migration guides" or "feature comparison tables." Those docume
 <p>
 <strong>The goal is to recognize which patterns you learned are computational truths, and which are artifacts of tools that were built to solve yesterday's problems.</strong>
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>These Aren't Translations</h2>
 
 <p>
@@ -39,9 +44,9 @@ They tell you: "Pure Data taught you that time is discrete ticks at control rate
 <p>
 <strong>The shift isn't about syntax. It's about possibility space.</strong>
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>What You're Actually Unlearning</h2>
 
 <p>
@@ -79,9 +84,9 @@ None of these were <em>wrong</em> choices. They were brilliant solutions to the 
 <p>
 MayaFlux doesn't exist because those tools are "bad." It exists because computational substrate has evolved, and new paradigms become possible when you're not maintaining backward compatibility with architectures from decades ago.
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>This Is About Mental Models, Not Features</h2>
 
 <p>
@@ -107,9 +112,9 @@ When p5.js made you write a draw() loop, that became "how graphics work." These 
 <p>
 Once you see <em>why</em> your current tools work the way they do, and recognize that those reasons were historical accidents, not computational laws, the MayaFlux API becomes obvious. You're not memorizing a new syntax. You're thinking in a paradigm where those old boundaries don't exist.
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>How to Read These</h2>
 
 <p>
@@ -135,9 +140,9 @@ You'll recognize patterns: "oh, I always thought X was necessary because..." And
 <p>
 Once you've had it, the MayaFlux API isn't something you "learn." It's something you recognize as the obvious way to express ideas you already had but couldn't fully articulate in tools that weren't built for them.
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>You Already Know How to Do This</h2>
 
 <p>
@@ -159,13 +164,13 @@ A jazz musician learning classical doesn't just "translate" their improvisationa
 <p>
 These documents just make that process explicit for creative computation.
 </p>
-</div>
+</Card>
 
 # Choose Your Starting Tool
 
 <div class="card-grid">
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="pure_data/">From Pure Data</a></h3>
 <p>
 <strong>What you learned:</strong> Message passing, control rate vs audio rate, event driven patching
@@ -176,9 +181,9 @@ These documents just make that process explicit for creative computation.
 <p>
 <em>"Metro isn't a metronome. It's time evaluated at whatever precision your idea requires."</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="max_msp/">From Max/MSP</a></h3>
 <p>
 <strong>What you learned:</strong> Visual patching, message dispatch, object libraries
@@ -189,9 +194,9 @@ These documents just make that process explicit for creative computation.
 <p>
 <em>"Same compositional thinking, but your patches are version controlled code."</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="openframeworks/">From openFrameworks (WIP)</a></h3>
 <p>
 <strong>What you learned:</strong> Callback lifecycle (setup/update/draw), OpenGL immediate mode, audio as separate addon
@@ -202,9 +207,9 @@ These documents just make that process explicit for creative computation.
 <p>
 <em>"Audio nodes can control visuals. Video can modulate synthesis. Because it's all just numbers."</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><span class="planned-link">From SuperCollider (Planned)</span></h3>
 <p>
 <strong>What you learned:</strong> SynthDefs on the server, Patterns in the language, OSC boundaries between thought and sound
@@ -215,9 +220,9 @@ These documents just make that process explicit for creative computation.
 <p>
 <em>"Nodes aren't UGens. They're transformations you can reach inside and modify."</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><span class="planned-link">From p5.js (Planned)</span></h3>
 <p>
 <strong>What you learned:</strong> setup() once, draw() every frame, imperative rendering loops
@@ -228,10 +233,10 @@ These documents just make that process explicit for creative computation.
 <p>
 <em>"You don't draw particles. You define how particle data flows to the GPU."</em>
 </p>
-</div>
+</Card>
 
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><span class="planned-link">From Processing (Planned)</span></h3>
 <p>
 <strong>What you learned:</strong> Creative coding as educational scaffolding, simplified APIs, "code as sketch"
@@ -242,11 +247,11 @@ These documents just make that process explicit for creative computation.
 <p>
 <em>"Processing taught you to think computationally. MayaFlux removes the guardrails."</em>
 </p>
-</div>
+</Card>
 
 </div>
 
-<div class="card wide">
+<Card class="wide">
 <h2>What Happens After</h2>
 
 <p>
@@ -268,9 +273,9 @@ Then you'll have a moment where you think about something you've always wanted t
 <p>
 Not because you "learned MayaFlux." Because you recognized that your creative ideas were never tool specific: you just needed substrate that didn't constrain them to yesterday's architectures.
 </p>
-</div>
+</Card>
 
-<div class="card wide">
+<Card class="wide">
 <h2>These Documents Are Incomplete</h2>
 
 <p>
@@ -296,4 +301,4 @@ Welcome. Pick your starting tool. Be willing to question everything you thought 
 <p>
 The substrate will meet you there.
 </p>
-</div>
+</Card>

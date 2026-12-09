@@ -3,6 +3,8 @@ title: "ISRO Workshop: Day 2"
 url: "/tutorials/workshops/theisro1/day_2/"
 ---
 
+import TutorialVideo from '../../../../../components/TutorialVideo.astro';
+
 _Yesterday: resonant bodies, stochastic timing, points as visual output.
 Today: rhythm machines, structural graphics, and three ways to organize geometry on the GPU.
 The same drum engine drives five increasingly complex visual systems.
@@ -13,7 +15,7 @@ By the end, audio events create, deform, and destroy spatial structures._
 ## Tutorial: Rhythm Machine
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/R8vxa2F46D0?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="R8vxa2F46D0" />
 
 
 ```cpp
@@ -120,7 +122,7 @@ kick_tone->set_frequency(get_uniform_random(40.0, 80.0));
 ## Tutorial: Rhythm Topology
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/WqK4NtPA-Rc?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="WqK4NtPA-Rc" />
 
 
 ```cpp
@@ -213,7 +215,7 @@ on_mouse_pressed(window, IO::MouseButtons::Left, [window, kick_phasor, topology]
 ## Tutorial: Living Topology
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/e1IPmAHX0HI?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="e1IPmAHX0HI" />
 
 
 ```cpp
@@ -300,7 +302,7 @@ float global_angle = frame_count * 0.001F;
 ## Tutorial: Rhythm Particles
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/pOVeXs83SVo?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="pOVeXs83SVo" />
 
 
 ```cpp
@@ -394,7 +396,7 @@ auto particles = vega.ParticleNetwork(120,
 ## Tutorial: Composite Scene
 
 
-<div class="tutorial-video"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/t3l54LwYKa0?autoplay=0&amp;controls=1&amp;end=0&amp;loop=0&amp;mute=0&amp;start=0" title="YouTube video" allowfullscreen></iframe></div>
+<TutorialVideo id="t3l54LwYKa0" />
 
 
 ```cpp

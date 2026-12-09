@@ -2,12 +2,20 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+const navigation = z.strictObject({
+  kind: z.literal('section').optional(),
+  parent: z.string().startsWith('/').endsWith('/').optional(),
+  unlisted: z.boolean().optional(),
+  weight: z.number().int().optional(),
+}).optional();
+
 const tutorials = defineCollection({
   loader: glob({ base: './src/content/tutorials', pattern: '**/*.{md,mdx}' }),
   schema: z.object({
     title: z.string().min(1),
     url: z.string().startsWith('/tutorials/').endsWith('/'),
     description: z.string().optional(),
+    navigation,
     compatibility: z.enum(['0.5', 'nightly']).default('0.5'),
     lessonSequence: z.array(z.union([
       z.strictObject({
@@ -31,6 +39,7 @@ const pages = defineCollection({
   schema: z.object({
     title: z.string().min(1),
     url: z.string().startsWith('/'),
+    navigation,
   }),
 });
 
@@ -68,6 +77,7 @@ const guides = defineCollection({
     title: z.string().min(1),
     url: z.string().startsWith('/').endsWith('/'),
     description: z.string().optional(),
+    navigation,
   }),
 });
 

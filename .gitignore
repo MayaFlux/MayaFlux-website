@@ -2,4 +2,5 @@
 /dist/
 /.astro/
 /planning/
+/test-results/
 __pycache__/

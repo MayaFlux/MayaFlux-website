@@ -38,6 +38,8 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm test
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser
 
       - name: Upload artifact
         if: env.MAYAFLUX_PUBLISH == '1'

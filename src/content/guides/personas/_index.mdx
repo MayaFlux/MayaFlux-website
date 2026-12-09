@@ -1,9 +1,14 @@
 ---
 title: "MayaFlux Personas:"
 url: "/personas/"
+navigation:
+  kind: "section"
+  unlisted: true
 ---
 
-<div class="card wide">
+import Card from '../../../components/Card.astro';
+
+<Card class="wide">
 <p>
 Before you start, loosen your grip on whatever tools taught you that synthesis must pass through oscillator banks,
 that envelopes “shape” signals, that visuals must live in their own rendering loops,
@@ -25,11 +30,11 @@ The personas simply give you a place to stand while your old mental models disso
 Think of this as the real beginning: not learning MayaFlux, but learning what digital space actually is
 when you stop borrowing metaphors.
 </p>
-</div>
+</Card>
 
 # Finding Your Entry Point
 
-<div class="card">
+<Card>
 <h2>You Are the Artist</h2>
 <p>
 Not "user." Not "developer." Not "musician" or "visual artist" or "creative technologist."
@@ -40,9 +45,9 @@ You are the artist. You have ideas. You have intuitions about what should exist.
 <p>
 MayaFlux exists to let you build those dreams without compromise.
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>This Isn't About Learning MayaFlux</h2>
 <p>
 We're not teaching you a tool. We're inviting you to imagine freely in computational space, and showing you that MayaFlux can handle whatever you imagine.
@@ -55,9 +60,9 @@ but because you need somewhere to stand before you leap.
 <p>
 <strong>Don't read them to "learn the API."</strong> Read them to see what kinds of thinking become possible when you stop accepting the limitations of existing tools.
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>The Tool Serves You</h2>
 <p>
 MayaFlux doesn't convert your ideas into "its" paradigm. It provides computational substrate that bends to your vision.
@@ -71,9 +76,9 @@ These aren't "features." They're just what numbers can do when nothing stops the
 The boundaries you've learned ("this is audio software," "this is graphics software," "I'm a musician not a programmer")
 are artifacts of commercial tool design, not computational reality. MayaFlux removes them.
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>Imagination First, API When Needed</h2>
 <p>
 You don't need to understand coroutines or lock-free atomics or C++ templates to use MayaFlux.
@@ -91,9 +96,9 @@ When you need more, the documentation exists. When the documentation isn't enoug
 Most people do it backwards: learn the tool, then try to have ideas within its constraints.
 That's how tools control artists instead of serving them. We're suggesting you reverse that relationship.
 </p>
-</div>
+</Card>
 
-<div class="card">
+<Card>
 <h2>Transcend</h2>
 <p>
 In digital space, you are more than where you came from.
@@ -126,13 +131,13 @@ and the substrate let them build it.
 <p>
 You will outgrow whatever category brought you here. That's the point.
 </p>
-</div>
+</Card>
 
 # Choose Your Starting Point
 
 <div class="card-grid breakout">
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="musician_starting/">I'm a Musician</a></h3>
 <p>
 Starts with oscillators and envelopes you already know, then shows what happens when
@@ -142,9 +147,9 @@ you stop thinking about signal flow and start thinking about data transformation
 <em>You'll end up controlling visuals, writing your own synthesis algorithms, and
 wondering why you ever accepted the limitations of Max or SuperCollider.</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="visual_artist_starting">I'm a Visual Artist</a></h3>
 <p>
 Starts with pixels and frames, then shows what happens when graphics processing runs
@@ -154,9 +159,9 @@ on the same substrate as audio DSP.
 <em>You'll end up generating audio from visual algorithms, live-coding entire scenes,
 and wondering why openFrameworks ever separated graphics from sound.</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="game_dev_starting">I'm a Game Developer</a></h3>
 <p>
 Starts with game loops and audio middleware, then shows what procedural soundscapes
@@ -167,9 +172,9 @@ look like when synthesis runs native in your engine.
 to player input at sample rate, and wondering why game audio was ever relegated
 to "sound design."</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="researcher_starting">I'm a Researcher</a></h3>
 <p>
 Starts with existing DSP theory and conventions, then shows what changes when
@@ -179,9 +184,9 @@ you have direct computational access without abstraction layers.
 <em>You'll end up validating theories existing tools couldn't implement, publishing new paradigms,
 and wondering why creative tools were ever built on compromised architectures.</em>
 </p>
-</div>
+</Card>
 
-<div class="card vertical">
+<Card class="vertical">
 <h3><a href="universal_starting">I Don't Fit These Categories</a></h3>
 <p>
 Starts from scratch. No assumptions. Just computational substrate and examples of what it can do.
@@ -189,11 +194,11 @@ Starts from scratch. No assumptions. Just computational substrate and examples o
 <p>
 <em>You'll end up wherever your imagination takes you, which is exactly the point.</em>
 </p>
-</div>
+</Card>
 
 </div>
 
-<div class="card wide">
+<Card class="wide">
 <h2>What Happens Next</h2>
 <p>
 You'll read one of these documents. Something will click. You'll think
@@ -217,4 +222,4 @@ Come back when you have something you need to build.
 <p>
 The substrate will be here.
 </p>
-</div>
+</Card>

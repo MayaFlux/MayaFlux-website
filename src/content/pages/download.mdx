@@ -3,8 +3,11 @@ title: "Download"
 url: "/download/"
 ---
 
-<span id="download-weave-05" aria-hidden="true"></span>
-<h1 id="download-weave-06">Download Weave 0.6</h1>
+import WeaveDownloadCard from '../../components/WeaveDownloadCard.astro';
+import { weaveFragment, weaveInstaller, weaveInstallerFragments, weaveVersion } from '../../data/weave';
+
+{weaveInstallerFragments.filter((id) => id !== weaveFragment).map((id) => <span id={id} aria-hidden="true"></span>)}
+<h1 id={weaveFragment}>Download Weave {weaveVersion}</h1>
 
 Download Weave for your operating system, open it, and choose **Install MayaFlux**. Weave installs MayaFlux and everything the framework needs. You can then choose **Create Project** to make a project with CMake presets. Use any editor or IDE you prefer.
 
@@ -14,19 +17,13 @@ Download Weave for your operating system, open it, and choose **Install MayaFlux
 
 
 
-<div class="card collapsible download-details-card">
-<div class="collapsible-header">
-  <h2>macOS</h2>
-  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.6.0/Weave-macos.dmg"><strong>Download Weave 0.6 for macOS</strong></a></p>
-  <p class="hint">Click to expand</p>
-</div>
-<div class="collapsible-body">
+<WeaveDownloadCard platform="macos" class="download-details-card">
 
 **Requires:** macOS 26 (Tahoe) or later on Apple silicon (arm64).
 
 ### Install
 
-1. Open `Weave-macos.dmg` and drag **Weave.app** to **Applications**.
+1. Open <code>{weaveInstaller("macos").filename}</code> and drag **Weave.app** to **Applications**.
 2. Open **Weave.app**. If macOS blocks it, go to **System Settings > Privacy & Security**, click [**Open Anyway**](https://support.apple.com/en-us/102445), then click **Open** in the confirmation dialog. [Other open-source macOS releases](https://github.com/neovim/neovim/releases) document the same routine step.
 3. Choose **Install MayaFlux** and follow the prompts. Restart your terminal when installation finishes.
 
@@ -62,8 +59,7 @@ Run the executable named after your project from the `build/` folder.
 <p>If the tools are missing, run <code>xcode-select --install</code> and retry. If Homebrew says they are outdated, follow its update instructions and retry.</p>
 </details>
 
-</div>
-</div>
+</WeaveDownloadCard>
 
 
 
@@ -71,13 +67,7 @@ Run the executable named after your project from the `build/` folder.
 
 
 
-<div class="card collapsible">
-<div class="collapsible-header">
-  <h2>Linux</h2>
-  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.6.0/Weave-linux.AppImage"><strong>Download Weave 0.6 for Linux</strong></a></p>
-  <p class="hint">Click to expand</p>
-</div>
-<div class="collapsible-body">
+<WeaveDownloadCard platform="linux">
 
 **Requires:** Linux x86_64 on Arch Linux, Fedora 43+, or Ubuntu 25+.
 
@@ -111,8 +101,7 @@ Run the executable named after your project from the `build/` folder.
 
 📘 [Linux Documentation](https://github.com/MayaFlux/Weave/tree/main/docs/LINUX.md)
 
-</div>
-</div>
+</WeaveDownloadCard>
 
 
 
@@ -120,19 +109,13 @@ Run the executable named after your project from the `build/` folder.
 
 
 
-<div class="card collapsible download-details-card">
-<div class="collapsible-header">
-  <h2>Windows</h2>
-  <p><a href="https://github.com/MayaFlux/Weave/releases/download/v0.6.0/Weave-windows.exe"><strong>Download Weave 0.6 for Windows</strong></a></p>
-  <p class="hint">Click to expand</p>
-</div>
-<div class="collapsible-body">
+<WeaveDownloadCard platform="windows" class="download-details-card">
 
 **Requires:** Windows 10 or 11 (64-bit).
 
 ### Install
 
-1. Open `Weave-windows.exe` and choose **Install MayaFlux**
+1. Open <code>{weaveInstaller("windows").filename}</code> and choose **Install MayaFlux**
 2. Accept the UAC prompt when Weave requests administrator permission for installation
 3. Follow the prompts and restart your terminal when done
 
@@ -156,14 +139,13 @@ Run the executable named after your project from the `build\` folder.
 
 📘 [Windows Documentation](https://github.com/MayaFlux/Weave/tree/main/docs/WINDOWS.md)
 
-</div>
-</div>
+</WeaveDownloadCard>
 
 ---
 
 ## Check a new project
 
-Each project created with Weave 0.6 includes a validation script. Run `./validate.sh` on macOS or Linux, or `.\validate.bat` on Windows, from the project folder to check its files, tools, and MayaFlux installation. After building, use `./run-report.sh` or `.\run-report.bat` to collect logs when reporting a problem. These scripts are included in newly created projects; existing projects keep their files.
+Each project created with Weave {weaveVersion} includes a validation script. Run `./validate.sh` on macOS or Linux, or `.\validate.bat` on Windows, from the project folder to check its files, tools, and MayaFlux installation. After building, use `./run-report.sh` or `.\run-report.bat` to collect logs when reporting a problem. These scripts are included in newly created projects; existing projects keep their files.
 
 ---
 

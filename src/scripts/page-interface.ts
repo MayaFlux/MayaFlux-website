@@ -1,34 +1,6 @@
 import { addCopyButton } from './code-copy';
 
-function wireCollapsibles() {
-  const cards = [...document.querySelectorAll<HTMLElement>('.collapsible')];
-  for (const [index, card] of cards.entries()) {
-    const header = card.querySelector<HTMLElement>('.collapsible-header');
-    const body = card.querySelector<HTMLElement>('.collapsible-body');
-    if (!header || !body) continue;
-    body.id ||= `collapsible-panel-${index + 1}`;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'collapsible-toggle';
-    button.setAttribute('aria-controls', body.id);
-    button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-label', header.querySelector('h2, h3, h4')?.textContent?.trim() || 'Toggle details');
-    header.append(button);
-
-    card.addEventListener('click', (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (target !== button && target.closest('a, button, details, input, select, textarea, audio, video')) return;
-      if (target !== button && document.getSelection()?.toString()) return;
-      const open = !card.classList.contains('open');
-      for (const other of cards) {
-        const active = other === card && open;
-        other.classList.toggle('open', active);
-        other.querySelector('.collapsible-toggle')?.setAttribute('aria-expanded', String(active));
-      }
-    });
-  }
-}
+import { setCardOpen } from './disclosure-card';
 
 // The Astro dev server does not run the static article build.
 function createDevOutline(article: HTMLElement) {
@@ -150,6 +122,8 @@ function wireOutline() {
     for (let parent: HTMLElement | null = target; parent && parent !== article; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
+    const card = target.closest<HTMLElement>('maya-disclosure');
+    if (card && target.closest('.collapsible-body')) setCardOpen(card, true);
     refreshHeadings();
     updateContext();
     target.scrollIntoView();
@@ -164,7 +138,6 @@ function wireOutline() {
 }
 
 document.querySelectorAll<HTMLPreElement>('pre').forEach(addCopyButton);
-wireCollapsibles();
 wireOutline();
 for (const player of document.querySelectorAll<HTMLAudioElement>('audio[data-initial-volume]')) {
   player.volume = Number(player.dataset.initialVolume);

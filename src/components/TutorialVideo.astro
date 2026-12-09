@@ -1,0 +1,10 @@
+---
+interface Props { id: string; }
+const { id } = Astro.props;
+const src = `https://www.youtube.com/embed/${id}?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0`;
+---
+<div class="tutorial-video">
+  <iframe src={src} title="YouTube video" loading="eager" referrerpolicy="strict-origin-when-cross-origin"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+    allowfullscreen></iframe>
+</div>

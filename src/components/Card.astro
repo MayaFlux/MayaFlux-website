@@ -1,0 +1,5 @@
+---
+interface Props { class?: string; }
+const { class: variant } = Astro.props;
+---
+<div class:list={['card', variant]}><slot /></div>

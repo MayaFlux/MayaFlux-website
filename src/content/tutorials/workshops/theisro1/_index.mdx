@@ -1,7 +1,12 @@
 ---
 title: "The ISRO First Workshop"
 url: "/tutorials/workshops/theisro1/"
+navigation:
+  kind: "section"
 ---
+
+import TutorialFigure from '../../../../components/TutorialFigure.astro';
+import workshopImage from '../../../../../public/tutorials/workshops/theisro1/Workshop.png';
 
 <div class="card wide">
 <p>
@@ -17,7 +22,6 @@ Day 3 moves computation to the GPU: push constants, storage buffers, camera inpu
 The CPU generates sound and passes numbers across. The shader decides what they look like.
 </p>
 
-<!---->
 
 
 <h3>Workshop Days</h3>
@@ -46,9 +50,8 @@ It is presented here as-is, without modification.
 
 ## Brief
 
-<!-- ![Intro Image](/tutorials/workshops/theisro1/Workshop.png) -->
 
-<figure class="tutorial-figure"><img src="/tutorials/workshops/theisro1/Workshop.png" style="width: 1000px" alt="Workshop illustration" loading="lazy" /></figure>
+<TutorialFigure original={workshopImage} href="/tutorials/workshops/theisro1/Workshop.png" width={1000} alt="Workshop illustration" />
 
 
 

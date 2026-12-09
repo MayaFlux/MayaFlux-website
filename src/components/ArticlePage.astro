@@ -4,7 +4,7 @@ import { getCollection, render } from 'astro:content';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SectionIndex from './SectionIndex.astro';
 import PrevNext from './PrevNext.astro';
-import { ancestorUrls, siteEntries } from '../data/siteStructure';
+import { articleAncestors, siteEntries } from '../data/siteStructure';
 import { knowledgeFragment } from '../data/knowledge';
 import { tutorialLessonAttributes, tutorialLessonLink, tutorialPlacement, tutorialSequence } from '../data/tutorials';
 
@@ -26,10 +26,7 @@ const neighbors = placement ? {
   previous: tutorialLessonLink(placement.sequence, placement.sequence.lessons[placement.lesson.position - 2]),
   next: tutorialLessonLink(placement.sequence, placement.sequence.lessons[placement.lesson.position]),
 } : undefined;
-const ancestors = ancestorUrls(url).flatMap((url) => {
-  const match = all.find((candidate) => candidate.data.url === url);
-  return match ? [{ url, title: match.data.title }] : [];
-});
+const ancestors = articleAncestors(entry, all).map(({ data }) => data);
 ---
 <SiteLayout title={title} description={description}>
   <div class:list={['container', 'content', tutorial ? 'tutorial-page' : 'standard-page']}>
@@ -61,6 +58,6 @@ const ancestors = ancestorUrls(url).flatMap((url) => {
       <Content lessonSequence={sequence} lessonSlots={sequence?.slots} />
       <SectionIndex url={url} />
     </article>
-    <PrevNext url={url} neighbors={neighbors} />
+    <PrevNext entry={entry} neighbors={neighbors} />
   </div>
 </SiteLayout>
