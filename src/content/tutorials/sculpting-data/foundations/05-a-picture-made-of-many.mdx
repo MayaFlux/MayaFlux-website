@@ -74,6 +74,7 @@ The default shader does the mixing. It takes a mean of all the layers, weighted 
 `data/shaders/stones.frag`
 ```glsl
 #version 460
+#extension GL_EXT_buffer_reference : require
 
 layout(location = 0) in vec2 fragTexCoord;
 layout(location = 0) out vec4 outColor;
@@ -84,21 +85,23 @@ layout(set = 1, binding = 0) readonly buffer LayerData {
     vec4 layerData[];
 };
 
-const uint MAX_LAYERS = 30u;
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
 
 layout(push_constant) uniform PC {
+    LayerWeights weights;
     uint layer_count;
     uint mode;
-    float weights[MAX_LAYERS];
 } pc;
 
 void main()
 {
     vec3 colour = vec3(0.93, 0.91, 0.86);
-    uint count = min(pc.layer_count, MAX_LAYERS);
+    uint count = pc.layer_count;
 
     for (uint i = 0u; i < count; ++i) {
-        float presence = pc.weights[i];
+        float presence = pc.weights.value[i];
         if (presence <= 0.0) {
             continue;
         }
@@ -213,7 +216,7 @@ auto builder = create_chimera(
 ```
 The size is the size of every layer. `ring_frames` is the name the picture streams use for their length, and here it is the number of layers. Declaring more layers than that is an error and nothing starts. Declaring fewer is allowed, but the shader is told the array has eight, and the ones you never filled read as empty black. That is why the helper counts the pictures first and uses the count.
 
-Layers are numbered in the order you declare them with `layer()`. The shipped push constants carry weights for the first thirty, so thirty is the practical limit for shaders that use `level`.
+Layers are numbered in the order you declare them with `layer()`. The push constants carry the address of a buffer with one weight per layer.
 
 The shader is set through the render config, like any other:
 ```cpp
@@ -306,22 +309,28 @@ That moves layer 2 to four seconds behind the newest frame. A lagged layer carri
 
 <Disclosure title={"Expansion 5: What the Shader Receives"}>
 
-Every array shader declares the same three things:
+The array shaders use the texture stack, the push constants, and optional per-layer data. A shader that reads weights enables the buffer reference extension:
 ```glsl
+#extension GL_EXT_buffer_reference : require
+
 layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
 
 layout(set = 1, binding = 0) readonly buffer LayerData {
     vec4 layerData[];
 };
 
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
 layout(push_constant) uniform PC {
+    LayerWeights weights;
     uint layer_count;
     uint mode;
-    float weights[30];
 } pc;
 ```
 - `textureArray` is the stack
-- `pc.layer_count` is how many layers the array holds, and `pc.weights[i]` is the `level` of layer i, which starts at 1
+- `pc.layer_count` is how many layers the array holds, and `pc.weights.value[i]` is the `level` of layer i, which starts at 1. The weights live in GPU storage and the push block carries their address
 - `pc.mode` is a number only the shipped shaders use, and your own shader can ignore it
 - `layerData` holds two `vec4` for each layer: `layerData[2 * i]` is its params, four numbers you set, and `layerData[2 * i + 1]` is its timing, which the Chimera writes
 
@@ -329,7 +338,7 @@ The timing has `x` as the seconds since the layer entered, `y` as how many frame
 
 `layerData` exists only when you ask for it. `builder.layer_data()` creates it, and so does giving any layer `params`. Call it before `start()`, and leave the block out of a shader that does not use it.
 
-Nothing here has a meaning of its own. The weights and params are numbers. The stones shader reads weights as how visible a stone is and params as where it lies. The emergence shader below reads one param as a dial.
+Nothing here has a meaning of its own. The weights and params are numbers. The stones shader reads weights as how visible a stone is and params as where it lies. The emergence shader below reads one param as a dial. Its sort uses scratch arrays for up to thirty layers.
 
 </Disclosure>
 
@@ -422,6 +431,7 @@ The picture the morph wrote is copied into that layer every second frame. A laye
 `data/shaders/emerge.frag`
 ```glsl
 #version 460
+#extension GL_EXT_buffer_reference : require
 
 layout(location = 0) in vec2 fragTexCoord;
 layout(location = 0) out vec4 outColor;
@@ -434,10 +444,14 @@ layout(set = 1, binding = 0) readonly buffer LayerData {
 
 const uint MAX_LAYERS = 30u;
 
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
 layout(push_constant) uniform PC {
+    LayerWeights weights;
     uint layer_count;
     uint mode;
-    float weights[MAX_LAYERS];
 } pc;
 
 float hash21(vec2 p)
@@ -513,10 +527,10 @@ void main()
     float f = fract(pick);
 
     outColor = vec4(
-        mix(r[lower], r[upper], f),
-        mix(g[lower], g[upper], f),
-        mix(b[lower], b[upper], f),
-        1.0);
+            mix(r[lower], r[upper], f),
+            mix(g[lower], g[upper], f),
+            mix(b[lower], b[upper], f),
+            1.0);
 }
 ```
 ```cpp
@@ -591,6 +605,7 @@ Point it at a film of a street, a crowd or a room. The median of nine seconds is
 `data/shaders/uncanny.frag`
 ```glsl
 #version 460
+#extension GL_EXT_buffer_reference : require
 
 layout(location = 0) in vec2 fragTexCoord;
 layout(location = 0) out vec4 outColor;
@@ -601,12 +616,14 @@ layout(set = 1, binding = 0) readonly buffer LayerData {
     vec4 layerData[];
 };
 
-const uint MAX_LAYERS = 30u;
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
 
 layout(push_constant) uniform PC {
+    LayerWeights weights;
     uint layer_count;
     uint mode;
-    float weights[MAX_LAYERS];
 } pc;
 
 float hash21(vec2 p)
@@ -635,7 +652,7 @@ void main()
     float n = value_noise(p + vec2(phase * 0.20, -phase * 0.13)) * 0.65
         + value_noise(p * 2.3 - vec2(phase * 0.07)) * 0.35;
 
-    uint count = min(pc.layer_count, MAX_LAYERS);
+    uint count = pc.layer_count;
     float pos = clamp((n - 0.25) / 0.5, 0.0, 0.999) * float(count);
     uint layer = min(uint(floor(pos)), count - 1u);
 
@@ -733,6 +750,7 @@ Change one thing at a time:
 `data/shaders/paint_time.frag`
 ```glsl
 #version 460
+#extension GL_EXT_buffer_reference : require
 
 layout(location = 0) in vec2 fragTexCoord;
 layout(location = 0) out vec4 outColor;
@@ -743,12 +761,14 @@ layout(set = 1, binding = 0) readonly buffer LayerData {
     vec4 layerData[];
 };
 
-const uint MAX_LAYERS = 30u;
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
 
 layout(push_constant) uniform PC {
+    LayerWeights weights;
     uint layer_count;
     uint mode;
-    float weights[MAX_LAYERS];
 } pc;
 
 void main()
@@ -757,7 +777,7 @@ void main()
     float brightness = dot(paint, vec3(0.299, 0.587, 0.114));
     float depth = clamp(layerData[0].x, 0.0, 1.0);
 
-    uint moments = min(pc.layer_count, MAX_LAYERS) - 1u;
+    uint moments = pc.layer_count - 1u;
     float pos = clamp(brightness * depth, 0.0, 1.0) * float(moments - 1u);
     uint lower = uint(floor(pos));
     uint upper = min(lower + 1u, moments - 1u);

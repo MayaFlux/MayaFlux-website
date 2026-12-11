@@ -93,7 +93,7 @@ void compose() {
     auto kick = std::make_shared<float>(0.0F);
     auto armed = std::make_shared<bool>(false);
 
-    Kriya::EventChain chain(*get_scheduler());
+    Kriya::EventChain chain(get_scheduler());
     chain.then([armed]() { *armed = true; }, 12.0).start();
 
     schedule_metro(2.5, [drone, tuning, roots, kick, armed]() {
@@ -509,7 +509,8 @@ One line you will see in the log is expected: `setup_rendering: no SurfaceConfig
 - **`time_step`** is how much time one step covers. Keep it equal to the frame time.
 - **`viscosity`** is how thick the air is. Water is small and honey is large. It smooths the motion, and a large value kills fine swirls.
 - **`jacobi_iterations`** is how many passes make the air incompressible each step. Fewer passes are cheaper and let the air squash, which looks like tearing.
-- **`walls`** stops the flow leaking through the sides of the box.
+- **`walls`** closes the six sides of the box.
+- **`solid`** optionally names a scalar field of interior obstacles. A value above 0.5 blocks the flow and clears carried scalars in that cell. This works with open or closed outer faces.
 - **`carried`** lists the fields the air carries along, each with a number just under one. A field is multiplied by that number every step, so smoke fades slowly at 0.9985 and heat fades faster at 0.992. A number of exactly one never fades.
 - **`buoyancy`** makes heat rise and smoke weigh. The two gains say how strongly each pushes. Change them and the same fire becomes a lazy plume or a jet.
 
@@ -547,7 +548,7 @@ auto smoke = std::make_shared<Buffers::RaymarchBuffer>(
                  volume->get_field_bytes(density))
     | Graphics;
 ```
-The function is called each frame because the field swaps between two copies as it runs, and the picture must read the current one. Several buffers can read one volume. The second block draws temperature as fire and density as smoke from the same box. They read the same cycle's result, one frame behind the flow.
+The function is called each frame because the field swaps between two copies as it runs, and the picture must read the current one. Several buffers can read one volume. The second block draws temperature as fire and density as smoke from the same box. Each reads its current field through the handle supplied by the volume.
 
 `march_processor()->configure({...})` sets how it looks. Name what you want to change and leave the rest:
 
@@ -559,7 +560,7 @@ The function is called each frame because the field swaps between two copies as 
 - **`step_scale`** is the length of a step as a fraction of one cell
 - **`max_steps`** is how many steps a ray may take. Left out, it is enough to cross the box from corner to corner.
 
-Fire is drawn with additive blending so overlapping layers get brighter, and smoke without it, so it dims what is behind it. The box is drawn by its inside faces, so the camera can sit inside it.
+Fire is drawn with additive blending so overlapping layers get brighter, and smoke without it, so it dims what is behind it. The box is drawn by its inside faces, so the camera can sit inside it. The raymarch pass runs after the destination's ordinary draws and samples its scene depth. A surface in front of the volume hides it. A surface inside the volume stops the ray there.
 
 There is another way to draw a volume. Give it a `SurfaceConfig` when you build it and it draws the shape of one value, a solid surface like the skin of a balloon. This looks right while the field has a firm edge. While a fire fades and smears, the edge is eaten away and the surface breaks into facets and ends. That is why the fire here is looked through and not thresholded.
 
@@ -575,7 +576,7 @@ Every two and a half seconds a scheduled function moves every tone to a new near
 
 The first twelve seconds are left alone with an event chain:
 ```cpp
-Kriya::EventChain chain(*get_scheduler());
+Kriya::EventChain chain(get_scheduler());
 chain.then([armed]() { *armed = true; }, 12.0).start();
 ```
 `then(action, delay)` waits, then runs the action. Here the action switches on a flag, and the drone's function only sets `kick` once the flag is up. It gives the loaded fire time to be seen as it was made before anything starts to interfere with it.

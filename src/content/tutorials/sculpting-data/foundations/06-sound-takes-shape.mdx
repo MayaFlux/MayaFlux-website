@@ -29,7 +29,7 @@ layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
 layout(location = 2) in vec3 in_normal;
 layout(location = 3) flat in uint in_slot;
-layout(location = 4) in vec3 in_world_pos;
+layout(location = 4) in vec3 in_placed_pos;
 
 layout(location = 0) out vec4 out_color;
 
@@ -60,9 +60,9 @@ void compose() {
     auto whip = motion(2.0F, [](double x) { return std::exp(-4.0 * x) * std::sin(18.0 * x); });
 
     auto harp = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, 110.0) | Audio[{ 0, 1 }];
-    harp->set_loss_factor(0.985);
+    harp->set({ .damping = 0.985 });
     harp->set_exciter_type(WaveguideNetwork::ExciterType::NOISE_BURST);
-    harp->set_exciter_duration(0.004);
+    harp->set({ .exciter_duration = 0.004 });
     harp->set_output_scale(3.0);
 
     auto octave = std::make_shared<double>(1.0);
@@ -80,7 +80,7 @@ void compose() {
     step->exclude_output_from_graph();
     step->on_impulse([=](const auto&) {
         *lead = !*lead;
-        harp->set_fundamental(scale[static_cast<size_t>((*count)++) % scale.size()] * *octave);
+        harp->set({ .frequency = scale[static_cast<size_t>((*count)++) % scale.size()] * *octave });
         harp->pluck(0.28, 0.9);
     });
 
@@ -174,13 +174,13 @@ The first line goes before the `schedule_metro` and the rest replace the `arms` 
 
 layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
-layout(location = 2) in vec3 in_world_pos;
+layout(location = 2) in vec3 in_placed_pos;
 
 layout(location = 0) out vec4 out_color;
 
 void main()
 {
-    vec3 n = normalize(cross(dFdx(in_world_pos), dFdy(in_world_pos)));
+    vec3 n = normalize(cross(dFdx(in_placed_pos), dFdy(in_placed_pos)));
     float light = abs(dot(n, normalize(vec3(0.5, 0.8, 0.6))));
     vec3 glaze = mix(vec3(0.93, 0.78, 0.55), vec3(0.42, 0.20, 0.14), in_uv.y);
     out_color = vec4(glaze * (0.25 + 0.75 * light), 1.0);
@@ -316,11 +316,14 @@ Change one thing at a time:
 A mesh is a list of vertices and a list of indices. Each vertex is a point with a few numbers attached:
 
 - `position`, where it is
-- `color`, three numbers
+- `color`, four numbers for red, green, blue and alpha
 - `weight`, one free number
 - `uv`, where it sits on a picture
 - `normal`, which way the surface faces
-- `tangent`, the direction along the surface
+- `tangent`, three numbers for the direction along the surface and a fourth for handedness
+- `group`, an unsigned index
+
+These fields form the 72-byte `MeshVertex` record. The generators here write it for you.
 
 The indices are taken three at a time, and each triple is one triangle. A cube is eight vertices and thirty-six indices, twelve triangles. The two lists together are a `MeshData`.
 
@@ -338,7 +341,7 @@ You rarely write a mesh out by hand. The generators in `Kinesis` build one from 
 - `StructureConfig::Assembly`, several different sources drawn together
 - `StructureConfig::Isosurface`, a surface pulled out of a field by a compute shader.
 
-Every form needs `.render.target_window`. There is no default window, and a missing one is logged as an error.
+Every form needs a render destination. These examples use `.render.target_window`. For offscreen drawing, supply `.render.target_images`.
 
 An `Object` takes exactly one source:
 ```cpp
@@ -443,15 +446,15 @@ If a model does not show, it is usually off to one side or too far away. Set the
 
 The default shader draws each vertex in its own colour and does no lighting, so a shape looks flat. What your fragment shader receives depends on what kind of shape it draws.
 
-An `Object` passes three things:
+The custom fragments for an `Object` read these outputs from the default vertex stage:
 ```glsl
 layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
-layout(location = 2) in vec3 in_world_pos;
+layout(location = 2) in vec3 in_placed_pos;
 ```
-It does not pass the normal. The shaders for the pot, the membrane and the spine get one anyway, from the screen:
+The default vertex stage also supplies a normal at location 7. The shaders for the pot, the membrane and the spine derive a flat normal from the placed position:
 ```glsl
-vec3 n = normalize(cross(dFdx(in_world_pos), dFdy(in_world_pos)));
+vec3 n = normalize(cross(dFdx(in_placed_pos), dFdy(in_placed_pos)));
 ```
 `dFdx` and `dFdy` say how the position changes from one pixel to the next, and their cross product is a line straight out of the surface. It gives each triangle a flat, faceted shade, and it points one way or the other depending on how the triangle is turned, so the light uses `abs(dot(n, light))`.
 
@@ -461,7 +464,7 @@ layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
 layout(location = 2) in vec3 in_normal;
 layout(location = 3) flat in uint in_slot;
-layout(location = 4) in vec3 in_world_pos;
+layout(location = 4) in vec3 in_placed_pos;
 ```
 The figure uses `in_slot` to give every part its own colour. The number is the part's place in drawing order, where a parent comes before its children, so it is not always the order you listed them in.
 
@@ -470,7 +473,7 @@ The figure uses `in_slot` to give every part its own colour. The number is the p
 layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
 layout(location = 2) in vec3 in_normal;
-layout(location = 3) in vec3 in_world_pos;
+layout(location = 3) in vec3 in_placed_pos;
 ```
 Anything that is a function of position, normal or uv works the same way: stripes, rings, a glaze.
 
@@ -501,7 +504,7 @@ Then the thump is a sound you hear and a distance you see, from one node. The fi
 ```cpp
 step->on_impulse([=](const auto&) {
     *lead = !*lead;
-    harp->set_fundamental(scale[static_cast<size_t>((*count)++) % scale.size()] * *octave);
+    harp->set({ .frequency = scale[static_cast<size_t>((*count)++) % scale.size()] * *octave });
     harp->pluck(0.28, 0.9);
 });
 raised->on_change_to(true, [octave](const auto&) { *octave = 2.0; });
@@ -688,15 +691,15 @@ Sound made it, and a file keeps it.
 
 layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
-layout(location = 2) in vec3 in_world_pos;
+layout(location = 2) in vec3 in_placed_pos;
 
 layout(location = 0) out vec4 out_color;
 
 void main()
 {
-    vec3 n = normalize(cross(dFdx(in_world_pos), dFdy(in_world_pos)));
+    vec3 n = normalize(cross(dFdx(in_placed_pos), dFdy(in_placed_pos)));
     float light = abs(dot(n, normalize(vec3(-0.4, 0.9, 0.3))));
-    float h = clamp(in_world_pos.y * 0.8 + 0.5, 0.0, 1.0);
+    float h = clamp(in_placed_pos.y * 0.8 + 0.5, 0.0, 1.0);
     vec3 colour = mix(vec3(0.05, 0.10, 0.22), vec3(0.95, 0.85, 0.70), h);
     out_color = vec4(colour * (0.2 + 0.8 * light), 1.0);
 }
@@ -802,13 +805,13 @@ Change one thing at a time:
 
 layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
-layout(location = 2) in vec3 in_world_pos;
+layout(location = 2) in vec3 in_placed_pos;
 
 layout(location = 0) out vec4 out_color;
 
 void main()
 {
-    vec3 n = normalize(cross(dFdx(in_world_pos), dFdy(in_world_pos)));
+    vec3 n = normalize(cross(dFdx(in_placed_pos), dFdy(in_placed_pos)));
     float light = abs(dot(n, normalize(vec3(0.5, 0.8, 0.6))));
     float age = in_uv.y;
     vec3 old = vec3(0.10, 0.14, 0.35);

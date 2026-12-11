@@ -74,7 +74,7 @@ void compose() {
 ```
 Run this code. The model is drawn into the window.
 
-A model file can hold several meshes, so the loader gives you a group and you set up each one.
+A model file can place several meshes, or place the same mesh more than once. The loader gives you a buffer for each placement and you set up each one.
 
 <Disclosure title={"Also: Model as a Network of Parts"}>
 
@@ -434,20 +434,20 @@ image->setup_rendering({
 The `TextureBuffer` already carries its defaults: the vertex shader `texture.vert.spv`, the fragment shader `texture.frag.spv`, and a texture binding named `texSampler`. What `setup_rendering` does with them:
 
 1.  Keeps the shaders, using yours where you give them
-2.  Records the window the buffer draws to
+2.  Records the destination the buffer draws to
 3.  Declares the texture binding on the render pipeline
 4.  Binds the buffer's picture to that binding
-5.  Adds a render processor to the buffer's processing chain, aimed at the window
+5.  Adds a render processor to the buffer's processing chain for that destination
 
-A `TextureBuffer` draws as a triangle strip and ignores any other topology. There is no default window: you choose one, and that is the second line.
+A `TextureBuffer` draws as a triangle strip and ignores any other topology. Choose a destination in the render config. The example uses `target_window` to draw on screen. A `target_images` entry lets the buffer draw offscreen.
 
 The same call, with the same meaning, appears on every buffer that draws. `MeshBuffer` and `MeshNetworkBuffer` have their own, and the video buffer uses the `TextureBuffer` one.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 11: Model, One Buffer per Mesh"}>
+<Disclosure title={"Expansion 11: Model, One Buffer per Placed Mesh"}>
 
-`vega.read_mesh()` read every mesh in the file. By hand:
+`vega.read_mesh()` reads the model assembly and creates a buffer for each placed mesh. Its default loading path can build a material layer table for the imported maps. To choose a diffuse texture yourself, supply a resolver:
 ```cpp
 const auto folder = std::filesystem::path("path/to/model.glb").parent_path();
 auto resolver = [folder](const std::string& name) {
@@ -464,11 +464,11 @@ for (auto& mesh : meshes) {
 }
 ```
 1.  The reader imports the file, triangulating faces and generating normals when the file has none
-2.  Each mesh becomes a `MeshBuffer` holding its vertices, with position, normal, tangent, texture coordinates and color, and its triangle indices
-3.  The resolver finds each mesh's diffuse texture next to the model, and the texture is bound to that buffer when it is found
+2.  Each mesh placement becomes a `MeshBuffer` with the placed geometry and its triangle indices. The vertices carry position, RGBA color, weight, UV, normal, tangent with handedness, and a group index
+3.  The resolver supplies an external diffuse texture when needed. The reader can handle embedded images and opacity maps itself
 4.  Registering each buffer is what `| Graphics` does on the group
 
-`setup_rendering` then adds the render processor, with depth testing on so nearer surfaces hide farther ones. It picks the textured shader when the mesh has a texture and the plain one when it does not.
+`setup_rendering` then adds the render processor, with depth testing on so nearer surfaces hide farther ones. The shader defaults follow the material path. Buffers with a layer table use the layered shaders, while a buffer with a single diffuse texture can use the simpler textured shaders.
 
 </Disclosure>
 

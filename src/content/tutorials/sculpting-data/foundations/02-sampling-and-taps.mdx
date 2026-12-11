@@ -60,7 +60,7 @@ You have, in each case:
 auto stream = get_io_manager()->load_audio_bounded("path/to/your/file.wav", 48000 * 5, true);
 
 auto sampler = std::make_shared<Kriya::SamplingPipeline>(
-    stream, *get_buffer_manager(), *get_scheduler(), 0, Config::get_buffer_size());
+    stream, *get_buffer_manager(), get_scheduler(), 0, Config::get_buffer_size());
 sampler->build();
 ```
 1.  `load_audio_bounded` reads the file into a `DynamicSoundStream`, resampled to your project's sample rate and laid out so any frame can be reached directly
@@ -346,7 +346,7 @@ This one needs a microphone, headphones, and the input switched on as in the fir
 ```cpp
 void compose() {
     auto ring = create_ring(8.0);
-    auto recorder = record_into(ring, Kriya::BufferOperation::capture_input_from(get_buffer_manager(), 0));
+    auto recorder = record_into(ring, Kriya::BufferOperation::capture_input_from(get_buffer_manager(), 0, 0));
 
     auto echoes = create_tap_set_from_stream(ring)
         .tap().lag(0.4)
@@ -371,7 +371,7 @@ void compose() {
     store(forks);
 }
 ```
-Run it and speak or play. You hear yourself live, and three readings of your own past trail behind you. One is a short echo, 0.4 seconds behind. One falls further behind as it goes, from 0.3 seconds to 6, so it sounds lower and lower. One swings between 1 and 5 seconds behind, so its pitch wobbles.
+The last argument to `capture_input_from` also sends the input to output channel 0 for live monitoring. Run it and speak or play. You hear yourself live, and three readings of your own past trail behind you. One is a short echo, 0.4 seconds behind. One falls further behind as it goes, from 0.3 seconds to 6, so it sounds lower and lower. One swings between 1 and 5 seconds behind, so its pitch wobbles.
 
 Press C. The last three seconds are copied into a new voice that loops on its own, even after you have gone quiet. Press it again for another. The past of a live sound has become material you can keep, and you can fork as many as you like.
 

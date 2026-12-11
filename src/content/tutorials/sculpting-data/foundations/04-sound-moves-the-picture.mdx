@@ -190,7 +190,7 @@ picture->setup_rendering({ .target_window = window, .fragment_shader = "audio_ro
 
 When your own shader reads extra data that you attach yourself, as the next expansion does, attach it between these two lines. `setup_rendering` lets the picture start drawing, so the first frame should already know everything the shader reads.
 
-`read_image()` loads the whole image by default; pass an optional `Kakshya::Region` as its second argument when you want a bounded pixel rectangle instead.
+`read_image()` loads the whole image by default. In the dialog form, pass an `IO::ImageDecodeOptions` value followed by a `Kakshya::Region` to load a rectangle. With an explicit file path, the path comes first.
 
 </Disclosure>
 
@@ -296,9 +296,9 @@ void compose() {
     window->show();
 
     auto square = Kakshya::Region::image_rect(0, 0, 511, 511);
-    auto a = IO::ImageReader::load(std::string("path/to/a.png"), 4, square);
-    auto b = IO::ImageReader::load(std::string("path/to/b.png"), 4, square);
-    auto c = IO::ImageReader::load(std::string("path/to/c.png"), 4, square);
+    auto a = IO::ImageReader::load(std::string("path/to/a.png"), IO::ImageDecodeOptions { 4 }, square);
+    auto b = IO::ImageReader::load(std::string("path/to/b.png"), IO::ImageDecodeOptions { 4 }, square);
+    auto c = IO::ImageReader::load(std::string("path/to/c.png"), IO::ImageDecodeOptions { 4 }, square);
 
     const uint32_t width = a->width;
     const uint32_t height = a->height;
@@ -334,7 +334,7 @@ void compose() {
     morph->set_binding_data(2, std::vector<float> { 1.0F, 0.2F, 0.6F });
 
     DataIO input;
-    input.container = std::static_pointer_cast<Kakshya::SignalSourceContainer>(layers);
+    input.set_container(layers);
     morph->execute(input, {});
 
     auto result = vega.TextureBuffer(width, height, ImageFormat::RGBA8) | Graphics;
@@ -415,7 +415,7 @@ void compose() {
 
     auto bell = vega.ModalNetwork(8, 110.0, ModalNetwork::Spectrum::INHARMONIC, 4.0) | Audio[{ 0, 1 }];
     bell->set_output_scale(0.25);
-    bell->set_coupling_enabled(true);
+    bell->set({ .coupling_enabled = true });
     for (size_t mode = 0; mode + 1 < 8; ++mode) {
         bell->set_mode_coupling(mode, mode + 1, 0.00004);
     }
@@ -442,7 +442,7 @@ void compose() {
     on_mouse_pressed(window, IO::MouseButtons::Left, [bell, origin, window](double x, double y) {
         const auto ndc = normalize_coords(x, y, window);
         *origin = glm::vec2((ndc.x + 1.0F) * 0.5F, (1.0F - ndc.y) * 0.5F);
-        bell->set_fundamental(get_uniform_random(60.0, 400.0));
+        bell->set({ .frequency = get_uniform_random(60.0, 400.0) });
         bell->excite(get_uniform_random(0.5, 1.0));
     });
 }
