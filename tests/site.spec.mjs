@@ -51,7 +51,7 @@ test('poster examples open by keyboard and provide copy feedback', async ({ page
 
 test('article fragments reopen lessons and remain below the sticky navigation', async ({ page }) => {
   const route = '/tutorials/sculpting-data/foundations/';
-  const anchor = 'the-next-step';
+  const anchor = 'the-next-step-2';
   await page.goto(route);
   const target = page.locator(`#${anchor}`);
   await target.evaluate((heading) => { heading.closest('details.tutorial-lesson').open = false; });

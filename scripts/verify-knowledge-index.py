@@ -162,8 +162,7 @@ def main():
     assert nodes["page:" + GRANULAR_LESSON].get("compatibility") == "0.6"
     assert nodes["page:" + SAMPLING_AND_TAPS].get("compatibility") == "0.6"
     assert nodes["page:" + RENDERING_MODEL].get("compatibility") == "0.5"
-    for route in (FOUNDATIONS, GRANULAR_LESSON):
-        href = route + "#the-next-step"
+    for href in (FOUNDATIONS + "#the-next-step-2", GRANULAR_LESSON + "#the-next-step"):
         assert nodes["passage:" + href].get("compatibility") == "0.6", href
         lesson = nodes["passage:" + href].get("lesson", {})
         assert (lesson.get("position"), lesson.get("total")) == (3, 7), href
