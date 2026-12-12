@@ -77,8 +77,8 @@ def main() -> None:
     standalone = (foundations / "03-cut-measure-recompose/index.html").read_text()
     embedded = (foundations / "index.html").read_text()
     for document in (standalone, embedded):
-        assert 'data-mayaflux-compatibility="nightly"' in document
-        assert 'Requires MayaFlux nightly' in document
+        assert 'data-mayaflux-compatibility="0.6"' in document
+        assert 'Requires MayaFlux nightly' not in document
     assert LessonCards(standalone).neighbors == {
         "previous": "/tutorials/sculpting-data/foundations/02-sampling-and-taps/",
         "next": "/tutorials/sculpting-data/foundations/04-sound-moves-the-picture/",

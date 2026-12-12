@@ -8,7 +8,7 @@ export interface KnowledgeNode {
   text?: string;
   description?: string;
   version?: string;
-  compatibility?: '0.5' | 'nightly';
+  compatibility?: '0.5' | '0.6' | 'nightly';
   lesson?: { href: string; title: string; series: string; position: number; total: number };
   format?: 'heading' | 'prose' | 'code';
   href?: string;

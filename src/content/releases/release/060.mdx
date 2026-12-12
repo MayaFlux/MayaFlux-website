@@ -1,0 +1,1303 @@
+---
+title: "MayaFlux 0.6.0: The Substrate Held to Its Word"
+url: "/releases/release/060/"
+release:
+  category: stable
+  version: "0.6.0"
+summary: "MayaFlux 0.6.0 hardens every subsystem against its own contract, uses the formats and dependencies already shipped to their full capacity, and widens existing systems until they meet, across roughly 1,070 commits since 0.5."
+---
+
+**December 2026**
+
+0.5 made the breadth of MayaFlux available. 0.6 is what happened when that breadth was used hard. Roughly 1,070 commits separate the two, and they are not a pile of new features. Three things drove nearly all of them, and each one fed the next.
+
+**Hardening came first, and it is the centre of the release.** Almost every subsystem was audited against its own stated contract: lifetimes, threading, ordering, teardown, dirty flags, descriptor and queue correctness, file format fidelity, off-by-one and off-by-a-factor defects. Some of that forced breaking changes, and they are listed at the end without apology. The larger consequence is that a system which is correct under concurrency, teardown and malformed input can be opened up. Most of what is new in 0.6 was only possible because the layer beneath it stopped being a liability.
+
+**Then the dependencies and formats we already shipped were used to their full capacity.** FFmpeg, Assimp, Alembic, OpenVDB, HIDAPI, asio and Vulkan itself each exposed far more than MayaFlux was reading from them. Hardening the readers and writers to be faithful (tiles and inactive voxels, node trees and skins, animated cameras and lights, report descriptors, device features) is what let them carry real material instead of a convenient subset.
+
+**Finally, existing systems were reused and extended to be more open and to depend on each other.** Input, networking, scheduling, sampling, containers, Yantra and Forma were not replaced by parallel new things. They were widened until they met: a serial port is a network endpoint is an input device; a frame source is a container is something a course can play back through time; a tensor is a container is something a compute operation consumes; a struct is a described type is something a GUI can edit and a file can store.
+
+None of the sections below is a separate feature list. Each is one of these three forces seen from a different module. **Pillar markers** appear at the head of each section so the cause is visible.
+
+---
+
+## Pillar 1: Hardening
+
+### Threads, queues and lifetimes
+
+Concurrency in the engine was rebuilt around primitives that do not take locks on the paths that matter.
+
+- **Hooks** are one lock-free copy-on-write `HookList` per node. Every `on_*` registration returns a `HookId`, and `Node::unhook(id)` removes exactly that registration, from any thread, even from inside the hook that is running. Input, tablet, OSC and MIDI hooks, which could previously never be cleared, now can. `process_input` is the only notifier, so tablet callbacks no longer run on the audio thread.
+- **`PendingQueue`**, a bounded multi-producer queue, now carries deferred mutation for `RootNode`, the task scheduler, `BufferProcessingChain`, `RootBuffer` and `DataProcessingChain`. Overlapping drains from the audio, graphics and user threads give each operation to exactly one caller and apply in claim order, so a cancel can no longer run ahead of its add.
+- **`SnapshotCell`, `FlatMap` and `SweepList`** replace unsynchronised maps and hazard pointers in the Vulkan command manager, the backend resource manager, `InputManager`, window capture, `SpatialIndex`, shader and descriptor registries, pipeline tables and platform library lookup. Any thread can now load shaders, allocate descriptors and record commands without locks.
+- **Typed control values** (`ControlValue`, `ControlValueStore`) moved into Transitive, backed by seqlocks. Numbers set from any thread are never lost. Controls are identified by `std::type_index`, not by the address of an inline variable, which on Windows had silently made typed controls do nothing across a DLL boundary.
+- **Teardown** is final and safe. `Fabric` and `Tapestry` seal on shutdown and tolerate removal from inside a callback. Root buffers stay valid through `Engine::End()`. Render sinks release their renderers. `InfluenceList` storage is released safely after the backend is gone. Images are released when their owner drops or replaces them, with `retain_image` for deliberate longer holds. `request_shutdown()` and `Unblock()` release a parked `Await`.
+- **Routines and events**: copying an `Event` is deleted and moved-from handles report terminated. Cancelled handlers and listeners exit without running their callback. A destroyed `Timer` runs nothing. One-shot timer callbacks are released after firing. A window event is delivered to every matching waiter, where one shared queue had been giving hover and drags about a third of their events.
+- **GPU submission**: every queue submission goes through timeline semaphores with one timeline per queue, on synchronization2 throughout. Resources are retired by completion point rather than by `waitIdle`. Deferred and async submit modes exist for transitions, blits and uploads. Present points are exposed so callers can ask whether a frame finished. Shader holds are counted. Queue ownership of shared buffers is handed over on the device, so a long compute submission no longer stalls rendering.
+- **Vulkan 1.4 features** are used throughout: push descriptors, host image copy, maintenance5 and 6, a shared and persisted graphics and compute pipeline cache, and a validation layer whose errors are now logged at their severity.
+
+### Correctness
+
+A representative sample of defects that are gone, because this is the part users feel as things simply working.
+
+- **Nodes**: `Impulse` applied amplitude twice. `Phasor` never cleared its wrap flag. The `Waveguide` string played an octave low and the tube two octaves low. A waveguide's continuous exciter never entered the delay line. `FilterProcessor` fed its output back as input history. Shared modulators are now processed once per channel tick. `TopologyGeneratorNode` stopped throwing on short paths. Geometry nodes separate "rebuild needed" from "GPU stale", so an upload between mutation and compute can no longer drop data.
+- **Containers and files**: the final block of a played file is no longer dropped. Planar multichannel writes, interleaved ring wrap and slice ends are fixed. A late video frame repeats the previous output instead of flashing black. `WindowContainer` has a one-surface contract and keeps 10-bit and half-float captures lossless. `SoundFileWriter` deinterleaves an interleaved container. FLAC is no longer padded with silence. Video frames upload in their own format, which ended reads past the buffer on depth frames.
+- **Kinesis**: FFT convolution scaling, cross-correlation lag, phase vocoder first-frame phase and pitch shift direction were wrong and are corrected. Spline basis matrices were read transposed. `BoundingSphere::overlaps_ray` now tests a ray. A NEON cube index put corners on the wrong bits and crashed on Apple Silicon. Marching cubes wound its faces the wrong way.
+- **Vulkan**: image descriptor types come from shader reflection, which fixes `texture()` returning 0 on strict drivers. Draws record the depth format of their pipeline. The presentation semaphore is chosen by swapchain image. A pipeline with an unregistered binding no longer crashes the driver. A series-table specialization constant that collided with the layer-table feature bits lost the device, and no longer does.
+- **Platform**: PipeWire output is clamped to its buffer capacity. WASAPI streams are primed before the clock starts. The PipeWire thread loop is locked around stream destruction. macOS HID opens non-exclusively so reopening works. Windows keeps shared state in one module across the DLL boundary, and Facet keys are defined once.
+
+### Reflection and generated code
+
+`mayaflux_reflect` generates `MF_DESCRIBE` sidecars for every described type, and `mayaflux_signatures` generates function descriptions and the `Creator` methods. Both run as build steps, skip unchanged work, and are checked in CI. The hand written `describe_facets` and `describe()` paths are gone, and so is the Python Creator generator. One generated, checked source of truth replaces dozens of hand maintained lists that had drifted. Non-encodable members now fail to compile instead of being silently skipped.
+
+### Typed data replaces strings
+
+String-keyed attribute maps and `std::any` transport were removed across Kakshya and Yantra. In their place:
+
+- **`Facet<T>` and `Facets`**, a typed attribute bag, replace string attributes on `Region`, `RegionGroup`, `RegionSegment` and `OrganizedRegion`, and ride on `Datum` and `ExecutionContext`.
+- **File facts are typed structs**: `ContainerInfo`, `AudioStreamInfo`, `VideoStreamInfo`, `ImageInfo`, `ModelInfo`, `VolumeInfo` and `DelimitedTextInfo`, read with `get<Info>()`.
+- **Yantra operations are configured by config structs** (`AnalyzerConfig`, `ExtractorConfig`, `SorterConfig`, `TransformerConfig` and their families). The string parameter surface, `set_parameter`, shorthand setters and method string converters are removed. The `Universal` prefix is dropped from the operation bases.
+
+This is the largest source of breaking changes in the release, and it is also why operations now compose.
+
+### Tests and tooling
+
+The tests live in the `mayaflux-tests` submodule, with more than 21,000 registered test cases, written adversarially: boundaries, malformed input, ordering, teardown and concurrency, not only the happy path. Many of the fixes above were found by those tests. ThreadSanitizer, AddressSanitizer and gcov coverage presets exist. CI shares one cache and build graph across platforms, reflection sidecars are checked in CI, and every release builds every platform with a standard checksum.
+
+---
+
+## Pillar 2: Using what we already depend on
+
+### FFmpeg
+
+FFmpeg now handles all raster image decoding and encoding in MayaFlux, and **stb is removed entirely**: the dependency, its readers and its writers are gone, not only the files that used it. WebP, TIFF and DDS are read, TIFF and WebP are written (where the encoder exists), `RGB8`, `RGB16` and `RGB32F` image formats exist, and sRGB is explicit (`RGBA8_SRGB`, `ImageDecodeOptions`) and tagged from stream colour metadata. `SoundWriteOptions` exposes codec, bit depth, bit rate and container tags. Failure paths were hardened: seek validation, unknown pixel formats rejected, decode threads always joined. Texture compression is read directly: DDS BC1 to BC7 upload as blocks with their mips, KTX2 transcodes through the vendored Basis Universal transcoder to BC7 or BC6H, and embedded compressed textures stay compressed on export.
+
+### Assimp
+
+The mesh path stopped reading "a mesh" and started reading a scene. `ModelReader` produces a **`MeshAssemblyContainer`**: the node tree, joints, skins with any joint count, dual quaternion blending, morph targets, animations, cameras, lights, embedded textures, all material maps, extra UV and colour sets, metadata, quads and n-gons (`set_keep_polygons`), glTF cubic spline tangents and FBX pivots. glTF extensions are drawn, not just parsed: transmission, ior, volume, clearcoat, sheen, anisotropy, iridescence, dispersion, unlit shading, UV transforms, visibility and animated materials. `ModelWriter` writes a whole assembly back, hierarchy, skins and motions included, and bakes slot transforms. Vertices carry a `vec4` colour and tangent with bitangent sign through import and export.
+
+### Alembic
+
+Alembic became a sequence format. `SpatialReader` recurses the object tree, reads polygon and subdivision meshes as frames, cameras as lenses, lights, materials, face sets, creases, velocities, widths and curve data, and serves one stream as a `FrameSource`. `AlembicModelWriter` is registered for `.abc`. `vec4` vertex attributes round trip, which fixed a network capture that failed on its first frame.
+
+### OpenVDB
+
+VDB is read and written faithfully: every stored value including tiles and inactive voxels, off-lattice grids resampled, `double`, `int32` and `dvec3` types kept, half-float and flood-filled level sets written, and numbered files served as a lazy `VolumeFileSequence`. Frames upload to the GPU in one batch.
+
+### Vulkan 1.4
+
+Capability checks replaced platform checks, and features that were being worked around are now used: `hostImageCopy` removes staging from image uploads and readbacks, push descriptors drive set 0 for render, compute, the primitive mill and Yantra, timeline semaphores drive completion, `shaderFloat64` is used when present and emulated exactly when not, and buffer device addresses carry texture layer weights, layer table records, shared analysis buffers and device resident plot series. Unsupported polygon modes (LINE, POINT) are emulated by milling instead of silently falling back to fill. macOS moved from MoltenVK to KosmicKrisp.
+
+### HID, serial, sockets and windowing
+
+HIDAPI and the descriptors it exposes are now parsed. Reports decode by usage through the parsed descriptor, so any device that describes itself works. Bluetooth HID, replug and reconnect, output and feature reports (rumble, LEDs), actionable open-failure hints and shipped udev rules are in. Wayland gains pointer lock and relative motion, clipboard text and cursor images. Win32 and Cocoa gain clipboard and cursor modes. Key and mouse events carry real modifier state.
+
+### Models and weights
+
+PyTorch checkpoints (`.pt`, `.pth`, `.ckpt`, `.bin`) are read without running their pickle. Safetensors, `.npy`, `.npz` and headerless raw tensors read and write through a format registry, with DLPack zero copy exchange. Model weights (Silero, HuBERT, SwiftF0, DINOv2, ViTPose, Track-On2) are not bundled with the library. They are listed in `data/assets.json`, hash pinned and tagged by purpose, and the asset script fetches them into `data/tensors/<name>/` with progress and stall detection. An operation backed by a model reports which assets it is missing instead of failing obscurely. Some checkpoints carry their own licences (the whole body pose head is trained on data that is research use only), so read the notice beside each asset before shipping it.
+
+---
+
+## Pillar 3: Reuse, extension and openness
+
+### Input, serial and the network
+
+The input subsystem and the network stack were extended until devices and endpoints stopped being different kinds of thing.
+
+- **Serial** is a network transport (`NetworkTransport::SERIAL`) with parity, stop bits, flow control, DTR and RTS, break, settle time and non-standard baud rates, and an input backend over it. A `SerialDevice` request and response layer with matchers and timeouts targets Arduino class boards. `SerialNode` and `read_serial` read a port in several ways at once, and `Portal::Network::serial_source` exposes a port as a source for coroutines. This opens a very wide field of hardware that does not describe itself as HID or MIDI.
+- **Framing** is a first class idea: line, length prefix, delimiter, COBS, SLIP (RFC 1055) and idle gap framers, chosen per endpoint, with configurable message limits.
+- **Transports**: TCP now runs on a shared `StreamBackend` template alongside **Unix domain sockets**, with ownership checks and stale socket probing. Accepted connections route correctly, receive callbacks may call back into the stack, and stream writes queue on the io thread. `NetworkSink::to_connection` replies on an accepted connection. `message_received` replaces the old `on_message` family.
+- **Forma pickers** (`choose_input_device`, `choose_serial_port`, `choose_endpoint`) let a user choose a device or endpoint in a window, and `read_hid`, `read_midi`, `read_tablet` and `read_serial` open them when given no binding.
+- **Lila** listens over TCP or a Unix socket, returns errors as values, reports every evaluation to observers, and refuses to start when the library and loaded headers disagree on version. Starting it with precompiled MayaFlux headers dropped from about 13.7 s to about 4 s on Windows.
+
+### Time, scheduling and sampling
+
+`EventChain` gained `on`, `when`, `parallel`, `fork`, `forever` and `until`. `metro` and `sequence` run on all four tokens. Conditional waits block instead of spinning, and `FreeRoutines` can run on several worker threads. `pattern` takes ranges, recurring ranges and `TimeMap` durations, and `slice_pattern` starts each step on its own frame with no drift, live or offline. Sampling gained trigger, envelope and offset starts, slice speed that is a real playback rate, loop counting under time maps, pooled voices that let a taken voice fade, and taps that read a stream without a `TapSet`. `Kriya::record` captures input of a set length into a stream.
+
+### Earshot and Reflow
+
+**Earshot** is live audio that Yantra work plugs into: capture at buffer rate, process at frame rate through bounded lock-free queues with counted drops, delivered as typed containers in any channel count, with cuts, regions and pooled capture across many slices.
+
+**Reflow** and **Course** bring the frames of any source back through time. A `FrameSource` is anything with timed frames: a numbered VDB sequence, an Alembic stream, mesh motions, a live ring, a pipeline. A `Course` is its time and control surface (speed, time maps, loops, markers, scrubbing, fades), held as typed controls. The same machinery plays volumes into a `VolumeGridBuffer`, spatial frames into a `RecordedGeometryBuffer`, and assemblies onto many targets, and Nexus influences can steer it.
+
+### Nexus, scenes and Stagecraft
+
+Nexus principals hold their state as typed controls. **A whole scene is saved and restored**: wirings, triggers, schedules, sinks, bound buffers (as file references or snapshots), playback state of courses and user types, by name, through generated function descriptions. `StateOrchestrator` turns an assembly read from a model or Alembic file into principals that follow their buffers. `Stagecraft` builds Nexus objects over the engine's managers in one call. Lighting is a real system: radiometry math in Kinesis, directional, sphere, disk, rectangle and tube sources, spot cones, area highlights, shadows, and one lit shader for push, list and surround delivery. Materials draw see-through with weighted blended transparency and glass over a captured image of what is behind it.
+
+### Networks and nodes
+
+`NodeNetwork` has typed controls: `net->set({ .decay = lfo })`, with numbers, flags, enums, vectors, boxes, nodes and networks as values, applied to modal, resonator, waveguide, physics, path, topology, field and mesh operators, with the old setters kept as deprecated forwards. **`DuctNetwork`** is an FDTD acoustic duct with reed, radiation, wall and junction operators that keeps its sound while its shape changes. `RewriteOperator` is a bounded parallel L-system rewriter for `RelationNetwork`. Sources are routed by time maps of weights per channel through one `RoutingState` shared by nodes, networks and buffers.
+
+### Yantra, tensors and models
+
+Operations resolve by signature, target and fitness through an `OperationRegistry` and `ComputationGrammar`, so a CPU and a GPU implementation of one idea are interchangeable and a grammar remembers its choice per stage.
+
+- **Tensors are data.** `TensorData` follows the DLPack model, `TensorContainer` holds it, `TensorConverter` converts dtypes, and tensors flow through `ComputeOperation`, `FftContext` and device buffers shared by slot.
+- **GPU analysis**: exact IEEE double arithmetic without `shaderFloat64` (including divide and square root), `BitonicSorter`, FFT, spectral analysis and editing on Vulkan with overlap add, convolution, feature extraction, `WaveformAnalyzer`, `WindowedKernelAnalyzer`, `IntervalExtractor`, `TensorKernels` for running your own network, and audio compute on the `AUDIO_PARALLEL` root with a lock-free triple buffered handoff to the device mix.
+- **Speech**: Silero voice activity, HuBERT phonemes with sample ranges, voicing measurement, SwiftF0 pitch with contour following.
+- **Vision**: DINOv2 (classify, embed, segment by label, depth, learned anomaly), ViTPose (17 joint and 133 point whole body pose with finger bends), Track-On2 appearance tracking. Results are library data: `AABB2D` boxes, `SpatialData` frames, tensors and a `VisionAssembly`, which also made the old per-feature result structs breaking changes.
+- **Granular** was rewritten on the same machinery: `Granular::Grains` chains stages from a sound or from grains (`cut`, `select`, `sort`, `order`, then `contour`, `scatter`, `joined` or `spaced`), with segment and group forms that share one code path.
+
+### Forma and the editors
+
+Forma renders everything placed in one shared buffer per layer, with glyph quads from a shared atlas, and gained dropdowns, colour pickers, tick boxes, range faders, readouts, text selection with clipboard, chords with modifiers, navigator based select, zoom and pan, rounded and shadowed shapes, placed surfaces in 3D with depth and picking, and device memory plots that read series straight from GPU buffers. XML documents instantiate Forma through named factories and described function calls. The **Bridge** attaches and mirrors any value, struct or tree, and `Accessor` and `AccessorTree` let a GUI present and edit any described configuration in its own type. **Voiced** (work in progress, interface will change) builds an audio player, region editor, operations dock and Grains window on those pieces.
+
+### Rendering destinations and assemblies
+
+Buffers draw into images, several targets from one buffer, with mip chains, layers and sampleable depth, and Forma works on such surfaces without a window. Layer tables remove the per-draw descriptor limit, which is what lets imported materials with many maps draw at all. Subdivision surfaces, displacement, skinning, morph targets, instancing and volumes in solid cells all draw through the same pipeline.
+
+---
+
+## Also in 0.6, by module
+
+The sections above follow the causes. This is some of the rest of the surface, by where you will look for it. It is a selection, not a complete list. The git history from `v0.5.0` is the full record.
+
+**Kinesis**
+- Signal: `Discrete::resample` (polyphase Kaiser sinc) and the streaming `Discrete::Resampler`, windowed `periodicity`, continuous fundamental following near an estimate (`refine_fundamental`), `SpectralSelection` with `select_gain` and Burg autoregressive extension so edges are not mirrored, `SortOrder` with custom comparators and a mountain order, `onset_gaps` (a rhythm as gaps), interval tools (`spans_between`, `trough_positions`, `unjoin_intervals`, `IntervalScanner`), `k_means`, exponential tilt, frequency scaling and pitch scaled splitting for grains.
+- Geometry: ear clipping polygon fill and triangulation with holes, `Polyhedral` face level math, `subdivide_faces` with creases, corners and holes, `BoxHierarchy` ray queries on large meshes, point picking, projected boxes, nearest point and ray tests, `BoxPartition` layout (axis, grid, elliptic), 2D box mapping and `HitRegion` in 1D, 2D and 3D, cyclic weights and placement, a convex hull fix.
+- Viewpoint and radiometry: one owned `Viewpoint` with `Frustum` for every view and viewpoint operations for orbit, pan, dolly and scale, ray through a view, `Radiometry` (attenuation, Fresnel, GGX, tone curves), area irradiance, order-2 spherical harmonics and GGX prefiltering, sRGB transfer functions, `RenderTransform`.
+- Acoustics: bore, radiation and reed pieces for FDTD ducts, a bracketed Newton root finder, radial fan cubic interpolation.
+
+**Kakshya**
+- `SemanticContainer`, `SequenceContainer`, `TensorContainer`, `MeshAssemblyContainer`, `TimeSampling`, `TimedValues`, `FrameSource` and `ResidentFrames`, `ForestIndex` and `DataForestTraversal` for hierarchical rows, nested compound and list fields in `Composite`, exact `glm` fields, described `Vertex` records, an `INSTANCE` axis role, a shared half-float codec, `GpuValue` and std430 push constant layout.
+- `RegionSequencer` and `RegionWalkProcessor` replace the old region processors (selection patterns, overlap and crossfade, byte-budget cache), `WindowContainer::region_crops`, and `RegionSelector` for selecting regions by values measured over their spans.
+
+**IO**
+- XML `Composite` reading and writing (hierarchy, attributes, described decoding into structs), `StagedFileSet` for staged multi-file commits so a failed save leaves the earlier one readable, a format-agnostic tensor layer, safetensors, `.npy`, `.npz` and PyTorch readers, blank CSV and TSV line handling, per-format typed file facts, image regions validated before decode, and `SoundWriteOptions`.
+
+**Portal and graphics**
+- Buffers draw into images (several targets from one buffer, mip chains, layers, storage use, sampleable depth), `SampledTexture` with per-binding sampler choice and named `SamplerPresets`, `TextureLoom` image residency clearance and holder counts, `PassMontage`, `PrimitiveMill` with billboarded points and ribbons, `SlotArena` leases, and a texture array history ring with a faded mean, max or min shader.
+- Texture capture reaches `TextureCollection` and rings from a pipeline (`capture_to_collection`, `capture_to_ring`), and texture array layer weights are read through a device address so the 30 layer cap is gone.
+
+**Core and platform**
+- The stream configuration is resolved against the device before the engine is sized. Window `request_close`, clipboard text on Wayland, Cocoa and Win32, cursor modes with pointer lock and a picture as the cursor on every backend. Library and local endpoint acquisition with a Homebrew lookup through `brew --prefix`, table driven platform candidates, and `vswhere` discovery on Windows.
+- Transitive is split into dependency free and live targets, so the Host and Lila link only what they need. Host gains `Session` and `Dependencies`. `mayaflux_reflect` and `mayaflux_signatures` can generate sidecars for your own project headers. A GPU image cache is released when owners drop it.
+
+**Text and Forma**
+- Glyph quads from a shared atlas with several atlases per buffer, glyph alpha, icons from a font in `data/fonts` (words where none), `Pastelle` palettes, fitted text, one line prompts with commit and cancel, `Forma::ask`, picture slots in the shared batch, `Dropdown`, `ColorPicker`, tick box, `readout`, range fader and momentary elements, rewired and owned elements, rounded and shadowed shapes, and keyboard focus set from code.
+
+**Kriya and Vruta**
+- `SamplingPipeline` trigger, envelope and offset starts, `Course::time_after`, `Course::fade_weight`, `Course::scrub`, markers and follow, `each_cycle` and `window_event`, `mouse_dragged` with start and end, ranges and recurring ranges in `pattern`, `ConditionalWorker` threads, and `TokenTraits` for guarded duration conversion.
+
+**Nexus and Stagecraft**
+- `Fabric::commit_every`, `cancel_wiring`, `set_all`, `set_each` and `set_within`, wirings with several triggers and endings, track anchors on skinned meshes, `Locus::follow` and `mix_viewpoints`, `InfluenceList` for many emitters in one buffer, spot cones and attenuation, and `Stagecraft` save and load.
+
+**Packaging and tools**
+- udev rules for graphics tablets, an installed IO guide and Granular guide, the reflection tools in the development RPM, a precompiled-header tool for Lila host projects, and `scripts/lila.ps1` with printed connect commands on Windows.
+
+---
+
+## Upgrading from 0.5
+
+### Things that compile but behave differently
+
+Hardening corrected behaviour as well as interfaces. An existing composition may build without changes and still sound or look different, because it was relying on a defect. Listen to it again before a performance.
+
+- **Sound**: `Impulse` no longer applies its amplitude twice. `Phasor` clears its wrap flag, so `on_phase_wrap` fires once per wrap. A `WaveguideNetwork` string and tube now sound at the requested pitch, an octave and two octaves higher than before. `FilterProcessor` no longer feeds its output back as history. `MixProcessor` with no sources outputs silence, and the final limiter no longer exceeds full scale.
+- **Spectral**: FFT convolution scaling, cross-correlation lag, phase vocoder first-frame phase and pitch shift direction are corrected. `pitch_shift` takes a ratio, and `FREQUENCY_SHIFT` moves every component by `shift_hz` instead of band-passing.
+- **Random**: `Stochastic` sequences differ for a given seed, and saved and restored generator state is now exact.
+- **Playback and sampling**: the final block of a file plays. Slice ends are inclusive, so slices keep their last frame. Slice speed is a real playback rate. `loop_count` counts under time maps. A late video frame repeats the previous output.
+- **Defaults**: `StatisticalAnalyzer` defaults are window 256, hop 128, classification off. `MathematicalTransformer`'s default polynomial is the identity. A `FeatureExtractor` silence minimum duration now filters. Region intersection now finds overlapping spans.
+- **Time**: `metro` and `sequence` run on the token you asked for. Networks and `Locus` advance by the library frame period, so simulations are deterministic and frame-rate aware.
+- **Input**: `InputNode` hooks fire once per delivered input, a MIDI node ignores rejected messages and treats note-on with velocity 0 as note-off, and `capture_input_from` no longer monitors input.
+- **Geometry and images**: Alembic UVs are read as `1 - v`, uncoloured meshes are white, marching cubes wind outward, blending materials draw see-through, and image decoding goes through FFmpeg, so JPEG and lossy WebP colours can differ slightly from stb.
+- **Saved state**: a Nexus state written by 0.5.0 does not load.
+
+### Breaking interface changes
+
+The breaking changes by area. Each has a reason in the pillars above.
+
+**Build and platform**
+- Dependencies changed (stb removed, `pugixml`, `miniz`, `dlpack` and HIDAPI 0.15.0 added or updated), and the setup scripts and packages handle all of it. macOS uses KosmicKrisp instead of MoltenVK.
+- Building tests needs the `mayaflux-tests` submodule initialised.
+
+**Nodes, hooks and input**
+- `Node::m_callbacks` and `m_conditional_callbacks` are `HookList`. Overrides of `on_tick` and `on_tick_if` must return `HookId`. `InputNode` hooks fire once per delivered input, not once per sample.
+- `HIDConfig::axis`, `button` and byte-parsing `custom` are removed. Use usage-addressed controls.
+- The mock process aliases are removed. Use `exclude_output_from_graph`. `Kriya::Gate`, `Trigger`, `Toggle` and `on_message` are removed. Use `Logic::while_true`, `on_change_to`, `on_change` and `message_received`.
+- `capture_input_from` no longer monitors input by default.
+
+**Buffers and graphics**
+- `BufferUploadProcessor`, `BufferDownloadProcessor`, `TransferProcessor`, `BufferTokenDistributor` and `download_from_gpu_async` are removed. `Portal::Graphics::mill_on_host` is removed.
+- Vertices carry a `vec4` colour and tangent and are 68 bytes (72 with the group index). Hand packed records must change.
+- `CompositeGeometryBuffer::add_geometry` takes topology through `RenderConfig`. `ComputeProcessor` hooks run once and receive no command buffer.
+- Staging overloads are removed from `TextureLoom`, `TextureContainer` and `WindowContainer`. TextureLoom sampler caches are replaced by `SamplerForge`.
+- Blending materials no longer draw opaque. Uncoloured meshes are white, not grey. Marching cubes wind outward. `InfluenceBlock` is 128 bytes.
+
+**Kakshya and IO**
+- String attribute maps and `get_attribute` are removed. Use `Facet<T>`. `Region::get_label` and `set_label` are removed.
+- `SpatialData::positions` is replaced by `SpatialData::vertices`. `RegionSegment` loses its positional state. `contains_position` takes container coordinates.
+- `STBImageWriter` is removed. Softimage PIC and Apple CgBI PNG are no longer read. `VolumeField::values` has alternatives, so use `narrowed()`.
+- The int channel overloads of `read_image` and `choose_image` are deprecated.
+
+**Yantra, Vision and Granular**
+- The `Universal` prefix is gone. Operations are configured with config structs. `set_parameter`, `get_parameter`, `GpuSorter`, `GpuAnalyzer`, `GpuExtractor` and `with_gpu_backend` are removed.
+- Vision results are library data (`VisionAnalysis::assembly`, `AABB2D`, `SpatialData`, `TextureContainer`). `VisionExtractor` returns a `SignalSourceContainer`.
+- `GranularWorkflow` is removed. Use `Granular::Grains`.
+- `Kinesis::Discrete::pitch_shift` takes a frequency ratio, and `FREQUENCY_SHIFT` moves every component by `shift_hz`.
+- `Stochastic::configure` and friends are removed. Use `set_settings` with `StochasticSettings`. Sequences differ for a given seed.
+
+**Nexus, Forma, Lila**
+- `Fabric` and `Tapestry` take a `BufferManager`. `Fabric::on` takes shared sources. A second `on()` no longer replaces the first. Agent and Locus face -Z.
+- Saved Nexus state written by 0.5.0 does not load in 0.6.
+- Forma `create_buffer`, `create_batch` and window-taking `create_element` are replaced by `create_buffer(RenderConfig)`. `Editor` is `Grip`. `Mirror.hpp` is removed. Layers used with a `Bridge` must be owned by a `shared_ptr`.
+- `Lila::initialize` no longer takes a mode or port. `listen(Address)` returns a `Result`. `LiveAid` is removed.
+
+---
+
+**Source**: [github.com/MayaFlux/MayaFlux](https://github.com/MayaFlux/MayaFlux)
+**Docs**: [mayaflux.org](https://mayaflux.org)
+**License**: GPLv3
+
+---
+
+## Commit Summary
+
+<p>See full diff: <a href="https://github.com/MayaFlux/MayaFlux/compare/v0.5.0...v0.6.0">Github</a></p>
+
+
+```text
+7e8ca55b6f chore(release): prepare for 0.6.0
+bbfa1a9522 docs(readme): bring the README up to 0.6
+8aaf8e7551 docs(release): add the 0.6.0 release body
+ec46bfca49 docs(relations): add ink in a tank, fold the CPU fractal, link recordings
+5ec4866343 fix(nodes): expose WalkOperator through RelationNetwork.hpp
+dd276949d7 fix(kinesis): put each corner at its own bit in the NEON cube index
+a2208f206e chore(submodule): bump tests for ci
+f87c84cf7a fix(shaders,buffers): give the series table constants ids of their own
+8dc4ea551e fix(shaders): discard a masked sparse instance in main, not only in the surface helper
+747471cbc3 fix(assets): report download progress and fail clearly on a stalled fetch
+8d43ce8253 fix(core): make HID reopen, RTS/CTS and custom baud work on macOS
+340d5a479f build(install): install the IO guide with the other guides
+30b090d7f7 chore(submodule): Point tests and examples to Vision rewrite/upgrade
+770f7dedd2 docs(io,yantra): rewrite the GPU, IO and OpenCL guides against the code
+83a4df6061 docs(kinesis,yantra): describe vision intents and models by what they do
+8ce2d14694 feat(yantra,kinesis): detect what departs from a learned baseline
+942f661e08 feat(yantra,kinesis,data): estimate depth and run the DINOv2 lane on compute
+4d2410f232 feat(kinesis,yantra): measure finger bends in pose motion
+57fd94d2e6 feat(kinesis,yantra,data): whole body pose, 133 points
+470f7eddf0 refactor(kinesis,yantra)!: hold Vision boxes and people as library data
+65862da309 feat(data): tag assets by what they are for
+ad89489824 fix(kinesis,yantra)!: measure track motion over tracked tracks and drop never-computed fields
+140d0491cf feat(kinesis,yantra)!: hold exports, feature planes and frames as tensors, reduce exports on the device
+690b4b3232 refactor(kinesis,yantra)!: answer Vision algorithms in library data
+103f11a7c7 feat(kinesis,yantra): hand the lines Annotate draws to any line holder
+98916ed32d refactor(kinesis,yantra)!: hold Vision frames, scores and motion as library data
+84386e47af refactor(kinesis,yantra)!: hand Vision results over as a mesh assembly
+731d77893a refactor(kinesis,yantra): hoist rectangle overlap and vertex angle out of Vision
+866cd33db1 refactor(yantra,kinesis)!: WIP hold Vision geometry in one mesh assembly
+e10829d350 feat(yantra,kakshya): carry mesh assemblies, records and device tensors as data
+7dc953576e feat(kakshya,io,kriya,nexus,nodes): let SpatialData say which vertex columns are real
+b954292028 refactor(kakshya,io,kriya,nexus,buffers)!: carry whole vertices in SpatialData
+59f15cd591 feat(yantra): crop at the region's own size when none is set
+26b28a00b1 feat(yantra,kakshya)!: pass VisionExtractor images on as chain data
+b8444e3369 wip(yantra,kinesis,kakshya): track body pose with ViTPose in VisionMatrix
+8334d550e1 fix(buffers): hold a texture while it waits to be bound
+51342f92a0 fix(portal,yantra,kakshya): release images when their owner replaces or drops them
+a768db219e fix(yantra,kinesis): follow support points so a lone point is not caught by a lookalike
+14b4e9422e fix(yantra,kinesis): pick detected points again when the first pick does not hold
+6e2b5dbf19 wip(yantra,kinesis): track points by appearance with Track-On2
+a606b49ae8 feat(portal,yantra): hand buffers between queues on the device and let host-only work skip render waits
+258029d3fc fix(core,wasapi): prime the render ring and device buffer before the stream starts
+d5fb5eb4e1 fix(portal): use the compare carry in soft-double add64 on macOS
+02df92f616 fix(yantra,portal,vulkan): take image descriptor types from the shader, export TensorConverter by member, and download by host-transfer support
+7bcc646746 fix(yantra,portal): take image descriptor types from the shader and export TensorConverter by member
+71b68d1766 feat(yantra): find a segmentation head under any prefix in its checkpoint
+686f80ab2b feat(yantra,kinesis): name each element's class, pick by label, and finish vision phase 1
+4d31575da1 wip(yantra,kinesis): cut out classes with the model and read the multi-scale heads
+88a07f0e10 wip(yantra,kinesis): run a DINOv2 trunk natively and answer Classify and Embed from it
+83387ab104 chore(packaging): retire superseded Forma guides and sync submodules
+598db1ec57 docs(forma): add Forma, Forma-Bridge and Forma-Plot guides with screenshots
+f7940cc4de docs(granular): add the Granular guide with screenshots and ship it with the install
+13f284ef83 feat(yantra,granular): add Granular::add_operations to register the scatter, contour and grain sorter
+c6fe11a92c fix(windows): define the library's Facet keys once so every module reads the same key
+01ae891d26 fix(kriya): guard slice shape checks by tuple arity
+0982880f54 feat(kakshya,kriya,yantra): overlap, crossfade and ALL in the region walk, a pool cut in Earshot, Course::time_after, grains as selectable frames, and the lane's scope in the operations dock
+d89ce47c54 feat(yantra,kinesis,granular): realize grains as runs of spectral frames, and clear the small leftovers in Voiced and Granular
+7fc00cc6f4 feat(yantra,granular): select by rectangle in the grains space and show the outputs on the sound field
+15e3d54f2a feat(yantra,granular): open the grains view with every axis bound to a value the scatter reads, and make connecting, walking and selecting visible in the space
+da14789f92 feat(yantra,granular): let grains connect to grains, walked by a LINKED order and followed by a TRAILED step, show the whole source beside the stage, and wrap buttons that do not fit
+040c091abc feat(yantra,kinesis,granular): bind the grains space's axes to measures or to the values grains own, move grains by dragging, and lay it out as the sound field
+d91b86d73b feat(yantra,kakshya,granular): let a grain keep its own value for each scatter quantity, read by the step that moves it
+b6b28f77b1 refactor(nodes,buffers,kinesis,granular): name per-channel and per-row multipliers weights and factors, not gain
+b8465e4a37 feat(portal): show images from the shared batch, four to a layer, through Layer::bind_picture and Geometry::pictured_boxes
+429db4ca1d feat(kinesis,granular): scale the eye's distance from a point within limits, and turn, pan and dolly the grains space with the viewpoint operations
+2069952cd7 feat(yantra,granular): run operations on a list of grains from the regions pane, and explain Granular's settings wherever they are shown
+7837227378 feat(yantra,granular): select grains on the stage, colour them apart from the waveform, and act on the selection
+9dd7573c02 wip(yantra,granular): the grains window on a stage of its own, with panes beside what they act on
+63584e3de8 feat(yantra,granular): hear any list of a source's grains, explain every setting, and open on a surface of one's own
+0b832478b5 feat(yantra): explain config values in place, shade alternate rows, and say what an offer takes and gives
+240ae44457 feat(forma): tell a presenter's caller which row the pointer is over
+45188368f6 feat(kinesis,portal): place a region inside a bounds, and break text at its spaces
+0063fcca09 feat(kriya,yantra,granular): sound each grain under its own envelope, and show only the settings a scatter reads
+c7485872c0 feat(yantra,granular): let the grain space lie flat as well as turn in depth
+183f680ace feat(yantra,granular): show what each output of a scatter plays, and place grains in a space that turns
+e334919d1b feat(yantra,granular): give Granular a view of its own over a source's grains
+c1695134e4 feat(forma): place elements on planes of their own, grab the nearest point, and pick points in 3D
+a5df51686a feat(kinesis): add point picking, projected boxes, facing placements and cyclic weights
+4ce9165695 feat(yantra,granular): give every grain operation a segment form beside its group form
+dff97ae8cb feat(kakshya)!: give segments a span of their own, cache by element type, and fix region range faults
+9e8de9e59d feat(granular,kakshya)!: chain granular stages from a sound or from grains, and retire GranularWorkflow
+39efd2b2c3 feat(yantra,transitive): build step lists in config views, lay answered pieces as lanes and preview runs
+50f984e94c feat(yantra): show toolbar buttons only while they apply, and relabel the render window's record
+e5045d81ac feat(granular,kinesis): scatter grains through time and across outputs, and sound them
+1ce3cdb740 feat(kriya,yantra): start each step of a pattern on its own frame, live and offline
+8520366430 feat(buffers,kriya): start readings on a pool of voices, letting a taken voice fade
+dd7c9bc906 fix(core): poll windows a handler opens while the window list is walked
+163cca37d2 feat(nodes,buffers): route sources by maps of gain over time on every channel
+c169c15919 feat(granular,kinesis): shuffle grains and speed the moves up
+dac96a2ff4 feat(kinesis,nodes): draw from vectorised streams with every algorithm real
+48ffef0b47 feat(granular,kinesis): order grains and move how much of a sound repeats
+107998e978 fix(yantra): add an operation to a registry once however often it is added
+effb0ad1e4 feat(granular,kinesis): move a sound by pitched, dynamics and projection steps matched to its grains
+6d26510313 feat(granular,kinesis): move a sound's pitch or level gestures by an arrangement of its grains
+73b490f256 feat(yantra,kinesis): select regions by values measured over their spans
+5b712dcf20 feat(yantra,kinesis): let FeatureExtractor answer regions and cut signals into pieces
+47ebe09a95 fix(yantra): make MathematicalTransformer's default polynomial the identity
+ebd3bb8095 feat(yantra,transitive): measure, edit and run operations off the frame in Voiced
+ed1cbf6b75 fix(portal): stop stencil kernels writing from invocations outside the grid
+f56675d6d7 feat(portal,core,transitive): let any thread load shaders, allocate descriptors and record commands without locks
+42424ed4ae refactor(transitive,nexus): hoist name trimming, call records and code-only setup into Reflect
+13127f44b4 feat(yantra): set a tap's level and source channel after add, map its time from a function
+30ed5ef228 fix(portal): loop the FFT kernel's stages instead of unrolling them
+700c231756 chore(submodule): point tests to transitive and tool update
+28ef1d8411 feat(lila,transitive): precompile the MayaFlux headers for Host projects
+113fe0a7d0 fix(transitive): explicitly capture member pointers for MSVC compatibility
+f666c10eec chore(submodule): point tests and examples to the voiced workflow features
+e5f3c546a0 refactor(yantra): compile the model operations apart from the default registry
+61fe983e75 refactor(yantra): split VoicedWorkflow into an audio subject, source utils and view files, and sort Common into View and Audio
+8109f67411 refactor(yantra,forma): move the drawing toolkit out of AudioPlayer into View and give the lists a scrollbar
+e44005e3a9 refactor(forma,yantra): hoist what the audio views share into Surface, TypeSetter, ScrollState, FormFactory and PlotSpec
+36ee9a254b refactor(yantra): call a reader of an audio source a tap, not a voice
+6fe260a8ac feat(yantra): open a file in the capture window by an extent, and cut or refuse a longer one
+a8bfd4a552 feat(yantra,io): render regions, lanes and voices from one view, with the encoder, tags and shaping
+bcbdaf767c fix(io): deinterleave an interleaved container before writing it
+2d282562f5 feat(yantra): make an edit of any transformer operations, and read the panels by category
+a150063ce4 feat(yantra): run operations on the regions of a group and place the answer
+be65fa4b1f feat(yantra,text): cursors for each action, manual selection edges, and a band that survives a rebuild
+9c4768dc5e feat(text): show icons from a font found in data/fonts, words where none
+1cc0e1de1c wip(yantra): stack the editor's edits, group its actions, show Edit on a band
+60d1deed8e feat(yantra): stack the editor's edits and group its actions in menus
+093076497b feat(forma): make cursor pictures from outlines and set them on a surface
+7c0be6caf8 feat(core): show a picture as the window cursor on every backend
+9d4caa4648 feat(kakshya,kinesis,yantra): gain a selection of the spectrum on the CPU and the GPU
+fb366c9d1c feat(forma,yantra): zoom the audio plots up and down
+ed0c023721 feat(yantra): resize the operations layout by dragging, widen the plots
+a6224464b2 feat(yantra): plot analyzer methods in the audio editor, with guides
+beaa052773 feat(kakshya,yantra): show composite results as a table with plots
+a756801d1a feat(yantra): scrub, remove tracks and theme the audio views
+db951a35be feat(yantra): add the Voiced workflow (WIP)
+33f88e5920 feat(yantra,kakshya): show region groups as lanes and share a tree window
+bbfce72851 refactor(transitive,yantra): name audio view parts and phoneme regions by type
+5082c74235 feat(yantra): show what each operation gave and attached
+68a8eb49cf feat(forma,transitive,yantra): show lists and operation records in a presented tree
+7d087341df refactor(transitive): hoist shared traits into the precompiled headers
+1ed08d7256 fix(yantra): chain operations without replacing the container
+8f8aee31c2 wip(yantra): add a view that picks, configures and chains operations
+28f7d35a87 feat(yantra): add model operations to a registry on request
+4d2bffe6eb feat(transitive): add short_type_name up to a character
+4045dd13e2 feat(forma,yantra): add a tick box and use it for bools
+8dad94a9ab fix(yantra): keep a rule's method under a context config
+af7a895057 feat(yantra): capture audio from a view
+8de8431eb6 fix(portal): refuse a Forma window that could not be made
+3e58e32bf3 feat(portal): add glyphs of your own to Text, and Forma::Pastelle
+6991c5e9c3 feat(portal,kinesis,yantra): hoist shared view code and fit text to its box
+b3d0ebf289 feat(forma,transitive,yantra): rename Editor to Grip and add number grips
+b3525b512c feat(yantra): WIP config view for any accessor tree
+53cb70fb1a feat(yantra,kriya,kakshya,buffers): WIP time map editor for voices
+5b008a609f feat(yantra): WIP voices in the audio player
+db5a55be4a feat/WIP(yantra): WIP audio player and editor views
+52eed13585 feat(yantra,forma): list registry entries and show the caret on focus
+ab0a9327d1 feat(forma,kinesis,yantra): choose the select button and target pitch per point
+6aff8c905a chore(submodule): Point tests and examples to speech work
+b0e944180c fix!: include <bit> in EnumReflect and take a ratio in pitch_shift
+a521a98184 feat(kriya): give what Earshot hears as containers, in any channels
+b395afbda7 fix(yantra): keep what travels with data through transforms
+1b0fcb1e2b feat(transitive,yantra,forma): reach compute by type and choose flags
+554604ea43 feat(forma): let faders seek from anywhere on their track
+b99ad7a2fe feat(transitive,forma): add actions and open nested configs
+1d5cf4212e feat(forma,kinesis): draw rounded, edged and shadowed shapes
+8fc4e1ce23 feat(forma,transitive): edit presented values in their own type
+ee29d7c79f feat(forma,transitive,nodes): mirror whole trees and inspect any struct
+d21bcd0977 feat(forma): present accessor trees and refit text in one place
+3fcc4c3fa3 feat(forma,transitive): attach and mirror values on Bridge
+1333b5fba5 feat(forma): let elements be owned, destroyed and refitted
+241aa05f3e feat(transitive,yantra): reach values through typed accessors
+dbb51acc3d feat(kinesis,forma): partition boxes and arrange what is placed in them
+e48a120736 feat(forma): rewire an element and move placed primitives
+7604511b29 feat(forma): chain typed writers and sinks on Bridge
+0b2362c2b7 feat(transitive,nodes): remember the type a control slot was given
+96dabf82c0 refactor(forma,kinesis,transitive): hoist the manifest tables and geometry
+8748cba5e3 feat(buffers,kriya): report where a sampler voice or tap is
+0823504098 refactor(kriya): share tap timelines between TapSet and other readers
+cb34e82171 feat(kriya,buffers,kakshya): let Earshot follow slices and say where it heard
+b1b03b984d feat(yantra): build the model operations from their configs
+c312360ef0 feat(yantra,kinesis): follow a pitch contour and report more of it
+d66056e8ce feat(yantra,kinesis): run convolution and feature extraction on Vulkan
+aa3f6ffe6c feat(kinesis,yantra)!: shift frequencies properly, add invert and stretch
+5402ab5731 feat(portal,yantra): transform any power of two length in doubles
+1b8d13e102 feat(yantra): measure energy on Vulkan
+d5bf6a3600 refactor(yantra): run SpectralChain on one context
+057a0197bd feat(portal,yantra): reach word pair kernels by device address
+e25b976920 feat(yantra,portal,kinesis): run every spectral operation on Vulkan
+429e8223f1 feat(yantra,portal): edit spectra on the device and overlap add them back
+4699491e76 feat(yantra): run SwiftF0 natively and give continuous pitch
+c20a1a295c feat(kinesis): measure a fundamental continuously near an estimate
+0cb7e25662 refactor(yantra): share the device side of native inference
+67a4b1d81b refactor(yantra)!: hand out shared buffers as slots, not context pointers
+ab71c4255b chore(assets): add the SwiftF0 checkpoint
+80fb51b8e5 build(deps): use the system miniz instead of the vendored copy
+347733a96e fix(io): read newer PyTorch element types and report what a checkpoint loses
+92bc6844eb feat(io): read PyTorch checkpoints without running their pickle
+65637ca53a feat(forma,kriya): report the start and end of a drag
+4534c3146f feat(forma): select, zoom and pan, from a general navigator
+cc13c0b4e0 feat(forma): select, zoom and pan, from a general navigator
+7f36d6adbf feat(yantra): expose real phonemes and run HuBERT without blocking
+2dcdcaa8dc feat(yantra): keep Silero evidence and run it without blocking
+4acb124f86 feat(kriya): add Earshot, live audio that Yantra work plugs into
+1f3807770d fix(kriya): honour capture settings on routes and across both cadences
+0b491b4125 feat(kriya): capture at buffer rate and process at frame rate in one pipeline
+8299862f89 feat(forma): give a series source its layout and add a device plot builder
+6e489c2e29 fix(forma): centre x tick labels on their ticks
+2a67f6d191 feat(forma): draw lines, points, bars and rasters from device memory
+84f63cd435 feat(yantra): transform a tensor with FftContext
+7db5ceceea feat(yantra): let analyses record on the graphics queue
+7d57f91608 docs(forma): describe a trace's data without audio terms
+2dbca29bfe feat(yantra): follow a shared device buffer from a plot
+47727e832d feat(forma): draw plot series straight from device memory
+6f29f73b44 feat(yantra): take tensor data through ComputeOperation
+881855620c ci(windows,cache): share vcpkg packages across refs
+fa2754f675 ci(ccache): give Windows and macOS room for a full build
+c5588504a3 ci(codeql): scan first-party code only
+f6d6b5d855 ci(release,macos): always release every platform with a standard checksum
+79c3422adc ci(macos,cache): key the Homebrew cache once for every ref
+59f3f63799 ci(windows,cache): key dependency caches once for every ref
+4352e1fbed chore(submodule): point tests and examples to the new simulation updates
+728c407d49 feat(buffers,portal,shaders,core,api)!: keep volumes inside solid cells and scene depth
+438c9e4ea1 feat(kakshya,buffers,portal,io,nexus,nodes,kriya): draw displacement maps
+39217e3bd9 fix(buffers,io,kakshya,kinesis,kriya,nodes,portal): keep subdivision surfaces fine while they move
+a41217d0f8 feat(io,kakshya,nexus,kinesis,kriya,buffers,portal,shaders)!: draw subdivision surfaces, face sets, curves and influence colours
+ce3278f45c feat(io,kakshya,nexus,kinesis,kriya): play animated glTF materials, cameras, lights and visibility
+3002754cf1 feat(kakshya,kriya,nexus,buffers,io,shaders): play keyed visibility and cameras, light ambiently and place volumes
+55c1dd7840 fix(kinesis,shaders)!: wind extracted surfaces outward
+ff2bcef691 fix(ubuntu): stop using ccache in the edge package build
+dbb9ea6781 fix(build): reserve a 16 MB stack for Lila host executables on Windows
+b5eff441f0 fix(io): include charconv for the FBX reader
+d511d44606 chore(submodule): Point tests and examples to the Materials rework
+1ac336bf7b feat(io,kakshya,buffers,portal,shaders,nexus): draw older maps and dispersion, read raw KTX2, FBX pivots and mixed skinning
+eac514d288 feat(portal,buffers,shaders,kakshya,nodes,nexus)!: draw widths at their size and shade milled draws and instances
+213ae2fbba feat(portal,buffers,shaders,kinesis): compose draws with PassMontage and show everything behind glass
+7ba13185e8 feat(io,kakshya,buffers,portal,shaders): draw glass, clearcoat, sheen, anisotropy, iridescence and specular
+6ed73be8c3 fix(nexus,buffers,shaders): restore camera views of loaded buffers and draw partly textured networks
+122ac0abb1 fix(nexus): load a state saved under a relative name
+cb46122751 fix(nexus,io,buffers,core,portal): restore what snapshotted meshes sample and how they deform
+d0740d6705 fix(buffers,nodes): draw skinned mesh parts in the assembly's rest pose
+d05fc15492 feat(io,kakshya,buffers,shaders): draw normal scale, occlusion strength, unlit materials and UV matrices
+f07b625588 feat(kakshya,buffers,io)!: skin with any number of joints and dual quaternions
+faccd3c16e feat(shaders): shadow blending and cutout surfaces by their opacity
+763912653d feat(buffers,portal,io)!: draw blending materials see-through and honour file filtering
+45874cdb38 fix(core): enable non uniform sampled image indexing and runtime descriptor arrays
+a053128df9 feat(buffers,io,nodes,shaders)!: draw full materials on default mesh loads
+bf73fc8f2a fix(buffers): keep fine texture detail in layer table draws
+da9580f6ae feat(io,kakshya): keep embedded DDS and KTX2 textures block compressed
+8022c9eafc fix(build): install vendored static libraries under lib/MayaFlux
+d134c466ad feat(io,build)!: read KTX2 textures through the Basis transcoder
+171066f3c9 feat(io,buffers,core,portal,kakshya,shaders)!: upload block compressed textures
+8fb3bc521e feat(io,build)!: read and write images through FFmpeg and drop stb
+58959bffc0 feat(kakshya,kriya,io,nexus,shaders)!: honour visibility and double sidedness
+47d81ea839 feat(buffers,shaders,io,portal)!: read material maps through any UV set
+6c80dd30fb feat(kakshya,portal): add a group index to the vertex record
+6a096c1fcd feat(shaders,io,nexus): draw the remaining material maps and save them
+a2805bf22e feat(io,kriya,nexus): draw imported materials from a layer table
+24e44df9ef fix(vulkan): pick the presentation semaphore by swapchain image
+2b4ad1ed1f fix(buffers,portal): match depth between draws and their rendering scope
+0c4fbf49ac refactor(buffers): read layer table records by device address
+245a40b333 fix(buffers,vulkan): accept partly filled texture arrays in set 0
+d658cf6679 feat(buffers): draw instances and meshes from a layer table
+2a820da31b fix(buffers): record draws with the depth format of their pipeline
+7c893bd0f4 feat(buffers): draw mesh network slots from a layer table
+60b42b0a65 fix(vulkan,buffers): serialize queue submission and keep pipelines current
+fb67207cc8 docs(forma): say how a live plot gets synced
+007cdaa589 fix(nexus): release render sink buffers and their renderers
+f8159e56e7 fix(nexus): make Fabric and Tapestry teardown safe and final
+952e4dfadc feat(nexus): schedule commits from Fabric and Tapestry
+5f8854c88f fix(buffers): keep root buffers valid through termination
+ed1edccc03 fix(nexus): release InfluenceList storage and guard late writes
+fc01c94b79 fix(model): combine cutout opacity at the source precision
+03208a0f75 refactor(api): deprecate int channel overloads of read_image and choose_image
+a8207d88fa feat(video): tag sRGB output from stream colour metadata
+a05dfe4c8e feat(image): decode with explicit channels and sRGB encoding
+23824a76fa feat(image): add RGB8, RGB16 and RGB32F image formats
+45e800637e refactor(vulkan): query format properties once through VKDevice
+2dbeb629de chore(submodule): match tests and examples to the new lighting system
+cff150c034 docs: matrix, mesh and radiance
+9aacba7257 feat(radiometry): one lit shader, bulk accumulation, area import
+3906e8f18b feat(radiometry): area highlights, occlusion and shadow filtering
+8a681589dd feat(shaders,nexus): directional, area and environment lighting
+14fe013ba6 feat(kinesis): area irradiance, harmonics and prefiltering
+3e782d347b build(cmake): rebuild shaders when their includes change
+db80f7fc83 feat(shaders,nexus): light surfaces with radiometry
+d20f0efe61 feat(kinesis): radiometry math and stateless sampling
+2c916aa6a5 chore(submodules): match examples and tests to the latest forma updates
+dba743da68 feat(forma,portal): glyph alpha, reclaim unused text slots
+e5fe99b757 feat(forma,api,vruta): pick occluders, preset shapes, claim query
+75cfe49912 refactor(forma): one Bridge sync task per Layer
+9fae57e1d7 feat(forma): several text atlases in one buffer
+56b59b2ce3 fix(kinesis,nodes,portal): convex hull, glyph centring, leftovers
+c391e60a39 feat(forma): readout, range fader, momentary, tracked pickers
+e5fdc8ace1 fix(portal,buffers): count who holds a shader
+d806005cc9 feat(kinesis,forma): BoxHierarchy for ray queries on large meshes
+c0dbe8eec6 feat(buffers,forma): depth stamp for placed Surfaces, PickImage
+939d1fecd1 fix(buffers): apply the whole RenderConfig, at setup and later
+496541abf4 fix(kinesis): project depth to zero to one
+2abcdadf9c feat(forma,buffers,nexus): placed Surfaces, draw bands, depth config
+8c97e8e057 feat(vruta,forma,api): one listener acts on shared window input
+10cf6d094f refactor(kinesis,api)!: drive viewport presets with viewpoint operations
+234d41e7f0 feat(kinesis,forma): ray intersections, viewpoint operations, to_local sources
+a8287dcbc1 feat(forma): let elements map the pointer to their own coordinates
+319cee00ef fix(yantra,kakshya): upload video frames to vision in their own format
+ea91524344 chore(submodule): Point tests and examples to the latest input rework
+1c219d1d92 fix(input): first button press, filter locking and read_input casts
+58e8c90740 fix(nodes): keep the newest inputs in InputNode history
+ea5f3e9112 fix(input): multi-producer input queue and a lock-free tablet read path
+9b94f28daf fix(input): join input backends without holding the backend lock
+1b11f2293e feat(input): Bluetooth HID exposure and a lock-free HID read path
+8732ab9a01 docs: remove stale references from the contributor guides
+1dd35e8671 ci: reuse every cache unless its contents cannot be used
+1e7d2d3c9f ci: share cache, build and test stages through composite actions
+91244e7805 chore(submodule): point tests at tag, fixture and MSVC build fixes
+5eb9eb6616 chore(submodule): point tests at the cross-platform test fixes
+bf9069aa2a fix(journal): drain on one thread at a time
+df93f5aa8e fix(buffers): reclaim the snapshot before sampling a contended node
+cb07948d1b fix(kriya): release one-shot timer callbacks after firing
+257d0a0bef fix(text): include Windows headers outside FontDiscovery namespace
+d45138d2fb fix(reflect): format the tool timestamp portably
+50a519fac9 chore(submodule): point tests at heavy-part coverage flags
+d303082caf fix(io): stop starting the journal when the library loads
+54fdb5f905 build: split MayaFluxLib into heavy and light parts
+a53397c671 build(reflect): scan all headers in one pass and skip unchanged code
+2cba516508 ci(windows): enable LTO in the check presets
+3cce6a0feb ci(windows): share one vcpkg cache and install gtest only for tests
+c53fb56c75 ci: separate compiler caches by preset and fix test dependencies
+6609b0e259 build: reduce library and test compile time
+e6ab7d098f ci: add manually dispatched cross-platform test workflow
+360d8294b2 ci: add conditional test support to reusable builds
+40414e92b0 build(cmake): align presets with CI and dev packaging
+1a1535d3a2 fix(windows): resolve macro collisions and upgrade compiler caching
+a7dd4126d8 build: align example shader variants and update CI
+1f20646c58 chore(submodule): Point tests and examples to latest nexus orchestration
+4525a48a71 feat(nexus,kinesis,shaders): follow viewpoints and light a draw from several emitters
+960c922149 fix(nexus,buffers,io): keep what state, placement and flatten were losing
+00895f4d99 feat(nexus,kriya)!: save and restore all of a scene's state
+c3882a3174 feat(nexus,kriya,io)!: add spot cones and attenuation and fix reflow and mesh defects
+dae7083306 fix(ubuntu): use GCC 15 C++ headers for reflection build
+b01d1234f2 feat(nexus,io): tell the wiring rule its row and bind embedded textures
+e05812bfe7 feat(kriya): scrub a course from a value
+960b5231f2 feat(nexus,kriya): name the marker that fired and fade course weight
+e4d1e88cda feat(nexus,kriya,api): save code-only setup and user types, add StageCraft save and load
+7d55194d03 feat(nexus): save and restore the playback of bound courses
+d96f28e561 feat(nexus): save bound buffers as file references or snapshots
+866045a2ac feat(nexus)!: save and restore wirings and live references by name
+78d4f7bdeb feat(nexus): keep each function's arguments beside its name
+b48290cc1d build(reflect): generate signature sidecars for library headers
+36ffdeb390 feat(reflect): add FunctionCall and FunctionTable
+75598f01e2 refactor(reflect,forma): move described calls into Reflect and bind arguments by name
+5b22f47da7 fix(nexus,io): bind materials when orchestrating a model
+c7c9e19962 feat(nexus,api): orchestrate assemblies into principals that follow their buffers
+69426fee48 feat(nexus): track skinned anchors and stop commit after cancel_wiring
+0d75feafa1 feat(nexus)!: share placement across principals and give wirings endings
+6796dcddd0 fix(nexus,api,shaders): light by facing, bound morphed instances, unbind presets
+497da86efb feat(nexus)!: face Agent and Locus down -Z, as cameras and lights do
+3c9f8ea934 feat(kakshya)!: give light rows their own kind
+4a98fa0753 feat(kriya,nexus): give each row of a motion its own time from where it is placed
+7697a3ac54 feat(transitive): add call_writer so an influence can run commands
+444d3b083e feat(nexus,kinesis): read one slot of a buffer and test rays against regions
+5942e9b482 feat(kinesis,buffers)!: one owned viewpoint for every view, named by its geometry
+369094578c feat(io)!: read and write VDB files whole, upload frames in one batch
+8d86acc2db feat(io)!: cut out materials by their opacity maps
+3e0dd76ea5 feat(buffers)!: complete skinning with morph targets and instancing
+7eeb3d24ab feat(io)!: carry the rest of Alembic in and write assemblies out
+6e2bedc27f feat(io)!: write a whole mesh assembly through the model writer
+a4019a963b feat(io)!: read what Assimp offers into the mesh assembly
+dedff2e73e fix(buffers): run compute hooks once and suppress empty SDF surfaces
+76a807856d fix(buffers): draw indexed meshes in CompositeGeometryBuffer
+07742dbd31 feat(buffers)!: add AssembledGeometryBuffer for assembly networks
+4cbb283d42 chore(submodules): Point tests and examples to offscreen rendering work
+e0c43082e4 ci(ccache): Set destination and check pre/post hits
+7c7ad93001 refactor(portal)!: remove mill_on_host
+39b8ab69d1 fix(portal): free PrimitiveMill output buffers on release
+b2152cfde4 feat(forma): forward keys and modifiers to routed surfaces
+50b577bc92 fix(forma): let prompts and the inspector work on surfaces without a window
+653ef0b173 fix(buffers): hold bound images and release the ones Text and Forma replace
+cd4a593427 feat(forma): follow a view and draw into part of an image target
+4a52c344df feat(buffers): give each destination of a render processor its own view
+8828962ecb feat(portal): image targets with several color images, layers, storage use and sampleable depth
+ceac860fd4 feat(portal): bind textures through one SampledTexture, surfaces without a window
+3cf0b46908 feat(buffers): image targets sampled by other targets redraw with them, sinks take images, scope drawing moves to RenderFlow
+0c0b7e780e feat(portal): draw into several targets from one buffer, resize, keep and mip image targets
+da4b9eff4e feat(portal): draw buffers into images instead of windows
+b1c3b21919 feat(portal): generate mip chains and let samplers choose their level range
+2ecc0bf51b feat(core): describe image uses once and record ranged barriers and views
+bd9b6349c3 fix(buffers): hold and release the images vision and texture classes own
+48927d82e3 refactor(forma): hold Context, Bridge and Inspector managers by shared_ptr
+8221f37741 fix(io): make IOManager failures and shutdown predictable
+31d35eabb4 fix(io): walk model nodes iteratively when building a mesh assembly
+ffb6b4e1cb chore(ci): remove GitLab CI config
+a2ce71b9b5 chore(submodule): update tests pointer
+8f0035cf40 chore(submodule): update tests and examples pointers
+0617fdcce7 refactor(api): build volume and recorded geometry buffers through Creator
+c20e46ac65 fix(windows): keep shared state in one module across the DLL boundary
+b61ba0c1a9 fix(controls): identify control structs by type_index, not by address
+d6038824fa fix(reflect): preserve Windows line endings and typedef names
+9012b4279b fix(windows): correct template DLL boundaries and camera macro collisions
+389715460b chore(submodules): Point tests and examples to reflow work
+428717a161 feat(buffers): skin meshes on the GPU from a palette of joint matrices
+386f80aeb4 fix(api): register the networks of a realized assembly so their placements compose
+7930283f3a feat(spatial): read Alembic cameras as lenses and show them as assembly rows
+bfd3f98b8a feat(kriya): steer a reflow's lanes by anything, blend frames per medium, and place an assembly from edits
+70cf59eb7c fix(buffers): release the images NodeTextureBuffer, DataWriteProcessor and TextureArrayBuffer create
+62a013e619 feat(kriya): bind a realization's materials and give points and curves their own spatial stages
+3167c0f40c feat(nodes): drive the tint, scalar and texture of an instance with fields
+26fe357f99 docs(kinesis): say KeyInterpolation is not InterpolationMode
+5a4ac7be31 feat(io): keep glTF cubic spline tangents, flatten on import, and number a model network by its assembly
+4bc46123bf feat(kakshya): read and build an assembly through an access and an insertion adapter
+a548e2a14a feat(kriya): realize an assembly as many targets, placed by one hierarchy
+79330f892a feat(kriya): let a reflow lane choose its frames by anything, and read a live ring
+7474ce9629 fix(buffers): hold the images texture buffers keep; keep a node's own submeshes in a MeshNetwork merge
+c0b76a17b1 fix(io): read more mesh attribute scopes, empty samples and moved-from readers; carry node parts to MeshBuffer
+ceeab044cd feat(nodes): build a MeshNetwork from a MeshAssembly and play a motion on it
+3353ac4a98 feat(kriya): let a Reflow course read, process and write on its own, and play a Motion as it is
+4b6ddb3000 feat(nodes): keep submeshes and polygon faces on MeshWriterNode
+0042553e8c fix(build): enable C11 atomics for tinyvdb on MSVC
+02fd685072 feat(io): read Alembic polygon and subdivision meshes as MeshData frames
+058bd6b13e fix(buffers): link index buffers at their live size in GeometryBuffer and MeshNetworkBuffer
+9fa826008f feat(buffers): replay mesh frames through MeshBuffer
+9abb5484f2 feat(graphics): count image holders so shared textures are released by their receivers
+ff21ae992f build(reflect): stop rewriting unchanged sidecars and rescanning on every build
+321c336906 fix(graphics): retain managed image allocations through recorded use
+80094b7215 feat(buffers): give InstanceNetwork a per-instance payload and texture array
+991bf906a7 feat(buffers): wire a GpuFieldOperator's field pass onto MeshNetworkBuffer
+f9859185d3 feat(buffers): upload only changed model matrices for MeshNetwork transforms
+23c9c060a3 feat(io): fill a MeshAssembly from model files and Alembic archives
+a17757c5ad feat(kakshya): add MeshAssembly, a passive container of placed geometry
+b7dbf29db1 refactor(kakshya): move SemanticContainer to the Kakshya root
+eec9115f56 feat(io): keep polygons on import and write them back out
+5d244f9c69 feat(kakshya): build a MeshData straight from arrays
+b5d3909810 feat(kakshya): keep polygon faces and submesh vertex ranges on MeshData
+c4366ea7cf feat(kinesis): add Polyhedral face-level math for polygonal surfaces
+8ee271956b feat(portal): add explicit TextureLoom image residency clearance
+a4ffdd234d feat(kriya): play spatial frames into a RecordedGeometryBuffer through a Reflow
+c9fc90c58a feat(buffers): add RecordedGeometryBuffer to replay spatial frames through the spatial stages
+d834d02ddc fix(vulkan): let depth formats be sampled textures
+d9c6272920 refactor(buffers): let the spatial stages be wired onto any StateFieldBuffer
+e3651cf504 refactor(buffers): lift named state fields into StateFieldBuffer
+522a6beec2 feat(io): serve one stream of an Alembic archive as a sequence of SpatialData
+4d6fbcc16d refactor(nodes): let RewriteOperator use the hoisted control pieces
+12e805c6f4 refactor(forma): run the Bridge's per frame work through each_cycle
+79033be026 fix(nexus): read an InstanceNetworkBuffer as the geometry it draws
+6cf3dab81b refactor(io): bake slot transforms in save_mesh through place_vertices
+fb5fd36e6d feat(transitive): let control_reader read a ControlSnapshot member
+f9dd31f67a feat(nexus): hold Expanse state as controls and encode entity state through them
+32e040bb79 feat(nexus): let a wiring fire an entity on a broadcast source
+843cfd5aad feat(kriya): hold a Course's settings as typed controls
+5e6f348ca1 fix(nexus): read a MeshNetworkBuffer where its slot transforms put it
+47dd3229b9 fix(graphics): retain buffer allocations through deferred use
+f35e6e8196 refactor(kinesis): move SpatialIndex snapshots to SnapshotCell
+ea89857ff8 feat(nexus): let a wiring hold several triggers and pass the causing event to the entity
+f51274db65 fix(nexus): carry the cursor per firing and drop the raw window source from Wiring
+4b59d36bad feat(nexus): hold the engine handles by shared_ptr and run Wiring on Kriya's helpers
+3604a3cc97 feat(kriya): run metro and sequence on every token and add each_cycle and window_event
+9aa765adec feat(nexus): hold the principals' state in controls
+8960f86e77 feat(transitive, kakshya): add slot text encode and a Composite codec for control slots
+1e1c2523c3 feat(transitive): grow ControlValueStore for user structs and add clear, quaternion and held reads
+9c981babcb refactor(kriya, io): name course and reflow settings in the library's own words
+8714093e01 feat(api): add a reflow entry to evolve for playing volume sequences
+1a56a68b32 feat(api): add create_volume_buffer and create_volume_reflow
+2ac79e6127 feat(kriya): play volume frames into a VolumeGridBuffer through a Reflow
+96f949e3e3 refactor(kriya): hand frame operations the shared frame and give the builder its scheduler
+7bbd71dd56 feat(kriya): add Reflow, frames of a source brought back through time
+7230201085 feat(kriya): add Course, the time and control surface of one traversal
+43277e0c51 feat(io): read numbered VDB files as a lazy volume sequence
+9d9f8d1c14 feat(kakshya): add SequenceContainer, the container face of a FrameSource
+2b807e6ed1 refactor(kakshya): move the tensor, composite and semantic containers to Kakshya/Semantic
+2934b3b393 feat(kinesis,kakshya): add TimeSampling, TimedValues and FrameSource
+6674074d66 refactor(kakshya): extract SemanticContainer from the tensor and composite containers
+3fb1fca2a2 fix(ci): separate Pages artifact upload from deployment
+a4ab559894 fix(io): give ModelReader::open a message when Assimp reports none
+f548292638 feat(io): carry the Assimp node tree into MeshNetwork slots
+438b20668c build(vendor): move tinyvdb to v0.9.1 and track the latest release tag
+73e0d4c225 chore(submodules): Point examples and tests to new Event chain formats
+a943dbfb9b feat(cmake): generate reflection sidecars for project_launcher sources
+b00208c5b5 feat(nodes): replace RewriteOperator coefficients with a declared controls struct
+4e3dbb36a7 feat(reflect): add mayaflux_signatures --functions --build
+dd7b3162bc feat(reflect): run mayaflux_reflect and mayaflux_signatures as build steps
+076826687d fix(vruta): include stop_token in Scheduler.cpp
+ecf4d14b62 fix(nodes): mark get_frequency override in the generator nodes
+78d8d18a60 feat(nodes): add grow and published to RewriteOperator
+389aa9a194 feat(vruta,kriya): run FreeRoutines on several worker threads
+567577bf97 feat(vruta,kriya): block the conditional thread instead of spinning
+09fc275b3c feat(kriya): add on, when, parallel, fork, forever and until to EventChain
+53a17a97e6 refactor(vruta,kriya): guard duration conversions and share the token traits
+14d8571751 refactor(kriya): remove deprecated Gate, Trigger, Toggle and on_message APIs
+ef97070a6a refactor(kriya): take the scheduler as shared_ptr in pipelines and EventChain
+9e6edaaac4 feat(input): read one serial port several ways at once
+8f8017deca chore(submodule): point tests and examples to serial work
+abae5b1244 fix(vulkan): define WindowRenderContext special members out of line
+b3ad29a91a fix(input): close the serial request races and key ports by path
+5bb0acd477 feat(api): open, write to and pick serial ports, and read them with a SerialNode
+a43672fc19 feat(input): choose how a serial port is read in config, and move the device layer to Core/Input
+727da53b80 refactor(api): share the blocking pick and ask helpers
+b1de47fe63 fix(forma): size the picker window to its widest label
+308a295c59 feat(input): serial input backend, port enumeration and subsystem wiring
+aef02f16d4 feat(input): serial device layer over a link, with framing, parsing and requests
+d734680c94 feat(portal): serial streams, write backlog and line control on NetworkSink
+8bb9a0f35c feat(transitive): delimiter, COBS, SLIP and idle-gap framers
+a8257646be feat(network): serial port transport with DTR, RTS, break and settle time
+47f2abb789 refactor(network): let StreamBackend take its stream, open and listeners from the transport
+e714641342 feat(network): endpoint state callbacks, write backlog, line control and timers
+8bc55ce809 feat(core): serial line settings, SERIAL transport and endpoint read size
+dc430fd3eb docs(transitive): drop rationale, history and unmeasured claims from header comments
+d22301141c chore(submodle): point tests and examples to latest HID updates
+050f2aaf74 ci(win32): patch clang Diagnostic.h for MSVC 14.52 instead of pinning the toolset
+f2fe42125b feat(input): send output and feature reports through IInputBackend and InputService
+7ecc338c6f feat(input): follow HID devices through a replug and keep tablet probing off keyboards
+df72d69138 feat(input): keep HID device ids across a replug and reopen devices that dropped
+ec3e351235 feat(input): let input nodes and HID controls be tuned while running
+c00b1ddaef feat(facet): let ControlValueStore hold any slot kind and add a snapshot slot, a keyed table and a text codec
+5c06650303 refactor(nodes): hoist the control value slot and its store into Transitive
+91e320266e refactor(nodes): hoist the control value slot and its store into Transitive
+f202124c49 refactor(reflect): move the glm text codec and serializer into Transitive
+1ceedfc961 build(cmake): stop the installed Lila target from linking MayaFluxLib
+b2f5c73293 refactor(transitive): make Transitive an interface target and link MayaFluxLib to Transitive_Live
+7387fb3866 refactor(host): make Host a subdirectory target on Transitive_Free and Transitive_Live
+cfe857a9bd refactor(transitive): add a dependency free header set and link Lila to it
+916e6ccc7f refactor(config): move the project root out of Transitive into API/Config.cpp
+3ea445bf7e feat(input): pick a tablet tool and read it with read_tablet(config)
+6b6a74ee78 feat(network): choose an endpoint through chained Forma windows
+86548f052f feat(forma): add a one line prompt and single line, commit and cancel to TextField
+b88b51ae3a feat(midi): fix callbacks ignoring node filters and add a per device MIDINode
+d5f2af8353 feat(input): pick an input device from a Forma window and read HID through it
+6003daddf5 feat(input): decode HID reports by usage and read them through HIDNode
+cfad4be624 feat(hid): ship udev rules granting access to graphics tablets
+492d4ecbae feat(hid): say why a device could not be opened and how to grant access
+87aa6f084e feat(hid): parse the report descriptor when a device opens and expose its layout
+d42a94fb31 refactor(input): share the HID report descriptor parser with the tablet backend
+fb94e08cbb feat(transitive): add little-endian bit field readers for protocol parsing
+e321232df7 fix(hid): fall back to a VID:PID name when hidapi reports an empty product string
+a8a95d91fa fix(tablet): read fields only from a digitizer or pen top-level collection
+8c62d75c96 fix(network): refuse a live TCP listener on Windows and expose is_unix_socket
+b4ff74412d feat(audio): resolve the stream configuration against the device before sizing the engine
+3ef7624d10 chore(submodules): Point examples and tests to clipboard feature
+625eb5880b ci(win32): pin MSVC toolset to 14.51
+d2a3f3a71b docs(window): point cursor control at InputConfig::cursor_mode
+22ba008eec feat(forma): add selection and clipboard shortcuts to TextField
+f7590f05e4 refactor(vulkan): hold capture frame and observers in SnapshotCell
+ef26b7a9e9 feat(win32): implement cursor modes and clipboard text on Win32Window
+33d1b83c41 feat(cocoa): implement clipboard text on NSPasteboard
+d2b95e7b26 feat(window): add clipboard text to Window and implement it on Wayland
+f336040e50 feat(wayland): honour InputConfig::cursor_mode with pointer lock and relative motion
+a305a0add5 feat(wayland): generate pointer-constraints and relative-pointer, bind data device manager
+ae355a1422 fix(viewport): read the orbit pan modifier from the held modifiers
+aa696f045d feat(nexus): key wirings accept a ModifiedKey and record its modifiers
+f68e100a65 feat(forma): chord handlers and real key data for key subscribers
+05eea7e0ab feat(kriya): accept a ModifiedKey in key_pressed, key_held and on_key_pressed
+e4c6ae5e85 feat(vruta): filter and track window events by modifiers
+bf65a8a0f8 feat(io): add ModifiedKey and modifier_of
+4e47b4cb4a refactor(windowing): hold event modifiers as a typed IO::Modifiers
+938e8159bf feat(windowing): fill key and mouse button modifier state on Wayland and Win32
+adff022767 chore(submodules): point examples and tests to UDS networking
+4e88eed7aa fix(network): queue stream writes on the io thread
+377d5e6552 fix(network): let receive callbacks call back into the network stack
+968d6c0d7f feat(lila): refuse to start when MayaFluxLib and the loaded headers disagree on version
+69c6b187e7 feat(lila): report every evaluation to registered observers
+8ea4bb6d32 feat(portal): add NetworkSink::to_connection for replying on an accepted connection
+51d1ecc170 fix(vruta): delete the NetworkSource move operations
+7e6341933d feat(network): make the stream message size limit configurable
+5d7a180e9c feat(network): choose line, length-prefix or raw framing per endpoint
+33d1bebe60 refactor(network): rename the network events to message_received
+78337d8fda feat(portal): add a UDS transport hint to NetworkSink
+44b9c1721d feat(network): add the UDS transport over Unix domain sockets
+5469bb490c refactor(network): run TCP on a shared StreamBackend template
+c61468ad83 fix(network): route accepted connections through NetworkSubsystem
+8d28f6a234 refactor(input): hold InputManager registrations in a SnapshotCell
+803902a6d3 build(presets): add ThreadSanitizer and AddressSanitizer presets
+76cd6d98d6 chore(submodule): point tests to the lastest unix socket tests
+74c18db2b6 feat(lila): print how to connect and ship a Windows client script
+78f8bad1bc fix(lila): resolve JIT C runtime symbols from ucrtbase on Windows
+e55748578c fix(lila): keep Lila heap allocations out of the host on Windows
+e35b4b6eec fix(build): refresh launcher DLLs when MayaFlux libraries change
+41b3c79a7a fix(nodes): export RewriteOperator::Symbol
+6abefa8dc4 refactor(lila)!: listen over TCP or a Unix socket, and return errors as values
+146be760b5 feat(platform): add local endpoint acquisition
+d486840a24 feat(transitive): add line and length-prefix framers
+b6d9835d7e refactor(platform): route library lookup through acquisition and cache with SnapshotCell
+ca3518ab10 fix(lila): route eval through Parallel::dispatch_main_sync
+d6d85e2dd9 feat(host): add Session and Dependencies as the Lila front door
+94713cf884 refactor(lila): remove LiveAid and bump clang resource-dir fallback to 22
+1fc69bb79f refactor(platform): table-drive platform candidate lists
+421019491a feat(platform): add library acquisition and route Homebrew through brew --prefix
+92c4b04d28 refactor(platform): table-drive dependency include lookup
+c68f5aa9f8 chore(submodules): port in ffmpeg tests
+ad15ac7967 build: add gcov coverage presets and gcovr runner
+80845ad872 fix(io): repair ffmpeg failure paths found by the new tests
+36fd34afff docs(nodes): describe the normalize_sample knee and its 1.05 ceiling
+db8087b684 feat(core): let request_shutdown and Unblock() release a parked Await
+f5048b730f fix(audio): clamp PipeWire output to the negotiated buffer capacity
+a4aad6d694 feat(forma): set keyboard focus from code
+1a75243788 chore(submodules): point tests and examples to the new Network API
+2d9b20ded4 fix(packaging): include reflection tools in development RPM
+95d5af0e9b feat(network): expose the draft word of RewriteOperator
+2385381764 refactor(nodes): remove the mock process aliases deprecated since the previous tag
+b37046014d feat(network): settle typed controls on immediate writes and finish the path, field and walk controls
+80d753f76e feat(network): split GpuFieldOperator tuning from the shader revision and type it as controls
+468c344b06 feat(network): type the remaining audio network controls and deprecate their setters
+cbd0858e7a feat(network): type the remaining physics, topology, particle and point cloud controls
+2e78263d95 feat(network): add NodeNetwork::add<Op> to construct an operator on its network
+f0e6f1cbcb docs: describe typed controls and DuctNetwork, drop a deprecated call
+a770c63064 feat(network): add ModalDampingOperator and name access for controls
+2b1a7b0790 feat(network): type Control for numbers, flags, enums and glm vectors
+3b7ebcd7fa feat(network): give the reed, junction and walk operators typed controls
+c4940163ea feat(network): give the graphics operators typed controls
+b856775da7 refactor(network): share the controls mechanism through a ControlStore member
+1c399be808 fix(network): make Control numbers safe to set from any thread
+ba1bc71aaf feat(network): add typed controls on NodeNetwork for audio networks
+2084dfaeea feat(network): keep the sound when a duct changes shape
+177e8c19ca feat(kinesis,network): give the reed breath, lip, its own flow and a mouth volume
+6c493d3d76 feat(network): add DuctNetwork, an FDTD acoustic duct with reed and radiation ends
+c05b0522b3 feat(kinesis): add acoustic bore, radiation and reed pieces for FDTD tubes
+2e3715d404 feat(network): add RewriteOperator, a bounded parallel rewriter for RelationNetwork
+ee74b4d502 refactor(network): initialize operator chains in NodeNetwork
+d5a364090c feat(network): cache dynamic parameter keys for network mappings
+38e098273d fix(build): preserve dependency caches and harden reflection checks
+4292475250 chore(submodules): Point to new forma, reflect and describe tests and examples
+73b2322705 feat(forma): author vertices and hit regions in an element
+123ff51cbc chore(scripts): remove generate_creator_methods.py
+09bbcd4f12 refactor(api): regenerate the Creator methods with relative type names
+49b5853ddb feat(forma): describe elements and forms in the document schema
+4866435fef feat(forma): call described functions from a document, and read it in one call
+733ff16e25 feat(tools): read free function parameter names with mayaflux_signatures --functions
+25d920ff5c feat(tools): port the Creator method generator to C++ as mayaflux_signatures
+ebbd3dae3d feat(forma): hit test through one Kinesis region, and add scale and handle path factories
+f340e2c342 feat(forma): attach host actions to document events, and describe the document in a schema
+b73b9dd319 feat(forma): apply the document's layer attributes and return the placed instances
+af5075b86c feat(forma): own the placement, resolution and initial-state helpers in Manifest
+1b316eaeee feat(forma): instantiate documents through a table of named factories
+770c56b6df feat(forma): place text fields in a scroller's buffer and expose a draw target on a surface
+17bd6430e7 feat(forma): draw elements placed without a buffer into one shared buffer per Layer
+1724c4066c feat(forma): move a slice between buffers through its FormaTarget
+c45be95374 feat(forma): build shared Forma content in one batch render state
+f0e19a4559 fix(cmake): propagate x86 SIMD requirements to consumers
+8de1d0e544 ci(windows): use shipping presets and Ninja default parallelism
+f16ad42115 ci(windows): use Ninja and check reflection sidecars
+50b4f9b5fd fix(reflect): handle MSVC PCH arguments and Windows attribute ordering
+22e5b15793 feat(build): support Ninja with MSVC on Windows
+37e7598542 feat(io): add XmlDocument owning the parsed rows and hierarchy
+1680a5eda4 feat(memory): add transparent name lookup and prefix merge to FlatMap
+f5fe939cac feat(reflect): decode numeric and GLM sequences from text
+2ef12e065e feat(kinesis): add 2D box mapping, planar aabb, triangle containment and HitRegion
+5057e50636 feat(kakshya): let CompositeContainer index, traverse and materialize forests
+537bba4199 feat(kakshya): add ForestIndex and DataForestTraversal for hierarchical rows
+1976e2341b refactor(reflect): move text and record binding out of the XML headers
+556a2d1b8f feat(kakshya): describe Vertex fields for typed binding
+9b06b33b28 feat(io): add described XML decoding and row utilities
+19d7319151 feat(io): expose borrowed XML element and field views
+4e39c66833 feat(reflect): bind generated descriptions to Composite
+69f60215ad feat(composite): add exact GLM fields and present-field iteration
+ad9f056085 refactor(examples): drop describe_facets and the empty ExampleConfig
+7922db41b8 refactor(reflect): remove the describe() path, move the config file schema
+aa4afe10ef refactor(core): describe the Global* configs with MF_DESCRIBE
+2d6ce9071d refactor(nexus): describe the state schema with MF_DESCRIBE, stage the Tapestry encode
+cb5071de38 refactor(facets): replace describe_facets with generated MF_DESCRIBE
+79b2b1bd71 fix(tools): silence MSVC warnings from LLVM headers in mayaflux_reflect
+edca914b81 feat(tools): add --check mode to mayaflux_reflect
+4b41a2d78a feat(tools): add mayaflux_reflect sidecar generator
+be934f06c7 refactor(assets): move schema into shared data directory
+8f2bad8073 feat(kinesis): add polygon triangulation with holes
+b5a16f04a9 feat(kinesis): add general polygon fill by ear clipping
+2a48698023 feat(io): add StagedFileSet for staged multi-file commits
+e059ad9bbe fix(io): validate image regions and isolate STB writer options
+8a567167f7 fix(io): handle missing STB decode error strings
+bb0fb47942 feat(io): add XML Composite reader and writer
+41ba558e8f build: add pugixml across supported platforms
+02c06c316e feat(kakshya): support nested compound and list fields in Composite
+9a3edd58a6 chore(submodule): update reference to latest tensor tests and examples
+65ca6baae7 fix(windows-link): narrow DLL exports to avoid duplicate ComputeOperation symbols
+e7e70f7a0d docs: bring the GPU and compute guides up to the speech and model operations
+bfd443ed71 fix(portal): stay quiet when a compute pipeline has no descriptor sets to bind
+14cbc5ec3c feat(yantra): trim vowel ranges to voiced stretches with an optional gate
+d69c270e62 feat(yantra): find speech in one segmenter and measure voicing per interval
+875856bc53 refactor(yantra): read the Silero framing from one value
+38530010ce feat(assets): fetch files from per-file urls and drop the huggingface kind
+f2f9a585a6 feat(yantra): give each interval extractor column its own settings
+37eb0a0669 feat(yantra): recognise phonemes across a whole recording
+48fa0e8c2b feat(yantra): give recognised phonemes sample ranges and Composite records
+9385ca2d14 feat(yantra): recognise phonemes with a HuBERT network on the device
+305775bd17 feat(yantra): feed analyzer output to a float32 consumer without a host hop
+799d350bc6 feat(yantra): run a windowed kernel over lanes and several inputs
+b2063b6fb0 feat(yantra): share GPU buffers between contexts, select the best lag on the device
+a94812f906 refactor(yantra): divide the LaggedPair centring mean by the window length
+596b6f83ec feat(portal,yantra): add exactly rounded soft-double divide and square root
+1abd4f406b refactor(yantra): check and pack Silero weights once, before the model touches a device
+dbd49ca863 feat(yantra): WaveformAnalyzer unbiased periodicity, a lag-0 stage and any hop
+a4c8c70829 feat(yantra): add check_tensors and pack_weights for tensor kernel networks
+f94625966b feat(yantra): refuse a VadAnalyzer input rate other than 16 kHz, with the reason
+f704476fd5 feat(kinesis): add Discrete::Resampler, the streaming form of resample
+3d1b1cb27d feat(yantra): interval scan stage, gate, live reports, emit_on_close and non-blocking submit
+081f819e9c feat(yantra): gate channel, score offset, live reports and emit_on_close for IntervalExtractor
+2b4b6c424c feat(kinesis): add Discrete::resample, anti-aliased rational sample rate conversion
+4a7467eef1 feat(kriya): add record and record_into, an input recording of a set length into a stream
+1668159198 feat(yantra): publish the nn kernels as TensorKernels, add dilation and a runtime LSTM width
+b48f36c9b5 feat(yantra): add IntervalExtractor, run detection over a score sequence on the GPU
+8ca09701c2 feat(data): add the assets scheme and a script that applies it
+7f0ff126bb refactor(yantra): run the lagged pair and windowed kernel passes on plain contexts
+746fdee664 feat(yantra): add voice activity detection on the GPU
+90756bd06b feat(yantra): add WindowedKernelAnalyzer, a caller's kernel run once per window
+1a22192608 feat(yantra): add WaveformAnalyzer, time-domain descriptors on the GPU
+f995b24db1 feat(portal,yantra): add the LaggedPair kernel template and its context
+226a87db92 feat(kinesis): add windowed periodicity over a bounded lag range
+5da5e0afd2 feat(kakshya): add the INSTANCE axis role and make modality detection aware of it
+da0f5534ed refactor(kakshya): share one half-float codec across pixel storage, window capture and VDB
+8c5166f628 feat(kakshya,yantra): add tensor element conversion and the TensorConverter operation
+60a0d4bfb8 refactor(yantra): carry a Datum's container in a typed facet, add TensorContainerData
+73214a6a6c fix(io): skip blank CSV/TSV lines and refuse valueless single-column rows
+b3ab097e54 feat(kakshya): add TensorContainer
+de3bf0f516 refactor(kakshya): move scalar element access from NDDataContainer to SignalSourceContainer
+fdecac08d7 refactor(kakshya): hold region cache data under typed keys
+1beaa2fdb2 feat(io): add NumPy .npy and .npz tensor formats
+0e9003c011 feat(io): add a format-agnostic tensor file layer with safetensors and raw readers
+f8b41c334c feat(kakshya): add DLPack-modeled tensor data
+818122d035 build(deps): vendor dlpack v1.4
+cd84996818 chore(submodule): Point tests and examples to latest commits.
+ee8b130552 docs: bring GPU and compute guides up to current Yantra
+48775bc242 refactor(granular): move GranularWorkflow onto typed stages
+44ab837194 feat(yantra): add a GPU SpectralAnalyzer with a projecting FFT
+4b6feaa8d1 feat(shaders): add an FFT template and FftContext for exact batched transforms
+6784ce5328 feat(buffers): add AudioContextProcessor for non-blocking GPU audio
+b0f1d9875e feat(shaders): add SegmentedReduction template with integer-emulated doubles
+6e9e38e153 chore(docs): Cleanup stale pointers
+417d92fcc5 feat(yantra): decode word-pair dispatch output to doubles
+e91f0cc0f6 refactor(yantra): make BitonicSorter the GPU sort and remove GpuSorter
+cc34b2f72b fix(shaders): accept f64 user kernels on capable devices
+4ce7b8e6fb feat(shaders): add FLOAT64 element type and reject 64-bit float specs
+d70de4f559 feat(buffers): prewarm and check the audio compute shader on attach
+09796afc8a refactor(shaders): extract prepare_for from processing_function
+0e33f331a5 refactor(transitive): share little-endian word encoding across GPU paths
+25b4e0cbe3 feat(buffers): add AudioComputeProcessor for GPU block processing
+d183afff27 feat(audio): sum the parallel root into device output and limit the mix
+abc91a5683 refactor(buffers): make token compatibility explicit without its dead branches branches:
+ab865dbbc2 feat(buffers): publish the AUDIO_PARALLEL root through a triple buffer
+0ebf1f277d refactor(core): drop the external-token hook now that subsystems use handles directly
+7613e261e5 fix(audio): hold the PipeWire thread-loop lock while destroying streams
+44ce897916 feat(core): let audio and graphics subsystems take part in external-token processing
+ff164e10a4 feat(api): register audio buffers under AUDIO_PARALLEL
+56206e48b4 feat(buffers): give the AUDIO_PARALLEL unit its own root buffer
+3d6fdd04a1 fix(buffers): attach a buffer's processor to its own chain and honor the token
+77a04ae37f refactor(buffers): make channel and token processor removal distinct
+0e2dd7b180 refactor(buffers): remove TransferProcessor and BufferTokenDistributor
+fb5934bdfb fix(buffers): keep channel, clone, mix and limiter sizes and levels correct
+63a29bcd1c fix(yantra): take a container's structure for its variants and warn once on naive inference
+02097bbcc7 feat(kakshya): read a window's region crops from the container and drop the spatial processor
+e8218ca4d9 feat(kakshya): rewrite the region processors around a sequencer and a walk
+2ef4107ef1 feat(yantra): give BitonicSorter every order and strategy the device can run
+0777a86b57 feat(yantra): add BitonicSorter, an exact GPU sorter, and register it
+da2374b6b3 feat(yantra): add WordPairExecutionContext and fix element-width counts
+b79ec38213 feat(gpu): add VEC2_U32 two-word element and double order keys
+e1a3df90ff fix(yantra): guard null frames and log advance copy failures
+aa12bab76b refactor(yantra): drop the unused set 1 and 2 bindings from the vision contexts
+90c55afe38 refactor(yantra): read the flow kernels' buffers through device addresses
+52b76a93d8 refactor(yantra): read the contour kernels' buffers through device addresses
+89268fa773 feat(yantra): expose shared buffer device addresses and hold only used layout sets
+359fc3b5cb fix(kinesis): hash filter kernel lengths in the vision step hash
+d6bc2a05a8 fix(yantra): drop staged push constants when swap_shader changes shader
+66ca6ab58f fix(yantra): feed native GPU input raw and skip undispatchable input
+028b134aa5 refactor(yantra): remove the GPU DEPENDENCY path
+6bdead18f8 feat(graphics): share and persist the Vulkan pipeline cache
+045f360d7f feat(yantra): select compute queue for isolated GPU dispatches
+f2a1ecb5bf refactor(yantra): colocate and rename GPU dispatch recorder
+514b09e029 refactor(yantra): record a vision run into one command buffer
+aa5f8b675a refactor(yantra): push set 0 descriptors and write the other sets only on change
+44b096cbcb refactor(yantra): one barrier per dispatch instead of per-resource hazard lists
+d7adf62e5d fix(yantra): dispatch on the graphics queue and free buffers after submitted work
+00ed1ac850 fix(io): write and read vec4 vertex attributes in the Alembic cache
+5b551363a5 refactor(buffers): remove download_from_gpu_async and read geometry one call behind
+9961af6aaf feat(core): take layout transitions and staging copies off the blocking path
+7c9d70f23a refactor(core): let the present rely on the submit drain for deferred work
+ad289aa967 feat(core): expose a deferred flush and submit pending batches without a window
+fb54d48867 feat(core): flush deferred batches from submit and hold their keep-alives
+e4f087f48f chore(submodule): Point tests and examples to the rewritten Yantra operations
+7a2fed3a62 fix(yantra): prevent enum composition from capturing Eigen flags
+406b20a403 refactor(granular): remove dead code and share the reconstruct path
+397c740265 fix(yantra): preserve data structure through inference and reconstruction
+71cb86c95a refactor(yantra): drop the GPU backend handoff and the string-keyed context map
+a260f499e7 refactor(yantra): drop the GPU backend handoff; targets select the implementation
+70cb93c565 feat(yantra): target sets of pairs and a remembered, sticky choice per stage
+e9ac2aba58 refactor(yantra): port the Vision operations onto the Analyzer and Extractor families
+0be85e27e5 feat(yantra): resolve operations by execution target and fitness
+e70b8e08d1 refactor(yantra): register library operations by default and split sorter configs
+f08d38aff8 refactor(yantra): resolve operations by enum signature through a registry and grammar
+606356818d refactor(yantra): drop the Universal prefix from the operation bases
+111432cf65 refactor(yantra): carry the Vision frame index on the analysis
+3e773526dc refactor(yantra): remove the operation parameter surface and Vision std::any transport
+0fc68dd7dc refactor(yantra): carry Vision analysis, frame and extraction on facets
+5ff5271aba refactor(yantra): remove string parameter surface from universal bases
+c6502bee99 refactor(yantra): move transformers to config structs
+d4a856b66f fix(kinesis): correct FFT scaling, cross-correlation lag and pitch shift direction
+aae485a6f9 refactor(yantra): type sorter config and move SortOp to RegionKeySorter
+804576b30e feat(kinesis): add SortOrder with custom comparator and mountain order
+2caae5af32 refactor(yantra): type extractor settings in config structs
+63d7eb1778 fix(yantra): keep numeric extraction results alive
+e41b139443 refactor(yantra): configure analyzers through typed config structs
+e03f68a809 feat(yantra): add typed Facets to Datum and ExecutionContext
+03d035f8bf feat(yantra): add typed config storage to ComputeOperation
+123e8da20c refactor(kakshya): remove Region attribute map
+a0d20228bd refactor(kakshya): remove OrganizedRegion attribute map
+7ae0295e04 refactor(kakshya): remove RegionSegment processing metadata map
+6a1f5ea229 refactor(kakshya): remove RegionGroup attribute map and string helpers
+1838c13979 refactor(granular): replace string keys with typed facets and enum qualifiers
+1f64cb8be8 refactor(kakshya): replace string attribute sort and find with facet keys
+d237909f55 refactor(yantra): move operation settings into config bases
+7a3d704892 feat(io): store file metadata and region facts as typed structs
+3b74307bb6 feat(kakshya): store submesh descriptors as whole typed facets
+3d50902467 feat(kakshya): compose typed facets during region organization
+32205cf852 wip(kakshya): add Facet storage to region carriers
+02ebe239f6 fix(io): return optional directly from FileMetadata attribute casts
+828ec72592 feat(transitive): build Facets from struct members
+c2d1e73443 refactor(kakshya): promote Region label and modality to members
+1a0ffdceb2 feat(transitive): add Facet typed attribute bag
+9e179a3fd0 chore(tests): Align with node and nodenetwork fixes
+ed84e38bcc fix(nodes/network): give each tube end its own loop filter and tune per-pass latency
+d06efd518e fix(nodes): make Phasor::remove_hook remove tick callbacks
+9c9981e4d5 fix(nodes): clear modulator processed flags after a snapshot sample
+413ab9fd9c fix(buffers): stop FilterProcessor feeding its own output back as input history
+8ac782c359 fix(nodes): keep shared modulators processed for the whole channel tick
+4ff6f62646 fix(debian): Bump llvm version to 22
+5503b156f7 chore(submodules): point tests and examples to latest commit
+0a38d64d8f feat(kinesis): add onset_gaps and let schedule_pattern take ranges, maps and a completion
+4d13661c7f feat(kriya): drive pattern durations from a TimeMap
+2b32b9786d feat(kriya): play ranges and recurring ranges through pattern
+31dfa9eb41 refactor(kriya): read pattern values through a cursor
+c4c8ab8f48 refactor(api): remove the deprecated interval overload of schedule_pattern
+2f36f7645c feat(textures): read texture array layer weights through a device address
+c82f8dbf9d feat(textures): set the sampler of a texture buffer's bindings at runtime
+65b261f7e9 fix(shaders): apply a sampler change to an already bound texture
+5b468c7f70 refactor(kakshya): fit TextureCollection images with SamplerForge::plan_fit
+b4f5bae457 fix(sampler): choose cubic filter only when the device enables it
+c36e255f14 feat(vulkan): enable device extensions from library requests
+7ce707f34a refactor(kakshya): route DataProcessingChain deferred removals through PendingQueue
+87e26aad98 refactor(buffers): route RootBuffer pending ops through PendingQueue
+5998e37504 refactor(buffers): route BufferProcessingChain pending ops through PendingQueue
+b6dcb3afc1 fix(vruta): route scheduler pending ops through PendingQueue
+f8fada6c44 feat(kriya): write a buffer's image into a texture array ring
+ad05e2a897 feat(portal): add named sampler presets
+391c1da934 feat(kriya): append a buffer's image to a texture collection from the pipeline
+71ee325809 feat(core): add execute_async and an async submit mode for blits
+c5f2bfb4e5 fix(vulkan): qualify hostImageCopy driver update advice
+937fdd8cf3 feat(portal): let render configs choose how a texture is sampled
+29c5e2f6c5 fix(portal): key the SamplerForge cache on the full config
+c125355c11 refactor(portal): drop TextureLoom's sampler cache, use SamplerForge
+287550f92a docs(kakshya): state that slices read the stream length at load
+5798541268 fix(kakshya): count loop passes for voices driven by a time map
+231b61b335 fix(kakshya): make slice speed a playback rate
+7790ad02c5 fix(kriya): make stop_continuous end an unbounded pipeline run
+ea855184c3 feat(kriya): add trigger, envelope and offset starts to SamplingPipeline
+b7268e9c72 fix(kriya): stop tap regions reading one frame past their end
+ae672a5a3f fix(kriya): stop event handlers before they run their callback
+5b0e4b710b fix(kriya): stop broadcast listeners before running their callback
+902c234037 fix(vruta): make event copy semantics and null handles consistent with routines
+bdeab5a2d7 fix(vruta): make routine move and copy semantics consistent across kinds
+6c86066aa0 fix(kriya): feed operations their upstream data and honour the ranges of file and stream loads
+467a107ac0 fix(kriya): run each streaming cycle from fresh states and skip operations already flowed into
+c754cac002 fix(buffers): run graphics quick processes and remove processors from graphics buffers
+9baec0414f fix(vruta): resume buffer-delayed routines by their buffer cycle
+949e6b185b fix(buffers): play the last block of a file and end it at its end
+37f8cadcf8 fix(kakshya): build interleaved sound file containers correctly from channel data
+7713ab8c94 fix(buffers): make the audio input path bounds-safe and consistent
+14f4fb4028 refactor(kakshya): give WindowContainer a one-surface contract and native history
+72dd6b8271 fix(kakshya): keep window captures and size the history from the swapchain
+2893adf2c7 fix(kakshya): keep the camera container's frame slot when it is cleared
+1e7e9b4cf2 fix(buffers): make the video reader and buffer match the sound ones
+7f8ee61443 fix(kakshya): repeat the previous output when a time-mapped video frame is late
+43aea6e655 fix(kakshya): repeat the previous output when a video frame is late
+f5a2e5f70d fix(kakshya): correct stream container writes, reads and cursor bounds
+4e5cae22c7 fix(kakshya): correct DataUtils and the shared type concepts it relies on
+bb6de85892 fix(kakshya): correct NDData insertion, access and vertex layout defects
+26080eafc1 fix(lila): drop unnecessary Transitive object dependency
+e2d903dda5 refactor(lila): register MSVC runtime symbols with the JIT instead of exporting them
+c994c35df2 refactor(host): make HostEnvironment header-only and drop Transitive_MT
+3a15a2b21c fix(host): export safe_getenv from the shared library
+46c16ab85d fix(host): resolve magic_enum and installed library paths
+3eeafdbd9c chore(submodules): point tests and examples to latest Nexus changes
+49f68604ce feat(api): add Stagecraft for building Nexus objects over the engine's managers
+7ed7305bac feat(nexus): add a Locus timestep, warn on audio-token rendering wirings, correct Nexus docs
+413e52dccd fix(nexus,kinesis): run wiring detaches once, honour times on triggers, bound large-radius queries
+7d1e0188ce feat(nexus)!: register named functions on Fabric and release entities on removal
+2ac1d3dcf2 fix(nexus): encode and decode Fabrics that hold no entities
+80685bf76e fix(nexus): apply wiring times on every, add cancel_wiring, honour duration token
+fa6aac366f fix(nexus): repair Fabric spatial ids, ordering, teardown and Sensor perception
+1abd8d0431 ci(docs): deploy Doxygen directly to GitHub Pages when main changes
+e3875098b1 chore(submodules): Bump tests and examples to the latest API
+ecd487a1ea fix(graphics): stop reporting retired command buffers as leaked at foundry shutdown
+3d287cf4d8 fix(graphics): size descriptor pools for samplers, sampled images and input attachments
+8c40cf54f2 refactor(graphics): hand the old swapchain over on recreate and wait only on the queues it used
+76e98221f2 refactor(graphics): wait for a host image copy's own inputs, not every submission
+3f4daf16ba fix(graphics): cover the shader's push constant block in compute pipeline ranges
+1d856dc3ad refactor(graphics): make command buffer and allocation size state safe from any thread
+5cf3680f63 fix(graphics): destroy the timestamp query pool when a fence is released
+acc829e213 refactor(graphics): raise the push constant size cap to 256 bytes
+7317f40330 refactor(buffers): submit awaited device-local uploads without blocking
+3c9cc6ce9d refactor(buffers): let the bindings processors wait on their attached buffer
+b0a60bdb77 refactor(buffers): wait on a buffer's own last submission for host access
+5d37a259ed refactor(graphics): protect pushed buffer ranges with slot leases
+cc7f5412d2 refactor(graphics): stop the primitive mill waiting on its previous dispatch
+1bda088643 feat(buffers): add SlotArena and push the render transform from a free slot
+0be97f6ca5 feat(vulkan): expose the present point through DisplayService
+6480750053 refactor(vulkan): track window frame slots on the timeline and return the present point
+6129e714df refactor(vulkan): make command manager retire lists lock-free
+e8304478ec refactor(buffers): remove BufferUploadProcessor and BufferDownloadProcessor
+ef5bc9b619 perf(buffers): write the render transform UBO only when it changes
+f0485f9bc7 fix(buffers): wait for in-flight dispatches before seeding relaxation state
+a9ba997f75 refactor(graphics): add waits_on_submit and order draw reads before compute writes
+00f12950b9 refactor(buffers): wait for in-flight dispatches before host access to mapped memory
+f5bd6a54c8 feat(vulkan): add BufferService::wait_produced and ShaderFoundry::memory_barrier
+cc9242b254 refactor(buffers): record ComputeProcessor dispatches on the graphics queue
+2001b57d59 refactor(vulkan): track foundry submissions as produced work and wait on it at consumers
+b365c22355 refactor(vulkan): give each queue its own timeline and hand out timeline points
+3dd7a65fbf refactor(graphics): remove staging from immediate texture uploads
+0f0e723e41 fix(link): export Forma text and HookList symbols
+c291c7771d feat(vulkan): move managed image transfers to Vulkan 1.4 host image copy
+7b965ee1b4 refactor(vulkan): carry command buffer waits and release resources by timeline value
+308c9a96b2 refactor(vulkan): complete async fences and fenced copies on timeline values
+efab82bf38 fix(buffers): release per-frame command buffers once their submission completes
+8ba4994d5e feat(vulkan): complete submissions on a timeline semaphore
+07ada4a6cc fix(buffers): release descriptor buffers when bindings change and reuse staging
+c3ccf9f13f fix(buffers): grow the descriptor buffer for NETWORK_AUDIO bindings
+e83d69ef1a fix(buffers): drop a descriptor slot from the target when its binding is unbound
+b5e92dc14b feat(rendering): share graphics pipeline state across equivalent requests
+b15a44b3e4 feat(rendering): enable Vulkan graphics pipeline cache
+07bc528f54 fix(vulkan): enable BDA allocations and align mapped ranges
+cb44e0b9fd fix(vulkan): enable shader demote feature
+bf1272ed27 feat(buffers): split UV field texture sampling into optional kernel
+c3a00521d3 fix(vulkan): log validation layer errors and warnings at their severity
+b97acf9a68 refactor(buffers): raymarch field as an engine SSBO in set 0
+f735db3819 refactor(buffers): push set 0 for the ComputeProcessor family
+2038703964 refactor(buffers): batch descriptor buffer writes per update
+4e3d277894 fix(buffers): keep compute mesh processors in sync on resolution changes
+4770336e79 docs(graphics): make PrimitiveMill documentation user facing
+0a1b49245f fix(buffers): refresh network draw runs on the incremental upload path
+da9a3d00db feat(graphics): billboard milled points and ribbons per instance
+c0ed98938d fix(graphics): mill line spans for LINE and POINT polygon modes
+160d5cd71b feat(graphics): unify native and milled shader paths
+1338e0a24c feat(graphics): pass specialization constants through pipeline creation
+c50ad7d694 feat(graphics): drive render set 0 through a push descriptor set
+807e34f9a1 feat(graphics): allow render pipelines to use a push descriptor set
+d6fabf3f8a feat(kakshya)!: widen vertex color and tangent to vec4
+171376f1fd fix(ci): Remove vulkan device validation from macos.
+2c7ef1814d fix(pheme): mill unsupported polygon modes in render sinks
+eca1456171 feat(mesh-network): mill unsupported polygon modes with slot transforms
+5dd8b7164e feat(composite)!: unify per-collection rendering configuration
+fab519d58c feat(graphics): let buffers prefer processor layouts for milling
+33017fc410 feat(graphics): allow PrimitiveMill to use an explicit vertex layout
+4a37009a34 feat(buffers): enforce polygon modes through primitive milling
+87f657c50c feat(graphics): emulate unsupported polygon modes through primitive milling
+0e271757dc feat(macos): switch Vulkan setup from MoltenVK to KosmicKrisp
+a2f204768d feat(buffers): draw mesh edges through the mill and skip unchanged mills
+4da929f432 feat(portal): emulate LINE and POINT fill modes in PrimitiveMill
+5c83828206 feat(portal): let PrimitiveMill read indexed sources
+6acbf83482 refactor(portal): decide triangulation from device features, not platform
+462f27e342 refactor(portal): bind PrimitiveMill descriptors with push descriptors
+1fe2fd5986 feat(vulkan): add push descriptor support for compute pipelines
+6d9247f46b refactor(vulkan): use synchronization2 for all barriers and submits
+1f518cc232 build(vulkan): raise the minimum to Vulkan 1.4
+8c2a9f2022 docs(forma): update guides for batched rendering
+118a7d13ce feat(forma): use one buffer for automated plot and scrollable text field
+848446763a fix(forma): allow text field cursor placement on empty lines
+89b2f1cb64 feat(forma): draw text as glyph quads from the shared atlas image
+38e0618d2f feat(text): draw glyphs from the atlas as vertices
+a541177bb9 refactor(forma): make create_buffer the single buffer provider
+802d0d77b0 feat(forma): scissor a Scrollable's own buffer so one batch clips its children
+c05672b96e feat(forma): let Tend and create draw a Form as a slice of a shared batch
+7f55c6247c feat(forma): share one buffer between elements through slice targets
+cf553cc098 refactor(forma): route element output through a FormaTarget handle
+5aca9530a5 feat(buffers): give each SliceSet slice its own topology
+f2a4cf3909 feat(forma): hold FormaBuffer geometry as slices of one batch
+15e1ae043d feat(buffers): add batched interval upload and SliceSet
+40b07ed145 feat(forma): write an element's own GpuFormatElement type to a push constant
+fa4f13c6c4 fix(buffers): refuse a GpuValue whose format differs from its named field
+4c3b320a68 feat(kakshya): lay out push constant blocks under std430
+ca71db5423 feat(forma): add GpuDataFormat overloads for push constant bindings
+d58aa28a66 feat(buffers): let ShaderProcessor::feed write a typed GpuValue
+d4dc31aaaf feat(kakshya): add GpuValue, a variant over every GpuDataFormat type
+09f97fd21d feat(kakshya): move GpuDataFormat to its own header and add format traits
+8abbc27a2a build(pch): include concepts, cstddef and limits, add saturate_cast
+22d0aa78bf docs(forma): document Dropdown, ColorPicker and glm vector Bridge sinks, update examples and tests submodules pointer
+1c5548594d feat(forma): add ColorPicker and read glm vector states through the Bridge
+2c76f6bcea fix(forma): enable sampled-image array indexing and keep the target's shader alive
+c78d62a474 feat(forma): add Dropdown and share the Picker text rows
+b23a00a2f5 fix(forma): stitch fader strips and show the filled portion of the track
+9f1c1def05 fix(forma): key Bridge records by layer and element id
+da89c92204 update tests and examples submodules
+03d99b5f9a fix(vruta): cap the unconsumed WindowEventSource queue per event type
+753a0c7745 fix(kakshya): hold the series seqlock while resizing a PlotContainer series
+0f93707cd4 fix(vruta): cap the unconsumed event queue of a WindowEventSource
+db19a68b05 fix(portal/forma): repaint a labelled Collapsible header when it is pressed
+aa2ac7bd6d fix(portal/forma): build the missing half of a partial SurfaceConfig and fill the inspector gaps
+8249576103 fix(vruta): deliver a window event to every matching waiter
+17a14a927c fix(portal/forma): warn once when a Bridge state type has no float conversion
+eb910cb3d1 fix(portal/forma): reset persistent inspector results with the Inspector
+4a624e5a67 fix(portal/forma): release shader writes on Bridge unbind and cache the event inspector
+ba3303be90 fix(buffers): release FormaBindingsProcessor staged state on unbind and rebind
+dbfa4fa8e9 fix(buffers): keep the processing chain when setting up Forma processors
+84f51502ea fix(buffers): preserve Forma textures until rendering is configured
+0508e62a0f fix(buffers): create render pipelines whose layout matches every binding the shader uses
+650cf69358 fix(buffers): retire replaced render pipelines after their frames complete
+e14c769e28 feat(graphics): expose submitted and completed frame counts through DisplayService
+3653c56c73 fix(buffers): rebuild render pipelines only when their state changes
+df16f76ae8 fix(buffers): replace and release ComputeProcessor pipelines, push merged constants
+a10f09a10f fix(buffers): detect effective layout changes in ShaderProcessor
+a5b1036d23 fix(shaders): choose an unoccupied slot for implicit buffer bindings
+2eb7f75b05 fix(buffers): break root graphics processor ownership cycles
+21e20059e2 fix(buffers): remove unused graphics child-removal queue
+6c0ef5eb46 fix(api): return after binding the Screenspace viewport preset
+52771b4e0f fix(kinesis): snap angle_fraction to the nearer end outside the sweep
+3da4046439 fix(kinesis): make BoundingSphere::overlaps_ray test a ray
+82f4692d48 fix(portal/forma): ignore Collapsible::attach before place
+c535e253b7 fix(portal/forma): let Layer relations form groups and terminate cascades
+6199eca562 fix(kakshya): reject bad PlotContainer indices and release node references
+42ecf0074f fix(portal/forma): stop FilledWaveform stitching from inserting into itself
+24cba63f03 fix(portal/forma): scissor tracked Mapped elements to the Scrollable viewport
+c47dcbda34 fix(portal/forma): confine tracked Scrollable rows to the viewport for hits
+8a6cf2dece fix(portal/forma): sync Mapped elements into their Layer every frame
+a82675d083 fix(portal/forma): drive drags from the move listener and route Middle
+a3df91c9d2 fix(portal/forma): limit focus_lost on close to the focused element
+367e483500 fix(portal/forma): size drawable_canvas buffers from a sample count
+19de764fee fix(portal/forma): fill canvas strokes in both drag directions
+0bce1bd169 fix(portal/forma): refuse Layer relations that close a cycle
+3474821f6f feat(windowing): add Window::request_close and close the Forma picker with it
+fd85e986b4 fix(kakshya): return float pixels from every as_normalised_float call
+fe389a948e fix(nodes): move GlyphGeometryNode geometry when the pen changes
+b2cb510e9f fix(portal/text): advance the impress cursor over whitespace and keep grow consistent with press
+c7cdadc0de chore(submodules): Update to latest tests and examples (covers nodes)
+66e5baf7c9 fix(nodes): make NodeGraphManager registration and network bookkeeping consistent
+847ba382d1 feat(nodes/network): drive mesh and particle networks from the library frame rate
+e3fe5150bd fix(nodes/network): make operator state, vertex round trips and physics consistent
+79672fb93f fix(nodes/network): make operator vertex round trips and dirty state consistent
+5f9f329b47 fix(nodes/network): keep operator vertex state in sync with its consumers
+b54cb56692 fix(nodes/network): make Modal and Waveguide continuous exciters releasable and tune waveguides to the requested pitch
+841ac72ded feat(kinesis): add radial fan cubic interpolation
+c0d65f3fd6 fix(nodes): rebuild a GeometryLeafNode layout when its topology changes
+8cf6b852aa fix(nodes): upload a MeshWriterNode mesh only when it changes
+b836a5c276 fix(nodes): stop TopologyGeneratorNode throwing on short paths
+416643053d fix(kinesis): read the spline basis matrices with the right orientation
+670569297b fix(nodes): regenerate the right windows when a PathGeneratorNode point changes
+e949a36ccf fix(nodes): give LineSegmentsNode its own regeneration flag
+dc0634667b fix(nodes): report no vertices from an empty PointCollectionNode
+9d9873d509 fix(nodes): treat GeometryWriterNode vertex buffer as bytes
+6653d35223 fix(nodes): apply Impulse amplitude once and stop it drifting; fix Phasor wrap flag
+34ec2ef3de refactor(nodes): queue RootNode registrations through PendingQueue
+daab92fec5 feat(memory): add PendingQueue, a bounded MPSC queue of deferred operations
+0631848e08 fix(input): fire input hooks only on the thread that delivers input
+bc25c8718a feat(nodes): return ids from hook registration and make hook lists thread-safe
+7886cfce3d refactor(nodes): store every node hook in one HookList that Node can clear
+7a397c7ae2 refactor(tests): move tests/ to the mayaflux-tests submodule
+6fda766be8 chore(version): kick off 1.0.0 development cycle
+```

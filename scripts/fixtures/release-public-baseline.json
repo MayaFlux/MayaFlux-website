@@ -4,6 +4,7 @@
       ["The Shape of Material", "/releases/news/the_shape_of_material/"]
     ]],
     ["Stable Releases", [
+      ["0.6.0", "/releases/release/060/"],
       ["0.5.0", "/releases/release/050/"],
       ["0.4.0", "/releases/release/040/"],
       ["0.3.0", "/releases/release/030/"],
@@ -23,6 +24,7 @@
     ["Initial Release", "0.3.0", "/releases/release/030/"],
     ["Initial Release", "0.4.0", "/releases/release/040/"],
     ["Initial Release", "0.5.0", "/releases/release/050/"],
+    ["Initial Release", "0.6.0", "/releases/release/060/"],
     ["Patch release", "0.1.1, 0.1.2", "/releases/patch/01/"],
     ["Patch release", "0.2.1", "/releases/patch/02/"],
     ["Patch release", "0.3.1 to 0.3.4", "/releases/patch/03/"],
@@ -37,6 +39,7 @@
     ["MayaFlux 0.3.0: The Full Stack", "/releases/release/030/"],
     ["MayaFlux 0.4.0: A Substrate", "/releases/release/040/"],
     ["MayaFlux 0.5.0: The Substrate at Work", "/releases/release/050/"],
+    ["MayaFlux 0.6.0: The Substrate Held to Its Word", "/releases/release/060/"],
     ["Patch Notes 0.1.1 and 0.1.2", "/releases/patch/01/"],
     ["Patch Notes 0.2.1", "/releases/patch/02/"],
     ["Patch Notes 0.3.1 to 0.3.4", "/releases/patch/03/"],

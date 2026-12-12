@@ -6,7 +6,7 @@ const release = z.strictObject({
   linux: z.string().regex(/^[\w.-]+\.AppImage$/),
   windows: z.string().regex(/^[\w.-]+\.exe$/),
 }).parse({
-  version: '0.6.0',
+  version: '0.6.1',
   macos: 'Weave-macos.dmg',
   linux: 'Weave-linux.AppImage',
   windows: 'Weave-windows.exe',

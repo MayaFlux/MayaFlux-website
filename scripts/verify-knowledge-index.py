@@ -159,12 +159,12 @@ def main():
     )
     release = nodes["page:/releases/release/050/"]
     assert release.get("version") == "0.5.0" and release.get("description", "").startswith("MayaFlux 0.5.0")
-    assert nodes["page:" + GRANULAR_LESSON].get("compatibility") == "nightly"
-    assert nodes["page:" + SAMPLING_AND_TAPS].get("compatibility") == "0.5"
+    assert nodes["page:" + GRANULAR_LESSON].get("compatibility") == "0.6"
+    assert nodes["page:" + SAMPLING_AND_TAPS].get("compatibility") == "0.6"
     assert nodes["page:" + RENDERING_MODEL].get("compatibility") == "0.5"
     for route in (FOUNDATIONS, GRANULAR_LESSON):
-        href = route + "#the-next-step-warn-needs-mayaflux-development-version"
-        assert nodes["passage:" + href].get("compatibility") == "nightly", href
+        href = route + "#the-next-step"
+        assert nodes["passage:" + href].get("compatibility") == "0.6", href
         lesson = nodes["passage:" + href].get("lesson", {})
         assert (lesson.get("position"), lesson.get("total")) == (3, 7), href
         assert lesson.get("href") == FOUNDATIONS + "#lesson-cut-measure-recompose", href
