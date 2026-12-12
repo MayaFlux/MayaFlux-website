@@ -8,7 +8,7 @@ const { sequence, slots = sequence.slots } = Astro.props;
 ---
 {slots.map((slot, index) => (
   <>
-    {index > 0 && <hr />}
+    {index > 0 && <hr data-lesson-divider />}
     {'group' in slot
       ? <TutorialCollection group={slot.id} sequence={sequence} />
       : <TutorialCard lesson={slot.id} sequence={sequence} />}

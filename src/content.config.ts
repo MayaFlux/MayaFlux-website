@@ -16,6 +16,7 @@ const tutorials = defineCollection({
     url: z.string().startsWith('/tutorials/').endsWith('/'),
     description: z.string().optional(),
     navigation,
+    automatedDiscovery: z.literal(true).optional(),
     compatibility: z.enum(['0.5', '0.6', 'nightly']).default('0.5'),
     lessonSequence: z.array(z.union([
       z.strictObject({

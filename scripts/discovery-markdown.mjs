@@ -1,0 +1,103 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse, serialize } from 'parse5';
+import Turndown from 'turndown';
+
+function* elements(node) {
+  for (const child of node.childNodes ?? []) {
+    if (child.tagName) yield child;
+    yield* elements(child);
+  }
+}
+
+function attribute(element, name) {
+  return element.attrs.find((item) => item.name === name)?.value;
+}
+
+function setAttribute(element, name, value) {
+  const existing = element.attrs.find((item) => item.name === name);
+  if (existing) existing.value = value;
+  else element.attrs.push({ name, value });
+}
+
+const markdown = new Turndown({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
+markdown.keep(['table']);
+markdown.remove(['script', 'style', 'button']);
+markdown.addRule('disclosureSummary', {
+  filter: 'summary',
+  replacement: (content) => `\n\n**${content.trim()}**\n\n`,
+});
+markdown.addRule('embeddedMedia', {
+  filter: 'iframe',
+  replacement: (_, node) => {
+    const source = node.getAttribute('src');
+    return source ? `\n\n[${node.getAttribute('title') || 'Embedded media'}](<${source}>)\n\n` : '';
+  },
+});
+
+async function exportArticle(file) {
+  const document = parse(await readFile(file, 'utf8'));
+  const nodes = [...elements(document)];
+  const alternate = nodes.find((node) => node.tagName === 'link' &&
+    attribute(node, 'rel') === 'alternate' && attribute(node, 'type') === 'text/markdown');
+  if (!alternate) return false;
+
+  const article = nodes.find(({ tagName }) => tagName === 'article');
+  const canonical = nodes.find((node) => node.tagName === 'link' && attribute(node, 'rel') === 'canonical');
+  const source = canonical && attribute(canonical, 'href');
+  const title = article?.childNodes.find(({ tagName }) => tagName === 'h1');
+  if (!article || !source || !title) throw new Error(`Missing article, title, or canonical URL for ${file}`);
+  const compatibility = attribute(article, 'data-mayaflux-compatibility');
+  const version = attribute(article, 'data-release-version');
+  const date = attribute(article, 'data-release-date');
+  article.childNodes = article.childNodes.filter((node) => node !== title);
+
+  const content = [...elements(article)];
+  const standalone = new Set(content.filter((node) => attribute(node, 'data-standalone-href'))
+    .map((node) => attribute(node, 'href').slice(1)));
+  for (const node of content) {
+    // The series export links to standalone lessons in sequence order.
+    if ((node.tagName === 'details' && standalone.has(attribute(node, 'id'))) ||
+        (standalone.size && attribute(node, 'data-lesson-divider') !== undefined)) {
+      node.parentNode.childNodes = node.parentNode.childNodes.filter((child) => child !== node);
+      continue;
+    }
+    const standaloneHref = attribute(node, 'data-standalone-href');
+    if (standaloneHref) setAttribute(node, 'href', standaloneHref);
+    for (const name of ['href', 'src', 'poster']) {
+      const value = attribute(node, name);
+      if (value) setAttribute(node, name, new URL(value, source).href);
+    }
+    // Shiki puts the language on <pre>. Turndown reads it from <code>.
+    const language = node.tagName === 'pre' && attribute(node, 'data-language');
+    const code = language && node.childNodes.find(({ tagName }) => tagName === 'code');
+    if (code) setAttribute(code, 'class', `language-${language}`);
+  }
+
+  const output = [
+    `# ${markdown.turndown(serialize(title))}`,
+    `Source: [MayaFlux](${source})`,
+    ...(compatibility ? [`Compatibility: MayaFlux ${compatibility}`] : []),
+    ...(version ? [`Release version: ${version}`] : []),
+    ...(date ? [`Release date: ${date}`] : []),
+    markdown.turndown(serialize(article)),
+  ].join('\n\n') + '\n';
+  await writeFile(join(dirname(file), 'index.md'), output);
+  return true;
+}
+
+export default function discoveryMarkdown() {
+  return {
+    name: 'mayaflux-discovery-markdown',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const directory = fileURLToPath(dir);
+        const files = (await readdir(directory, { recursive: true }))
+          .filter((file) => /(?:^|[/\\])index\.html$/.test(file));
+        const exports = await Promise.all(files.map((file) => exportArticle(join(directory, file))));
+        logger.info(`Exported ${exports.filter(Boolean).length} pages as Markdown`);
+      },
+    },
+  };
+}

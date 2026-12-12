@@ -105,6 +105,52 @@ def verify_public_baseline(sitemap_urls: set[str]) -> None:
         assert sha256((DIST / path).read_bytes()).hexdigest() == digest, f"Published asset changed: {path}"
 
 
+def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
+    origin = "https://mayaflux.org"
+    foundations = origin + "/tutorials/sculpting-data/foundations/"
+    releases = origin + "/releases/"
+    robots = (DIST / "robots.txt").read_text(encoding="utf-8").splitlines()
+    assert f"Sitemap: {origin}/sitemap.xml" in robots
+    llms = (DIST / "llms.txt").read_text(encoding="utf-8")
+    assert llms.startswith("# MayaFlux\n")
+    urls = re.findall(r"^- \[.+?\]\((https://mayaflux\.org/.+?/index\.md)\)(?:: .+)?$", llms, flags=re.M)
+    assert len(urls) == len(set(urls)), "Duplicate Markdown URLs in llms.txt"
+    assert {url for url in urls if url.startswith(releases)} == {
+        url + "index.md" for url in sitemap_urls if url.startswith(releases)
+    }, "Release discovery index differs from the public release routes"
+    foundation_pages = sorted(url for url in PUBLIC_BASELINE["sitemap"] if url.startswith(foundations))
+    expected = [url + "index.md" for url in foundation_pages]
+    assert [url for url in urls if url.startswith(foundations)] == expected, "Missing or misordered Foundations lessons"
+
+    for url in urls:
+        route = urlparse(url).path.removesuffix("index.md")
+        source = origin + route
+        directory = DIST / route.strip("/")
+        html = (directory / "index.html").read_text(encoding="utf-8")
+        markdown = (directory / "index.md").read_text(encoding="utf-8")
+        assert source in sitemap_urls, source
+        assert f'rel="canonical" href="{source}"' in html, source
+        assert f'type="text/markdown" href="{route}index.md"' in html, source
+        assert 'rel="describedby" href="/llms.txt"' in html, source
+        assert ('name="robots" content="noindex"' in html) != publish, source
+        assert f"Source: [MayaFlux]({source})" in markdown, url
+        if url.startswith(foundations):
+            assert "Compatibility: MayaFlux 0.6" in markdown, url
+        if url.startswith(releases) and source != releases:
+            version = re.search(r'data-release-version="([^"]+)"', html)
+            assert version and f"Release version: {version[1]}\n" in markdown, url
+            date = re.search(r'data-release-date="([^"]+)"', html)
+            if date:
+                assert f"Release date: {date[1]}\n" in markdown, url
+    overview = (DIST / urlparse(foundations).path.strip("/") / "index.md").read_text(encoding="utf-8")
+    assert all(f"]({url})" in overview for url in foundation_pages[1:])
+    assert "```cpp" not in overview, "The series overview should link to standalone examples"
+    granular = (DIST / urlparse(foundations).path.strip("/") / "03-cut-measure-recompose/index.md").read_text(encoding="utf-8")
+    assert '```cpp\n#include "MayaFlux/WorkflowIncludes.hpp"' in granular, "C++ example changed in Markdown"
+    release_article = (DIST / "releases/news/the_shape_of_material/index.md").read_text(encoding="utf-8")
+    assert "https://www.youtube.com/embed/" in release_article, "Missing release article video links"
+
+
 def main() -> None:
     expected_pages = {Path(path) for path in PUBLIC_BASELINE["pages"]} | {
         Path(path.lstrip("/")) / "index.html" for path in SITE["pages"]
@@ -176,6 +222,7 @@ def main() -> None:
         assert re.search(r'<source type="image/webp" srcset="[^"]+ \d+w, [^"]+ \d+w"', page), filename
 
     publish = os.environ.get("MAYAFLUX_PUBLISH") == "1"
+    verify_automated_discovery(locations, publish)
     assert ('name="robots" content="noindex"' in home) != publish, "Incorrect indexing policy"
     assert ("https://gc.zgo.at/count.js" in home) == publish, "Incorrect analytics policy"
     for asset in ("logo.html", "logo.svg", "css/style.css", "textures/dark_paper.png", "t4_c4.wav", "t4_c6.mp4"):

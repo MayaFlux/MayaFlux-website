@@ -7,9 +7,11 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  canonical?: string;
+  markdown?: string;
 }
 
-const { title, description = 'Digital-First Multimedia Computation Framework', noindex = false } = Astro.props;
+const { title, description = 'Digital-First Multimedia Computation Framework', noindex = false, canonical, markdown } = Astro.props;
 const isHome = Astro.url.pathname === '/';
 const publish = import.meta.env.PROD && import.meta.env.MAYAFLUX_PUBLISH === '1';
 const menu = await mainMenu();
@@ -21,6 +23,9 @@ const menu = await mainMenu();
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     {(!publish || noindex) && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={new URL(canonical, Astro.site).href} />}
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    {markdown && <link rel="describedby" href="/llms.txt" />}
     <title>{isHome ? 'MayaFlux' : `${title} | MayaFlux`}</title>
     <link rel="stylesheet" href="/css/style.css" />
   </head>
