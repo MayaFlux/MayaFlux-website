@@ -1,0 +1,299 @@
+---
+title: "Take a recording to pieces"
+url: "/personas/musician_starting/grains/"
+description: "Cut a recording at its onsets, give the pieces a new order, and compose with what comes back."
+navigation:
+  parent: "/personas/musician_starting/"
+  unlisted: true
+compatibility: "0.6"
+---
+
+import Disclosure from '../../../../components/Disclosure.astro';
+
+_Work in progress. This card may still change._
+
+## "Can I take a recording to pieces and put it back another way?"
+
+Yes. Here is Lewis Carroll's *Jabberwocky*, read for [LibriVox](https://librivox.org/jabberwocky-by-lewis-carroll/) and in the public domain. [Download it](/audio/musician/jabberwocky-source.wav), or use any recording of your own.
+
+<audio controls preload="none" aria-label="The unprocessed reading of Jabberwocky" src="/audio/musician/jabberwocky-source.wav"></audio>
+
+Put this in `src/user_project.hpp` of a new Weave project, build, run, and choose the file.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace MayaFlux::Yantra;
+
+    const auto sound = choose_audio_bounded(30 * Config::get_sample_rate(), true);
+    if (!sound) {
+        return;
+    }
+
+    FeatureExtractorConfig onsets;
+    onsets.method = ExtractionMethod::ONSET_PIECES;
+
+    const auto made = Granular::Grains(sound).cut(onsets).select().joined().to_stream();
+
+    make_persistent(create_tap_set_from_stream(made).tap().on_channels({ 0, 1 }).start());
+}
+```
+
+<audio controls preload="none" aria-label="The same reading with its pieces ordered from quietest to loudest" src="/audio/musician/grains-loudness.wav"></audio>
+
+Four calls do the work: `cut` at the places where things begin, `select` them in order of level, quietest first, `joined` end to end, and `to_stream` to make a sound of it. The poem is now told from its faintest sound to its loudest.
+
+Your ear is the judge of what that did. A consonant that was on its way to a word now stands among others as quiet as itself, and the voice grows as a shape it never had when it was speaking.
+
+Each of those calls is a choice you can make differently. The versions below each change one.
+
+<Disclosure title={"Order by likeness, and give the pieces room"}>
+
+Level is one thing to hear by. Here each next piece is whichever is closest to the last in brightness and noisiness, and the pieces are laid down at uneven distances, from a tenth of a second to just over a second apart, each at its own place between left and right.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace MayaFlux::Yantra;
+
+    const auto sound = choose_audio_bounded(30 * Config::get_sample_rate(), true);
+    if (!sound) {
+        return;
+    }
+
+    FeatureExtractorConfig onsets;
+    onsets.method = ExtractionMethod::ONSET_PIECES;
+
+    Granular::GrainSorterConfig alike;
+    alike.method = Granular::GrainOrder::LIKENESS;
+    alike.measures = {
+        { .by = MeasuredBy::ENERGY, .energy = EnergyMethod::SPECTRAL },
+        { .by = MeasuredBy::ENERGY, .energy = EnergyMethod::ZERO_CROSSING },
+    };
+
+    Granular::ScatterStep spacing;
+    spacing.field = Granular::ScatterField::DRAWN;
+    spacing.draw = Kinesis::Stochastic::Algorithm::EXPONENTIAL;
+    spacing.map = Granular::ScatterMap::EXPONENTIAL;
+    spacing.low = 0.08;
+    spacing.high = 1.2;
+
+    Granular::ScatterStep wander;
+    wander.quantity = Granular::ScatterQuantity::SPREAD;
+    wander.field = Granular::ScatterField::DRAWN;
+    wander.map = Granular::ScatterMap::LINEAR;
+    wander.high = 0.5;
+
+    Granular::ScatterTransformerConfig cloud;
+    cloud.outputs = 2;
+    cloud.steps = { spacing, wander };
+
+    const auto made = Granular::SegmentGrains(sound)
+                          .cut(onsets)
+                          .order(alike)
+                          .scatter(cloud)
+                          .to_stream();
+    make_persistent(create_tap_set_from_stream(made)
+            .tap()
+            .from_channel(0)
+            .on_channel(0)
+            .level(0.6)
+            .tap()
+            .from_channel(1)
+            .on_channel(1)
+            .level(0.6)
+            .start());
+}
+```
+
+<audio controls preload="none" aria-label="The reading cut at its onsets, ordered by likeness and scattered" src="/audio/musician/grains-cloud.wav"></audio>
+
+</Disclosure>
+
+<Disclosure title={"Walk the path, then walk it back"}>
+
+Order is a step, and steps chain. In the version above, add a second sorter that runs the path to its end and then returns along it.
+
+```cpp
+Granular::GrainSorterConfig back;
+back.method = Granular::GrainOrder::MIRROR;
+
+const auto made = Granular::SegmentGrains(sound)
+                      .cut(onsets)
+                      .order(alike)
+                      .order(back)
+                      .scatter(cloud)
+                      .to_stream();
+```
+
+<audio controls preload="none" aria-label="The same pieces following the likeness path and then walking back along it" src="/audio/musician/grains-mirror.wav"></audio>
+
+That is a form chosen by how things sound, with no timeline involved in making it.
+
+</Disclosure>
+
+<Disclosure title={"Open the pieces in a window and keep going"}>
+
+What comes back is a sound like any other, so it can be cut again. This version takes the scattered cloud, cuts it at its own onsets, lays those pieces down once more with echoes trailing each, and keeps all three stages where you can work on them.
+
+Fetch the assets `swiftf0`, `silero_vad`, `hubert_phoneme_en` and `material_design_icons` for this one, from Weave's asset picker or with `Weave manage <project> --asset <id>`.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+#include "MayaFlux/Yantra/Workflows/Granular/GrainOperations.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace MayaFlux::Yantra;
+
+    const auto sound = choose_audio_bounded(30 * Config::get_sample_rate(), true);
+    if (!sound) {
+        return;
+    }
+
+    auto registry = make_default_registry();
+    Granular::add_operations(registry);
+
+    Voiced::VoicedOptions options { .io = get_io_manager() };
+    options.operations = std::make_shared<const OperationRegistry>(std::move(registry));
+    options.explain = Granular::explain;
+    options.views.push_back(Granular::GrainView::offer(get_scheduler(), get_buffer_manager()));
+
+    auto voiced = make_persistent_shared<Voiced::VoicedWorkflow>(get_scheduler(), get_buffer_manager(), options);
+    voiced->add(sound, "source");
+
+    FeatureExtractorConfig onsets;
+    onsets.method = ExtractionMethod::ONSET_PIECES;
+
+    Granular::GrainSorterConfig alike;
+    alike.method = Granular::GrainOrder::LIKENESS;
+    alike.measures = {
+        { .by = MeasuredBy::ENERGY, .energy = EnergyMethod::SPECTRAL },
+        { .by = MeasuredBy::ENERGY, .energy = EnergyMethod::ZERO_CROSSING },
+    };
+
+    Granular::ScatterStep spacing;
+    spacing.field = Granular::ScatterField::DRAWN;
+    spacing.draw = Kinesis::Stochastic::Algorithm::EXPONENTIAL;
+    spacing.map = Granular::ScatterMap::EXPONENTIAL;
+    spacing.low = 0.08;
+    spacing.high = 1.2;
+
+    Granular::ScatterStep wander;
+    wander.quantity = Granular::ScatterQuantity::SPREAD;
+    wander.field = Granular::ScatterField::DRAWN;
+    wander.map = Granular::ScatterMap::LINEAR;
+    wander.high = 0.5;
+
+    Granular::ScatterTransformerConfig cloud;
+    cloud.outputs = 2;
+    cloud.steps = { spacing, wander };
+
+    const auto made = Granular::SegmentGrains(sound)
+                          .cut(onsets)
+                          .order(alike)
+                          .scatter(cloud)
+                          .to_stream();
+    voiced->add(made, "alike, as a cloud");
+
+    Granular::ScatterStep echo;
+    echo.quantity = Granular::ScatterQuantity::TRAILED;
+    echo.values = { 0.18 };
+    echo.echoes = 4;
+    echo.decay = 0.6;
+    cloud.steps.push_back(echo);
+
+    const auto again = Granular::SegmentGrains(made).cut(onsets).scatter(cloud).to_stream();
+    voiced->add(again, "the cloud, cut again");
+    voiced->show();
+
+    make_persistent(create_tap_set_from_stream(again)
+            .tap()
+            .from_channel(0)
+            .on_channel(0)
+            .level(0.6)
+            .tap()
+            .from_channel(1)
+            .on_channel(1)
+            .level(0.6)
+            .start());
+}
+```
+
+<audio controls preload="none" aria-label="The scattered cloud cut again, with four echoes trailing each piece" src="/audio/musician/grains-window.wav"></audio>
+
+The window holds your source, the cloud and the second cut as three lanes. Mark regions in any of them, draw a level or pitch curve and apply it, set taps reading it, or cut it a third time.
+
+Open the operations window on a lane and press **grains**. Each piece is now a point in a space whose axes are measurements you pick, so you can place one by hand, select a neighbourhood by ear, connect pieces and walk the connections.
+
+</Disclosure>
+
+<Disclosure title={"Do it to what you just said"}>
+
+The recording does not have to exist yet. This listens to your microphone, waits for you to stop, and answers each phrase with its own pieces, quietest first. Use headphones so it does not answer itself.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings()
+{
+    auto& input = Config::get_global_stream_info().input;
+    input.enabled = true;
+    input.channels = 1;
+}
+
+void compose()
+{
+    using namespace MayaFlux::Yantra;
+
+    auto mic = create_input_listener_buffer(0, false);
+    auto ear = create_earshot(mic);
+    ear->capture().until_condition([mic, quiet = uint32_t { 1000 }]() mutable {
+        const std::span<const double> block(mic->get_data());
+        const auto size = static_cast<uint32_t>(block.size());
+        const auto level = Kinesis::Discrete::rms(block, 1, size, size);
+        quiet = !level.empty() && level.front() > 0.02 ? 0 : quiet + 1;
+        return quiet < 30;
+    });
+
+    auto& answers = make_persistent(std::vector<Kriya::TapSet> {});
+    ear->on_span([&answers](const std::shared_ptr<Kakshya::DynamicSoundStream>& phrase, const Kakshya::RegionGroup&) {
+        FeatureExtractorConfig onsets;
+        onsets.method = ExtractionMethod::ONSET_PIECES;
+
+        const auto made = Granular::Grains(phrase).cut(onsets).select().joined().to_stream();
+        answers.push_back(create_tap_set_from_stream(made).loop(false).tap().on_channels({ 0, 1 }).start());
+    },
+        8.0);
+    ear->start();
+    make_persistent(ear);
+}
+```
+
+<audio controls preload="none" aria-label="Each phrase of the reading followed by its own pieces, quietest first" src="/audio/musician/grains-live.wav"></audio>
+
+In this clip the reading plays in place of a microphone: you hear it speak, and each time it pauses, the answer. Speak, sing, or tap the table, and the answer is made from nothing but what you just did.
+
+</Disclosure>
+
+A piece here is a stretch of sound with measurements on it. Which measurement orders them, what they are laid onto, and when an answer is allowed to happen are all yours to write. The [Granular guide](https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Granular-Guide.md) goes through the windows and the code.

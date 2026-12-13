@@ -1,9 +1,10 @@
 import { getEntry, type CollectionEntry } from 'astro:content';
 
 type Tutorial = CollectionEntry<'tutorials'>;
-type Slot = NonNullable<Tutorial['data']['lessonSequence']>[number];
+type LessonPage = Tutorial | CollectionEntry<'guides'>;
+type Slot = NonNullable<LessonPage['data']['lessonSequence']>[number];
 type Lesson = Extract<Slot, { title: string }> & {
-  entry?: Tutorial;
+  entry?: LessonPage;
   fragment: string;
   position: number;
 };
@@ -16,13 +17,13 @@ export interface TutorialSequence {
   groups: Map<string, Tutorial>;
 }
 
-export async function tutorialSequence(root: Tutorial): Promise<TutorialSequence | undefined> {
+export async function tutorialSequence(root: LessonPage): Promise<TutorialSequence | undefined> {
   if (!root.data.lessonSequence) return undefined;
   const lessons: Lesson[] = [];
   const groups = new Map<string, Tutorial>();
   const ids = new Set<string>();
 
-  async function append(parent: Tutorial, ancestors: string[]) {
+  async function append(parent: LessonPage, ancestors: string[]) {
     if (ancestors.includes(parent.id)) throw new Error(`Circular tutorial group: ${[...ancestors, parent.id].join(' → ')}`);
     if (!parent.data.lessonSequence) throw new Error(`Tutorial group has no lessons: ${parent.id}`);
     for (const item of parent.data.lessonSequence) {
@@ -46,8 +47,8 @@ export async function tutorialSequence(root: Tutorial): Promise<TutorialSequence
   return { title: root.data.title, url: root.data.url, slots: root.data.lessonSequence, lessons, groups };
 }
 
-export async function tutorialPlacement(entry: Tutorial, tutorials: Tutorial[]) {
-  const parent = tutorials.find(({ data }) => data.lessonSequence?.some(
+export async function tutorialPlacement(entry: LessonPage, pages: LessonPage[]) {
+  const parent = pages.find(({ collection, data }) => collection === entry.collection && data.lessonSequence?.some(
     (item) => 'page' in item && item.page?.id === entry.id,
   ));
   const sequence = parent && await tutorialSequence(parent);

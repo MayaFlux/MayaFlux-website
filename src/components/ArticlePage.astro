@@ -17,12 +17,17 @@ const { title, url } = entry.data;
 const release = entry.collection === 'releases' ? entry.data : undefined;
 const description = release?.summary ?? ('description' in entry.data ? entry.data.description : undefined);
 const tutorial = entry.collection === 'tutorials';
-const compatibility = tutorial ? entry.data.compatibility :
-  entry.collection === 'guides' && /^\/(onboarding|personas)\//.test(url) ? '0.5' : undefined;
+const guide = entry.collection === 'guides';
+const compatibility = tutorial ? entry.data.compatibility : guide
+  ? entry.data.compatibility ?? (/^\/(onboarding|personas)\//.test(url) ? '0.5' : undefined)
+  : undefined;
 const tutorials = tutorial ? await getCollection('tutorials') : [];
 const all = tutorial ? tutorials : await siteEntries();
-const sequence = tutorial ? await tutorialSequence(entry) : undefined;
-const placement = tutorial && !sequence ? await tutorialPlacement(entry, tutorials) : undefined;
+const sequence = tutorial || guide ? await tutorialSequence(entry) : undefined;
+const placement = !sequence && (tutorial || guide)
+  ? await tutorialPlacement(entry, all.filter((candidate) => candidate.collection === 'tutorials' || candidate.collection === 'guides'))
+  : undefined;
+const lessonLayout = tutorial || sequence || placement;
 const lessonAttributes = placement ? tutorialLessonAttributes(placement.sequence, placement.lesson) : {};
 const neighbors = placement ? {
   previous: tutorialLessonLink(placement.sequence, placement.sequence.lessons[placement.lesson.position - 2]),
@@ -34,7 +39,7 @@ const discovery = release || (tutorial && (await tutorialDiscovery(tutorials)).s
 ---
 <SiteLayout title={title} description={description} canonical={discovery ? url : undefined}
   markdown={discovery ? discoveryMarkdownPath(url) : undefined}>
-  <div class:list={['container', 'content', tutorial ? 'tutorial-page' : 'standard-page']}>
+  <div class:list={['container', 'content', lessonLayout ? 'tutorial-page' : 'standard-page']}>
     <div class="article-navigation">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a><span aria-hidden="true">/</span>
@@ -52,11 +57,11 @@ const discovery = release || (tutorial && (await tutorialDiscovery(tutorials)).s
       data-release-summary={release?.release ? release.summary : undefined} data-mayaflux-compatibility={compatibility}
       data-lesson-sequence={sequence?.lessons.map(({ fragment }) => fragment).join(' ')} {...lessonAttributes}>
       <h1>{title}</h1>
-      {tutorial && compatibility === 'nightly' && <p class="tutorial-lesson__eyebrow">Requires MayaFlux nightly</p>}
+      {compatibility === 'nightly' && <p class="tutorial-lesson__eyebrow">Requires MayaFlux nightly</p>}
       {sequence && (
-        <nav class="tutorial-lesson-navigation" aria-label="Tutorial lessons">
+        <nav class="tutorial-lesson-navigation" aria-label={guide ? 'Guide cards' : 'Tutorial lessons'}>
           <details>
-            <summary>Lessons in this tutorial</summary>
+            <summary>{guide ? 'Cards in this guide' : 'Lessons in this tutorial'}</summary>
             <ol>{sequence.lessons.map(({ fragment, title, entry: lesson }) => (
               <li><a href={'#' + fragment} data-standalone-href={discovery ? lesson?.data.url : undefined}>{title}</a></li>
             ))}</ol>

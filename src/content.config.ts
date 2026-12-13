@@ -9,6 +9,14 @@ const navigation = z.strictObject({
   weight: z.number().int().optional(),
 }).optional();
 
+const lesson = z.strictObject({
+  id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  title: z.string().min(1),
+  open: z.boolean().default(false),
+  summary: z.string().optional(),
+  outcome: z.string().optional(),
+});
+
 const tutorials = defineCollection({
   loader: glob({ base: './src/content/tutorials', pattern: '**/*.{md,mdx}' }),
   schema: z.object({
@@ -19,14 +27,7 @@ const tutorials = defineCollection({
     automatedDiscovery: z.literal(true).optional(),
     compatibility: z.enum(['0.5', '0.6', 'nightly']).default('0.5'),
     lessonSequence: z.array(z.union([
-      z.strictObject({
-        id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-        title: z.string().min(1),
-        page: reference('tutorials').optional(),
-        open: z.boolean().default(false),
-        summary: z.string().optional(),
-        outcome: z.string().optional(),
-      }),
+      lesson.extend({ page: reference('tutorials').optional() }),
       z.strictObject({
         id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
         group: reference('tutorials'),
@@ -79,6 +80,8 @@ const guides = defineCollection({
     url: z.string().startsWith('/').endsWith('/'),
     description: z.string().optional(),
     navigation,
+    compatibility: z.enum(['0.5', '0.6', 'nightly']).optional(),
+    lessonSequence: z.array(lesson.extend({ page: reference('guides') })).min(1).optional(),
   }),
 });
 
