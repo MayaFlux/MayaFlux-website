@@ -1,0 +1,731 @@
+---
+title: "What you have already played"
+url: "/personas/musician_starting/past/"
+description: "Record what you generate, read it from several distances, and let the recording and the thing being recorded change each other."
+navigation:
+  parent: "/personas/musician_starting/"
+  unlisted: true
+compatibility: "0.6"
+---
+
+import Disclosure from '../../../../components/Disclosure.astro';
+
+_Work in progress. This card may still change._
+
+## "Can what I have already played become the instrument?"
+
+Yes. First something to remember. Counters that wrap after a few thousand samples, at lengths that never line up, each draw a short grain through a polynomial. A third, slower one opens and closes a logic gate that decides whether the two grains are added or multiplied.
+
+It all goes into a `ring`, which holds the last few seconds. Three taps read it from different distances behind the present. Two of those distances move, and a tap whose distance is changing changes pitch.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    auto ring = create_ring(12.0);
+
+    auto& pitch = make_persistent(std::array<double, 2> { 8.0, 13.0 });
+
+    auto clock_a = vega.Counter(7001);
+    auto clock_b = vega.Counter(11003);
+    auto clock_c = vega.Counter(48017);
+
+    auto grain_a = vega.Polynomial([&pitch](double x) {
+        const double t = x * 9.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[0] * t) * (1.0 - t) * (1.0 - t) : 0.0;
+    });
+    auto grain_b = vega.Polynomial([&pitch](double x) {
+        const double t = x * 7.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[1] * t) * (1.0 - t) * t * 4.0 : 0.0;
+    });
+    auto gate = vega.Logic(0.5);
+
+    auto grains = std::make_shared<Nodes::CompositeOpNode<3>>(
+        std::vector<std::shared_ptr<Nodes::Node>> {
+            std::make_shared<Nodes::ChainNode>(clock_a, grain_a),
+            std::make_shared<Nodes::ChainNode>(clock_b, grain_b),
+            std::make_shared<Nodes::ChainNode>(clock_c, gate) },
+        [](std::span<const double> in) {
+            return in[2] > 0.5 ? 0.9 * in[0] * in[1] + 0.2 * in[0] : 0.35 * (in[0] + in[1]);
+        });
+
+    auto source = vega.NodeBuffer(0, 512, grains) | Audio[0];
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([source](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = source->get_data();
+    },
+        right);
+
+    make_persistent(record_into(ring, source));
+
+    auto& taps = make_persistent(create_tap_set_from_stream(ring)
+            .tap()
+            .lag(1.3)
+            .level(0.6)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(Kinesis::TimeMaps::triangle(1.0, 5.0, 0.21, 1.0))
+            .level(0.5)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(Kinesis::TimeMaps::triangle(3.0, 9.0, 0.37, 7.0))
+            .level(0.4)
+            .on_channels({ 0, 1 })
+            .start());
+}
+```
+
+<audio controls preload="none" aria-label="Short grains with three readings of their own recent past" src="/audio/musician/past-open.wav"></audio>
+
+Nothing here was recorded in advance. What you hear behind the grains is the same grains, a moment or several seconds old.
+
+<Disclosure title={"Let the grains move the tape"}>
+
+Now the gate that shapes the grains also decides where the taps read from. When it opens they jump to new distances, and when it closes the nearest and farthest trade places. A tap slides to its new distance instead of cutting to it, so every move is heard as a bend.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    auto ring = create_ring(12.0);
+
+    auto& pitch = make_persistent(std::array<double, 2> { 11.0, 6.0 });
+
+    auto clock_a = vega.Counter(6007);
+    auto clock_b = vega.Counter(13001);
+    auto clock_c = vega.Counter(44017);
+
+    auto grain_a = vega.Polynomial([&pitch](double x) {
+        const double t = x * 9.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[0] * t + 2.5 * std::sin(12.56637061 * pitch[0] * t)) * (1.0 - t) * (1.0 - t) : 0.0;
+    });
+    auto grain_b = vega.Polynomial([&pitch](double x) {
+        const double t = x * 7.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[1] * t) * (1.0 - t) * t * 4.0 : 0.0;
+    });
+    auto gate = vega.Logic(0.5);
+
+    auto grains = std::make_shared<Nodes::CompositeOpNode<3>>(
+        std::vector<std::shared_ptr<Nodes::Node>> {
+            std::make_shared<Nodes::ChainNode>(clock_a, grain_a),
+            std::make_shared<Nodes::ChainNode>(clock_b, grain_b),
+            std::make_shared<Nodes::ChainNode>(clock_c, gate) },
+        [](std::span<const double> in) {
+            return in[2] > 0.5 ? 0.9 * in[0] * in[1] + 0.2 * in[0] : 0.35 * (in[0] + in[1]);
+        });
+
+    auto source = vega.NodeBuffer(0, 512, grains) | Audio[0];
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([source](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = source->get_data();
+    },
+        right);
+
+    make_persistent(record_into(ring, source));
+
+    auto& lag = make_persistent(std::array<double, 3> { 0.5, 2.2, 7.3 });
+
+    auto behind = [&lag](size_t which) {
+        return Kinesis::TimeMap { .fn = [&lag, which, now = lag[which]](const double&) mutable {
+            now += (lag[which] - now) * 0.015;
+            return now;
+        } };
+    };
+
+    auto& taps = make_persistent(create_tap_set_from_stream(ring)
+            .tap()
+            .lag(behind(0))
+            .level(0.6)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(behind(1))
+            .level(0.5)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(behind(2))
+            .level(0.4)
+            .on_channels({ 0, 1 })
+            .start());
+
+    gate->on_change_to(true, [&lag](const auto&) {
+        lag = { get_uniform_random(0.08, 0.6), get_uniform_random(0.8, 3.0), get_uniform_random(3.5, 9.0) };
+    });
+    gate->on_change_to(false, [&lag](const auto&) {
+        std::swap(lag[0], lag[2]);
+    });
+}
+```
+
+<audio controls preload="none" aria-label="Taps bending to new distances each time the gate opens or closes" src="/audio/musician/past-push.wav"></audio>
+
+</Disclosure>
+
+<Disclosure title={"Let the tape shape the grains"}>
+
+The link also runs back. Each time a grain's counter comes round, its pitch is taken from whatever one tap is reading at that instant. Often that is silence and the grain stays low. Now and then it catches something and jumps.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    auto ring = create_ring(12.0);
+
+    auto& pitch = make_persistent(std::array<double, 2> { 9.0, 14.0 });
+    auto& lag = make_persistent(std::array<double, 3> { 0.7, 2.9, 6.1 });
+
+    auto clock_a = vega.Counter(7919);
+    auto clock_b = vega.Counter(12007);
+    auto clock_c = vega.Counter(52009);
+
+    auto grain_a = vega.Polynomial([&pitch](double x) {
+        const double t = x * 9.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[0] * t) * (1.0 - t) * (1.0 - t) : 0.0;
+    });
+    auto grain_b = vega.Polynomial([&pitch](double x) {
+        const double t = x * 7.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[1] * t) * (1.0 - t) * t * 4.0 : 0.0;
+    });
+    auto gate = vega.Logic(0.5);
+
+    auto grains = std::make_shared<Nodes::CompositeOpNode<3>>(
+        std::vector<std::shared_ptr<Nodes::Node>> {
+            std::make_shared<Nodes::ChainNode>(clock_a, grain_a),
+            std::make_shared<Nodes::ChainNode>(clock_b, grain_b),
+            std::make_shared<Nodes::ChainNode>(clock_c, gate) },
+        [](std::span<const double> in) {
+            return in[2] > 0.5 ? 0.9 * in[0] * in[1] + 0.2 * in[0] : 0.35 * (in[0] + in[1]);
+        });
+
+    auto source = vega.NodeBuffer(0, 512, grains) | Audio[0];
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([source](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = source->get_data();
+    },
+        right);
+
+    make_persistent(record_into(ring, source));
+
+    auto behind = [&lag](size_t which) {
+        return Kinesis::TimeMap { .fn = [&lag, which, now = lag[which]](const double&) mutable {
+            now += (lag[which] - now) * 0.015;
+            return now;
+        } };
+    };
+
+    auto& taps = make_persistent(create_tap_set_from_stream(ring)
+            .tap()
+            .lag(behind(0))
+            .level(0.6)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(behind(1))
+            .level(0.5)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(behind(2))
+            .level(0.4)
+            .on_channels({ 0, 1 })
+            .start());
+
+    auto heard = [ring, &taps](size_t tap) {
+        const auto at = taps.position(tap);
+        if (!at) {
+            return 0.0;
+        }
+        const auto frames = ring->get_channel_frames(0, *at, 256);
+        double sum = 0.0;
+        for (const double s : frames) {
+            sum += std::abs(s);
+        }
+        return frames.empty() ? 0.0 : sum / static_cast<double>(frames.size());
+    };
+
+    clock_a->on_wrap([&pitch, heard](const auto&) {
+        pitch[0] = 5.0 + 160.0 * heard(1);
+    });
+    clock_b->on_wrap([&pitch, heard](const auto&) {
+        pitch[1] = 7.0 + 240.0 * heard(2);
+    });
+
+    gate->on_change_to(true, [&lag](const auto&) {
+        lag = { get_uniform_random(0.1, 0.5), get_uniform_random(1.0, 4.0), get_uniform_random(4.0, 10.0) };
+    });
+    gate->on_change_to(false, [&lag](const auto&) {
+        std::swap(lag[0], lag[2]);
+    });
+}
+```
+
+<audio controls preload="none" aria-label="Grains taking their pitch from what the taps are reading, while the gate moves the taps" src="/audio/musician/past-pull.wav"></audio>
+
+The source decides what the past does, and the past decides what the source is. Neither was written first.
+
+</Disclosure>
+
+<Disclosure title={"Turn a few grains into a cloud"}>
+
+Sixteen taps, each with its own speed and its own small window of the past, fading out before it reaches the edge of that window.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    auto ring = create_ring(16.0);
+
+    auto& pitch = make_persistent(std::array<double, 2> { 19.0, 31.0 });
+
+    auto clock_a = vega.Counter(5003);
+    auto clock_b = vega.Counter(9001);
+    auto clock_c = vega.Counter(40009);
+
+    auto grain_a = vega.Polynomial([&pitch](double x) {
+        const double t = x * 9.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[0] * t) * std::pow(std::sin(3.14159265 * t), 4.0) : 0.0;
+    });
+    auto grain_b = vega.Polynomial([&pitch](double x) {
+        const double t = x * 7.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[1] * t) * std::pow(std::sin(3.14159265 * t), 2.0) : 0.0;
+    });
+    auto gate = vega.Logic(0.5);
+
+    auto grains = std::make_shared<Nodes::CompositeOpNode<3>>(
+        std::vector<std::shared_ptr<Nodes::Node>> {
+            std::make_shared<Nodes::ChainNode>(clock_a, grain_a),
+            std::make_shared<Nodes::ChainNode>(clock_b, grain_b),
+            std::make_shared<Nodes::ChainNode>(clock_c, gate) },
+        [](std::span<const double> in) {
+            return in[2] > 0.5 ? 0.9 * in[0] * in[1] + 0.2 * in[0] : 0.35 * (in[0] + in[1]);
+        });
+
+    auto source = vega.NodeBuffer(0, 512, grains) | Audio[0];
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([source](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = source->get_data();
+    },
+        right);
+
+    make_persistent(record_into(ring, source));
+
+    constexpr size_t layers = 16;
+    auto& place = make_persistent(std::array<double, layers> {});
+    auto builder = create_tap_set_from_stream(ring);
+
+    for (size_t i = 0; i < layers; ++i) {
+        const double ratio = 0.25 * static_cast<double>(2 + i % 7) * get_uniform_random(0.995, 1.005);
+        const double base = get_uniform_random(0.4, 5.0);
+        const double window = get_uniform_random(1.5, 6.0);
+
+        builder.tap()
+            .lag(Kinesis::TimeMap { .fn = [&place, i, ratio, base, window](const double& t) {
+                const double travelled = std::fmod((1.0 - ratio) * t, window);
+                const double within = travelled < 0.0 ? travelled + window : travelled;
+                place[i] = within / window;
+                return base + within;
+            } })
+            .level(0.0)
+            .on_channels({ 0, 1 });
+    }
+
+    auto& cloud = make_persistent(builder.start());
+
+    schedule_metro(0.02, [&cloud, &place]() {
+        for (size_t i = 0; i < layers; ++i) {
+            const double fade = std::sin(std::numbers::pi * place[i]);
+            cloud.level(i, 0.3 * fade * fade);
+        }
+    },
+        "fade");
+}
+```
+
+<audio controls preload="none" aria-label="Sixteen fading readings of sparse grains forming a shifting cloud" src="/audio/musician/past-cloud.wav"></audio>
+
+</Disclosure>
+
+<Disclosure title={"Keep a moment"}>
+
+A ring forgets. Every few seconds this takes a copy of the last two, and plays it at a quarter of its speed and, over that, backwards at half. Three copies are kept and the oldest makes way.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    auto ring = create_ring(12.0);
+
+    auto& pitch = make_persistent(std::array<double, 2> { 7.0, 16.0 });
+
+    auto clock_a = vega.Counter(8009);
+    auto clock_b = vega.Counter(10007);
+    auto clock_c = vega.Counter(36007);
+
+    auto grain_a = vega.Polynomial([&pitch](double x) {
+        const double t = x * 4.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[0] * t) * std::exp(-2.5 * t) : 0.0;
+    });
+    auto grain_b = vega.Polynomial([&pitch](double x) {
+        const double t = x * 3.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[1] * t * t) * std::exp(-2.0 * t) : 0.0;
+    });
+    auto gate = vega.Logic(0.5);
+
+    auto grains = std::make_shared<Nodes::CompositeOpNode<3>>(
+        std::vector<std::shared_ptr<Nodes::Node>> {
+            std::make_shared<Nodes::ChainNode>(clock_a, grain_a),
+            std::make_shared<Nodes::ChainNode>(clock_b, grain_b),
+            std::make_shared<Nodes::ChainNode>(clock_c, gate) },
+        [](std::span<const double> in) {
+            return in[2] > 0.5 ? 1.8 * in[0] * in[1] + 0.4 * in[0] : 1.4 * (in[0] + in[1]);
+        });
+
+    auto source = vega.NodeBuffer(0, 512, grains) | Audio[0];
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([source](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = source->get_data();
+    },
+        right);
+
+    make_persistent(record_into(ring, source));
+
+    auto& taps = make_persistent(create_tap_set_from_stream(ring)
+            .tap()
+            .lag(0.9)
+            .level(0.6)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(Kinesis::TimeMaps::triangle(0.6, 2.5, 0.17, 2.0))
+            .level(0.5)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(Kinesis::TimeMaps::triangle(2.0, 6.0, 0.29, 3.0))
+            .level(0.4)
+            .on_channels({ 0, 1 })
+            .start());
+
+    auto& kept = make_persistent(std::deque<Kriya::TapSet> {});
+
+    schedule_metro(6.5, [ring, &kept]() {
+        auto held = ring->snapshot(static_cast<uint64_t>(2.0 * ring->get_sample_rate()));
+        if (!held) {
+            return;
+        }
+        if (kept.size() == 3) {
+            kept.front().stop();
+            kept.pop_front();
+        }
+        kept.push_back(create_tap_set_from_stream(held)
+                .tap()
+                .speed(get_uniform_random(0.24, 0.27))
+                .level(0.45)
+                .on_channels({ 0, 1 })
+                .tap()
+                .speed(get_uniform_random(0.49, 0.52))
+                .backward()
+                .level(0.3)
+                .on_channels({ 0, 1 })
+                .start());
+    },
+        "keep", Vruta::ProcessingToken::FRAME_ACCURATE);
+}
+```
+
+<audio controls preload="none" aria-label="Copies of past moments replayed slowly and backwards under the live grains" src="/audio/musician/past-keep.wav"></audio>
+
+</Disclosure>
+
+<Disclosure title={"Let the tape remember its own memory"}>
+
+Before each block is recorded, what the ring held a moment ago is added into it. What returns is recorded again, and again. The gate changes how long ago that moment is.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    auto ring = create_ring(12.0);
+
+    auto& pitch = make_persistent(std::array<double, 2> { 5.0, 8.0 });
+
+    auto clock_a = vega.Counter(9001);
+    auto clock_b = vega.Counter(14009);
+    auto clock_c = vega.Counter(56003);
+
+    auto grain_a = vega.Polynomial([&pitch](double x) {
+        const double t = x * 9.0;
+        return t < 1.0 ? std::sin(3.0 * std::sin(6.283185307 * pitch[0] * t)) * (1.0 - t) * t * 4.0 : 0.0;
+    });
+    auto grain_b = vega.Polynomial([&pitch](double x) {
+        const double t = x * 7.0;
+        return t < 1.0 ? std::sin(6.283185307 * pitch[1] * t) * (1.0 - t) * t * 4.0 : 0.0;
+    });
+    auto gate = vega.Logic(0.5);
+
+    auto grains = std::make_shared<Nodes::CompositeOpNode<3>>(
+        std::vector<std::shared_ptr<Nodes::Node>> {
+            std::make_shared<Nodes::ChainNode>(clock_a, grain_a),
+            std::make_shared<Nodes::ChainNode>(clock_b, grain_b),
+            std::make_shared<Nodes::ChainNode>(clock_c, gate) },
+        [](std::span<const double> in) {
+            return in[2] > 0.5 ? 0.9 * in[0] * in[1] + 0.2 * in[0] : 0.35 * (in[0] + in[1]);
+        });
+
+    auto source = vega.NodeBuffer(0, 512, grains) | Audio[0];
+
+    auto& delay = make_persistent(1.7);
+
+    attach_quick_process([ring, &delay](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        const uint64_t capacity = ring->get_circular_capacity();
+        const auto back = static_cast<uint64_t>(delay * ring->get_sample_rate());
+        const uint64_t at = (ring->get_write_head(0) + capacity - back) % capacity;
+        auto& data = buffer->get_data();
+        const auto past = ring->get_channel_frames(0, at, data.size());
+        for (size_t i = 0; i < past.size() && i < data.size(); ++i) {
+            data[i] = std::tanh(data[i] + 0.72 * past[i]);
+        }
+    },
+        source);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([source](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = source->get_data();
+    },
+        right);
+
+    make_persistent(record_into(ring, source));
+
+    auto& taps = make_persistent(create_tap_set_from_stream(ring)
+            .tap()
+            .lag(0.45)
+            .level(0.6)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(Kinesis::TimeMaps::triangle(0.8, 4.0, 0.13, 1.0))
+            .level(0.5)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(Kinesis::TimeMaps::triangle(2.5, 8.0, 0.31, 5.0))
+            .level(0.4)
+            .on_channels({ 0, 1 })
+            .start());
+
+    gate->on_change([&delay](const auto&) {
+        delay = get_uniform_random(0.11, 2.9);
+    });
+}
+```
+
+<audio controls preload="none" aria-label="Grains recirculating through the ring and piling up on themselves" src="/audio/musician/past-feeds.wav"></audio>
+
+</Disclosure>
+
+<Disclosure title={"Remember two instruments instead"}>
+
+The source can be anything that fills a buffer. Here it is the reed pipe and a string from the last card, and each strike of the string moves one of the taps.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace Nodes::Network;
+
+    auto ring = create_ring(12.0);
+
+    auto pipe = vega.DuctNetwork(0.31, [](double x) { return 0.006 + 0.05 * x; }) | Audio[0];
+    (void)pipe->set_mouth_volume(1.3e-6);
+    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
+    pipe->set({ .scale = 1.1 });
+    pipe->set({ .pressure = 0.0 });
+    pipe->set({ .resonance = 2200.0 });
+    pipe->set({ .reed_damping = 12000.0 });
+    pipe->set({ .noise = 0.025 });
+    pipe->set({ .reed_area = 1.46e-4 });
+    pipe->set({ .closing_pressure = 3000.0 });
+    pipe->set_output_mode(OutputMode::AUDIO_COMPUTE);
+
+    auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, 103.83) | Audio[0];
+    string->set_output_scale(0.6);
+    string->set_output_mode(OutputMode::AUDIO_COMPUTE);
+
+    auto source = vega.NetworkAudioBuffer(0, 512, pipe) | Audio[0];
+    attach_quick_process([string](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        auto& data = buffer->get_data();
+        if (const auto block = string->get_node_audio_buffer(0)) {
+            for (size_t i = 0; i < data.size() && i < block->size(); ++i) {
+                data[i] += (*block)[i];
+            }
+        }
+    },
+        source);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([source](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = source->get_data();
+    },
+        right);
+
+    make_persistent(record_into(ring, source));
+
+    auto& lag = make_persistent(std::array<double, 3> { 1.1, 3.4, 6.8 });
+
+    auto behind = [&lag](size_t which) {
+        return Kinesis::TimeMap { .fn = [&lag, which, now = lag[which]](const double&) mutable {
+            now += (lag[which] - now) * 0.015;
+            return now;
+        } };
+    };
+
+    auto& taps = make_persistent(create_tap_set_from_stream(ring)
+            .tap()
+            .lag(behind(0))
+            .level(0.6)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(behind(1))
+            .level(0.5)
+            .on_channels({ 0, 1 })
+            .tap()
+            .lag(behind(2))
+            .level(0.4)
+            .on_channels({ 0, 1 })
+            .start());
+
+    schedule_pattern(Kriya::recurring(std::vector { 0.14, 0.83, 0.46 }),
+        [string, &lag](double place) {
+            string->strike(place, get_uniform_random(0.5, 0.9));
+            lag[static_cast<size_t>(place * 2.9)] = get_uniform_random(0.2, 9.0);
+        },
+        { 1.9, 0.7, 2.8 }, "string");
+    schedule_pattern(Kriya::recurring(std::vector { 1800.0, 0.0, 2700.0, 0.0 }),
+        [pipe](double pressure) { pipe->set({ .pressure = pressure * get_uniform_random(0.96, 1.04) }); },
+        { 0.9, 2.3, 0.5, 3.1 }, "breath");
+}
+```
+
+<audio controls preload="none" aria-label="A pipe and a string read back from the past, each strike moving a tap" src="/audio/musician/past-instruments.wav"></audio>
+
+</Disclosure>
+
+<Disclosure title={"From grains to masses"}>
+
+Twelve streams of grains, and their lengths and rates are allowed to move. For a while they are separate events. Then every period shortens toward the same few milliseconds and each grain stretches to fill it, and the events close into one continuous body. Then that body comes apart again, into long swells, fast ticks and short bursts that share nothing but where they came from.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    struct Stream {
+        double period, squeeze, cycles;
+    };
+
+    auto ring = create_ring(12.0);
+    auto& streams = make_persistent(std::array<Stream, 12> {});
+    auto& age = make_persistent(0.0);
+
+    constexpr std::array<uint32_t, 12> apart { 7001, 11003, 13001, 17011, 19001, 23003, 29009, 31013, 37003, 41011, 43003, 47017 };
+    std::array<std::shared_ptr<Nodes::Generator::Counter>, 12> clocks;
+    std::array<std::shared_ptr<Nodes::Node>, 12> grains;
+
+    for (size_t i = 0; i < streams.size(); ++i) {
+        streams[i] = { static_cast<double>(apart[i]), 9.0, get_uniform_random(6.0, 22.0) };
+        clocks[i] = vega.Counter(apart[i]);
+        grains[i] = std::make_shared<Nodes::ChainNode>(clocks[i], vega.Polynomial([&streams, i](double x) {
+            const double t = x * streams[i].squeeze;
+            const double swell = std::sin(3.14159265 * t);
+            return t < 1.0 ? std::sin(6.283185307 * streams[i].cycles * t) * swell * swell : 0.0;
+        }));
+    }
+
+    auto side = [&grains](uint32_t channel) {
+        std::vector<std::shared_ptr<Nodes::Node>> mine;
+        for (size_t i = channel; i < grains.size(); i += 2) {
+            mine.push_back(grains[i]);
+        }
+        auto sum = std::make_shared<Nodes::CompositeOpNode<6>>(mine, [](std::span<const double> in) {
+            return 0.17 * std::accumulate(in.begin(), in.end(), 0.0);
+        });
+        return vega.NodeBuffer(channel, 512, sum) | Audio[channel];
+    };
+    auto left = side(0);
+    side(1);
+
+    make_persistent(record_into(ring, left));
+    make_persistent(create_tap_set_from_stream(ring)
+            .tap()
+            .lag(Kinesis::TimeMaps::triangle(0.5, 6.0, 0.19, 0.5))
+            .level(0.35)
+            .on_channels({ 1 })
+            .tap()
+            .lag(Kinesis::TimeMaps::triangle(2.0, 9.0, 0.11, 7.0))
+            .level(0.3)
+            .on_channels({ 0 })
+            .start());
+
+    schedule_metro(0.05, [&streams, &age, clocks, apart]() {
+        age += 0.05;
+        for (size_t i = 0; i < streams.size(); ++i) {
+            const auto k = static_cast<double>(i);
+            Stream want { static_cast<double>(apart[i]), 9.0, streams[i].cycles };
+            if (age > 12.0 && age <= 30.0) {
+                want = { 397.0 + 6.0 * k, 1.0, 3.0 };
+            } else if (age > 30.0) {
+                const std::array<Stream, 3> families { { { 61001.0 + 2003.0 * k, 1.2, 90.0 + 7.0 * k },
+                    { 1201.0 + 97.0 * k, 11.0, 2.0 },
+                    { 8009.0 + 501.0 * k, 2.5, 38.0 + 3.0 * k } } };
+                want = families[(i / 2) % 3];
+            }
+            const double pull = 0.025;
+            streams[i].period += (want.period - streams[i].period) * pull;
+            streams[i].squeeze += (want.squeeze - streams[i].squeeze) * pull;
+            streams[i].cycles += (want.cycles - streams[i].cycles) * pull;
+            clocks[i]->set_modulo(static_cast<uint32_t>(streams[i].period));
+        }
+    },
+        "shape");
+}
+```
+
+<audio controls preload="none" aria-label="Separate grains closing into one even mass and then splitting into three unlike textures" src="/audio/musician/past-masses.wav"></audio>
+
+A grain is only a few numbers: how often it comes, how much of that time it fills, and how many times it turns inside it. Move those and there is no line between a grain, a tone and a rhythm.
+
+</Disclosure>
+
+A recording is often where a sound ends up. Here it is one more thing that can be read, moved by what is happening, and listened to by it.
