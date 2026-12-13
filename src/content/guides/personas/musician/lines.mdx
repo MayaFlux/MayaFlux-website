@@ -1,0 +1,570 @@
+---
+title: "Several lines, two instruments"
+url: "/personas/musician_starting/lines/"
+description: "Give a reed pipe and four strings their own lines, let them answer each other, and push them until they are something else."
+navigation:
+  parent: "/personas/musician_starting/"
+  unlisted: true
+compatibility: "0.6"
+---
+
+import Disclosure from '../../../../components/Disclosure.astro';
+
+_Work in progress. This card may still change._
+
+## "Can each part of what I play follow its own line?"
+
+Yes. Here are a reed pipe and four strings. One line chooses which string is next, another chooses where it is struck, a third is the breath in the pipe, and a fourth changes the pipe's length, a little, while it is blown. Each repeats a short list of values against a short list of waits, and none of them knows about the others.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace Nodes::Network;
+
+    auto near = [](double value, double spread) { return value * get_uniform_random(1.0 - spread, 1.0 + spread); };
+
+    auto loose = [near](std::vector<double> seconds) {
+        return [near, seconds](uint64_t) {
+            auto next = seconds;
+            for (auto& s : next) {
+                s = near(s, 0.08);
+            }
+            return next;
+        };
+    };
+
+    auto pipe = vega.DuctNetwork(0.28, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
+    (void)pipe->set_mouth_volume(1.3e-6);
+    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
+    pipe->set({ .scale = 1.25 });
+    pipe->set({ .pressure = 0.0 });
+    pipe->set({ .resonance = 2200.0 });
+    pipe->set({ .reed_damping = 12000.0 });
+    pipe->set({ .noise = 0.025 });
+    pipe->set({ .reed_area = 1.46e-4 });
+    pipe->set({ .closing_pressure = 3000.0 });
+
+    std::vector<std::shared_ptr<WaveguideNetwork>> strings;
+    for (const double pitch : { 98.0, 116.54, 130.81, 146.83 }) {
+        auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, near(pitch, 0.006)) | Audio[{ 0, 1 }];
+        string->set_output_scale(0.68);
+        strings.push_back(string);
+    }
+
+    auto& which = make_persistent(size_t { 0 });
+    auto breathe = [pipe, near](double pressure) { pipe->set({ .pressure = near(pressure, 0.05) }); };
+    auto pluck = [strings, &which, near](double place) {
+        strings[which]->strike(near(place, 0.15), near(0.7, 0.3));
+    };
+
+    schedule_pattern(Kriya::recurring(std::vector<size_t> { 0, 2, 0, 3, 1 }),
+        [&which](size_t next) { which = next; }, loose({ 2.3, 0.9, 1.6 }), "pitch");
+    schedule_pattern(Kriya::recurring(std::vector { 0.12, 0.81, 0.47 }),
+        pluck, loose({ 1.1, 0.4, 1.7 }), "string");
+    schedule_pattern(Kriya::recurring(std::vector { 1700.0, 1900.0, 0.0, 2600.0, 0.0 }),
+        breathe, loose({ 1.3, 0.7, 0.9, 0.4, 2.1 }), "breath");
+    schedule_pattern(Kriya::recurring(std::vector { 0.28, 0.25, 0.28, 0.236 }),
+        [pipe](double length) { (void)pipe->set_length(length * get_uniform_random(0.996, 1.004)); },
+        loose({ 3.4, 1.8, 2.7 }), "bore", Vruta::ProcessingToken::FRAME_ACCURATE);
+}
+```
+
+<audio controls preload="none" aria-label="A reed pipe and four struck strings, each following its own repeating line" src="/audio/musician/lines-open.wav"></audio>
+
+A line is a list of values and a list of waits. When the two lists differ in length they slide against each other, so a few numbers go a long way. `loose` moves every wait by a little, `near` does the same for pitch, place and force, and no two runs come out alike.
+
+Change one list and listen to how much of the whole it was holding.
+
+<Disclosure title={"Let them listen, on and off"}>
+
+For uneven stretches the two instruments are tied. Each strike sets the pipe's breath, and if the pipe is already loud, the highest string is struck instead of the one the pitch line asked for. Then they let go again.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace Nodes::Network;
+
+    auto near = [](double value, double spread) { return value * get_uniform_random(1.0 - spread, 1.0 + spread); };
+
+    auto loose = [near](std::vector<double> seconds) {
+        return [near, seconds](uint64_t) {
+            auto next = seconds;
+            for (auto& s : next) {
+                s = near(s, 0.08);
+            }
+            return next;
+        };
+    };
+
+    auto pipe = vega.DuctNetwork(0.33, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
+    (void)pipe->set_mouth_volume(1.3e-6);
+    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
+    pipe->set({ .scale = 1.25 });
+    pipe->set({ .pressure = 0.0 });
+    pipe->set({ .resonance = 2200.0 });
+    pipe->set({ .reed_damping = 12000.0 });
+    pipe->set({ .noise = 0.025 });
+    pipe->set({ .reed_area = 1.46e-4 });
+    pipe->set({ .closing_pressure = 3000.0 });
+
+    std::vector<std::shared_ptr<WaveguideNetwork>> strings;
+    for (const double pitch : { 87.31, 110.0, 130.81, 155.56 }) {
+        auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, near(pitch, 0.006)) | Audio[{ 0, 1 }];
+        string->set_output_scale(0.68);
+        strings.push_back(string);
+    }
+
+    auto& which = make_persistent(size_t { 0 });
+    auto breathe = [pipe, near](double pressure) { pipe->set({ .pressure = near(pressure, 0.05) }); };
+    auto& coupled = make_persistent(false);
+
+    auto loudness = [](const auto& network) {
+        const auto block = network->get_audio_buffer();
+        double sum = 0.0;
+        if (block) {
+            for (const double s : *block) {
+                sum += std::abs(s);
+            }
+        }
+        return block && !block->empty() ? sum / block->size() : 0.0;
+    };
+
+    auto pluck = [strings, pipe, &coupled, &which, loudness, near](double place) {
+        const bool blown = coupled && loudness(pipe) > 0.04;
+        strings[blown ? strings.size() - 1 : which]->strike(near(place, 0.15), near(0.7, 0.3));
+        if (coupled) {
+            pipe->set({ .pressure = near(1500.0 + 1400.0 * place, 0.05) });
+        }
+    };
+
+    schedule_pattern(Kriya::recurring(std::vector<size_t> { 1, 1, 3, 0, 2, 3 }),
+        [&which](size_t next) { which = next; }, loose({ 1.4, 0.6, 3.1 }), "pitch");
+    schedule_pattern(Kriya::recurring(std::vector { 0.7, 0.2, 0.55, 0.9 }),
+        pluck, loose({ 0.35, 0.35, 1.9, 0.8 }), "string");
+    schedule_pattern(Kriya::recurring(std::vector { 2000.0, 0.0, 1750.0, 2700.0 }),
+        breathe, loose({ 0.8, 1.6, 0.5, 1.1 }), "breath");
+    schedule_pattern(Kriya::recurring(std::vector { 1, 0 }),
+        [&coupled](int on) { coupled = on == 1; }, loose({ 5.0, 2.5, 3.5 }), "listening");
+    schedule_pattern(Kriya::recurring(std::vector { 0.33, 0.294, 0.352, 0.311 }),
+        [pipe](double length) { (void)pipe->set_length(length * get_uniform_random(0.996, 1.004)); },
+        loose({ 2.2, 4.1, 1.3 }), "bore", Vruta::ProcessingToken::FRAME_ACCURATE);
+}
+```
+
+<audio controls preload="none" aria-label="The strings and pipe falling into and out of dependence on each other" src="/audio/musician/lines-listen.wav"></audio>
+
+Dependence here is an ordinary `if`. It can read anything you can compute, and it can be switched by a line of its own.
+
+</Disclosure>
+
+<Disclosure title={"Give it somewhere to go"}>
+
+An `EventChain` changes the lines while they run. The strings begin alone. The breath enters, the two start listening, the strikes crowd together, then everything thins and stops.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace Nodes::Network;
+
+    auto near = [](double value, double spread) { return value * get_uniform_random(1.0 - spread, 1.0 + spread); };
+
+    auto loose = [near](std::vector<double> seconds) {
+        return [near, seconds](uint64_t) {
+            auto next = seconds;
+            for (auto& s : next) {
+                s = near(s, 0.08);
+            }
+            return next;
+        };
+    };
+
+    auto pipe = vega.DuctNetwork(0.28, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
+    (void)pipe->set_mouth_volume(1.3e-6);
+    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
+    pipe->set({ .scale = 1.25 });
+    pipe->set({ .pressure = 0.0 });
+    pipe->set({ .resonance = 2200.0 });
+    pipe->set({ .reed_damping = 12000.0 });
+    pipe->set({ .noise = 0.025 });
+    pipe->set({ .reed_area = 1.46e-4 });
+    pipe->set({ .closing_pressure = 3000.0 });
+
+    std::vector<std::shared_ptr<WaveguideNetwork>> strings;
+    for (const double pitch : { 73.42, 98.0, 110.0, 164.81 }) {
+        auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, near(pitch, 0.006)) | Audio[{ 0, 1 }];
+        string->set_output_scale(0.68);
+        strings.push_back(string);
+    }
+
+    auto& which = make_persistent(size_t { 0 });
+    auto breathe = [pipe, near](double pressure) { pipe->set({ .pressure = near(pressure, 0.05) }); };
+    auto& coupled = make_persistent(false);
+
+    auto loudness = [](const auto& network) {
+        const auto block = network->get_audio_buffer();
+        double sum = 0.0;
+        if (block) {
+            for (const double s : *block) {
+                sum += std::abs(s);
+            }
+        }
+        return block && !block->empty() ? sum / block->size() : 0.0;
+    };
+
+    auto pluck = [strings, pipe, &coupled, &which, loudness, near](double place) {
+        const bool blown = coupled && loudness(pipe) > 0.04;
+        strings[blown ? strings.size() - 1 : which]->strike(near(place, 0.15), near(0.7, 0.3));
+        if (coupled) {
+            pipe->set({ .pressure = near(1500.0 + 1400.0 * place, 0.05) });
+        }
+    };
+
+    schedule_pattern(Kriya::recurring(std::vector<size_t> { 0, 2, 1, 0, 3 }),
+        [&which](size_t next) { which = next; }, loose({ 1.9, 1.2, 2.6 }), "pitch");
+    schedule_pattern(Kriya::recurring(std::vector { 0.12, 0.81, 0.47 }),
+        pluck, loose({ 1.5, 0.45, 2.2 }), "string");
+    schedule_pattern(Kriya::recurring(std::vector { 0.28, 0.264, 0.314, 0.249 }),
+        [pipe](double length) { (void)pipe->set_length(length * get_uniform_random(0.996, 1.004)); },
+        loose({ 4.6, 2.9, 1.7, 3.2 }), "bore", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    auto& form = make_persistent<Kriya::EventChain>(get_scheduler(), "form");
+    form.then([breathe, loose]() {
+            schedule_pattern(Kriya::recurring(std::vector { 1650.0, 0.0, 1850.0, 2500.0, 0.0, 1700.0 }),
+                breathe, loose({ 1.8, 0.5, 1.1, 0.6, 1.4, 0.9 }), "breath");
+        },
+            5.0)
+        .then([&coupled, loose]() {
+            schedule_pattern(Kriya::recurring(std::vector { 1, 0 }),
+                [&coupled](int on) { coupled = on == 1; }, loose({ 3.0, 4.5 }), "listening");
+        },
+            8.0)
+        .then([pluck, breathe, near, loose]() {
+            schedule_pattern(Kriya::recurring(std::vector { 0.15, 0.85, 0.4, 0.65 }), pluck,
+                Kinesis::TimeMap { .fn = [near, closing = Kinesis::TimeMaps::exponential(0.7, 0.06, 11.0)](const double& t) {
+                    return near(closing(t), 0.2);
+                } },
+                "string");
+            schedule_pattern(Kriya::recurring(std::vector { 2600.0, 0.0, 2850.0, 1750.0 }),
+                breathe, loose({ 0.29, 0.13, 0.77, 0.21 }), "breath");
+        },
+            10.0)
+        .then([pluck, breathe, near, loose]() {
+            cancel_task("string");
+            schedule_pattern(Kriya::recurring(std::vector { 0.5, 0.08 }),
+                pluck, loose({ 2.7, 4.9 }), "string");
+            schedule_pattern(Kriya::recurring(std::vector { 1700.0, 0.0 }),
+                breathe, loose({ 3.4, 2.2 }), "breath");
+        },
+            12.0)
+        .then([]() {
+            cancel_task("string");
+            cancel_task("breath");
+            cancel_task("listening");
+            cancel_task("pitch");
+            cancel_task("bore");
+        },
+            11.0)
+        .then([pipe]() { pipe->set({ .pressure = 0.0 }); }, 0.5);
+    form.start();
+}
+```
+
+<audio controls preload="none" aria-label="A minute that opens with strings alone, gathers, crowds and dies away" src="/audio/musician/lines-form.wav"></audio>
+
+Scheduling a pattern under a name that is already running replaces it, so a new section is just new lines.
+
+</Disclosure>
+
+<Disclosure title={"Let where something is decide"}>
+
+No list of events here. Two points wander a flat space, a little further out as time passes. A string is struck when a point enters its region, and the pipe breathes while one is near the middle.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace Nodes::Network;
+
+    auto near = [](double value, double spread) { return value * get_uniform_random(1.0 - spread, 1.0 + spread); };
+
+    auto loose = [near](std::vector<double> seconds) {
+        return [near, seconds](uint64_t) {
+            auto next = seconds;
+            for (auto& s : next) {
+                s = near(s, 0.08);
+            }
+            return next;
+        };
+    };
+
+    auto pipe = vega.DuctNetwork(0.25, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
+    (void)pipe->set_mouth_volume(1.3e-6);
+    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
+    pipe->set({ .scale = 1.25 });
+    pipe->set({ .pressure = 0.0 });
+    pipe->set({ .resonance = 2200.0 });
+    pipe->set({ .reed_damping = 12000.0 });
+    pipe->set({ .noise = 0.025 });
+    pipe->set({ .reed_area = 1.46e-4 });
+    pipe->set({ .closing_pressure = 3000.0 });
+
+    std::vector<std::shared_ptr<WaveguideNetwork>> strings;
+    for (const double pitch : { 103.83, 123.47, 155.56, 207.65 }) {
+        auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, near(pitch, 0.006)) | Audio[{ 0, 1 }];
+        string->set_output_scale(0.68);
+        strings.push_back(string);
+    }
+
+    auto& fabric = make_persistent<Nexus::Fabric>(get_scheduler(), get_event_manager(), get_buffer_manager());
+    auto& age = make_persistent(0.0);
+
+    for (const double rate : { 0.67, 1.81 }) {
+        auto walker = std::make_shared<Nexus::Emitter>([](const Nexus::InfluenceContext&) { });
+        fabric.wire(walker)
+            .every(1.0 / 60.0)
+            .position_from([&age, pace = near(rate, 0.05), t = 0.0]() mutable {
+                t += 1.0 / 60.0;
+                age = std::max(age, t);
+                const double reach = std::min(1.0, 0.2 + t / 35.0);
+                return glm::vec3(reach * std::sin(pace * t), reach * std::sin(1.43 * pace * t), 0.0);
+            })
+            .finalise();
+    }
+
+    const std::array<glm::vec3, 4> places { { { -0.6F, -0.6F, 0.0F }, { 0.6F, -0.6F, 0.0F }, { -0.6F, 0.6F, 0.0F }, { 0.6F, 0.6F, 0.0F } } };
+    for (size_t i = 0; i < places.size(); ++i) {
+        fabric.add_expanse(std::make_shared<Nexus::Expanse>(
+            [at = places[i]](const glm::vec3& p) { return glm::distance(p, at) < 0.45F; },
+            [string = strings[i], &age, near](uint32_t) { string->strike(near(0.15 + std::fmod(age, 0.7), 0.1), near(0.8, 0.2)); },
+            [](uint32_t) { }));
+    }
+
+    fabric.add_expanse(std::make_shared<Nexus::Expanse>(
+        [](const glm::vec3& p) { return glm::length(p) < 0.3F; },
+        [pipe, &age, near](uint32_t) { pipe->set({ .pressure = near(1700.0 + 900.0 * std::fmod(age, 1.0), 0.04) }); },
+        [pipe](uint32_t) { pipe->set({ .pressure = 0.0 }); }));
+
+    fabric.commit_every(1.0 / 60.0, Vruta::ProcessingToken::SAMPLE_ACCURATE);
+    schedule_pattern(Kriya::recurring(std::vector { 0.25, 0.223, 0.281 }),
+        [pipe](double length) { (void)pipe->set_length(length * get_uniform_random(0.996, 1.004)); },
+        loose({ 2.6, 1.4, 3.3 }), "bore", Vruta::ProcessingToken::FRAME_ACCURATE);
+}
+```
+
+<audio controls preload="none" aria-label="Two wandering points striking strings and waking the pipe as they pass" src="/audio/musician/lines-nexus.wav"></audio>
+
+`Nexus` keeps track of positions and tells you when something crosses into a region. What a region does is a function you write.
+
+</Disclosure>
+
+<Disclosure title={"Push until it is not a string"}>
+
+The same kind of lines, with their waits shrinking over half a minute, from something you can count to a few thousandths of a second. Strikes that were a rhythm arrive too fast to be heard apart, and a new strike lands before the last has had time to ring.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace Nodes::Network;
+
+    auto near = [](double value, double spread) { return value * get_uniform_random(1.0 - spread, 1.0 + spread); };
+
+    auto loose = [near](std::vector<double> seconds) {
+        return [near, seconds](uint64_t) {
+            auto next = seconds;
+            for (auto& s : next) {
+                s = near(s, 0.08);
+            }
+            return next;
+        };
+    };
+
+    auto pipe = vega.DuctNetwork(0.34, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
+    (void)pipe->set_mouth_volume(1.3e-6);
+    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
+    pipe->set({ .scale = 0.7 });
+    pipe->set({ .pressure = 0.0 });
+    pipe->set({ .resonance = 2200.0 });
+    pipe->set({ .reed_damping = 12000.0 });
+    pipe->set({ .noise = 0.025 });
+    pipe->set({ .reed_area = 1.46e-4 });
+    pipe->set({ .closing_pressure = 3000.0 });
+
+    std::vector<std::shared_ptr<WaveguideNetwork>> strings;
+    for (const double pitch : { 55.0, 82.41, 123.47, 185.0 }) {
+        auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, near(pitch, 0.006)) | Audio[{ 0, 1 }];
+        string->set_output_scale(0.36);
+        strings.push_back(string);
+    }
+
+    auto& which = make_persistent(size_t { 0 });
+    auto breathe = [pipe, near](double pressure) { pipe->set({ .pressure = near(pressure, 0.05) }); };
+    auto pluck = [strings, &which, near](double place) {
+        strings[which]->strike(near(place, 0.15), near(0.7, 0.3));
+    };
+
+    schedule_pattern(Kriya::recurring(std::vector<size_t> { 0, 3, 1, 2, 0 }),
+        [&which](size_t next) { which = next; },
+        Kinesis::TimeMap { .fn = [near, path = Kinesis::TimeMaps::exponential(1.7, 0.008, 26.0)](const double& t) {
+            return near(path(t), 0.12);
+        } },
+        "pitch");
+    schedule_pattern(Kriya::recurring(std::vector { 0.2, 0.9, 0.35, 0.6 }),
+        pluck,
+        Kinesis::TimeMap { .fn = [near, path = Kinesis::TimeMaps::exponential(0.5, 0.002, 30.0)](const double& t) {
+            return near(path(t), 0.12);
+        } },
+        "string");
+    schedule_pattern(Kriya::recurring(std::vector { 1800.0, 0.0, 2700.0, 1650.0, 0.0 }),
+        breathe,
+        Kinesis::TimeMap { .fn = [near, path = Kinesis::TimeMaps::exponential(0.8, 0.011, 31.0)](const double& t) {
+            return near(path(t), 0.12);
+        } },
+        "breath");
+    schedule_pattern(Kriya::recurring(std::vector { 2300.0, 85.0, 3000.0, 420.0 }),
+        [pipe](double v) { pipe->set({ .resonance = v }); },
+        Kinesis::TimeMap { .fn = [near, path = Kinesis::TimeMaps::exponential(1.3, 0.014, 34.0)](const double& t) {
+            return near(path(t), 0.12);
+        } },
+        "reed");
+    schedule_pattern(Kriya::recurring(std::vector { 0.34, 0.286, 0.382, 0.255, 0.303 }),
+        [pipe](double length) { (void)pipe->set_length(length * get_uniform_random(0.996, 1.004)); },
+        loose({ 1.2, 0.4, 0.7, 0.15, 0.09 }), "bore", Vruta::ProcessingToken::FRAME_ACCURATE);
+}
+```
+
+<audio controls preload="none" aria-label="Lines accelerating until struck strings and pipe stop sounding like themselves" src="/audio/musician/lines-beyond.wav"></audio>
+
+Nothing about these objects says how often you may strike them.
+
+</Disclosure>
+
+<Disclosure title={"Fold one into the other"}>
+
+Now neither instrument goes to the speakers. The pipe fills a buffer, and a function of your own rewrites that buffer: what the strings are doing bends each sample of the pipe, the result is folded through a sine, and what came out a fraction of a second ago is added back. The left output holds the result and the right one takes a copy of it.
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    using namespace Nodes::Network;
+
+    auto near = [](double value, double spread) { return value * get_uniform_random(1.0 - spread, 1.0 + spread); };
+
+    auto loose = [near](std::vector<double> seconds) {
+        return [near, seconds](uint64_t) {
+            auto next = seconds;
+            for (auto& s : next) {
+                s = near(s, 0.08);
+            }
+            return next;
+        };
+    };
+
+    auto pipe = vega.DuctNetwork(0.26, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
+    (void)pipe->set_mouth_volume(1.3e-6);
+    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
+    pipe->set({ .scale = 1.25 });
+    pipe->set({ .pressure = 0.0 });
+    pipe->set({ .resonance = 2200.0 });
+    pipe->set({ .reed_damping = 12000.0 });
+    pipe->set({ .noise = 0.025 });
+    pipe->set({ .reed_area = 1.46e-4 });
+    pipe->set({ .closing_pressure = 3000.0 });
+
+    std::vector<std::shared_ptr<WaveguideNetwork>> strings;
+    for (const double pitch : { 92.5, 103.83, 138.59, 174.61 }) {
+        auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, near(pitch, 0.006)) | Audio[{ 0, 1 }];
+        string->set_output_scale(0.68);
+        strings.push_back(string);
+    }
+
+    pipe->set_output_mode(OutputMode::AUDIO_COMPUTE);
+    for (const auto& string : strings) {
+        string->set_output_mode(OutputMode::AUDIO_COMPUTE);
+    }
+
+    auto fold = [strings, past = std::vector<double>(7919), at = size_t { 0 }](
+                             const std::shared_ptr<Buffers::AudioBuffer>& buffer) mutable {
+        auto& data = buffer->get_data();
+        for (size_t i = 0; i < data.size(); ++i) {
+            double struck = 0.0;
+            for (const auto& string : strings) {
+                if (const auto block = string->get_node_audio_buffer(0); block && i < block->size()) {
+                    struck += (*block)[i];
+                }
+            }
+            const double bent = std::sin(2.5 * data[i] * (1.0 + 12.0 * struck) + 4.0 * struck);
+            data[i] = 0.35 * bent + 0.6 * past[at];
+            past[at] = data[i];
+            at = (at + 1) % past.size();
+        }
+    };
+
+    auto body = vega.NetworkAudioBuffer(0, 512, pipe) | Audio[0];
+    attach_quick_process(fold, body);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([body](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = body->get_data();
+    },
+        right);
+
+    auto& which = make_persistent(size_t { 0 });
+    auto breathe = [pipe, near](double pressure) { pipe->set({ .pressure = near(pressure, 0.05) }); };
+    auto pluck = [strings, &which, near](double place) {
+        strings[which]->strike(near(place, 0.15), near(0.7, 0.3));
+    };
+
+    schedule_pattern(Kriya::recurring(std::vector<size_t> { 2, 0, 3, 3, 1 }),
+        [&which](size_t next) { which = next; }, loose({ 0.7, 1.9, 1.1 }), "pitch");
+    schedule_pattern(Kriya::recurring(std::vector { 0.33, 0.77, 0.5 }),
+        pluck, loose({ 0.5, 0.19, 0.83, 1.3 }), "string");
+    schedule_pattern(Kriya::recurring(std::vector { 1900.0, 2650.0, 0.0, 1750.0 }),
+        breathe, loose({ 1.7, 0.6, 0.9, 2.4 }), "breath");
+    schedule_pattern(Kriya::recurring(std::vector { 0.26, 0.232, 0.292, 0.219 }),
+        [pipe](double length) { (void)pipe->set_length(length * get_uniform_random(0.996, 1.004)); },
+        loose({ 1.9, 0.8, 2.5 }), "bore", Vruta::ProcessingToken::FRAME_ACCURATE);
+}
+```
+
+<audio controls preload="none" aria-label="The pipe bent by the strings, folded and fed back on itself" src="/audio/musician/lines-folded.wav"></audio>
+
+An instrument's output is a block of numbers. Whatever you can do to numbers you can do to it, including with another instrument's numbers.
+
+</Disclosure>
+
+The pipe and the strings are two things to start from. What drives them, what they hear of each other and what happens to their sound afterwards are yours.
