@@ -92,7 +92,7 @@ void compose()
     auto low = vega.ModalNetwork(6, 110.0, ModalNetwork::Spectrum::INHARMONIC) | Audio[{ 0, 1 }];
     low->set({ .scale = 0.16 });
 
-    auto net = std::make_shared<RelationNetwork>() | Audio[0];
+    auto net = vega.RelationNetwork() | Audio[0];
     auto phrase = net->add<Rewrite>(Rewrite::Config {
         .axiom = { Rewrite::Symbol { branch, 4.0, 220.0 } },
         .max_word_length = 512,
@@ -222,7 +222,7 @@ void compose()
         return best;
     };
 
-    auto air = std::make_shared<RelationNetwork>() | Audio[0];
+    auto air = vega.RelationNetwork() | Audio[0];
     for (size_t i = 0; i < count; ++i) {
         air->add_slot({ .name = "heard" + std::to_string(i) });
     }
@@ -280,7 +280,7 @@ void compose()
         });
     }
 
-    auto net = std::make_shared<RelationNetwork>() | Audio[0];
+    auto net = vega.RelationNetwork() | Audio[0];
     auto score = net->add<Rewrite>(Rewrite::Config {
         .axiom = Rewrite::symbols_from_text("a"),
         .max_word_length = 400,
@@ -370,7 +370,7 @@ void compose()
 
     auto& aim = make_persistent(vowels[0]);
 
-    auto glide = std::make_shared<RelationNetwork>() | Audio[0];
+    auto glide = vega.RelationNetwork() | Audio[0];
     for (size_t i = 0; i < 5; ++i) {
         glide->add_slot({ .name = "formant" + std::to_string(i), .level = vowels[0][i] });
     }
@@ -393,7 +393,7 @@ void compose()
         return hz;
     };
 
-    auto net = std::make_shared<RelationNetwork>() | Audio[0];
+    auto net = vega.RelationNetwork() | Audio[0];
     auto score = net->add<Rewrite>(Rewrite::Config {
         .axiom = { Rewrite::Symbol { 'a', 110.0 } },
         .max_word_length = 256,
@@ -514,7 +514,7 @@ void compose()
         box->set_network_exciter(body);
         box->set({ .scale = 0.5, .q = breath });
 
-        auto law = std::make_shared<RelationNetwork>() | Audio[0];
+        auto law = vega.RelationNetwork() | Audio[0];
         for (size_t i = 0; i < modes; ++i) {
             law->add_slot({ .name = "bend" + std::to_string(i) });
         }
@@ -561,7 +561,7 @@ void compose()
         return hz;
     };
 
-    auto net = std::make_shared<RelationNetwork>() | Audio[0];
+    auto net = vega.RelationNetwork() | Audio[0];
     auto score = net->add<Rewrite>(Rewrite::Config {
         .axiom = { Rewrite::Symbol { branch, 4.0, 0.38, 110.0 } },
         .max_word_length = 512,
@@ -683,7 +683,7 @@ void compose()
     auto& age = make_persistent(0.0);
 
     const auto family = [](const auto& place, std::array<double, 2> hz, std::array<double, 2> q, double scale) {
-        auto relation = std::make_shared<RelationNetwork>() | Audio[0];
+        auto relation = vega.RelationNetwork() | Audio[0];
         relation->add_slot({ .name = "first" });
         relation->add_slot({ .name = "second" });
         auto box = place(vega.ResonatorNetwork(std::vector<double>(hz.begin(), hz.end()), std::vector<double>(q.begin(), q.end())));
@@ -719,7 +719,7 @@ void compose()
         lattice->map("c2", Source([&shown, k] { return 0.15 + 0.5 * shown[4 + k]; }));
     }
 
-    auto net = std::make_shared<RelationNetwork>() | Audio[0];
+    auto net = vega.RelationNetwork() | Audio[0];
     auto score = net->add<Rewrite>(Rewrite::Config {
         .axiom = { Rewrite::Symbol { band, 2.0, 1.0 } },
         .max_word_length = 256,
@@ -829,7 +829,7 @@ void compose()
     box->set_network_exciter(plate);
     box->set({ .scale = 1.2 });
 
-    auto law = std::make_shared<RelationNetwork>() | Audio[0];
+    auto law = vega.RelationNetwork() | Audio[0];
     for (size_t i = 0; i < modes; ++i) {
         law->add_slot({ .name = "bend" + std::to_string(i) });
     }
@@ -859,7 +859,7 @@ void compose()
     auto& shown = make_persistent(std::array<double, partials> {});
     auto& age = make_persistent(0.0);
 
-    auto bank = std::make_shared<RelationNetwork>() | Audio[{ 0, 1 }];
+    auto bank = vega.RelationNetwork() | Audio[{ 0, 1 }];
     bank->add_slot({ .name = "bank" });
     std::vector<double> steps;
     std::vector<double> tops;
@@ -887,7 +887,7 @@ void compose()
     bank->add<CombineOperator>(1);
     bank->set_output_scale(0.1);
 
-    auto drive = std::make_shared<RelationNetwork>() | Audio[0];
+    auto drive = vega.RelationNetwork() | Audio[0];
     for (size_t i = 0; i < modes; ++i) {
         drive->add_slot({ .name = "aim" + std::to_string(i) });
     }
@@ -897,7 +897,7 @@ void compose()
     drive->add_slot({ .name = "aim_root", .level = 98.0 });
     drive->add_slot({ .name = "root", .level = 98.0 });
 
-    auto score = std::make_shared<RelationNetwork>() | Audio[0];
+    auto score = vega.RelationNetwork() | Audio[0];
     auto words = score->add<Rewrite>(Rewrite::Config {
         .axiom = { Rewrite::Symbol { state, 7.0, 1.0, 1.5, 98.0, 130.0, 0.45 } },
         .max_word_length = 128,

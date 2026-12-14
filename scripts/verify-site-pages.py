@@ -124,8 +124,9 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert [url for url in urls if url.startswith(foundations)] == expected, "Missing or misordered Foundations lessons"
     study_ids = ("grains", "lines", "past", "words", "pictures")
     study_pages = [musician + name + "/" for name in study_ids]
+    familiar = musician + "familiar/"
     assert [url for url in urls if url.startswith(musician)] == [
-        url + "index.md" for url in [musician, *study_pages]
+        url + "index.md" for url in [musician, *study_pages, familiar]
     ], "Missing or misordered musician studies"
 
     for url in urls:
@@ -155,9 +156,9 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert '```cpp\n#include "MayaFlux/WorkflowIncludes.hpp"' in granular, "C++ example changed in Markdown"
     musician_directory = DIST / urlparse(musician).path.strip("/")
     musician_overview = (musician_directory / "index.md").read_text(encoding="utf-8")
-    assert all(f"]({url})" in musician_overview for url in study_pages)
+    assert all(f"]({url})" in musician_overview for url in [*study_pages, familiar])
     assert "```cpp" not in musician_overview and "/audio/musician/" not in musician_overview
-    for name in study_ids:
+    for name in (*study_ids, "familiar"):
         source = PROJECT / f"src/content/guides/personas/musician/{name}.mdx"
         export = (musician_directory / name / "index.md").read_text(encoding="utf-8")
         fences = r"^```cpp\n[\s\S]*?^```$"

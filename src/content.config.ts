@@ -87,6 +87,7 @@ const guides = defineCollection({
     url: z.string().startsWith('/').endsWith('/'),
     description: z.string().optional(),
     automatedDiscovery: z.literal(true).optional(),
+    companions: z.array(reference('guides')).min(1).optional(),
     study: z.strictObject({
       id: studyKey,
       accent: studyAccent,

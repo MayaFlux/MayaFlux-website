@@ -1,0 +1,53 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  label: string;
+}
+
+const { href, title, label } = Astro.props;
+---
+<aside class="companion-link" aria-label={title}>
+  <p class="companion-link__title">{title}</p>
+  <div class="companion-link__text"><slot /></div>
+  <a class="companion-link__go" href={href}>{label} <span aria-hidden="true">→</span></a>
+</aside>
+
+<style>
+  .companion-link {
+    --companion-serif: Georgia, "Times New Roman", serif;
+    margin-block: 2rem;
+    padding: 1.1rem 1.3rem 1.2rem;
+    border: 1px solid #3d5a50;
+    border-inline-start: 0.28rem solid #e5b96e;
+    border-radius: 6px;
+    background: #0d1512;
+    font-family: var(--companion-serif);
+  }
+
+  .companion-link p,
+  .companion-link__text :global(p) {
+    margin: 0;
+  }
+
+  .companion-link__title {
+    color: #a2dfcc;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .companion-link__text {
+    max-inline-size: 46rem;
+    margin-block: 0.5rem 0.8rem;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .companion-link__go {
+    color: #e5b96e;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+</style>

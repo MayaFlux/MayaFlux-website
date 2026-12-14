@@ -1,0 +1,59 @@
+---
+import '../styles/study-colors.css';
+
+interface Props {
+  id: string;
+  title: string;
+  accent: string;
+}
+
+const { id, title, accent } = Astro.props;
+---
+<section class="familiar-stage" data-study-accent={accent} aria-labelledby={id}>
+  <h2 id={id}>{title}</h2>
+  <div class="familiar-stage__lead"><slot name="lead" /></div>
+  <slot name="path" />
+  <div class="familiar-stage__grid"><slot /></div>
+</section>
+
+<style>
+  .familiar-stage {
+    margin-block: 2.6rem;
+    padding-inline-start: 1.1rem;
+    border-inline-start: 0.28rem solid var(--study-accent);
+  }
+
+  .familiar-stage > h2 {
+    margin-block: 0 0.4rem;
+    color: var(--study-accent);
+  }
+
+  .familiar-stage__lead {
+    max-inline-size: 46rem;
+    margin-block-end: 1.1rem;
+    font: 1.12rem / 1.6 Georgia, "Times New Roman", serif;
+  }
+
+  .familiar-stage__lead :global(p) {
+    margin-block: 0;
+    font: inherit;
+    text-wrap: pretty;
+  }
+
+  .familiar-stage__lead :global(code) {
+    padding: 0.05rem 0.35rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 30%, var(--border));
+    border-radius: 3px;
+    background: #0d0f12;
+    color: #e6e9ee;
+    font-size: 0.82em;
+    white-space: nowrap;
+  }
+
+  .familiar-stage__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  wide?: boolean;
+}
+
+const { id, title, wide = false } = Astro.props;
+---
+<article class:list={['familiar-entry', { 'familiar-entry--wide': wide }]} aria-labelledby={id}>
+  <h3 id={id}>{title}</h3>
+  <slot />
+</article>
+
+<style>
+  .familiar-entry {
+    --familiar-serif: Georgia, "Times New Roman", serif;
+    min-inline-size: 0;
+    padding: 1rem 1.15rem 1.15rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 40%, var(--bg));
+    border-radius: 6px;
+    background: var(--bg-alt);
+    font: 1.04rem / 1.6 var(--familiar-serif);
+    color: var(--text);
+  }
+
+  .familiar-entry--wide {
+    grid-column: 1 / -1;
+  }
+
+  .familiar-entry > h3 {
+    margin-block: 0 0.65rem;
+    color: color-mix(in srgb, var(--study-accent) 65%, #fff);
+    font: 600 1.2rem / 1.3 var(--familiar-serif);
+    letter-spacing: 0;
+  }
+
+  .familiar-entry :global(p) {
+    margin-block: 0.7rem 0;
+    font: inherit;
+    text-wrap: pretty;
+  }
+
+  .familiar-entry :global(p code) {
+    padding: 0.05rem 0.35rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 30%, var(--border));
+    border-radius: 3px;
+    background: #0d0f12;
+    color: #e6e9ee;
+    font-size: 0.82em;
+    white-space: nowrap;
+  }
+
+  .familiar-entry :global(pre) {
+    margin-block: 0.7rem 0;
+    padding: 0.8rem 1rem;
+    overflow-x: auto;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 28%, #2a2a2a);
+    background-color: #0d0f12 !important;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .familiar-entry :global(pre code) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+</style>

@@ -1,0 +1,480 @@
+---
+title: "The familiar things, in a line or two"
+url: "/personas/musician_starting/familiar/"
+description: "Oscillators, noise, envelopes, filters, delays, clocks, sequences and live input, each as a few lines of MayaFlux, for when you want the familiar thing first."
+navigation:
+  parent: "/personas/musician_starting/"
+  unlisted: true
+compatibility: "0.6"
+---
+
+import FamiliarMap from '../../../../components/FamiliarMap.astro';
+import FamiliarStage from '../../../../components/FamiliarStage.astro';
+import FamiliarEntry from '../../../../components/FamiliarEntry.astro';
+import FamiliarPath from '../../../../components/FamiliarPath.astro';
+
+export const stages = [
+  { id: 'make', title: 'Make a sound', accent: 'mint', entries: [
+    { id: 'sine', title: 'Sine' },
+    { id: 'noise', title: 'Noise' },
+    { id: 'clicks', title: 'Clicks' },
+    { id: 'string', title: 'Plucked string' },
+    { id: 'bell', title: 'Bell' },
+    { id: 'waves', title: 'Saw, triangle, square' } ] },
+  { id: 'shape', title: 'Shape it', accent: 'amber', entries: [
+    { id: 'mix', title: 'Gain, mix, pan' },
+    { id: 'vibrato', title: 'Vibrato, FM' },
+    { id: 'tremolo', title: 'Tremolo' },
+    { id: 'envelope', title: 'Envelope' },
+    { id: 'filter', title: 'Filter' },
+    { id: 'smooth', title: 'Smoothing' },
+    { id: 'distortion', title: 'Distortion, limiting' } ] },
+  { id: 'time', title: 'Give it time', accent: 'lavender', entries: [
+    { id: 'metronome', title: 'Metronome' },
+    { id: 'sequence', title: 'Events at times' },
+    { id: 'steps', title: 'Melody against rhythm' },
+    { id: 'rule', title: 'Values from a rule' },
+    { id: 'hits', title: 'Pattern of hits' },
+    { id: 'chain', title: 'Endless chain' },
+    { id: 'clock', title: 'Clock as signal' },
+    { id: 'crossing', title: 'Level crossing' } ] },
+  { id: 'material', title: 'Bring material in', accent: 'blue', entries: [
+    { id: 'recording', title: 'Play a recording' },
+    { id: 'live', title: 'Live input' },
+    { id: 'echo', title: 'Delay, echo' },
+    { id: 'keys', title: 'Keyboard' },
+    { id: 'arithmetic', title: 'Pitch and level' } ] },
+];
+
+_Work in progress. Check each snippet against your build._
+
+Ask for the familiar thing and you can have it in a line or two. The map below groups them by what they do, not by where you met them. Take any stage first, since none depends on another. Every snippet is the inside of `compose()`. Where a network type is named, the cards' `using namespace Nodes::Network;` is assumed. `Audio[0]` sends a signal to the first output channel and `Audio[{ 0, 1 }]` to the first two.
+
+<FamiliarMap stages={stages} />
+
+Each line is also a starting point. A node is a number produced once per sample. It can be chained, summed, put in a buffer, watched for events and rewritten while it runs, so the short form is rarely the limit. The cards start from the same pieces and remove one assumption at a time.
+
+<FamiliarStage id="make" title="Make a sound" accent="mint">
+
+<div slot="lead">
+
+A source is something that produces numbers. Routing it to `Audio` is what makes it sound.
+
+</div>
+
+<FamiliarEntry id="sine" title="A sine oscillator">
+
+```cpp
+auto tone = vega.Sine(440.0, 0.3) | Audio[{ 0, 1 }];
+```
+
+Frequency in hertz, then amplitude.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="noise" title="Noise">
+
+```cpp
+auto noise = vega.Random(
+    Kinesis::Stochastic::Algorithm::PINK);
+noise->set_amplitude(0.2);
+noise | Audio[0];
+```
+
+`UNIFORM`, `NORMAL`, `BROWNIAN`, `PINK` and `BLUE` are among the kinds.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="clicks" title="A train of clicks">
+
+```cpp
+auto clicks = vega.Impulse(4.0, 0.8) | Audio[0];
+```
+
+Four impulses a second.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="string" title="A plucked string">
+
+```cpp
+auto string = vega.WaveguideNetwork(
+    WaveguideNetwork::WaveguideType::STRING, 110.0)
+    | Audio[0];
+string->strike(0.15, 0.8);
+```
+
+Where along the string, then how hard.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="bell" title="A bell">
+
+```cpp
+auto bell = vega.ModalNetwork(
+    10, 220.0, ModalNetwork::Spectrum::INHARMONIC)
+    | Audio[{ 0, 1 }];
+bell->excite(0.5);
+```
+
+</FamiliarEntry>
+
+<FamiliarEntry id="waves" title="A sawtooth, triangle or square" wide>
+
+A `Phasor` is a ramp from 0 to 1 that repeats. Chain it into a function and any wave is the function.
+
+```cpp
+auto saw = (vega.Phasor(110.0)
+    >> vega.Polynomial([](double x) {
+        return 0.3 * (2.0 * x - 1.0);
+    })) | Audio[0];
+```
+
+For a triangle return `0.3 * (4.0 * std::abs(x - 0.5) - 1.0)`. For a square return `x < 0.5 ? 0.3 : -0.3`. A wave you invent works the same way.
+
+</FamiliarEntry>
+
+</FamiliarStage>
+
+<FamiliarStage id="shape" title="Shape it" accent="amber">
+
+<div slot="lead">
+
+Shaping is more nodes. A node takes a number in and puts a number out, so they join end to end with `>>`, sum with `+` and multiply with `*`.
+
+</div>
+
+<div slot="path">
+
+<FamiliarPath
+  steps={[
+    { code: 'vega.Phasor(110.0)' },
+    { code: 'vega.Polynomial(wave)' },
+    { code: 'vega.Polynomial(shaper)', joint: '|' },
+    { code: 'Audio[0]' },
+  ]}
+  caption="Every entry in this stage is a link in a path like this one: a source, something that reshapes it, somewhere it goes."
+/>
+
+</div>
+
+<FamiliarEntry id="mix" title="Gain, mixing and pan">
+
+```cpp
+auto low = vega.Sine(440.0, 0.2);
+auto high = vega.Sine(660.0, 0.1);
+(low + high) | Audio[0];
+```
+
+`+` sums two nodes into one, and `set_amplitude` changes a generator's level. For a pan, send two scaled copies to two channels:
+
+```cpp
+auto voice = vega.Sine(330.0, 0.3);
+(voice * vega.Constant(0.8)) | Audio[0];
+(voice * vega.Constant(0.2)) | Audio[1];
+```
+
+</FamiliarEntry>
+
+<FamiliarEntry id="vibrato" title="Vibrato and frequency modulation">
+
+```cpp
+auto wobble = vega.Sine(5.0, 6.0);
+auto tone = vega.Sine(wobble, 440.0, 0.3) | Audio[0];
+```
+
+The modulator's output is added to the frequency, here plus or minus six hertz. Make it larger and faster and it is frequency modulation.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="tremolo" title="Tremolo">
+
+```cpp
+auto swell = vega.Sine(4.0, 0.5, 0.5);
+auto tone = vega.Sine(440.0F, swell, 0.3) | Audio[0];
+```
+
+The amplitude is multiplied by the modulator, which here runs from 0 to 1 four times a second.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="envelope" title="An envelope" wide>
+
+An envelope is a clock shaped by a function. Here it restarts once a second, rises over a tenth of it and falls away.
+
+```cpp
+auto shape = vega.Phasor(1.0)
+    >> vega.Polynomial([](double x) {
+        return x < 0.1
+            ? x / 0.1
+            : std::exp(-5.0 * (x - 0.1));
+    });
+(vega.Sine(220.0, 0.4) * shape) | Audio[0];
+```
+
+Attack, decay and release are stretches of one function you write.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="filter" title="A filter" wide>
+
+```cpp
+std::vector<double> a, b;
+Kinesis::Discrete::biquad_lowpass(
+    1200.0, 0.707, Config::get_sample_rate(), a, b);
+auto soft = vega.IIR(noise, a, b) | Audio[0];
+```
+
+Frequency, then Q. The input here is the `noise` node from above. `biquad_highpass`, `biquad_bandpass`, `biquad_notch`, `biquad_allpass` and `biquad_peaking` take the same arguments, and `resonator` and `dc_block` are there too. The coefficients are plain numbers in two vectors, so you can write your own, and `vega.FIR` takes a list of taps.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="smooth" title="Smoothing a jumpy value">
+
+```cpp
+std::vector<double> a, b;
+Kinesis::Discrete::one_pole(0.999, a, b);
+auto smooth = vega.IIR(jumpy, a, b);
+```
+
+The nearer the pole is to 1, the slower it follows. `jumpy` is any node.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="distortion" title="Distortion and soft limiting">
+
+```cpp
+(tone >> vega.Polynomial([](double x) {
+    return std::tanh(4.0 * x);
+})) | Audio[0];
+(tone >> vega.Polynomial([](double x) {
+    return Kinesis::soft_limit(x, 0.8);
+})) | Audio[0];
+```
+
+Use one or the other. Any function of the incoming number is a waveshaper.
+
+</FamiliarEntry>
+
+</FamiliarStage>
+
+<FamiliarStage id="time" title="Give it time" accent="lavender">
+
+<div slot="lead">
+
+Time is a scheduler that calls your function. A single call, a repeat, a list of values against a list of gaps, a chain that goes on for ever, or a signal that crosses a level are all the same machinery.
+
+</div>
+
+<FamiliarEntry id="metronome" title="A metronome">
+
+```cpp
+schedule_metro(0.5, [tone] {
+    const auto hz = get_uniform_random(220.0, 440.0);
+    tone->set_frequency(static_cast<float>(hz));
+}, "beat");
+```
+
+Every half second, a new pitch.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="sequence" title="Events once, at times">
+
+```cpp
+schedule_sequence({
+    { 0.0, [tone] { tone->set_frequency(220.0F); } },
+    { 1.0, [tone] { tone->set_frequency(330.0F); } } },
+    "phrase");
+```
+
+</FamiliarEntry>
+
+<FamiliarEntry id="steps" title="A melody and a rhythm that do not have to agree" wide>
+
+```cpp
+schedule_pattern(
+    Kriya::recurring(std::vector { 220.0, 275.0, 330.0 }),
+    [tone](double hz) { tone->set_frequency(hz); },
+    { 0.5, 0.25, 0.25, 0.5 },
+    "steps");
+```
+
+Three pitches against four gaps. The pitches and the spacing each loop at their own length and slip against each other.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="rule" title="Values from a rule, not a list" wide>
+
+```cpp
+schedule_pattern(
+    [](uint64_t step) {
+        const auto k = static_cast<double>(step % 12);
+        return 880.0 * std::pow(0.93, k);
+    },
+    [bell](double hz) {
+        bell->set({ .frequency = hz });
+        bell->excite(0.35);
+    },
+    { 0.4 },
+    "falling");
+```
+
+Any function of the step number is a source of values.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="hits" title="A rhythm as a pattern of hits" wide>
+
+```cpp
+namespace D = Kinesis::Discrete;
+const auto gaps = D::onset_gaps(
+    D::maximally_even_sequence(5, 8), 0.125);
+schedule_pattern(
+    Kriya::recurring(std::vector { 330.0 }),
+    [bell](double hz) {
+        bell->set({ .frequency = hz });
+        bell->excite(0.5);
+    },
+    gaps,
+    "five-in-eight");
+```
+
+Five hits spread as evenly as possible over eight steps.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="chain" title="A chain of events that goes on for ever">
+
+```cpp
+auto& chain = make_persistent<Kriya::EventChain>(
+    get_scheduler(), "phrase");
+chain.then([bell] { bell->excite(0.6); })
+    .then([bell] { bell->excite(0.3); }, 0.4)
+    .then([bell] { bell->excite(0.45); }, 1.1)
+    .forever()
+    .start();
+```
+
+Each delay is the wait after the step before it. `times`, `until`, `every`, `parallel` and `fork` change how it runs.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="clock" title="A clock that is also a signal">
+
+```cpp
+auto clock = vega.Impulse(3.0, 1.0) | Audio[0];
+clock->exclude_output_from_graph();
+clock->on_impulse([bell](const NodeContext&) {
+    bell->excite(0.5);
+});
+```
+
+The impulse is silent and still fires its event three times a second.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="crossing" title="A decision when a signal crosses a level">
+
+```cpp
+auto gate = vega.Logic(0.5) | Audio[0];
+gate->set_input_node(vega.Sine(0.5, 1.0));
+gate->exclude_output_from_graph();
+gate->on_change_to(true, [bell](auto&) {
+    bell->excite(0.6);
+});
+```
+
+The slow sine rises through 0.5 and the bell sounds. Every node also takes `on_tick` and `on_tick_if`, which run a function as the node runs.
+
+</FamiliarEntry>
+
+</FamiliarStage>
+
+<FamiliarStage id="material" title="Bring material in" accent="blue">
+
+<div slot="lead">
+
+Material is sound that already exists: a file, a microphone, a keyboard. It enters as a buffer or a node and joins everything above.
+
+</div>
+
+<FamiliarEntry id="recording" title="Playing a recording">
+
+```cpp
+auto& kick = make_persistent(create_sampler("kick.wav"));
+kick->play(0, kick->slice_from_stream());
+```
+
+To loop at half speed:
+
+```cpp
+auto& pad = make_persistent(create_sampler("pad.wav"));
+pad->load(0, pad->slice_from_stream()).speed = 0.5;
+pad->play_continuous(0);
+```
+
+</FamiliarEntry>
+
+<FamiliarEntry id="live" title="A live input">
+
+```cpp
+auto mic = create_input_listener_buffer(0, true);
+```
+
+Input channel 0, heard through the outputs.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="echo" title="A delay or echo" wide>
+
+```cpp
+auto mic = create_input_listener_buffer(0, false);
+auto ring = create_ring(2.0);
+make_persistent(record_into(ring, mic));
+make_persistent(create_tap_set_from_stream(ring)
+    .tap()
+    .lag(0.35)
+    .level(0.6)
+    .on_channels({ 0, 1 })
+    .start());
+```
+
+The ring keeps the last two seconds. A tap is a reader that trails the writer by `lag` seconds. Add more `.tap()` calls for more echoes, or give `lag` a changing value and the echo glides.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="keys" title="A note from a keyboard" wide>
+
+```cpp
+auto keys = vega.read_midi(Nodes::Input::MIDIConfig {});
+keys->on_note([tone](uint8_t note, uint8_t, bool is_on) {
+    if (!is_on) {
+        return;
+    }
+    const double octaves = (note - 69) / 12.0;
+    const double hz = 440.0 * std::pow(2.0, octaves);
+    tone->set_frequency(static_cast<float>(hz));
+});
+```
+
+This opens a device picker first.
+
+</FamiliarEntry>
+
+<FamiliarEntry id="arithmetic" title="Pitch and loudness are plain arithmetic">
+
+```cpp
+const double hz = 440.0 * std::pow(2.0, (60 - 69) / 12.0);
+const double gain = std::pow(10.0, -12.0 / 20.0);
+```
+
+No special call is needed.
+
+</FamiliarEntry>
+
+</FamiliarStage>
+
+## Where these go next
+
+These lines are the studio's terms: oscillator, envelope, filter, delay, clock. Each one is also a node, a buffer or a task, and each can be swapped for something that has no counterpart there. The [cards](/personas/musician_starting/) start from this ground and take one assumption away at a time.

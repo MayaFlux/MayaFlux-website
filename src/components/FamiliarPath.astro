@@ -1,0 +1,61 @@
+---
+interface Step {
+  code: string;
+  joint?: string;
+}
+
+interface Props {
+  steps: Step[];
+  caption: string;
+}
+
+const { steps, caption } = Astro.props;
+---
+<figure class="familiar-path">
+  <ol>
+    {steps.map((step, index) => (
+      <>
+        <li><code>{step.code}</code></li>
+        {index < steps.length - 1 && <li class="familiar-path__joint" aria-hidden="true"><code>{step.joint ?? '>>'}</code></li>}
+      </>
+    ))}
+  </ol>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .familiar-path {
+    margin: 0 0 1.2rem;
+  }
+
+  .familiar-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .familiar-path li code {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 55%, var(--bg));
+    border-radius: 4px;
+    background: var(--bg-alt);
+  }
+
+  .familiar-path__joint code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--study-accent);
+    font-weight: 600;
+  }
+
+  .familiar-path figcaption {
+    margin-block-start: 0.45rem;
+    font-size: 0.88rem;
+    opacity: 0.85;
+  }
+</style>

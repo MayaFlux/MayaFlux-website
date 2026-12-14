@@ -29,6 +29,8 @@ const markdown = new Turndown({ headingStyle: 'atx', codeBlockStyle: 'fenced' })
 markdown.keep(['table']);
 markdown.remove(['script', 'style', 'button', 'dialog']);
 markdown.remove((node) => node.hasAttribute('data-recording-caption'));
+// The in-page map repeats every heading as a link.
+markdown.remove((node) => node.nodeName === 'NAV' && node.classList.contains('familiar-map'));
 markdown.addRule('disclosureSummary', {
   filter: 'summary',
   replacement: (content) => `\n\n**${content.trim()}**\n\n`,

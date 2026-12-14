@@ -425,12 +425,12 @@ void compose()
         strings.push_back(string);
     }
 
-    auto& fabric = make_persistent<Nexus::Fabric>(get_scheduler(), get_event_manager(), get_buffer_manager());
+    auto& fabric = make_persistent(create_fabric("nexus"));
     auto& age = make_persistent(0.0);
 
     for (const double rate : { 0.67, 1.81 }) {
         auto walker = std::make_shared<Nexus::Emitter>([](const Nexus::InfluenceContext&) { });
-        fabric.wire(walker)
+        fabric->wire(walker)
             .every(1.0 / 60.0)
             .position_from([&age, pace = near(rate, 0.05), t = 0.0]() mutable {
                 t += 1.0 / 60.0;
@@ -443,18 +443,18 @@ void compose()
 
     const std::array<glm::vec3, 4> places { { { -0.6F, -0.6F, 0.0F }, { 0.6F, -0.6F, 0.0F }, { -0.6F, 0.6F, 0.0F }, { 0.6F, 0.6F, 0.0F } } };
     for (size_t i = 0; i < places.size(); ++i) {
-        fabric.add_expanse(std::make_shared<Nexus::Expanse>(
+        fabric->add_expanse(std::make_shared<Nexus::Expanse>(
             [at = places[i]](const glm::vec3& p) { return glm::distance(p, at) < 0.45F; },
             [string = strings[i], &age, near](uint32_t) { string->strike(near(0.15 + std::fmod(age, 0.7), 0.1), near(0.8, 0.2)); },
             [](uint32_t) { }));
     }
 
-    fabric.add_expanse(std::make_shared<Nexus::Expanse>(
+    fabric->add_expanse(std::make_shared<Nexus::Expanse>(
         [](const glm::vec3& p) { return glm::length(p) < 0.3F; },
         [pipe, &age, near](uint32_t) { pipe->set({ .pressure = near(1700.0 + 900.0 * std::fmod(age, 1.0), 0.04) }); },
         [pipe](uint32_t) { pipe->set({ .pressure = 0.0 }); }));
 
-    fabric.commit_every(1.0 / 60.0, Vruta::ProcessingToken::SAMPLE_ACCURATE);
+    fabric->commit_every(1.0 / 60.0, Vruta::ProcessingToken::SAMPLE_ACCURATE);
     schedule_pattern(Kriya::recurring(std::vector { 0.25, 0.223, 0.281 }),
         [pipe](double length) { (void)pipe->set_length(length * get_uniform_random(0.996, 1.004)); },
         loose({ 2.6, 1.4, 3.3 }), "bore", Vruta::ProcessingToken::FRAME_ACCURATE);
