@@ -63,6 +63,35 @@ test('article fragments reopen lessons and remain below the sticky navigation', 
   )).toBe(true);
 });
 
+test('study programs open wide and dock the same source', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personas/musician_starting/words/#words-drone');
+  const program = page.locator('#words-drone-program');
+  const toggle = program.locator('summary');
+  const original = await program.locator('pre code').textContent();
+  await expect(toggle).toHaveAttribute('aria-haspopup', 'dialog');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'A drone with nothing struck' });
+  await expect(dialog).toBeVisible();
+  const code = dialog.locator('pre');
+  await expect.poll(() => code.evaluate((pre) => pre.scrollWidth <= pre.clientWidth)).toBe(true);
+  await dialog.getByRole('button', { name: 'copy', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'copied', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toEqual(original);
+  await dialog.getByRole('button', { name: 'Dock on page' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(program.locator('pre')).toBeVisible();
+  const reopen = program.getByRole('button', { name: 'Open wide view' });
+  await expect(reopen).toBeFocused();
+  await reopen.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(program.locator('pre')).toBeVisible();
+  expect(await program.locator('pre code').textContent()).toEqual(original);
+});
+
 test('phone-width navigation exposes Knowledge and article References', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/onboarding/openframeworks/rendering-model/');

@@ -12,25 +12,27 @@ const mapId = `${id}-variations`;
 ---
 <div class="study-reading" data-study-accent={study.accent}>
   <slot name="status" />
-  <div class="study-opening">
-    <div class="study-introduction">
-      <h2 id={opening.anchor}>“{opening.question}”</h2>
-      <slot name="introduction" />
+  <section data-study-example={opening.anchor}>
+    <div class="study-opening">
+      <div class="study-introduction">
+        <h2 id={opening.anchor}>“{opening.question}”</h2>
+        <slot name="introduction" />
+      </div>
+      <figure class="study-opening-recording">
+        <figcaption id={captionId}>{opening.audio.label}</figcaption>
+        <audio controls preload="none" aria-labelledby={captionId} src={opening.audio.src}></audio>
+      </figure>
+      <div class="study-opening-observation">
+        {opening.result && (
+          <audio controls preload="none" aria-label={opening.result.label} src={opening.result.src}></audio>
+        )}
+        <slot name="opening-observation" />
+      </div>
     </div>
-    <figure class="study-opening-recording">
-      <figcaption id={captionId}>{opening.audio.label}</figcaption>
-      <audio controls preload="none" aria-labelledby={captionId} src={opening.audio.src}></audio>
-    </figure>
-    <div class="study-opening-observation">
-      {opening.result && (
-        <audio controls preload="none" aria-label={opening.result.label} src={opening.result.src}></audio>
-      )}
-      <slot name="opening-observation" />
-    </div>
-  </div>
-  <StudyProgram id={`${id}-open-program`} label="opening program">
-    <slot name="opening-program" />
-  </StudyProgram>
+    <StudyProgram id={`${id}-open-program`} title="Opening program" label="opening program">
+      <slot name="opening-program" />
+    </StudyProgram>
+  </section>
   <slot name="before-variations" />
   <nav class="study-variations" aria-labelledby={mapId}>
     <p id={mapId}>Variations</p>

@@ -10,7 +10,7 @@ const SITE = 'https://mayaflux.org';
 const ROUTE = '/knowledge/';
 const HEADINGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 const BLOCKS = new Set([...HEADINGS, 'p', 'li', 'pre', 'summary', 'figcaption', 'td', 'th', 'dt', 'dd']);
-const SKIP = new Set(['script', 'style', 'nav', 'header', 'footer', 'aside', 'button', 'template']);
+const SKIP = new Set(['script', 'style', 'nav', 'header', 'footer', 'aside', 'button', 'template', 'dialog']);
 const WORKFLOWS = [
   ['window-scheduling', 'Independent window updates', /\b(?:windows? (?:updates?|renders?) independently|(?:windows?|renders?).{0,150}(?:own schedul|neither polls)|neither window polls)\b/i],
   ['time-maps', 'Time maps', /\btime maps?\b/i],
@@ -168,6 +168,28 @@ function tutorialLesson(node) {
   } : undefined;
 }
 
+function studyExample(node, route) {
+  const anchor = attr(node, 'data-study-example');
+  if (!anchor) return undefined;
+  const elements = [...descend(node, SKIP)];
+  const heading = elements.find((element) => HEADINGS.has(element.tagName) && attr(element, 'id') === anchor);
+  const program = elements.find((element) => attr(element, 'data-program-kind'));
+  if (!heading || !program || !attr(program, 'id')) throw new Error(`Missing study heading or program at ${route}#${anchor}`);
+  return {
+    href: route + '#' + encodeURIComponent(anchor),
+    title: clean(textOf(heading)),
+    programHref: route + '#' + encodeURIComponent(attr(program, 'id')),
+    programKind: attr(program, 'data-program-kind'),
+    recordings: elements.filter((element) => element.tagName === 'audio' && attr(element, 'src')).map((audio) => {
+      const caption = elements.find((element) => attr(element, 'id') && attr(element, 'id') === attr(audio, 'aria-labelledby'));
+      return {
+        href: new URL(attr(audio, 'src'), SITE + route).href,
+        label: attr(audio, 'aria-label') || (caption ? clean(textOf(caption)) : 'Recording'),
+      };
+    }),
+  };
+}
+
 function scan(html, route, catalog) {
   const dom = parse(html, { sourceCodeLocationInfo: true });
   const elements = [...descend(dom)];
@@ -237,14 +259,15 @@ function scan(html, route, catalog) {
   }
   if (assignedHeadings.size) patches.push([panelEnd, outlineList(assignedHeadings)]);
 
-  function visit(node, section, inheritedCompatibility, inheritedLesson) {
+  function visit(node, section, inheritedCompatibility, inheritedLesson, inheritedExample) {
     if (SKIP.has(node.tagName)) return section;
     const compatibility = attr(node, 'data-mayaflux-compatibility') ?? inheritedCompatibility;
     const lesson = tutorialLesson(node) ?? inheritedLesson;
+    const example = studyExample(node, route) ?? inheritedExample;
     if (node.tagName === 'details') {
       const summary = node.childNodes.find(({ tagName }) => tagName === 'summary');
       if (summary) section = clean(textOf(summary));
-      for (const child of node.childNodes) section = visit(child, section, compatibility, lesson);
+      for (const child of node.childNodes) section = visit(child, section, compatibility, lesson, example);
       return null;
     }
     const format = node.tagName === 'pre' ? 'code' :
@@ -271,8 +294,9 @@ function scan(html, route, catalog) {
         }
         const elements = [...descend(node, exclude)];
         passages.push({
-          anchor: assigned ?? anchor, section, text: format === 'code' ? sourceText.trimEnd() : text,
-          format, compatibility, lesson,
+          anchor: assigned ?? anchor, section: example?.title ?? section,
+          text: format === 'code' ? sourceText.trimEnd() : text,
+          format, compatibility, lesson, example,
           symbols: references(elements, text, format, catalog),
           workflows: format === 'code' ? [] : WORKFLOWS.filter(([, , pattern]) => pattern.test(text)).map(([id]) => id),
           links: localLinks(elements, route),
@@ -281,7 +305,7 @@ function scan(html, route, catalog) {
       }
       if (node.tagName !== 'li') return section;
     }
-    for (const child of node.childNodes ?? []) section = visit(child, section, compatibility, lesson) ?? section;
+    for (const child of node.childNodes ?? []) section = visit(child, section, compatibility, lesson, example) ?? section;
     return section;
   }
 
@@ -315,9 +339,9 @@ export async function buildKnowledgeIndex(directory) {
     }
     const page = { id: 'page:' + route, kind: 'page', href: route, ...scanned.page };
     nodes.set(page.id, page);
-    for (const { anchor, section, text, format, compatibility, lesson, symbols, workflows, links, sources } of scanned.passages) {
+    for (const { anchor, section, text, format, compatibility, lesson, example, symbols, workflows, links, sources } of scanned.passages) {
       const href = route + '#' + encodeURIComponent(anchor);
-      const passage = { id: 'passage:' + href, kind: 'passage', label: section, text, format, compatibility, lesson, href, page: page.id };
+      const passage = { id: 'passage:' + href, kind: 'passage', label: section, text, format, compatibility, lesson, example, href, page: page.id };
       nodes.set(passage.id, passage);
       connect(page.id, passage.id, 'contains', [format]);
       for (const [label, evidence] of symbols) {

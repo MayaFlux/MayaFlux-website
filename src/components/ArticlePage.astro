@@ -7,7 +7,7 @@ import PrevNext from './PrevNext.astro';
 import { articleAncestors, siteEntries } from '../data/siteStructure';
 import { knowledgeFragment } from '../data/knowledge';
 import { tutorialLessonAttributes, tutorialLessonLink, tutorialPlacement, tutorialSequence } from '../data/tutorials';
-import { tutorialDiscovery } from '../data/tutorialDiscovery';
+import { seriesDiscovery } from '../data/seriesDiscovery';
 import { discoveryMarkdownPath } from '../data/discovery';
 
 interface Props { entry: CollectionEntry<'pages' | 'releases' | 'guides' | 'tutorials'>; }
@@ -34,8 +34,12 @@ const neighbors = placement ? {
   next: tutorialLessonLink(placement.sequence, placement.sequence.lessons[placement.lesson.position]),
 } : undefined;
 const ancestors = articleAncestors(entry, all).map(({ data }) => data);
-const discovery = release || (tutorial && (await tutorialDiscovery(tutorials)).some(({ entry: root, lessons }) =>
-  root.id === entry.id || lessons.some(({ id }) => id === entry.id)));
+const discoverableSeries = tutorial || guide ? await seriesDiscovery(all.filter(
+  (candidate) => candidate.collection === 'tutorials' || candidate.collection === 'guides',
+)) : [];
+const discovery = release || discoverableSeries.some(({ entry: root, lessons }) => [root, ...lessons].some(
+  (candidate) => candidate.collection === entry.collection && candidate.id === entry.id,
+));
 ---
 <SiteLayout title={title} description={description} canonical={discovery ? url : undefined}
   markdown={discovery ? discoveryMarkdownPath(url) : undefined}>

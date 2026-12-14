@@ -10,6 +10,13 @@ export interface KnowledgeNode {
   version?: string;
   compatibility?: '0.5' | '0.6' | 'nightly';
   lesson?: { href: string; title: string; series: string; position: number; total: number };
+  example?: {
+    href: string;
+    title: string;
+    programHref: string;
+    programKind: 'complete' | 'patch';
+    recordings: { href: string; label: string }[];
+  };
   format?: 'heading' | 'prose' | 'code';
   href?: string;
   page?: string;

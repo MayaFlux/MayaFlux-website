@@ -108,6 +108,7 @@ def verify_public_baseline(sitemap_urls: set[str]) -> None:
 def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     origin = "https://mayaflux.org"
     foundations = origin + "/tutorials/sculpting-data/foundations/"
+    musician = origin + "/personas/musician_starting/"
     releases = origin + "/releases/"
     robots = (DIST / "robots.txt").read_text(encoding="utf-8").splitlines()
     assert f"Sitemap: {origin}/sitemap.xml" in robots
@@ -121,6 +122,11 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     foundation_pages = sorted(url for url in PUBLIC_BASELINE["sitemap"] if url.startswith(foundations))
     expected = [url + "index.md" for url in foundation_pages]
     assert [url for url in urls if url.startswith(foundations)] == expected, "Missing or misordered Foundations lessons"
+    study_ids = ("grains", "lines", "past", "words")
+    study_pages = [musician + name + "/" for name in study_ids]
+    assert [url for url in urls if url.startswith(musician)] == [
+        url + "index.md" for url in [musician, *study_pages]
+    ], "Missing or misordered musician studies"
 
     for url in urls:
         route = urlparse(url).path.removesuffix("index.md")
@@ -134,7 +140,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         assert 'rel="describedby" href="/llms.txt"' in html, source
         assert ('name="robots" content="noindex"' in html) != publish, source
         assert f"Source: [MayaFlux]({source})" in markdown, url
-        if url.startswith(foundations):
+        if url.startswith((foundations, musician)):
             assert "Compatibility: MayaFlux 0.6" in markdown, url
         if url.startswith(releases) and source != releases:
             version = re.search(r'data-release-version="([^"]+)"', html)
@@ -147,6 +153,27 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert "```cpp" not in overview, "The series overview should link to standalone examples"
     granular = (DIST / urlparse(foundations).path.strip("/") / "03-cut-measure-recompose/index.md").read_text(encoding="utf-8")
     assert '```cpp\n#include "MayaFlux/WorkflowIncludes.hpp"' in granular, "C++ example changed in Markdown"
+    musician_directory = DIST / urlparse(musician).path.strip("/")
+    musician_overview = (musician_directory / "index.md").read_text(encoding="utf-8")
+    assert all(f"]({url})" in musician_overview for url in study_pages)
+    assert "```cpp" not in musician_overview and "/audio/musician/" not in musician_overview
+    for name in study_ids:
+        source = PROJECT / f"src/content/guides/personas/musician/{name}.mdx"
+        export = (musician_directory / name / "index.md").read_text(encoding="utf-8")
+        fences = r"^```cpp\n[\s\S]*?^```$"
+        assert re.findall(fences, export, flags=re.M) == re.findall(fences, source.read_text(), flags=re.M), name
+        assert "Open wide view" not in export and "Dock on page" not in export
+    grains = (musician_directory / "grains/index.md").read_text(encoding="utf-8")
+    mirror = grains.split("### Walk the path, then walk it back", 1)[1].split("\n### ", 1)[0]
+    assert all(value in mirror for value in (
+        musician + "grains/#grains-mirror", musician + "grains/#grains-cloud",
+        origin + "/audio/musician/grains-mirror.wav", "**program change**",
+    ))
+    words = (musician_directory / "words/index.md").read_text(encoding="utf-8")
+    drone = words.split("### A drone with nothing struck", 1)[1]
+    assert all(value in drone for value in (
+        musician + "words/#words-drone", origin + "/audio/musician/words-drone.wav", "grown once and read around",
+    ))
     release_article = (DIST / "releases/news/the_shape_of_material/index.md").read_text(encoding="utf-8")
     assert "https://www.youtube.com/embed/" in release_article, "Missing release article video links"
 

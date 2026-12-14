@@ -1,12 +1,134 @@
 ---
 interface Props {
   id: string;
+  title: string;
   label?: string;
+  kind?: 'complete' | 'patch';
 }
 
-const { id, label = 'complete program' } = Astro.props;
+const { id, title, kind = 'complete', label = kind === 'patch' ? 'program change' : 'complete program' } = Astro.props;
+const titleId = `${id}-dialog-title`;
 ---
-<details class="study-program" id={id}>
-  <summary><span>{label}</span></summary>
-  <slot />
-</details>
+<study-program>
+  <details class="study-program" id={id} data-program-kind={kind}>
+    <summary><span>{label}</span></summary>
+    <button type="button" data-open-wide hidden>Open wide view</button>
+    <div data-program-content><slot /></div>
+  </details>
+  <dialog class="study-program-dialog" aria-labelledby={titleId}>
+    <div class="study-program-dialog__toolbar">
+      <p id={titleId}>{title}</p>
+      <form method="dialog">
+        <button value="dock">Dock on page</button>
+        <button value="close">Close</button>
+      </form>
+    </div>
+  </dialog>
+</study-program>
+
+<script>
+  for (const program of document.querySelectorAll('study-program')) {
+    const details = program.querySelector('details');
+    const summary = details?.querySelector('summary');
+    const openWide = details?.querySelector<HTMLButtonElement>('[data-open-wide]');
+    const content = details?.querySelector<HTMLElement>('[data-program-content]');
+    const dialog = program.querySelector('dialog');
+    if (!details || !summary || !openWide || !content || !dialog || typeof dialog.showModal !== 'function') continue;
+
+    const showWide = () => {
+      dialog.returnValue = '';
+      dialog.scrollTop = 0;
+      dialog.showModal();
+      dialog.append(content);
+    };
+
+    openWide.hidden = false;
+    summary.setAttribute('aria-haspopup', 'dialog');
+    summary.addEventListener('click', (event) => {
+      if (details.open) return;
+      event.preventDefault();
+      showWide();
+    });
+    openWide.addEventListener('click', showWide);
+    dialog.addEventListener('close', () => {
+      details.append(content);
+      if (dialog.returnValue === 'dock') details.open = true;
+      (details.open ? openWide : summary).focus();
+    });
+  }
+</script>
+
+<style>
+  study-program {
+    display: block;
+  }
+
+  .study-program-dialog {
+    inset: 0;
+    inline-size: min(calc(100% - 1rem), 112rem);
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 1rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--study-accent, var(--border));
+    border-radius: 6px;
+    background: var(--bg-alt);
+    color: var(--text);
+    overscroll-behavior: contain;
+  }
+
+  .study-program-dialog::backdrop {
+    background: rgb(0 0 0 / 75%);
+  }
+
+  .study-program-dialog__toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 1rem;
+    padding: 0.5rem clamp(0.65rem, 2vw, 1rem);
+    border-block-end: 1px solid var(--border);
+    background: var(--bg-alt);
+  }
+
+  .study-program-dialog__toolbar p {
+    margin: 0;
+  }
+
+  .study-program-dialog__toolbar form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .study-program-dialog button,
+  [data-open-wide] {
+    min-block-size: 44px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--study-accent, var(--border));
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text);
+    font: 0.8rem / 1.35 var(--font-mono);
+    cursor: pointer;
+  }
+
+  [data-open-wide] {
+    margin-block-start: 0.55rem;
+  }
+
+  .study-program-dialog :global(pre.astro-code) {
+    margin: 0;
+    padding-block-start: 3.4rem !important;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .study-program-dialog :global(.copy-btn) {
+    opacity: 1;
+  }
+</style>

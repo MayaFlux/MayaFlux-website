@@ -1,7 +1,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse, serialize } from 'parse5';
+import { defaultTreeAdapter, parse, serialize } from 'parse5';
 import Turndown from 'turndown';
 
 function* elements(node) {
@@ -21,12 +21,28 @@ function setAttribute(element, name, value) {
   else element.attrs.push({ name, value });
 }
 
+function textOf(node) {
+  return node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(textOf).join('');
+}
+
 const markdown = new Turndown({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
 markdown.keep(['table']);
-markdown.remove(['script', 'style', 'button']);
+markdown.remove(['script', 'style', 'button', 'dialog']);
+markdown.remove((node) => node.hasAttribute('data-recording-caption'));
 markdown.addRule('disclosureSummary', {
   filter: 'summary',
   replacement: (content) => `\n\n**${content.trim()}**\n\n`,
+});
+markdown.addRule('recordingLink', {
+  filter: (node) => node.nodeName === 'AUDIO' && node.hasAttribute('src'),
+  replacement: (content, node) => `\n\n**Recording** [${content.trim()}](<${node.getAttribute('src')}>)\n\n`,
+});
+markdown.addRule('studyHeading', {
+  filter: (node) => /^H[23]$/.test(node.nodeName) && node.hasAttribute('data-study-source'),
+  replacement: (content, node) => {
+    const level = Number(node.nodeName[1]);
+    return `\n\n${'#'.repeat(level)} ${content.trim()}\n\n[View this example on MayaFlux](<${node.getAttribute('data-study-source')}>)\n\n`;
+  },
 });
 markdown.addRule('embeddedMedia', {
   filter: 'iframe',
@@ -54,12 +70,16 @@ async function exportArticle(file) {
   article.childNodes = article.childNodes.filter((node) => node !== title);
 
   const content = [...elements(article)];
+  const byId = new Map(content.filter((node) => attribute(node, 'id')).map((node) => [attribute(node, 'id'), node]));
+  const exampleHeadings = new Set(content.map((node) => attribute(node, 'data-study-example')).filter(Boolean));
   const standalone = new Set(content.filter((node) => attribute(node, 'data-standalone-href'))
     .map((node) => attribute(node, 'href').slice(1)));
   for (const node of content) {
     // The series export links to standalone lessons in sequence order.
-    if ((node.tagName === 'details' && standalone.has(attribute(node, 'id'))) ||
-        (standalone.size && attribute(node, 'data-lesson-divider') !== undefined)) {
+    if (standalone.has(attribute(node, 'id')) ||
+        (standalone.size && ['data-lesson-divider', 'data-study-collection'].some(
+          (name) => attribute(node, name) !== undefined,
+        ))) {
       node.parentNode.childNodes = node.parentNode.childNodes.filter((child) => child !== node);
       continue;
     }
@@ -68,6 +88,18 @@ async function exportArticle(file) {
     for (const name of ['href', 'src', 'poster']) {
       const value = attribute(node, name);
       if (value) setAttribute(node, name, new URL(value, source).href);
+    }
+    const id = attribute(node, 'id');
+    if (exampleHeadings.has(id)) setAttribute(node, 'data-study-source', new URL('#' + id, source).href);
+    if (node.tagName === 'audio' && attribute(node, 'src')) {
+      const caption = byId.get(attribute(node, 'aria-labelledby'));
+      const label = attribute(node, 'aria-label') || (caption && textOf(caption).trim()) || 'Listen';
+      if (caption?.tagName === 'figcaption' && caption.parentNode === node.parentNode) {
+        setAttribute(caption, 'data-recording-caption', '');
+      }
+      // Turndown skips empty media elements before consulting custom rules.
+      node.childNodes = [];
+      defaultTreeAdapter.insertText(node, label);
     }
     // Shiki puts the language on <pre>. Turndown reads it from <code>.
     const language = node.tagName === 'pre' && attribute(node, 'data-language');

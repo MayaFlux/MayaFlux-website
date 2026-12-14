@@ -1,9 +1,9 @@
 import type { APIRoute } from 'astro';
 import { discoveryMarkdownPath, releaseDiscovery } from '../data/discovery';
-import { tutorialDiscovery } from '../data/tutorialDiscovery';
+import { seriesDiscovery } from '../data/seriesDiscovery';
 
 export const GET: APIRoute = async ({ site }) => {
-  const [series, releases] = await Promise.all([tutorialDiscovery(), releaseDiscovery()]);
+  const [series, releases] = await Promise.all([seriesDiscovery(), releaseDiscovery()]);
   function link(data: { title: string; url: string }, description?: string) {
     const title = data.title.replace(/[\\[\]]/g, '\\$&');
     const markdown = new URL(discoveryMarkdownPath(data.url), site).href;

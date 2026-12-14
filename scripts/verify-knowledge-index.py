@@ -107,6 +107,25 @@ def main():
         assert embedded.locations[fragment][1] > 0, f"Heading is outside its lesson: {fragment}"
     assert embedded.counts.get("ki-55c477bce8e5-2") == 1, "Lost a published index link to a repeated heading"
 
+    musician = "/personas/musician_starting/"
+    for study, count in (("grains", 5), ("lines", 6), ("past", 8), ("words", 6)):
+        route = musician + study + "/"
+        examples = [node for node in nodes.values() if node.get("page") == "page:" + route and node.get("format") == "code"]
+        assert len(examples) == count, route
+        assert len({node["label"] for node in examples}) == count, f"Program labels are ambiguous on {route}"
+        for node in examples:
+            example = node["example"]
+            assert node["label"] == example["title"]
+            assert nodes["passage:" + example["href"]]["text"] == example["title"]
+            assert example["programHref"].startswith(route)
+            assert anchors[route].counts[example["programHref"].split("#", 1)[1]] == 1
+            assert example["recordings"] and all(recording["label"] for recording in example["recordings"])
+            if example["href"] == musician + "grains/#grains-mirror":
+                assert example["programKind"] == "patch"
+                assert example["recordings"][0]["href"].endswith("/grains-mirror.wav")
+            else:
+                assert example["programKind"] == "complete"
+
     def related(target, relationship):
         return [
             nodes[source] for source, to, kind in links

@@ -5,20 +5,20 @@ import StudyProgram from './StudyProgram.astro';
 interface Props {
   study: Study;
   variation: string;
-  programLabel?: string;
+  programKind?: 'complete' | 'patch';
 }
 
-const { study, variation, programLabel } = Astro.props;
+const { study, variation, programKind } = Astro.props;
 const branch = study.variations[variation];
 if (!branch) throw new Error(`Unknown variation ${variation} in study ${study.id}`);
 const id = `${study.id}-${variation}`;
 ---
-<section class="study-variation" data-study-accent={branch.accent}>
+<section class="study-variation" data-study-accent={branch.accent} data-study-example={id}>
   <h3 id={id}>{branch.title}</h3>
   <slot />
   <audio controls preload="none" aria-label={branch.audio.label} src={branch.audio.src}></audio>
   <slot name="observation" />
-  <StudyProgram id={`${id}-program`} label={programLabel}>
+  <StudyProgram id={`${id}-program`} title={branch.title} kind={programKind}>
     <slot name="program" />
   </StudyProgram>
 </section>

@@ -1,9 +1,9 @@
 import type { APIRoute } from 'astro';
 import { entryPageInfo, isListed, siteEntries } from '../data/siteStructure';
-import { tutorialDiscovery } from '../data/tutorialDiscovery';
+import { seriesDiscovery } from '../data/seriesDiscovery';
 
 export const GET: APIRoute = async ({ site }) => {
-  const [allEntries, series] = await Promise.all([siteEntries(), tutorialDiscovery()]);
+  const [allEntries, series] = await Promise.all([siteEntries(), seriesDiscovery()]);
   const discovered = new Set(series.flatMap(({ entry, lessons }) => [entry, ...lessons].map(({ data }) => data.url)));
   const entries = allEntries.filter((entry) => isListed(entry) || discovered.has(entry.data.url));
   const origin = site?.origin ?? 'https://mayaflux.org';
