@@ -1,0 +1,70 @@
+#version 460
+
+layout(local_size_x = 256) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer Block {
+    uvec2 words[];
+} block;
+
+layout(set = 0, binding = 1, std430) writeonly buffer Sound {
+    uvec2 words[];
+} sound;
+
+layout(set = 0, binding = 2, std430) readonly buffer Voices {
+    uint words[];
+} voices;
+
+layout(push_constant) uniform Playing {
+    uint first;
+    uint side;
+    uint count;
+    uint period;
+    float master;
+} playing;
+
+const uint stride = 18u;
+const float turn = 6.28318530718;
+
+uvec2 as_double(float f)
+{
+    uint bits = floatBitsToUint(f);
+    uint exponent = (bits >> 23) & 0xFFu;
+    if (exponent == 0u) {
+        return uvec2(0u, bits & 0x80000000u);
+    }
+    uint mantissa = bits & 0x7FFFFFu;
+    return uvec2(mantissa << 29, (bits & 0x80000000u) | ((exponent + 896u) << 20) | (mantissa >> 3));
+}
+
+void main()
+{
+    uint index = gl_GlobalInvocationID.x;
+    if (index >= sound.words.length()) {
+        return;
+    }
+
+    uint now = (playing.first + index) % playing.period;
+    float sum = 0.0;
+
+    for (uint v = 0u; v < playing.count; ++v) {
+        uint at = v * stride;
+        uint start = voices.words[at];
+        uint length = voices.words[at + 1u];
+        if (now < start || now - start >= length) {
+            continue;
+        }
+
+        uint n = now - start;
+        float swell = 0.5 - 0.5 * cos(turn * float(n) / float(length - 1u));
+        float tone = 0.0;
+        for (uint k = 0u; k < 14u; ++k) {
+            uint step = voices.words[at + 4u + k];
+            if (step != 0u) {
+                tone += sin(turn * float(n * step) / 4294967296.0) / float(k / 2u + 1u);
+            }
+        }
+        sum += uintBitsToFloat(voices.words[at + 2u + playing.side]) * swell * tone;
+    }
+
+    sound.words[index] = as_double(sum * playing.master);
+}

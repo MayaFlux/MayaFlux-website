@@ -18,7 +18,9 @@ const id = `${study.id}-${variation}`;
   <slot />
   <audio controls preload="none" aria-label={branch.audio.label} src={branch.audio.src}></audio>
   <slot name="observation" />
-  <StudyProgram id={`${id}-program`} title={branch.title} kind={programKind}>
-    <slot name="program" />
-  </StudyProgram>
+  {Astro.slots.has('program') && (
+    <StudyProgram id={`${id}-program`} title={branch.title} kind={programKind}>
+      <slot name="program" />
+    </StudyProgram>
+  )}
 </section>

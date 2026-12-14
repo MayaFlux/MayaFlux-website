@@ -1,0 +1,342 @@
+---
+title: "Play a picture"
+url: "/personas/musician_starting/pictures/"
+description: "Read a picture as a spectrogram, then cut it into patches of colour and let each one sound."
+navigation:
+  parent: "/personas/musician_starting/"
+  unlisted: true
+compatibility: "0.6"
+study:
+  id: pictures
+  accent: rose
+  opening:
+    question: "Can a picture be played?"
+    anchor: can-a-picture-be-played
+    audio:
+      src: "/audio/musician/pictures-open.wav"
+      label: "A Patola cloth read left to right as a spectrogram over eighteen seconds"
+  variations:
+    patches:
+      title: "Cut it into patches and let them enter by colour"
+      accent: coral
+      audio:
+        src: "/audio/musician/pictures-patches.wav"
+        label: "A Patola cloth cut into patches of one colour, each a voice, entering in order of hue"
+    wave:
+      title: "A wave"
+      accent: blue
+      audio:
+        src: "/audio/musician/pictures-patches-hokusai.wav"
+        label: "The Great Wave cut into patches of one colour"
+    wheat:
+      title: "A wheat field under moving sky"
+      accent: amber
+      audio:
+        src: "/audio/musician/pictures-patches-vangogh.wav"
+        label: "Wheat Field with Cypresses cut into patches of one colour"
+    park:
+      title: "A park made of dots"
+      accent: mint
+      audio:
+        src: "/audio/musician/pictures-patches-seurat.wav"
+        label: "Study for A Sunday on La Grande Jatte cut into patches of one colour"
+---
+
+import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import StudyVariation from '../../../../components/StudyVariation.astro';
+
+<StudyReading study={frontmatter.study}>
+
+<p class="study-status" slot="status"><em>Work in progress. This card may still change.</em></p>
+
+<div slot="introduction">
+
+Yes. Here is a Patola, a silk cloth woven in Gujarat, from the open access collection of the Metropolitan Museum of Art, released under CC0. [Download it](/images/musician/patola-cloth.jpg), or use any picture of your own.
+
+<img src="/images/musician/patola-cloth.jpg" alt="A long silk cloth in dark blue and deep red, with a lattice of small diamonds and flowers in the centre and borders of hearts and zigzags" width="522" height="625" loading="lazy" style="max-width: 16rem; height: auto;" />
+
+Put this in `src/user_project.hpp` of a new Weave project, build, run, and choose the file.
+
+</div>
+
+<div slot="opening-observation">
+
+The picture is read the way a spectrogram is drawn. Each column is a moment, each row a pitch, and brightness is how loud that pitch is. The hue of a pixel pulls its partial a little off its pitch, so a change of colour makes the sound shimmer.
+
+Nothing in the picture was made to be heard. What you hear is how much light it holds at each height, and where.
+
+</div>
+
+<div slot="opening-program">
+
+```cpp
+#include "MayaFlux/Kinesis/Discrete/Spectral.hpp"
+#include "MayaFlux/Kinesis/Discrete/Transform.hpp"
+#include "MayaFlux/Kinesis/Vision/PixelOps.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    constexpr uint32_t window = 2048;
+    constexpr uint32_t hop = 1024;
+    constexpr size_t low = 4;
+    constexpr size_t high = 370;
+    constexpr double seconds = 18.0;
+
+    const auto picture = choose_image();
+    if (!picture) {
+        return;
+    }
+
+    const uint32_t w = picture->get_width();
+    const uint32_t h = picture->get_height();
+
+    std::vector<float> rgba(picture->get_pixel_data().size());
+    std::ranges::transform(picture->get_pixel_data(), rgba.begin(), [](uint8_t b) { return b / 255.0F; });
+    const auto gray = Kinesis::Vision::rgba_to_gray(rgba, w, h);
+    const auto hsv = Kinesis::Vision::rgba_to_hsv(rgba, w, h);
+
+    const size_t total = static_cast<size_t>(seconds * Config::get_sample_rate());
+    const size_t steps = total / hop;
+    std::vector<double> sound(total);
+    std::vector<double> energy(total);
+    std::vector<double> phase(window / 2 + 1);
+
+    for (size_t step = 0; step < steps; ++step) {
+        std::vector<std::complex<double>> spectrum(window / 2 + 1);
+        for (size_t bin = low; bin <= high; ++bin) {
+            const double up = std::log(static_cast<double>(high) / bin) / std::log(static_cast<double>(high) / low);
+            const size_t p = static_cast<size_t>(up * (h - 1)) * w + step * w / steps;
+            phase[bin] += std::numbers::pi * (bin + 1.2 * (hsv[3 * p] - 0.5));
+            spectrum[bin] = std::polar(double(gray[p]) * gray[p], phase[bin]);
+        }
+        Kinesis::Discrete::accumulate_spectrum(sound, energy, spectrum, step * hop, 1.0, window);
+    }
+    Kinesis::Discrete::normalise_overlap(sound, energy);
+
+    std::fill_n(sound.begin(), window, 0.0);
+    std::fill_n(sound.end() - window, window, 0.0);
+
+    const double loudest = std::ranges::max(sound | std::views::transform([](double v) { return std::abs(v); }));
+    Kinesis::Discrete::linear(sound, 0.4 / loudest, 0.0);
+
+    auto stream = make_persistent_shared<Kakshya::DynamicSoundStream>(Config::get_sample_rate(), 2);
+    stream->append_frames(sound, 0);
+    stream->append_frames(sound, 1);
+
+    make_persistent(create_tap_set_from_stream(stream).tap().on_channels({ 0, 1 }).start());
+}
+```
+
+</div>
+
+<div slot="before-variations">
+
+A picture has no time in it, so a reading has to choose one. Left to right is only the first choice.
+
+</div>
+
+<StudyVariation study={frontmatter.study} variation="patches">
+
+A spectrogram keeps the order of the picture. Here the picture is cut into patches of one colour instead, and each patch is a voice. Its height sets the pitch, its saturation how far its partials are pushed from harmonic, its place where it sits between left and right, and its size how long it swells.
+
+The voices enter in order of hue over eight seconds, so time is a colour. Up to a hundred and fifty sound at once. Every partial is a pair detuned from each other by an amount that follows the hue, which is where the beating comes from.
+
+Each voice is a small bank of oscillators, tapered at both ends, and the whole piece is added up into two channels once, before anything plays. The picture is only read at the start.
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/Kinesis/Discrete/Kernels.hpp"
+#include "MayaFlux/Kinesis/Discrete/Series.hpp"
+#include "MayaFlux/Kinesis/Discrete/Taper.hpp"
+#include "MayaFlux/Kinesis/Discrete/Transform.hpp"
+#include "MayaFlux/Kinesis/Vision/ConnectedComponents.hpp"
+#include "MayaFlux/Kinesis/Vision/PixelOps.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+struct Patch {
+    double area;
+    glm::vec2 at;
+    glm::vec3 colour; // hue, saturation, brightness
+};
+
+void settings()
+{
+}
+
+void compose()
+{
+    const double rate = Config::get_sample_rate();
+    constexpr double entrance = 8.0;
+    constexpr double longest = 10.5;
+
+    const auto picture = choose_image();
+    if (!picture) {
+        return;
+    }
+
+    const uint32_t w = picture->get_width();
+    const uint32_t h = picture->get_height();
+
+    std::vector<float> rgba(picture->get_pixel_data().size());
+    std::ranges::transform(picture->get_pixel_data(), rgba.begin(), [](uint8_t b) { return b / 255.0F; });
+    const auto hsv = Kinesis::Vision::rgba_to_hsv(rgba, w, h);
+
+    // Three greys, then twelve hues in three brightnesses each: 39 kinds of pixel.
+    std::vector<uint32_t> kind(static_cast<size_t>(w) * h);
+    for (size_t p = 0; p < kind.size(); ++p) {
+        const auto shade = static_cast<uint32_t>(std::min(hsv[3 * p + 2] * 3.0F, 2.0F));
+        kind[p] = hsv[3 * p + 1] < 0.15F ? shade : 3 + static_cast<uint32_t>(std::min(hsv[3 * p] * 12.0F, 11.0F)) * 3 + shade;
+    }
+
+    // Every connected stretch of one kind is a patch.
+    std::vector<Patch> patches;
+    std::vector<float> mask(kind.size());
+    for (uint32_t k = 0; k < 39; ++k) {
+        std::ranges::transform(kind, mask.begin(), [k](uint32_t c) { return c == k ? 1.0F : 0.0F; });
+        const auto found = Kinesis::Vision::connected_components(mask, w, h);
+        std::vector<double> area(found.count + 1);
+        for (const uint32_t label : found.label_map) {
+            area[label] += 1.0 / static_cast<double>(mask.size());
+        }
+        const uint32_t hue = k < 3 ? 0 : (k - 3) / 3;
+        const glm::vec3 colour { (hue + 0.5F) / 12.0F, k < 3 ? 0.0F : 0.6F, (k % 3 + 0.5F) / 3.0F };
+        for (uint32_t label = 1; label <= found.count; ++label) {
+            const auto& box = found.boxes[label - 1];
+            patches.push_back({ area[label], (box.min + box.max) / 2.0F, colour });
+        }
+    }
+
+    // The biggest hundred and fifty enter in order of hue.
+    std::ranges::sort(patches, std::greater {}, &Patch::area);
+    std::erase_if(patches, [](const Patch& p) { return p.area < 0.0004; });
+    patches.resize(std::min<size_t>(patches.size(), 150));
+    std::ranges::sort(patches, {}, [](const Patch& p) { return p.colour.x; });
+
+    std::vector<double> left(static_cast<size_t>((entrance + longest) * rate));
+    std::vector<double> right(left.size());
+
+    for (size_t v = 0; v < patches.size(); ++v) {
+        const auto& [area, at, colour] = patches[v];
+        const double base = 110.0 * std::pow(2.0, 4.0 * (1.0 - at.y));
+        const double beat = 0.4 + 8.0 * colour.x;
+        const auto ratios = Kinesis::Discrete::stretched_series(3 + static_cast<size_t>(colour.z * 4.0), 0.25 * colour.y * colour.y, 1.0);
+
+        // Each partial is a pair, detuned by the hue, which is where the beating comes from.
+        std::vector<double> steps;
+        std::vector<double> weights;
+        for (size_t k = 0; k < ratios.size() && base * ratios[k] <= 0.45 * rate; ++k) {
+            const double spread = beat * (1.0 + 0.3 * k);
+            for (const double hz : { base * ratios[k] + spread, base * ratios[k] - spread }) {
+                steps.push_back(2.0 * std::numbers::pi * hz / rate);
+                weights.push_back(1.0 / (k + 1.0));
+            }
+        }
+
+        auto bank = Kinesis::Discrete::rotor_bank_state(steps, weights);
+        std::vector<double> tone(static_cast<size_t>(std::min(3.0 + 7.0 * std::sqrt(area), longest) * rate));
+        std::ranges::generate(tone, [&] { return Kinesis::Discrete::rotor_bank({}, bank); });
+        Kinesis::Discrete::apply_hann(tone);
+
+        const double place = std::clamp(0.5 + 2.0 * (at.x - 0.5), 0.0, 1.0) * std::numbers::pi / 2.0;
+        const size_t start = v * static_cast<size_t>(entrance * rate) / patches.size();
+        for (size_t n = 0; n < tone.size(); ++n) {
+            left[start + n] += tone[n] * std::pow(area, 0.3) * std::cos(place);
+            right[start + n] += tone[n] * std::pow(area, 0.3) * std::sin(place);
+        }
+    }
+
+    const double loudest = std::max(std::ranges::max(left), std::ranges::max(right));
+    Kinesis::Discrete::linear(left, 0.5 / loudest, 0.0);
+    Kinesis::Discrete::linear(right, 0.5 / loudest, 0.0);
+
+    auto stream = make_persistent_shared<Kakshya::DynamicSoundStream>(rate, 2);
+    stream->append_frames(left, 0);
+    stream->append_frames(right, 1);
+
+    make_persistent(create_tap_set_from_stream(stream).tap().on_channels({ 0, 1 }).start());
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="wave">
+
+<img src="/images/musician/hokusai-wave.jpg" alt="Hokusai's woodblock print of a great wave curling over small boats, with Mount Fuji small in the distance" width="600" height="403" loading="lazy" style="max-width: 100%; height: auto;" />
+
+Hokusai, *Under the Wave off Kanagawa*, cut into patches.
+
+<div slot="observation">
+
+The same picture read left to right:
+
+<audio controls preload="none" aria-label="The Great Wave read as a spectrogram" src="/audio/musician/pictures-open-hokusai.wav"></audio>
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="wheat">
+
+<img src="/images/musician/vangogh-cypresses.jpg" alt="Van Gogh's painting of a golden wheat field under swirling blue and white clouds, with dark cypresses rising on the right" width="600" height="477" loading="lazy" style="max-width: 100%; height: auto;" />
+
+Van Gogh, *Wheat Field with Cypresses*, cut into patches.
+
+<div slot="observation">
+
+The same picture read left to right:
+
+<audio controls preload="none" aria-label="Wheat Field with Cypresses read as a spectrogram" src="/audio/musician/pictures-open-vangogh.wav"></audio>
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="park">
+
+<img src="/images/musician/seurat-study.jpg" alt="Seurat's small painting of people resting in a park beside a river, made of fine dots of colour, with sailboats on the water at the left" width="599" height="407" loading="lazy" style="max-width: 100%; height: auto;" />
+
+Seurat, *Study for A Sunday on La Grande Jatte*, cut into patches.
+
+<div slot="observation">
+
+The same picture read left to right:
+
+<audio controls preload="none" aria-label="Study for A Sunday on La Grande Jatte read as a spectrogram" src="/audio/musician/pictures-open-seurat.wav"></audio>
+
+</div>
+
+</StudyVariation>
+
+<div slot="after-variations">
+
+<Disclosure title={"Yes, this is long. Here is what the length buys"}>
+
+Most of the length is the part other tools hide from you: the decisions. What counts as a patch, which number becomes the pitch, which the place between the speakers, which the time a voice enters. Each is a line you can read and change, so the mapping from picture to sound is yours and not a preset.
+
+Look at what the programs handle. A picture arrives as a list of numbers. `rgba_to_hsv` turns them into other numbers, `connected_components` groups them, and a loop turns each group into the numbers that set an oscillator. At no point is there a picture, only data. The first program does the reverse in its middle: it builds a spectrum from pixels, which is another list of numbers, and `accumulate_spectrum` turns that into samples. A spectrum is no more special than a column of pixels. Moving between the two is a line of arithmetic, and so is moving between either and a pitch.
+
+That is what working this way enables. Anything you can read into numbers can be a score: a photograph, a spectrum, a table of readings. Any reading is a choice, left to right, or by patch, or by colour, or by area, and nothing makes one of them the correct sound of the picture. The four pictures on this page are one reading applied four times. A different reading of the same picture is a different piece.
+
+Read a long program in the order it runs: the picture into numbers, the numbers into patches, the patches into voices, the voices into two channels. Change one number you can hear before you change a line, such as `entrance`, `longest`, or the 4.0 that sets how many octaves the height of a patch spans.
+
+</Disclosure>
+
+All four pictures are marked Open Access in the Metropolitan Museum of Art's collection and released under CC0.
+
+- Indian Trade Cloth (Patola), Gujarat region, 19th century or earlier. Silk. Rogers Fund, 1930. [Object 308007](https://www.metmuseum.org/art/collection/search/308007).
+- Katsushika Hokusai, *Under the Wave off Kanagawa*, about 1830 to 32. H. O. Havemeyer Collection, Bequest of Mrs. H. O. Havemeyer, 1929. [Object 45434](https://www.metmuseum.org/art/collection/search/45434).
+- Vincent van Gogh, *Wheat Field with Cypresses*, 1889. Purchase, The Annenberg Foundation Gift, 1993. [Object 436535](https://www.metmuseum.org/art/collection/search/436535).
+- Georges Seurat, *Study for "A Sunday on La Grande Jatte"*, 1884. Bequest of Sam A. Lewisohn, 1951. [Object 437658](https://www.metmuseum.org/art/collection/search/437658).
+
+</div>
+
+</StudyReading>
