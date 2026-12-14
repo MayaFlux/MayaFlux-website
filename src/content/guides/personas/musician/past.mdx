@@ -565,14 +565,17 @@ void compose()
 
     auto pipe = vega.DuctNetwork(0.31, [](double x) { return 0.006 + 0.05 * x; }) | Audio[0];
     (void)pipe->set_mouth_volume(1.3e-6);
-    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
-    pipe->set({ .scale = 1.1 });
-    pipe->set({ .pressure = 0.0 });
-    pipe->set({ .resonance = 2200.0 });
-    pipe->set({ .reed_damping = 12000.0 });
-    pipe->set({ .noise = 0.025 });
-    pipe->set({ .reed_area = 1.46e-4 });
-    pipe->set({ .closing_pressure = 3000.0 });
+    pipe->set({
+        .scale = 1.1,
+        .pressure = 0.0,
+        .resonance = 2200.0,
+        .reed_damping = 12000.0,
+        .noise = 0.025,
+        .reed_area = 1.46e-4,
+        .closing_pressure = 3000.0,
+        .opening = 2.0e-4,
+        .width = 0.008,
+    });
     pipe->set_output_mode(OutputMode::AUDIO_COMPUTE);
 
     auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, 103.83) | Audio[0];

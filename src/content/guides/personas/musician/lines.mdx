@@ -41,14 +41,17 @@ void compose()
 
     auto pipe = vega.DuctNetwork(0.28, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
     (void)pipe->set_mouth_volume(1.3e-6);
-    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
-    pipe->set({ .scale = 1.25 });
-    pipe->set({ .pressure = 0.0 });
-    pipe->set({ .resonance = 2200.0 });
-    pipe->set({ .reed_damping = 12000.0 });
-    pipe->set({ .noise = 0.025 });
-    pipe->set({ .reed_area = 1.46e-4 });
-    pipe->set({ .closing_pressure = 3000.0 });
+    pipe->set({
+        .scale = 1.25,
+        .pressure = 0.0,
+        .resonance = 2200.0,
+        .reed_damping = 12000.0,
+        .noise = 0.025,
+        .reed_area = 1.46e-4,
+        .closing_pressure = 3000.0,
+        .opening = 2.0e-4,
+        .width = 0.008,
+    });
 
     std::vector<std::shared_ptr<WaveguideNetwork>> strings;
     for (const double pitch : { 98.0, 116.54, 130.81, 146.83 }) {
@@ -110,14 +113,17 @@ void compose()
 
     auto pipe = vega.DuctNetwork(0.33, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
     (void)pipe->set_mouth_volume(1.3e-6);
-    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
-    pipe->set({ .scale = 1.25 });
-    pipe->set({ .pressure = 0.0 });
-    pipe->set({ .resonance = 2200.0 });
-    pipe->set({ .reed_damping = 12000.0 });
-    pipe->set({ .noise = 0.025 });
-    pipe->set({ .reed_area = 1.46e-4 });
-    pipe->set({ .closing_pressure = 3000.0 });
+    pipe->set({
+        .scale = 1.25,
+        .pressure = 0.0,
+        .resonance = 2200.0,
+        .reed_damping = 12000.0,
+        .noise = 0.025,
+        .reed_area = 1.46e-4,
+        .closing_pressure = 3000.0,
+        .opening = 2.0e-4,
+        .width = 0.008,
+    });
 
     std::vector<std::shared_ptr<WaveguideNetwork>> strings;
     for (const double pitch : { 87.31, 110.0, 130.81, 155.56 }) {
@@ -198,14 +204,17 @@ void compose()
 
     auto pipe = vega.DuctNetwork(0.28, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
     (void)pipe->set_mouth_volume(1.3e-6);
-    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
-    pipe->set({ .scale = 1.25 });
-    pipe->set({ .pressure = 0.0 });
-    pipe->set({ .resonance = 2200.0 });
-    pipe->set({ .reed_damping = 12000.0 });
-    pipe->set({ .noise = 0.025 });
-    pipe->set({ .reed_area = 1.46e-4 });
-    pipe->set({ .closing_pressure = 3000.0 });
+    pipe->set({
+        .scale = 1.25,
+        .pressure = 0.0,
+        .resonance = 2200.0,
+        .reed_damping = 12000.0,
+        .noise = 0.025,
+        .reed_area = 1.46e-4,
+        .closing_pressure = 3000.0,
+        .opening = 2.0e-4,
+        .width = 0.008,
+    });
 
     std::vector<std::shared_ptr<WaveguideNetwork>> strings;
     for (const double pitch : { 73.42, 98.0, 110.0, 164.81 }) {
@@ -322,14 +331,17 @@ void compose()
 
     auto pipe = vega.DuctNetwork(0.25, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
     (void)pipe->set_mouth_volume(1.3e-6);
-    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
-    pipe->set({ .scale = 1.25 });
-    pipe->set({ .pressure = 0.0 });
-    pipe->set({ .resonance = 2200.0 });
-    pipe->set({ .reed_damping = 12000.0 });
-    pipe->set({ .noise = 0.025 });
-    pipe->set({ .reed_area = 1.46e-4 });
-    pipe->set({ .closing_pressure = 3000.0 });
+    pipe->set({
+        .scale = 1.25,
+        .pressure = 0.0,
+        .resonance = 2200.0,
+        .reed_damping = 12000.0,
+        .noise = 0.025,
+        .reed_area = 1.46e-4,
+        .closing_pressure = 3000.0,
+        .opening = 2.0e-4,
+        .width = 0.008,
+    });
 
     std::vector<std::shared_ptr<WaveguideNetwork>> strings;
     for (const double pitch : { 103.83, 123.47, 155.56, 207.65 }) {
@@ -409,14 +421,17 @@ void compose()
 
     auto pipe = vega.DuctNetwork(0.34, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
     (void)pipe->set_mouth_volume(1.3e-6);
-    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
-    pipe->set({ .scale = 0.7 });
-    pipe->set({ .pressure = 0.0 });
-    pipe->set({ .resonance = 2200.0 });
-    pipe->set({ .reed_damping = 12000.0 });
-    pipe->set({ .noise = 0.025 });
-    pipe->set({ .reed_area = 1.46e-4 });
-    pipe->set({ .closing_pressure = 3000.0 });
+    pipe->set({
+        .scale = 0.7,
+        .pressure = 0.0,
+        .resonance = 2200.0,
+        .reed_damping = 12000.0,
+        .noise = 0.025,
+        .reed_area = 1.46e-4,
+        .closing_pressure = 3000.0,
+        .opening = 2.0e-4,
+        .width = 0.008,
+    });
 
     std::vector<std::shared_ptr<WaveguideNetwork>> strings;
     for (const double pitch : { 55.0, 82.41, 123.47, 185.0 }) {
@@ -496,14 +511,17 @@ void compose()
 
     auto pipe = vega.DuctNetwork(0.26, [](double x) { return 0.006 + 0.05 * x; }) | Audio[{ 0, 1 }];
     (void)pipe->set_mouth_volume(1.3e-6);
-    (void)pipe->set_mouth(std::make_shared<ReedOperator>(0.008, 2.0e-4, 3000.0));
-    pipe->set({ .scale = 1.25 });
-    pipe->set({ .pressure = 0.0 });
-    pipe->set({ .resonance = 2200.0 });
-    pipe->set({ .reed_damping = 12000.0 });
-    pipe->set({ .noise = 0.025 });
-    pipe->set({ .reed_area = 1.46e-4 });
-    pipe->set({ .closing_pressure = 3000.0 });
+    pipe->set({
+        .scale = 1.25,
+        .pressure = 0.0,
+        .resonance = 2200.0,
+        .reed_damping = 12000.0,
+        .noise = 0.025,
+        .reed_area = 1.46e-4,
+        .closing_pressure = 3000.0,
+        .opening = 2.0e-4,
+        .width = 0.008,
+    });
 
     std::vector<std::shared_ptr<WaveguideNetwork>> strings;
     for (const double pitch : { 92.5, 103.83, 138.59, 174.61 }) {

@@ -109,13 +109,8 @@ void compose()
                           .to_stream();
     make_persistent(create_tap_set_from_stream(made)
             .tap()
-            .from_channel(0)
-            .on_channel(0)
             .level(0.6)
-            .tap()
-            .from_channel(1)
-            .on_channel(1)
-            .level(0.6)
+            .on_channels({ 0, 1 })
             .start());
 }
 ```
@@ -228,13 +223,8 @@ void compose()
 
     make_persistent(create_tap_set_from_stream(again)
             .tap()
-            .from_channel(0)
-            .on_channel(0)
             .level(0.6)
-            .tap()
-            .from_channel(1)
-            .on_channel(1)
-            .level(0.6)
+            .on_channels({ 0, 1 })
             .start());
 }
 ```
