@@ -1,0 +1,32 @@
+---
+---
+<div class="use-tiles"><slot /></div>
+
+<style>
+  .use-tiles :global(ul) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .use-tiles :global(li) {
+    margin: 0 !important;
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--intro-edge, #3d5a50);
+    border-block-start: 3px solid var(--use-accent, #e5b96e);
+    background: color-mix(in srgb, var(--bg) 27%, var(--intro-field, #0d1512));
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  .use-tiles :global(li)::marker {
+    content: "";
+  }
+
+  .use-tiles :global(li:nth-child(1)) { --use-accent: #e5b96e; }
+  .use-tiles :global(li:nth-child(2)) { --use-accent: #8bbfe8; }
+  .use-tiles :global(li:nth-child(3)) { --use-accent: #c4a7e7; }
+</style>

@@ -1,13 +1,27 @@
 ---
-interface Props { studiesId: string; }
-const { studiesId } = Astro.props;
+interface Props {
+  studiesId: string;
+  companion?: { href: string; label: string; hint?: string };
+}
+const { studiesId, companion } = Astro.props;
 ---
 <div class="study-guide-intro">
-  <div class="study-guide-intro__lead">
-    <slot name="lead" />
-    <a href={`#${studiesId}`}>Explore the studies <span aria-hidden="true">↓</span></a>
+  <div class="study-guide-intro__start">
+    <div class="study-guide-intro__lead">
+      <slot name="lead" />
+      <p class="study-guide-intro__actions">
+        <a href={`#${studiesId}`}>Explore the studies <span aria-hidden="true">↓</span></a>
+        {companion && (
+          <a class="study-guide-intro__companion" href={companion.href} title={companion.hint}>
+            {companion.label} <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </p>
+    </div>
   </div>
+  <div class="study-guide-intro__rail"><slot name="rail" /></div>
   <div class="study-guide-intro__body"><slot /></div>
+  <div class="study-guide-intro__uses"><slot name="uses" /></div>
   <div class="study-guide-intro__closing"><slot name="closing" /></div>
 </div>
 
@@ -57,13 +71,32 @@ const { studiesId } = Astro.props;
     font: 1.17rem / 1.55 var(--intro-serif);
   }
 
-  .study-guide-intro__lead :global(p:first-child) {
+  .study-guide-intro__start {
+    display: grid;
+    align-content: start;
+    gap: 1.2rem;
+    min-inline-size: 0;
+  }
+
+  .study-guide-intro__body,
+  .study-guide-intro__rail,
+  .study-guide-intro__uses,
+  .study-guide-intro__closing {
+    min-inline-size: 0;
+  }
+
+  .study-guide-intro__rail:empty,
+  .study-guide-intro__uses:empty {
+    display: none;
+  }
+
+  .study-guide-intro__lead :global(div > p:first-child) {
     margin: 0 0 1.4rem;
     color: #b4c3be;
     font: 0.79rem / 1.6 var(--font-mono);
   }
 
-  .study-guide-intro__lead :global(p:last-child) {
+  .study-guide-intro__lead :global(div > p:last-child) {
     max-inline-size: 62ch;
     margin: 0;
     font-size: clamp(1.2rem, 2.5vw, 1.65rem);
@@ -99,12 +132,20 @@ const { studiesId } = Astro.props;
     max-inline-size: 67ch;
   }
 
+  .study-guide-intro__lead .study-guide-intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    max-inline-size: none;
+    margin: 1rem 0 0;
+    font-size: inherit;
+  }
+
   .study-guide-intro__lead a {
     display: inline-flex;
     gap: 0.65rem;
     align-items: center;
     min-block-size: 44px;
-    margin-block-start: 1rem;
     padding: 0.42rem 0.85rem;
     border: 1px solid var(--intro-mint);
     color: var(--intro-mint);
@@ -114,6 +155,15 @@ const { studiesId } = Astro.props;
   .study-guide-intro__lead a:hover {
     background: color-mix(in srgb, var(--intro-mint) 13%, var(--intro-field));
     text-decoration: none;
+  }
+
+  .study-guide-intro__lead a.study-guide-intro__companion {
+    border-color: color-mix(in srgb, var(--intro-gold) 70%, var(--intro-field));
+    color: var(--intro-gold);
+  }
+
+  .study-guide-intro__lead a.study-guide-intro__companion:hover {
+    background: color-mix(in srgb, var(--intro-gold) 13%, var(--intro-field));
   }
 
   :global(.content .study-guide-intro + .study-guide-collection > h2) {

@@ -32,9 +32,12 @@ lessonSequence:
 
 import TutorialSequence from '../../../components/TutorialSequence.astro';
 import StudyGuideIntro from '../../../components/StudyGuideIntro.astro';
-import CompanionLink from '../../../components/CompanionLink.astro';
+import StudyRail from '../../../components/StudyRail.astro';
+import UseTiles from '../../../components/UseTiles.astro';
 
-<StudyGuideIntro studiesId="musician-studies">
+<StudyGuideIntro studiesId="musician-studies"
+  companion={{ href: '/personas/musician_starting/familiar/', label: 'The familiar things first',
+    hint: 'An oscillator, noise, an envelope, a filter, a delay, a clock, a sequence, live input: each as a few lines of MayaFlux.' }}>
 
 <div slot="lead">
 
@@ -44,13 +47,19 @@ You have heard a great many attacks. You know how long a silence can be held bef
 
 </div>
 
+<StudyRail slot="rail" sequence={props.lessonSequence} />
+
 Walk into one of the great voltage control studios and ask **where middle C is**. The room has no answer, and nothing is wrong with the room or with your playing. The question belongs to a keyboard, and the studio is built around something else: voltages shaping other voltages, for as long as you care to patch them.
 
 Asking MayaFlux for an oscillator and an ADSR envelope is that question again, one step on. You can have both [in a few lines](/personas/musician_starting/familiar/), but they are the studio's terms. MayaFlux is built around numbers and whatever you can compute with them:
 
+<UseTiles slot="uses">
+
 - The curve you would draw as an envelope can also fold a wave into a new timbre, set the speed at which a recording is read, or move ten thousand points on a screen.
 - A recording can be cut where its sounds begin, sorted by how they sound, laid out again, and cut a second time.
 - A decision can be a rule that remembers what it did last, rewrites its own score while it plays, or waits until you stop speaking.
+
+</UseTiles>
 
 <div slot="closing">
 
@@ -59,11 +68,6 @@ So start by asking for what you know. Each card answers with a short working pro
 </div>
 
 </StudyGuideIntro>
-
-<CompanionLink href="/personas/musician_starting/familiar/" title="Want the familiar things first?"
-  label="The familiar things, in a line or two">
-An oscillator, noise, an envelope, a filter, a delay, a clock, a sequence, live input: each as a few lines of MayaFlux, laid out as a path from making a sound to bringing material in. Keep it open beside the cards.
-</CompanionLink>
 
 <section class="study-guide-collection" aria-labelledby="musician-studies" data-study-collection>
 

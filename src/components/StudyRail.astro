@@ -1,0 +1,113 @@
+---
+import type { TutorialSequence } from '../data/tutorials';
+import '../styles/study-colors.css';
+
+interface Props {
+  sequence: TutorialSequence;
+  label?: string;
+}
+
+const { sequence, label = 'Jump to a card' } = Astro.props;
+const cards = sequence.lessons.flatMap((lesson) => {
+  const guide = lesson.entry?.collection === 'guides' ? lesson.entry : undefined;
+  return guide?.data.study ? [{
+    fragment: lesson.fragment,
+    href: guide.data.url,
+    position: lesson.position,
+    title: guide.data.title,
+    accent: guide.data.study.accent,
+    question: guide.data.study.opening.question,
+  }] : [];
+});
+---
+<nav class="study-rail" aria-label={label}>
+  <p class="study-rail__label" aria-hidden="true">{label}</p>
+  <ol>
+    {cards.map((card) => (
+      <li data-study-accent={card.accent}>
+        <a href={`#${card.fragment}`} title={card.question}>
+          <span class="study-rail__dot" aria-hidden="true"></span>
+          <span class="study-rail__title">{card.title}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .study-rail__label {
+    margin: 0 0 0.35rem;
+    color: #b4c3be;
+    font: 0.74rem / 1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .study-rail ol {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .study-rail a {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-block-size: 36px;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    color: var(--text);
+    font: 0.98rem / 1.25 Georgia, "Times New Roman", serif;
+    text-decoration: none;
+  }
+
+  .study-rail a:hover,
+  .study-rail a:focus-visible {
+    background: color-mix(in srgb, var(--study-accent) 14%, transparent);
+    text-decoration: none;
+  }
+
+  .study-rail__dot {
+    flex: none;
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 50%;
+    background: var(--study-accent);
+  }
+
+  @media (min-width: 62rem) {
+    .study-rail ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2rem 0.1rem;
+    }
+  }
+
+  @media (max-width: 61.99rem) {
+    .study-rail {
+      margin-inline: calc(-1 * var(--intro-padding));
+      padding-inline: var(--intro-padding);
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+    }
+
+    .study-rail ol {
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      gap: 0.4rem;
+      padding-block-end: 0.4rem;
+    }
+
+    .study-rail a {
+      border: 1px solid color-mix(in srgb, var(--study-accent) 35%, transparent);
+      border-radius: 999px;
+      padding-inline: 0.8rem;
+    }
+
+    .study-rail li {
+      scroll-snap-align: start;
+    }
+  }
+</style>

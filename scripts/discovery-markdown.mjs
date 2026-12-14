@@ -31,6 +31,8 @@ markdown.remove(['script', 'style', 'button', 'dialog']);
 markdown.remove((node) => node.hasAttribute('data-recording-caption'));
 // The in-page map repeats every heading as a link.
 markdown.remove((node) => node.nodeName === 'NAV' && node.classList.contains('familiar-map'));
+// The card rail repeats the series links the overview already lists.
+markdown.remove((node) => node.nodeName === 'NAV' && node.classList.contains('study-rail'));
 markdown.addRule('disclosureSummary', {
   filter: 'summary',
   replacement: (content) => `\n\n**${content.trim()}**\n\n`,
