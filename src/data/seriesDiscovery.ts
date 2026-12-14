@@ -9,9 +9,8 @@ export async function seriesDiscovery(pages?: SeriesEntry[]) {
 
   return Promise.all(series.map(async (entry) => {
     const sequence = await tutorialSequence(entry);
-    if (!sequence) throw new Error(`Automated discovery requires a lesson sequence in ${entry.id}`);
-
-    const lessons = sequence.lessons.map(({ entry: lesson, id }) => {
+    // A page with no sequence is a standalone entry, optionally with companions.
+    const lessons = (sequence?.lessons ?? []).map(({ entry: lesson, id }) => {
       if (!lesson) throw new Error(`Automated discovery requires a standalone page for ${id} in ${entry.id}`);
       return lesson;
     });

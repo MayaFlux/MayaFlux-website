@@ -1,0 +1,389 @@
+---
+import '../styles/study-colors.css';
+
+interface Link {
+  label: string;
+  href: string;
+  note?: string;
+}
+
+interface Group {
+  label: string;
+  links: Link[];
+}
+
+interface Entry {
+  id: string;
+  title: string;
+  accent: string;
+  status: 'available' | 'rewrite' | 'planned' | 'general';
+  statusLabel: string;
+  question?: string;
+  body: string[];
+  primary?: Link;
+  groups?: Group[];
+  wide?: boolean;
+}
+
+interface Props {
+  entries: Entry[];
+}
+
+const { entries } = Astro.props;
+---
+<div class="persona-lead"><slot name="lead" /></div>
+<div class="persona-jump">
+  <p class="persona-jump__actions">
+    <a class="persona-jump__secondary" href="#philosophy">The thinking behind these guides <span aria-hidden="true">↓</span></a>
+  </p>
+  <nav aria-label="Jump to a guide">
+    <p class="persona-jump__label" aria-hidden="true">Jump to</p>
+    <ul>
+      {entries.map((entry) => (
+        <li data-study-accent={entry.accent}>
+          <a href={`#persona-${entry.id}`}><span class="persona-jump__dot" aria-hidden="true"></span>{entry.title}<span class="persona-jump__state"> · {entry.status === 'available' || entry.status === 'general' ? 'available' : entry.status === 'rewrite' ? 'older guide' : 'not written yet'}</span></a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+<div class="persona-hub" id="persona-guides">
+  {entries.map((entry) => (
+    <article class:list={['persona', { 'persona--wide': entry.wide }]} data-study-accent={entry.accent}
+      data-status={entry.status} aria-labelledby={`persona-${entry.id}`}>
+      <h2 id={`persona-${entry.id}`}>{entry.title}</h2>
+      <p class="persona__status">{entry.statusLabel}</p>
+      {entry.question && <p class="persona__question">{entry.question}</p>}
+      {entry.body.map((paragraph) => <p>{paragraph}</p>)}
+      {entry.primary && (
+        <p class="persona__primary"><a href={entry.primary.href}>{entry.primary.label} <span aria-hidden="true">→</span></a></p>
+      )}
+      {entry.groups?.map((group) => (
+        <section class="persona__group">
+          <h3>{group.label}</h3>
+          <ul class:list={{ 'persona__pills': !group.links.some((link) => link.note) }}>
+            {group.links.map((link) => (
+              <li><a href={link.href}>{link.label}</a>{link.note && <span>{link.note}</span>}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </article>
+  ))}
+</div>
+<div class="persona-ideas"><slot name="ideas" /></div>
+
+<style>
+  .persona-lead {
+    margin-block-start: 1rem;
+    font: 1.05rem / 1.55 Georgia, "Times New Roman", serif;
+  }
+
+  .persona-lead :global(.persona-lead__grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.2rem;
+  }
+
+  .persona-lead :global(section) {
+    padding-block-start: 0.9rem;
+    border-block-start: 3px solid var(--lead-accent, var(--border));
+  }
+
+  .persona-lead :global(section[data-accent="mint"]) { --lead-accent: #8cd4bd; }
+  .persona-lead :global(section[data-accent="amber"]) { --lead-accent: #e5b96e; }
+  .persona-lead :global(section[data-accent="lavender"]) { --lead-accent: #c4a7e7; }
+
+  .persona-lead :global(p) {
+    margin: 0 0 0.7rem;
+    color: #c9d3cf;
+    text-wrap: pretty;
+  }
+
+  .persona-lead :global(p.persona-lead__key) {
+    color: var(--text);
+    font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .persona-ideas {
+    max-inline-size: 70rem;
+    margin-block-end: 3rem;
+    font: 1.1rem / 1.6 Georgia, "Times New Roman", serif;
+  }
+
+  .persona-ideas :global(h2) {
+    margin: 0 0 1.2rem;
+    padding-block-start: 1.6rem;
+    border-block-start: 1px solid var(--border);
+    font: 400 clamp(1.7rem, 3.4vw, 2.3rem) / 1.15 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.02em;
+  }
+
+  .persona-ideas :global(.persona-ideas__grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.6rem 2.4rem;
+  }
+
+  .persona-ideas :global(section) {
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--border);
+  }
+
+  .persona-ideas :global(h3) {
+    margin: 0 0 0.4rem;
+    color: var(--text);
+    font: 600 1.15rem / 1.3 Georgia, "Times New Roman", serif;
+  }
+
+  .persona-ideas :global(p) {
+    margin: 0 0 0.7rem;
+    text-wrap: pretty;
+  }
+
+  .persona-ideas :global(h2) {
+    scroll-margin-top: 5rem;
+  }
+
+  .persona-ideas :global(.persona-ideas__back a) {
+    display: inline-block;
+    margin-block-start: 1rem;
+    color: #a2dfcc;
+    font: 600 0.85rem / 1.2 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .persona-ideas :global(.persona-ideas__close) {
+    margin-block-start: 2rem;
+    font-style: italic;
+  }
+
+  .persona-jump {
+    --persona-serif: Georgia, "Times New Roman", serif;
+    margin-block: 1.2rem 0;
+  }
+
+  .persona-jump__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+  }
+
+  .persona-jump__actions a {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.4rem 0.9rem;
+    font: 600 0.85rem / 1.2 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .persona-jump__secondary {
+    border: 1px solid #e5b96e;
+    color: #e5b96e;
+  }
+
+  .persona-jump__actions a:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .persona-jump__label {
+    margin: 0 0 0.35rem;
+    color: #b4c3be;
+    font: 0.74rem / 1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .persona-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .persona-jump li a {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-block-size: 36px;
+    padding: 0.2rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 40%, transparent);
+    border-radius: 999px;
+    color: var(--text);
+    font: 0.98rem / 1.25 var(--persona-serif);
+    text-decoration: none;
+  }
+
+  .persona-jump li a:hover {
+    background: color-mix(in srgb, var(--study-accent) 16%, transparent);
+  }
+
+  .persona-jump__dot {
+    flex: none;
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 50%;
+    background: var(--study-accent);
+  }
+
+  .persona-jump__state {
+    color: #b4c3be;
+    font-size: 0.88rem;
+  }
+
+  .persona-hub {
+    --persona-serif: Georgia, "Times New Roman", serif;
+    scroll-margin-top: 5rem;
+    display: grid;
+    gap: 1.25rem;
+    margin-block: 1.8rem 2.4rem;
+  }
+
+  @media (min-width: 52rem) {
+    .persona-hub {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .persona--wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .persona {
+    min-inline-size: 0;
+    padding: 1.2rem 1.4rem 1.3rem;
+    border: 1px solid var(--border);
+    border-inline-start: 0.28rem solid var(--study-accent);
+    border-radius: 6px;
+    background: var(--bg-alt);
+    font: 1.05rem / 1.6 var(--persona-serif);
+    color: var(--text);
+  }
+
+  .persona {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .persona > :global(*) {
+    align-self: stretch;
+  }
+
+  .persona .persona__status {
+    order: -1;
+    align-self: flex-start;
+    margin: 0 0 0.3rem !important;
+  }
+
+  .persona[data-status="planned"] {
+    border-inline-start-style: dashed;
+  }
+
+  .persona :global(p) {
+    margin: 0.7rem 0 0;
+    text-wrap: pretty;
+  }
+
+  .persona > h2 {
+    margin: 0;
+    color: var(--study-accent);
+    font: 400 clamp(1.7rem, 3.4vw, 2.3rem) / 1.1 var(--persona-serif);
+    letter-spacing: -0.02em;
+  }
+
+  .persona__status {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 55%, transparent);
+    border-radius: 3px;
+    font: 0.75rem / 1.5 var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+
+  .persona[data-status="planned"] .persona__status,
+  .persona[data-status="rewrite"] .persona__status {
+    border-style: dashed;
+  }
+
+  .persona__question {
+    font-style: italic;
+  }
+
+  .persona__primary a {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--study-accent);
+    color: var(--study-accent);
+    font: 600 0.85rem / 1.2 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .persona__primary a:hover {
+    background: color-mix(in srgb, var(--study-accent) 14%, var(--bg-alt));
+  }
+
+  .persona__group {
+    margin-block-start: 1.1rem;
+  }
+
+  .persona__group > h3 {
+    margin: 0 0 0.35rem;
+    color: #b4c3be;
+    font: 0.76rem / 1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .persona__group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .persona__group li {
+    padding-block: 0.25rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .persona__group ul.persona__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .persona__group ul.persona__pills li {
+    padding: 0;
+    border: 0;
+  }
+
+  .persona__group ul.persona__pills a {
+    display: inline-block;
+    padding: 0.15rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 40%, transparent);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.98rem;
+    text-decoration: none;
+  }
+
+  .persona__group ul.persona__pills a:hover {
+    background: color-mix(in srgb, var(--study-accent) 16%, transparent);
+  }
+
+  .persona__group li span {
+    display: block;
+    color: #b4c3be;
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,225 +1,213 @@
 ---
-title: "MayaFlux Personas:"
+title: "Personas"
 url: "/personas/"
+description: "Guides that start from the practice you already have, in music, visual work, games or research, and show what that practice becomes in MayaFlux."
 navigation:
   kind: "section"
   unlisted: true
+compatibility: "0.6"
+automatedDiscovery: true
 ---
 
-import Card from '../../../components/Card.astro';
+import PersonaHub from '../../../components/PersonaHub.astro';
 
-<Card class="wide">
-<p>
-Before you start, loosen your grip on whatever tools taught you that synthesis must pass through oscillator banks,
-that envelopes “shape” signals, that visuals must live in their own rendering loops,
-that audio and graphics belong to different worlds, and that rhythm only comes from sequencers and clocks.
-Those habits make sense in systems built to imitate hardware. 
-They don’t help in a space where everything is data and nothing has to behave like a circuit.
-</p>
+export const entries = [
+  {
+    id: 'musician',
+    title: 'Musician',
+    accent: 'mint',
+    status: 'available',
+    statusLabel: 'Available. Five studies and a page of short snippets.',
+    question: 'Can I take a recording to pieces and put it back another way?',
+    body: [
+      'Bring the ear and the invention you already have, and use them on material that can be anything you can compute. Each study has recordings, a complete program you can copy, and variations that change one decision at a time.',
+    ],
+    primary: { label: 'Open the musician guide', href: '/personas/musician_starting/' },
+    groups: [
+      { label: 'The studies', links: [
+        { label: 'Take a recording to pieces', href: '/personas/musician_starting/grains/' },
+        { label: 'Several lines, two instruments', href: '/personas/musician_starting/lines/' },
+        { label: 'What you have already played', href: '/personas/musician_starting/past/' },
+        { label: 'Who decides what comes next', href: '/personas/musician_starting/words/' },
+        { label: 'Play a picture', href: '/personas/musician_starting/pictures/' },
+      ] },
+      { label: 'If you want the familiar things first', links: [
+        { label: 'Oscillators, envelopes, filters and clocks in a line or two', href: '/personas/musician_starting/familiar/' },
+      ] },
+    ],
+  },
+  {
+    id: 'visual-artist',
+    title: 'Visual artist',
+    accent: 'amber',
+    status: 'rewrite',
+    statusLabel: 'Older guide. A rewrite is planned.',
+    question: 'Can a picture hold its own past and let me pull it back?',
+    body: [
+      'Images, video, volumes and meshes are material you can read through time, simulate, record and place in a scene. The current guide begins from pixels, shaders and the render path. A rewrite around a picture’s history, simulated material, recorded shapes and surfaces you can play is planned.',
+    ],
+    primary: { label: 'Read the current guide', href: '/personas/visual_artist_starting/' },
+    groups: [
+      { label: 'In Foundations', links: [
+        { label: 'Sound moves the picture', href: '/tutorials/sculpting-data/foundations/04-sound-moves-the-picture/' },
+        { label: 'A picture made of many', href: '/tutorials/sculpting-data/foundations/05-a-picture-made-of-many/' },
+        { label: 'Sound takes shape', href: '/tutorials/sculpting-data/foundations/06-sound-takes-shape/' },
+        { label: 'Simulations you can play', href: '/tutorials/sculpting-data/foundations/07-simulations-you-play/' },
+      ] },
+      { label: 'Made with it', links: [
+        { label: 'Tingling Time', href: 'https://github.com/MayaFlux/community-projects/tree/main/ranjith/tingling_time', note: 'A pen strike pulls a moment from the last seconds of a camera back into the picture.' },
+        { label: 'Smoke and the Water', href: 'https://github.com/MayaFlux/community-projects/tree/main/ranjith/smoke_and_the_water', note: 'A pen stirs a body of smoke and water that five voices also change.' },
+        { label: 'A Hostile Topsoil', href: 'https://github.com/MayaFlux/community-projects/tree/main/ranjith/hostile_topsoil', note: 'Cellular automata write the score, and a grid picture answers it late.' },
+        { label: 'Fugal Culture', href: 'https://github.com/MayaFlux/community-projects/tree/main/ranjith/fugul_culture', note: 'Organisms change shape as six voices play through a web of strands.' },
+      ] },
+    ],
+  },
+  {
+    id: 'game-developer',
+    title: 'Game developer',
+    accent: 'blue',
+    status: 'planned',
+    statusLabel: 'Not written yet.',
+    question: 'Can a place notice who enters it and answer in sound and light?',
+    body: [
+      'Nexus keeps a scene of agents, sensors and emitters in space. A commit updates a spatial index, regions notice entry and exit, and entities can make sound and draw.',
+      'Imported models and Alembic files keep their hierarchy, skins, cameras and lights, their motions play with seek, speed and loops, and a whole scene can be saved and restored. Interface elements can stand in the world and take the pointer through it.',
+    ],
+    groups: [
+      { label: 'Until the guide exists', links: [
+        { label: 'Bring it in, for models and video', href: '/tutorials/sculpting-data/foundations/01-bring-it-in/' },
+        { label: 'Forma: any region, any shape, any value', href: 'https://github.com/MayaFlux/MayaFlux/blob/main/docs/Forma.md' },
+        { label: 'Matrix, Mesh, Radiance', href: 'https://github.com/MayaFlux/MayaFlux/blob/main/docs/Matrix-Mesh-Radiance.md' },
+        { label: '0.6 release notes: Nexus, scenes and Stagecraft', href: '/releases/release/060/' },
+      ] },
+    ],
+  },
+  {
+    id: 'researcher',
+    title: 'Researcher',
+    accent: 'lavender',
+    status: 'planned',
+    statusLabel: 'Not written yet.',
+    question: 'What can I measure, and what can I change while it runs?',
+    body: [
+      'Kinesis gathers numerical building blocks: discrete series, resampling and spectral tools, stochastic generators whose state can be saved exactly, root finding, acoustic solvers, geometry and radiometry.',
+      'Analysis runs on the GPU with exact double arithmetic, with or without hardware support for it. Voice activity, phonemes, pitch, image features, pose and point tracking run as native networks, with their weights fetched separately. Tensors read from safetensors, PyTorch and NumPy files.',
+      'A running project can be changed from another process with live C++ over TCP or a Unix socket.',
+    ],
+    groups: [
+      { label: 'Until the guide exists', links: [
+        { label: 'Yantra compute guide', href: 'https://github.com/MayaFlux/MayaFlux/blob/main/docs/GPGPU-Guide.md' },
+        { label: 'Vision: seeing as material', href: 'https://github.com/MayaFlux/MayaFlux/blob/main/docs/Vision.md' },
+        { label: 'IO in MayaFlux', href: 'https://github.com/MayaFlux/MayaFlux/blob/main/docs/IO-Guide.md' },
+        { label: '0.6 release notes: Yantra, tensors and models', href: '/releases/release/060/' },
+      ] },
+    ],
+  },
+  {
+    id: 'foundations',
+    title: 'Not sure where you fit?',
+    accent: 'rose',
+    status: 'general',
+    statusLabel: 'Available. Seven short lessons.',
+    body: [
+      'Foundations begins with something you already have: a sound, a picture, a recording, a film, a camera or a model. Run one lesson, change a single number, then listen or look at what changed.',
+    ],
+    primary: { label: 'Start Foundations', href: '/tutorials/sculpting-data/foundations/' },
+    groups: [
+      { label: 'Coming from another tool', links: [
+        { label: 'Guides for Max, Pure Data and openFrameworks', href: '/onboarding/' },
+      ] },
+    ],
+    wide: true,
+  },
+];
 
-<p>
-MayaFlux begins with your instincts, not your categories.
+<PersonaHub entries={entries}>
 
-The labels: Musician, visual artist, game developer, etc…
-those labels describe where you came from, not what you can do here.
-The personas simply give you a place to stand while your old mental models dissolve and new ones form inside computation.
+<div slot="lead">
 
-</p>
+<div class="persona-lead__grid">
 
-<p>
-Think of this as the real beginning: not learning MayaFlux, but learning what digital space actually is
-when you stop borrowing metaphors.
-</p>
-</Card>
+<section data-accent="mint">
 
-# Finding Your Entry Point
+<p class="persona-lead__key">MayaFlux begins with your instincts, not your categories.</p>
 
-<Card>
-<h2>You Are the Artist</h2>
-<p>
-Not "user." Not "developer." Not "musician" or "visual artist" or "creative technologist."
-</p>
-<p>
-You are the artist. You have ideas. You have intuitions about what should exist. You have frustrations with what currently exists. You dream about possibilities.
-</p>
-<p>
-MayaFlux exists to let you build those dreams without compromise.
-</p>
-</Card>
+<p>Musician, visual artist, game developer, researcher: these labels describe where you came from, not what you can do here. A persona guide gives you a place to stand while the habits of one discipline loosen and new ones form inside computation.</p>
 
-<Card>
-<h2>This Isn't About Learning MayaFlux</h2>
-<p>
-We're not teaching you a tool. We're inviting you to imagine freely in computational space, and showing you that MayaFlux can handle whatever you imagine.
-</p>
-<p>
-The persona documents that follow aren't tutorials. They're invitations to think differently.
-Each one starts from a familiar place (musician, visual artist, game developer) not because those categories matter,
-but because you need somewhere to stand before you leap.
-</p>
-<p>
-<strong>Don't read them to "learn the API."</strong> Read them to see what kinds of thinking become possible when you stop accepting the limitations of existing tools.
-</p>
-</Card>
+</section>
 
-<Card>
-<h2>The Tool Serves You</h2>
-<p>
-MayaFlux doesn't convert your ideas into "its" paradigm. It provides computational substrate that bends to your vision.
-</p>
-<p>
-You want audio and visuals on the same timeline? No conversion needed. They're already the same data.
-You want rhythm from chaos? Logic from amplitude? Time that speeds up and slows down based on musical conditions?
-These aren't "features." They're just what numbers can do when nothing stops them.
-</p>
-<p>
-The boundaries you've learned ("this is audio software," "this is graphics software," "I'm a musician not a programmer")
-are artifacts of commercial tool design, not computational reality. MayaFlux removes them.
-</p>
-</Card>
+<section data-accent="amber">
 
-<Card>
-<h2>Imagination First, API When Needed</h2>
-<p>
-You don't need to understand coroutines or lock-free atomics or C++ templates to use MayaFlux.
-You need to imagine what you want to exist.
-</p>
-<p>
-When you have that vision clear, then you look for the mechanism.
-The examples scattered through these documents already cover enough API surface to invoke your imagination.
-When you need more, the documentation exists. When the documentation isn't enough, you ask.
-</p>
-<p>
-<strong>Start with the dream.</strong> The implementation comes after.
-</p>
-<p>
-Most people do it backwards: learn the tool, then try to have ideas within its constraints.
-That's how tools control artists instead of serving them. We're suggesting you reverse that relationship.
-</p>
-</Card>
+<p class="persona-lead__key">In MayaFlux a sound, a pixel, a logic state and a moment in time are all numbers.</p>
 
-<Card>
-<h2>Transcend</h2>
-<p>
-In digital space, you are more than where you came from.
-</p>
+<p>The boundaries between audio, image, simulation and control belong to the tools you learned on, not to the material. You will outgrow whatever category brought you here. That is the point.</p>
 
-<p>
-The tools you currently use have trained you in certain patterns:
-"oscillators are separate from envelopes," "audio and video are different pipelines,"
-"control is separate from data," "I make sound, someone else makes visuals."
-</p>
+</section>
 
-<p>
-None of these boundaries are necessary. They exist because physical hardware had those limitations,
-and software inherited them out of familiarity or laziness or market segmentation.
-</p>
+<section data-accent="lavender">
 
-<p>
-<strong>In computational space, data is data.</strong>
-Audio samples are numbers. Pixel colors are numbers. Logic states are numbers. Time is numbers.
-Once you accept that, all the disciplinary separations dissolve.
-</p>
+<p class="persona-lead__key">The guides are invitations to think differently, not a tour of an API.</p>
 
-<p>
-A musician can drive particle system. A visual artist can generate rhythm.
-A game developer can treat sound as sculptural material.
-Not because they "learned programming," but because they imagined something that required it,
-and the substrate let them build it.
-</p>
+<p>Choose the one nearest your work, and read more than one if you like.</p>
 
-<p>
-You will outgrow whatever category brought you here. That's the point.
-</p>
-</Card>
-
-# Choose Your Starting Point
-
-<div class="card-grid breakout">
-
-<Card class="vertical">
-<h3><a href="musician_starting/">I'm a Musician</a></h3>
-<p>
-Starts with oscillators and envelopes you already know, then shows what happens when
-you stop thinking about signal flow and start thinking about data transformation.
-</p>
-<p>
-<em>You'll end up controlling visuals, writing your own synthesis algorithms, and
-wondering why you ever accepted the limitations of Max or SuperCollider.</em>
-</p>
-</Card>
-
-<Card class="vertical">
-<h3><a href="visual_artist_starting">I'm a Visual Artist</a></h3>
-<p>
-Starts with pixels and frames, then shows what happens when graphics processing runs
-on the same substrate as audio DSP.
-</p>
-<p>
-<em>You'll end up generating audio from visual algorithms, live-coding entire scenes,
-and wondering why openFrameworks ever separated graphics from sound.</em>
-</p>
-</Card>
-
-<Card class="vertical">
-<h3><a href="game_dev_starting">I'm a Game Developer</a></h3>
-<p>
-Starts with game loops and audio middleware, then shows what procedural soundscapes
-look like when synthesis runs native in your engine.
-</p>
-<p>
-<em>You'll end up treating sound as gameplay material, building instruments that respond
-to player input at sample rate, and wondering why game audio was ever relegated
-to "sound design."</em>
-</p>
-</Card>
-
-<Card class="vertical">
-<h3><a href="researcher_starting">I'm a Researcher</a></h3>
-<p>
-Starts with existing DSP theory and conventions, then shows what changes when
-you have direct computational access without abstraction layers.
-</p>
-<p>
-<em>You'll end up validating theories existing tools couldn't implement, publishing new paradigms,
-and wondering why creative tools were ever built on compromised architectures.</em>
-</p>
-</Card>
-
-<Card class="vertical">
-<h3><a href="universal_starting">I Don't Fit These Categories</a></h3>
-<p>
-Starts from scratch. No assumptions. Just computational substrate and examples of what it can do.
-</p>
-<p>
-<em>You'll end up wherever your imagination takes you, which is exactly the point.</em>
-</p>
-</Card>
+</section>
 
 </div>
 
-<Card class="wide">
-<h2>What Happens Next</h2>
-<p>
-You'll read one of these documents. Something will click. You'll think
-"oh, I could build <em>that thing I've always wanted</em>."
-</p>
+</div>
 
-<p>
-Then you'll open the examples. Run some code. Modify it. Break it. Fix it. Start building.
-When you need more, you'll know where to look.
-</p>
+<div slot="ideas">
 
-<p>
-<strong>The tool serves the vision.</strong> Not the other way around.
-</p>
+<h2 id="philosophy">What these guides are for</h2>
 
-<p>
-Welcome. Start wherever you want. Leave whenever you want.
-Come back when you have something you need to build.
-</p>
+<div class="persona-ideas__grid">
 
-<p>
-The substrate will be here.
-</p>
-</Card>
+<section>
+
+### You are the artist
+
+Not "user", not "developer", and not "musician" or "visual artist" either. You have ideas, intuitions about what should exist, and frustrations with what already does. MayaFlux is here so that you can build those ideas without first bending them to a category.
+
+</section>
+
+<section>
+
+### This is not about learning MayaFlux
+
+The guides do not teach a tool. They invite you to imagine freely in computational space, and they show that what you imagine can be built. Each starts from a familiar place because you need somewhere to stand before you leap. Do not read them to learn the API. Read them to see what kinds of thinking become possible.
+
+</section>
+
+<section>
+
+### The tool serves you
+
+MayaFlux does not convert your ideas into its own paradigm. Sound and picture on one timeline need no conversion, because they are already the same kind of data. Rhythm from chaos, logic from amplitude, time that speeds up and slows down with a musical condition: these are not features. They are what numbers can do when nothing stops them.
+
+</section>
+
+<section>
+
+### Imagination first, API when needed
+
+You do not need to understand coroutines, lock-free queues or C++ templates before you make something. You need to know what you want to exist. When the vision is clear, look for the mechanism. The examples in the guides already cover enough of the surface to start, the documentation holds the rest, and when it does not, you ask. Start with the dream. The implementation comes after.
+
+</section>
+
+<section>
+
+### Transcend
+
+In digital space you are more than where you came from. Audio samples are numbers. Pixel colours are numbers. Logic states are numbers. Time is numbers. Once that is clear, the separations between disciplines dissolve. A musician can drive a particle system. A visual artist can generate rhythm. A game developer can treat sound as sculptural material. Not because they learned programming, but because they imagined something that required it.
+
+</section>
+
+</div>
+
+<p class="persona-ideas__close">Start wherever you want. Leave whenever you want. Come back when you have something you need to build. The substrate will be here.</p>
+
+<p class="persona-ideas__back"><a href="#persona-guides">Back to the guides ↑</a></p>
+
+</div>
+
+</PersonaHub>
