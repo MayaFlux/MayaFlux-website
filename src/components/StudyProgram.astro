@@ -1,0 +1,12 @@
+---
+interface Props {
+  id: string;
+  label?: string;
+}
+
+const { id, label = 'complete program' } = Astro.props;
+---
+<details class="study-program" id={id}>
+  <summary><span>{label}</span></summary>
+  <slot />
+</details>

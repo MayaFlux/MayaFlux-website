@@ -181,8 +181,11 @@ function scan(html, route, catalog) {
   const root = [...descend(main)].find(({ tagName }) => tagName === 'article') ?? main;
   const expectedLessons = attr(root, 'data-lesson-sequence');
   if (expectedLessons) {
-    const actualLessons = [...descend(root)].filter((node) =>
-      node.tagName === 'details' && attr(node, 'class')?.split(/\s+/).includes('tutorial-lesson'))
+    const actualLessons = [...descend(root)].filter((node) => {
+      const classes = attr(node, 'class')?.split(/\s+/) ?? [];
+      return (node.tagName === 'details' && classes.includes('tutorial-lesson')) ||
+        (node.tagName === 'section' && classes.includes('study-preview'));
+    })
       .map((node) => attr(node, 'id')).join(' ');
     if (actualLessons !== expectedLessons) {
       throw new Error(`Tutorial cards must follow the lesson sequence on ${route}. Expected "${expectedLessons}", rendered "${actualLessons}".`);
@@ -237,8 +240,8 @@ function scan(html, route, catalog) {
   function visit(node, section, inheritedCompatibility, inheritedLesson) {
     if (SKIP.has(node.tagName)) return section;
     const compatibility = attr(node, 'data-mayaflux-compatibility') ?? inheritedCompatibility;
+    const lesson = tutorialLesson(node) ?? inheritedLesson;
     if (node.tagName === 'details') {
-      const lesson = tutorialLesson(node) ?? inheritedLesson;
       const summary = node.childNodes.find(({ tagName }) => tagName === 'summary');
       if (summary) section = clean(textOf(summary));
       for (const child of node.childNodes) section = visit(child, section, compatibility, lesson);
@@ -269,7 +272,7 @@ function scan(html, route, catalog) {
         const elements = [...descend(node, exclude)];
         passages.push({
           anchor: assigned ?? anchor, section, text: format === 'code' ? sourceText.trimEnd() : text,
-          format, compatibility, lesson: inheritedLesson,
+          format, compatibility, lesson,
           symbols: references(elements, text, format, catalog),
           workflows: format === 'code' ? [] : WORKFLOWS.filter(([, , pattern]) => pattern.test(text)).map(([id]) => id),
           links: localLinks(elements, route),
@@ -278,7 +281,7 @@ function scan(html, route, catalog) {
       }
       if (node.tagName !== 'li') return section;
     }
-    for (const child of node.childNodes ?? []) section = visit(child, section, compatibility, inheritedLesson) ?? section;
+    for (const child of node.childNodes ?? []) section = visit(child, section, compatibility, lesson) ?? section;
     return section;
   }
 

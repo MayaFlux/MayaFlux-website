@@ -6,17 +6,49 @@ navigation:
   parent: "/personas/musician_starting/"
   unlisted: true
 compatibility: "0.6"
+previewAudio:
+  src: "/audio/musician/words-open.wav"
+  label: "A phrase grown from one symbol and struck on a body, regrown every twelve seconds"
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
+import StudyProgram from '../../../../components/StudyProgram.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
 
-_Work in progress. This card may still change._
+export const variations = {
+  'words-strings': 'Let the strings answer each other',
+  'words-voice': 'Play a voice made of resonators',
+  'words-plates': 'Three plates, one word',
+  'words-systems': 'An instrument made of six systems',
+  'words-drone': 'A drone with nothing struck',
+};
+
+<StudyReading>
+
+<p class="study-status"><em>Work in progress. This card may still change.</em></p>
+
+<div class="study-opening">
+
+<div class="study-introduction">
 
 ## "Can the score rewrite itself while I play it?"
 
 Yes. A grammar is a word and a rule for every letter in it. Here a letter is either a note or a phrase that has not been played yet, and each pass rewrites every letter at once, so one symbol grows into thirty-one. Some rules are weighted, so the same start grows into a different tune each time.
 
 The word is grown away from the sound, on a thread of its own, and handed over between two blocks of audio. A step reads along the finished word and strikes the body for each note. Every twelve seconds the word is thrown away and grown again from a single symbol.
+
+</div>
+
+<figure class="study-opening-recording">
+  <figcaption id="words-opening-caption">{frontmatter.previewAudio.label}</figcaption>
+  <audio controls preload="none" aria-labelledby="words-opening-caption" src={frontmatter.previewAudio.src}></audio>
+</figure>
+
+A grammar was invented to describe how plants grow, and nothing in it knows what a note is. Changing the ratios in `climb` changes what kind of tune the word can grow.
+
+</div>
+
+<StudyProgram id="words-open-program" label="opening program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -117,15 +149,30 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="A phrase grown from one symbol and struck on a body, regrown every twelve seconds" src="/audio/musician/words-open.wav"></audio>
-
-A grammar was invented to describe how plants grow, and nothing in it knows what a note is. Changing the ratios in `climb` changes what kind of tune the word can grow.
+</StudyProgram>
 
 That program is short on purpose. The ones behind the toggles are longer, from just over a hundred lines to about a hundred and seventy, because each builds an instrument out of parts and not only plays one. The note at the end says why that is as it should be.
 
-<Disclosure title={"Let the strings answer each other"}>
+<nav class="study-variations" aria-labelledby="words-variations">
+  <p id="words-variations">Variations</p>
+  <ul>
+    {Object.entries(variations).map(([id, title]) => <li><a href={`#${id}`} data-study-branch={id}>{title}</a></li>)}
+  </ul>
+</nav>
+
+<div class="study-branches">
+
+<section class="study-variation" data-study-branch="words-strings">
+
+<h3 id="words-strings">{variations['words-strings']}</h3>
 
 Five strings tuned to simple ratios of 98 Hz, played by a word of letters. Nothing in the word asks one string to sound with another. A relation listens to how hard each string has just been struck, and when a lower string is attacked, the higher strings it is consonant with answer, softly.
+
+<audio controls preload="none" aria-label="Five strings played by a grammar, with higher strings answering attacks on lower ones" src="/audio/musician/words-strings.wav"></audio>
+
+Consonance here is a number worked out from the ratio of two tunings, so who answers whom is a table of numbers in the rule, and `map` can drive any of them from another signal.
+
+<StudyProgram id="words-strings-program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -268,15 +315,19 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Five strings played by a grammar, with higher strings answering attacks on lower ones" src="/audio/musician/words-strings.wav"></audio>
+</StudyProgram>
 
-Consonance here is a number worked out from the ratio of two tunings, so who answers whom is a table of numbers in the rule, and `map` can drive any of them from another signal.
+</section>
 
-</Disclosure>
+<section class="study-variation" data-study-branch="words-voice">
 
-<Disclosure title={"Play a voice made of resonators"}>
+<h3 id="words-voice">{variations['words-voice']}</h3>
 
 Five vowels, each a set of five formants. The grammar writes a line of vowels with a pitch on each. A relation holds the five formant frequencies and glides every one of them toward the vowel the word has just asked for. The only sound source is a train of pulses.
+
+<audio controls preload="none" aria-label="A pulse train through five resonators whose formants glide between vowels written by a grammar" src="/audio/musician/words-voice.wav"></audio>
+
+<StudyProgram id="words-voice-program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -388,13 +439,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="A pulse train through five resonators whose formants glide between vowels written by a grammar" src="/audio/musician/words-voice.wav"></audio>
+</StudyProgram>
 
-</Disclosure>
+</section>
 
-<Disclosure title={"Three plates, one word"}>
+<section class="study-variation" data-study-branch="words-plates">
+
+<h3 id="words-plates">{variations['words-plates']}</h3>
 
 Three plates, an octave apart, read the same word at base paces of 0.30, 0.45 and 0.75 seconds, each swelling and relaxing on its own breath. Each starts from a different place in it and strikes only some of the time. A relation bends the partials of each plate by a few cents according to how loudly their neighbours ring, and a box of resonators listens to the plate partial by partial.
+
+<audio controls preload="none" aria-label="Three coupled plates, each reading one grown word at its own pace and playing only some of it" src="/audio/musician/words-plates.wav"></audio>
+
+Only the register, the pace, the starting place and the odds differ between the three, and that is enough for one word to be three players.
+
+<StudyProgram id="words-plates-program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -569,15 +628,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Three coupled plates, each reading one grown word at its own pace and playing only some of it" src="/audio/musician/words-plates.wav"></audio>
+</StudyProgram>
 
-Only the register, the pace, the starting place and the odds differ between the three, and that is enough for one word to be three players.
+</section>
 
-</Disclosure>
+<section class="study-variation" data-study-branch="words-systems">
 
-<Disclosure title={"An instrument made of six systems"}>
+<h3 id="words-systems">{variations['words-systems']}</h3>
 
 Nothing here is a preset. Two flocks of eight oscillators that pull each other toward the same phase, two Lorenz systems and two rings of coupled logistic maps are each a rule a relation holds, and each family plays into a pair of resonators of its own, in its own place in the stereo field. The flocks never stop once they have entered, and the word only decides how tightly they lock. The Lorenz systems hold a floor that the word pushes up in level and pitch. The rings sound only when the word reaches them. Every voice enters at its own time and swells on its own period, so they do not move together. The word is seeded, so it grows the same way on every run.
+
+<audio controls preload="none" aria-label="Flocks of oscillators, chaotic systems and coupled maps, each family through its own resonators, entering one after another" src="/audio/musician/words-systems.wav"></audio>
+
+The word chooses which system to push and how hard. What each system does with the push is a number in its own rule.
+
+<StudyProgram id="words-systems-program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -702,15 +767,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Flocks of oscillators, chaotic systems and coupled maps, each family through its own resonators, entering one after another" src="/audio/musician/words-systems.wav"></audio>
+</StudyProgram>
 
-The word chooses which system to push and how hard. What each system does with the push is a number in its own rule.
+</section>
 
-</Disclosure>
+<section class="study-variation" data-study-branch="words-drone">
 
-<Disclosure title={"A drone with nothing struck"}>
+<h3 id="words-drone">{variations['words-drone']}</h3>
 
 The word is a list of slow states. Each says which partials of a plate are lit, how widely, and what the root is, and a relation glides the plate from one state to the next, so the lit partials swell and the root drifts over a few seconds. Beside it a bank of twelve partials at the ratios of a struck bar (1, 2, 3, then 2.756, 5.404, 8.933 and on) does not slide at all. Its root steps when the state changes, and each partial breathes in and out on a period of its own, so the colour keeps turning without any one partial moving.
+
+<audio controls preload="none" aria-label="A plate held by a relation that glides between states, beside an inharmonic bank whose partials breathe on their own periods" src="/audio/musician/words-drone.wav"></audio>
+
+One drone changes by gliding and the other by which partials are present. The word writes both. Unlike the others this word is grown once and read around, and the seed makes it the same on every run.
+
+<StudyProgram id="words-drone-program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -888,11 +959,11 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="A plate held by a relation that glides between states, beside an inharmonic bank whose partials breathe on their own periods" src="/audio/musician/words-drone.wav"></audio>
+</StudyProgram>
 
-One drone changes by gliding and the other by which partials are present. The word writes both. Unlike the others this word is grown once and read around, and the seed makes it the same on every run.
+</section>
 
-</Disclosure>
+</div>
 
 <Disclosure title={"Why these programs get long"}>
 
@@ -903,3 +974,5 @@ MayaFlux is the same. A few lines set a body ringing. A body that a rule excites
 Read a long program in the order it runs: the bodies first, then the relations, then the grammar, then the step that plays the word. Change one number you can hear before you change a line, such as a ratio in `climb`, a pace in `plates`, or the seed in `systems`.
 
 </Disclosure>
+
+</StudyReading>

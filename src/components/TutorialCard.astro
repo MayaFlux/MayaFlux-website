@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import { tutorialLessonAttributes, type TutorialSequence } from '../data/tutorials';
+import StudyPreview from './StudyPreview.astro';
 
 interface Props {
   lesson: string;
@@ -11,25 +12,34 @@ const { lesson, sequence } = Astro.props;
 const item = sequence?.lessons.find(({ id }) => id === lesson);
 if (!item) throw new Error(`Tutorial card "${lesson}" is missing from the lesson sequence`);
 const { title, summary, outcome, open, entry, fragment, position } = item;
-const Content = entry ? (await render(entry)).Content : undefined;
+const guide = entry?.collection === 'guides' ? entry : undefined;
+const preview = guide?.data.previewAudio;
+const Content = entry && !preview ? (await render(entry)).Content : undefined;
 const compatibility = entry?.data.compatibility;
+const lessonAttributes = tutorialLessonAttributes(sequence, item);
 ---
-<details class="tutorial-lesson" id={fragment} open={open} data-mayaflux-compatibility={compatibility} {...tutorialLessonAttributes(sequence, item)}>
-  <summary class="tutorial-lesson__summary">
-    <span class="tutorial-lesson__progress" aria-hidden="true">
-      <span class="tp-dots">
-        {sequence.lessons.map(({ position: dot }) => (
-          <span class:list={['tp-dot', { 'tp-done': dot < position, 'tp-current': dot === position }]} />
-        ))}
+{guide && preview ? (
+  <StudyPreview id={fragment} href={guide.data.url} title={guide.data.title}
+    description={summary ?? guide.data.description} audio={preview} compatibility={compatibility}
+    lessonAttributes={lessonAttributes} />
+) : (
+  <details class="tutorial-lesson" id={fragment} open={open} data-mayaflux-compatibility={compatibility} {...lessonAttributes}>
+    <summary class="tutorial-lesson__summary">
+      <span class="tutorial-lesson__progress" aria-hidden="true">
+        <span class="tp-dots">
+          {sequence.lessons.map(({ position: dot }) => (
+            <span class:list={['tp-dot', { 'tp-done': dot < position, 'tp-current': dot === position }]} />
+          ))}
+        </span>
       </span>
-    </span>
-    <span class="tutorial-lesson__title">{title}</span>
-    {compatibility === 'nightly' && <span class="tutorial-lesson__eyebrow">Requires MayaFlux nightly</span>}
-    {summary && <span class="tutorial-lesson__description">{summary}</span>}
-    {outcome && <span class="tutorial-lesson__outcome"><strong>Outcome:</strong> {outcome}</span>}
-    <span class="tutorial-lesson__toggle" aria-hidden="true">Read lesson</span>
-  </summary>
-  <div class="tutorial-lesson__body">
-    {Content ? <Content lessonSequence={sequence} /> : <slot />}
-  </div>
-</details>
+      <span class="tutorial-lesson__title">{title}</span>
+      {compatibility === 'nightly' && <span class="tutorial-lesson__eyebrow">Requires MayaFlux nightly</span>}
+      {summary && <span class="tutorial-lesson__description">{summary}</span>}
+      {outcome && <span class="tutorial-lesson__outcome"><strong>Outcome:</strong> {outcome}</span>}
+      <span class="tutorial-lesson__toggle" aria-hidden="true">Read lesson</span>
+    </summary>
+    <div class="tutorial-lesson__body">
+      {Content ? <Content lessonSequence={sequence} /> : <slot />}
+    </div>
+  </details>
+)}

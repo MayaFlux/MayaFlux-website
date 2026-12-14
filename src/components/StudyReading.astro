@@ -1,0 +1,289 @@
+<div class="study-reading">
+  <slot />
+</div>
+
+<style>
+  .study-reading {
+    --study-serif: Georgia, "Times New Roman", serif;
+    --study-rule: color-mix(in srgb, var(--text) 28%, transparent);
+    --study-accent: var(--heading);
+    --branch-inset: 1.25rem;
+    min-width: 0;
+  }
+
+  :global(.content > article:has(> .study-reading) > h1) {
+    max-inline-size: 19ch;
+    margin-block: 0 0.75rem;
+    color: var(--text);
+    font: 400 clamp(2.55rem, 6vw, 5.5rem) / 0.99 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+
+  .study-reading :global(p) {
+    max-inline-size: 67ch;
+    font: 1.19rem / 1.62 var(--study-serif);
+  }
+
+  .study-reading :global(.study-status) {
+    margin-block: 0 2rem;
+    color: var(--text-light);
+    font: 0.78rem / 1.5 var(--font-mono);
+  }
+
+  .study-reading :global(h2),
+  .study-reading :global(h3) {
+    color: var(--text);
+    font-family: var(--study-serif);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .study-reading :global(h2) {
+    margin-block: 0 1rem;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-style: italic;
+  }
+
+  .study-reading :global(audio) {
+    display: block;
+    inline-size: min(100%, 25rem);
+    margin-block: 0.85rem 1rem;
+  }
+
+  .study-reading :global(.study-opening) {
+    border-block-start: 1px solid var(--study-rule);
+    padding-block-start: 1.3rem;
+  }
+
+  .study-reading :global(.study-opening-recording) {
+    align-self: start;
+    margin: 0 0 1.15rem;
+    padding: clamp(1rem, 2.7vw, 2rem);
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .study-reading :global(.study-opening-recording figcaption) {
+    max-inline-size: 25ch;
+    font: 1.3rem / 1.25 var(--study-serif);
+    text-wrap: balance;
+  }
+
+  .study-reading :global(.study-opening-recording audio) {
+    inline-size: 100%;
+    margin-block: 1rem 0;
+    color-scheme: light;
+  }
+
+  .study-reading :global(.study-variations) {
+    border-block-start: 1px solid var(--study-rule);
+    margin-block-start: clamp(2rem, 5vw, 4rem);
+    padding-block: 1rem 1.65rem;
+  }
+
+  .study-reading :global(.study-variations p) {
+    margin-block: 0 0.8rem;
+    font-size: clamp(1.7rem, 3.4vw, 2.65rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  .study-reading :global(.study-variations ul) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .study-reading :global(.study-variations a) {
+    display: inline-block;
+    padding-block: 0.24rem;
+    color: var(--study-accent);
+    font: 0.8rem / 1.5 var(--font-mono);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .study-reading :global(.study-variations a:hover) {
+    color: var(--text);
+  }
+
+  .study-reading :global(.study-variations a)::before {
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: 0.42rem;
+    border-radius: 50%;
+    background: var(--study-accent);
+    content: "";
+  }
+
+  .study-reading :global([data-study-branch="words-strings"]) {
+    --study-accent: #e5b96e;
+  }
+
+  .study-reading :global([data-study-branch="words-voice"]) {
+    --study-accent: #c4a7e7;
+  }
+
+  .study-reading :global([data-study-branch="words-plates"]) {
+    --study-accent: #8bbfe8;
+  }
+
+  .study-reading :global([data-study-branch="words-systems"]) {
+    --study-accent: #ee9f97;
+  }
+
+  .study-reading :global([data-study-branch="words-drone"]) {
+    --study-accent: #8cd4bd;
+  }
+
+  .study-reading :global(.study-branches) {
+    position: relative;
+    display: grid;
+    gap: 2.15rem;
+    margin-block-end: 2.65rem;
+    padding-inline-start: var(--branch-inset);
+  }
+
+  .study-reading :global(.study-branches)::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-inline-start: 1px solid var(--study-rule);
+    content: "";
+  }
+
+  .study-reading :global(.study-variation) {
+    --branch-rule: color-mix(in srgb, var(--study-accent) 55%, var(--bg));
+    position: relative;
+    min-width: 0;
+    border-block-start: 1px solid var(--branch-rule);
+    padding-block-start: 1rem;
+  }
+
+  .study-reading :global(.study-variation)::before {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-end: 100%;
+    inline-size: var(--branch-inset);
+    border-block-start: 1px solid var(--branch-rule);
+    content: "";
+  }
+
+  .study-reading :global(.study-variation)::after {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-start: -3px;
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: var(--study-accent);
+    content: "";
+  }
+
+  .study-reading :global(.study-variation h3) {
+    margin-block: 0 0.75rem;
+    color: var(--study-accent);
+    font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  }
+
+  .study-reading :global(.study-program) {
+    margin-block: 0.5rem 1.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .study-reading :global(.study-program summary) {
+    inline-size: fit-content;
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--study-accent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--study-accent) 16%, var(--bg-alt));
+    color: var(--text);
+    font: 600 0.875rem / 1.5 var(--font-mono);
+    cursor: pointer;
+    opacity: 1;
+  }
+
+  .study-reading :global(.study-program summary:hover),
+  .study-reading :global(.study-program[open] summary) {
+    background: color-mix(in srgb, var(--study-accent) 25%, var(--bg-alt));
+  }
+
+  .study-reading :global(.study-program summary)::marker {
+    color: var(--study-accent);
+  }
+
+  .study-reading :global(.study-program summary span)::before {
+    content: "Show ";
+  }
+
+  .study-reading :global(.study-program[open] summary span)::before {
+    content: "Hide ";
+  }
+
+  .study-reading :global(.study-program pre) {
+    margin-block-start: 0.55rem;
+  }
+
+  .study-reading :global(.study-program .copy-btn) {
+    opacity: 1;
+  }
+
+  @media (min-width: 960px) {
+    .study-reading :global(.study-opening) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
+      column-gap: clamp(2rem, 6vw, 5rem);
+    }
+
+    .study-reading :global(.study-opening-recording) {
+      grid-area: 1 / 2 / span 2;
+    }
+
+    .study-reading :global(.study-opening > p) {
+      grid-column: 1;
+    }
+
+    .study-reading :global(.study-branches) {
+      --branch-inset: clamp(1.5rem, 4vw, 3.75rem);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: calc(2 * var(--branch-inset));
+      padding-inline-start: 0;
+    }
+
+    .study-reading :global(.study-branches)::before {
+      inset-inline-start: 50%;
+    }
+
+    .study-reading :global(.study-variation:nth-child(odd))::before {
+      inset-inline: 100% auto;
+    }
+
+    .study-reading :global(.study-variation:nth-child(odd))::after {
+      inset-inline: auto -3px;
+    }
+
+    .study-reading :global(.study-variation:nth-child(even)) {
+      margin-block-start: 2.75rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .study-reading :global([id]) {
+      scroll-margin-top: max(var(--heading-offset, 0px), 10rem);
+    }
+
+    :global(.content:has(> article > .study-reading) > .toc-sidebar) {
+      display: none;
+    }
+  }
+</style>

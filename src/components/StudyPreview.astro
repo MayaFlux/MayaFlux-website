@@ -1,0 +1,82 @@
+---
+import type { tutorialLessonAttributes } from '../data/tutorials';
+
+interface Props {
+  id: string;
+  href: string;
+  title: string;
+  description?: string;
+  audio: { src: string; label: string };
+  compatibility?: string;
+  lessonAttributes: ReturnType<typeof tutorialLessonAttributes>;
+}
+
+const { id, href, title, description, audio, compatibility, lessonAttributes } = Astro.props;
+const headingId = `${id}-title`;
+---
+<section class="study-preview" id={id} aria-labelledby={headingId}
+  data-mayaflux-compatibility={compatibility} {...lessonAttributes}>
+  <div class="study-preview__banner">
+    <h2 id={headingId}>
+      <a href={href}>{title} <span aria-hidden="true">→</span></a>
+    </h2>
+    {description && <p>{description}</p>}
+  </div>
+  <audio controls preload="none" aria-label={audio.label} src={audio.src}></audio>
+</section>
+
+<style>
+  .study-preview {
+    display: grid;
+    gap: 1rem 2rem;
+    align-items: center;
+    margin-block: 2rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--heading);
+    background: var(--bg-alt);
+  }
+
+  .study-preview__banner {
+    position: relative;
+  }
+
+  .study-preview__banner h2 {
+    margin: 0;
+    font: 400 clamp(1.6rem, 3.3vw, 2.45rem) / 1.05 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.03em;
+  }
+
+  .study-preview__banner a {
+    color: var(--text);
+    text-underline-offset: 0.15em;
+  }
+
+  .study-preview__banner a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  .study-preview__banner a span {
+    color: var(--heading);
+    font: 0.8em var(--font-mono);
+  }
+
+  .study-preview__banner p {
+    margin: 0.5rem 0 0;
+    color: var(--text-light);
+    font: 1.1rem / 1.55 Georgia, "Times New Roman", serif;
+  }
+
+  .study-preview audio {
+    display: block;
+    inline-size: min(100%, 26rem);
+  }
+
+  @media (min-width: 780px) {
+    .study-preview {
+      grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr);
+    }
+  }
+</style>

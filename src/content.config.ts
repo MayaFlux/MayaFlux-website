@@ -79,6 +79,10 @@ const guides = defineCollection({
     title: z.string().min(1),
     url: z.string().startsWith('/').endsWith('/'),
     description: z.string().optional(),
+    previewAudio: z.strictObject({
+      src: z.string().startsWith('/audio/'),
+      label: z.string().min(1),
+    }).optional(),
     navigation,
     compatibility: z.enum(['0.5', '0.6', 'nightly']).optional(),
     lessonSequence: z.array(lesson.extend({ page: reference('guides') })).min(1).optional(),
