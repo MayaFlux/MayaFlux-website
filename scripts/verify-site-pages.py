@@ -122,7 +122,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     foundation_pages = sorted(url for url in PUBLIC_BASELINE["sitemap"] if url.startswith(foundations))
     expected = [url + "index.md" for url in foundation_pages]
     assert [url for url in urls if url.startswith(foundations)] == expected, "Missing or misordered Foundations lessons"
-    study_ids = ("grains", "lines", "past", "words")
+    study_ids = ("grains", "lines", "past", "words", "pictures")
     study_pages = [musician + name + "/" for name in study_ids]
     assert [url for url in urls if url.startswith(musician)] == [
         url + "index.md" for url in [musician, *study_pages]

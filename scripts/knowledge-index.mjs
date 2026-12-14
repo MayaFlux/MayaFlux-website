@@ -174,7 +174,10 @@ function studyExample(node, route) {
   const elements = [...descend(node, SKIP)];
   const heading = elements.find((element) => HEADINGS.has(element.tagName) && attr(element, 'id') === anchor);
   const program = elements.find((element) => attr(element, 'data-program-kind'));
-  if (!heading || !program || !attr(program, 'id')) throw new Error(`Missing study heading or program at ${route}#${anchor}`);
+  if (!heading) throw new Error(`Missing study heading at ${route}#${anchor}`);
+  // A variation that only shows the previous program on other material has none of its own and is not an example.
+  if (!program) return undefined;
+  if (!attr(program, 'id')) throw new Error(`Missing study program at ${route}#${anchor}`);
   return {
     href: route + '#' + encodeURIComponent(anchor),
     title: clean(textOf(heading)),

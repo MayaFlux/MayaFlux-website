@@ -108,7 +108,7 @@ def main():
     assert embedded.counts.get("ki-55c477bce8e5-2") == 1, "Lost a published index link to a repeated heading"
 
     musician = "/personas/musician_starting/"
-    for study, count in (("grains", 5), ("lines", 6), ("past", 8), ("words", 6)):
+    for study, count in (("grains", 5), ("lines", 6), ("past", 8), ("words", 6), ("pictures", 2)):
         route = musician + study + "/"
         examples = [node for node in nodes.values() if node.get("page") == "page:" + route and node.get("format") == "code"]
         assert len(examples) == count, route

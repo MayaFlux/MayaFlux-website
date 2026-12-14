@@ -139,6 +139,8 @@ void compose()
 
 A picture has no time in it, so a reading has to choose one. Left to right is only the first choice.
 
+The readings on this page are a first effort, chosen so that what you hear stays close to what you see: bright is loud, high is high, a colour is a voice. That keeps the relationship simple at the start, and it is not the only way. The library has more to read with: Vision analysis (edges, contours, tracked points), Yantra's Vision matrix with its ops, queries and insights, and analysers that are statistical, energy or spectral, among many others. A picture is numeric data, so any of them can find a relationship nobody drew, and sound can follow that instead.
+
 </div>
 
 <StudyVariation study={frontmatter.study} variation="patches">
@@ -320,13 +322,11 @@ The same picture read left to right:
 
 <Disclosure title={"Yes, this is long. Here is what the length buys"}>
 
-Most of the length is the part other tools hide from you: the decisions. What counts as a patch, which number becomes the pitch, which the place between the speakers, which the time a voice enters. Each is a line you can read and change, so the mapping from picture to sound is yours and not a preset.
+Most of the length is the decisions other tools hide: what counts as a patch, which number becomes pitch, which the place between the speakers, which the time a voice enters. Each is a line you can read and change, so the mapping from picture to sound is yours and not a preset.
 
-Look at what the programs handle. A picture arrives as a list of numbers. `rgba_to_hsv` turns them into other numbers, `connected_components` groups them, and a loop turns each group into the numbers that set an oscillator. At no point is there a picture, only data. The first program does the reverse in its middle: it builds a spectrum from pixels, which is another list of numbers, and `accumulate_spectrum` turns that into samples. A spectrum is no more special than a column of pixels. Moving between the two is a line of arithmetic, and so is moving between either and a pitch.
+Look at what the programs handle. A picture arrives as a list of numbers, `rgba_to_hsv` and `connected_components` turn them into other numbers, and a loop turns those into oscillators. At no point is there a picture, only data. The first program even goes the other way in its middle: it builds a spectrum from pixels and `accumulate_spectrum` turns it into samples. A spectrum is no more special than a column of pixels.
 
-That is what working this way enables. Anything you can read into numbers can be a score: a photograph, a spectrum, a table of readings. Any reading is a choice, left to right, or by patch, or by colour, or by area, and nothing makes one of them the correct sound of the picture. The four pictures on this page are one reading applied four times. A different reading of the same picture is a different piece.
-
-Read a long program in the order it runs: the picture into numbers, the numbers into patches, the patches into voices, the voices into two channels. Change one number you can hear before you change a line, such as `entrance`, `longest`, or the 4.0 that sets how many octaves the height of a patch spans.
+So anything you can read into numbers can be a score, and any reading is a choice. The four pictures here are one reading applied four times. Change one number you can hear before you change a line, such as `entrance`, `longest`, or the 4.0 that sets how many octaves a patch's height spans.
 
 </Disclosure>
 
