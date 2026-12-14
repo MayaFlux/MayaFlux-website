@@ -10,29 +10,33 @@ lessonSequence:
     title: "Card 1: Take a recording to pieces"
     page: personas/musician/grains
     summary: "Cut it, order the pieces by how they sound, lay them out again, and keep composing with the result."
-    open: true
   - id: lines
     title: "Card 2: Several lines, two instruments"
     page: personas/musician/lines
     summary: "Give each part its own line, let two instruments answer each other, and push them past themselves."
-    open: true
   - id: past
     title: "Card 3: What you have already played"
     page: personas/musician/past
     summary: "Read your own recent past from several distances, and let it and the present change each other."
-    open: true
   - id: words
     title: "Card 4: Who decides what comes next"
     page: personas/musician/words
 ---
 
 import TutorialSequence from '../../../components/TutorialSequence.astro';
+import StudyGuideIntro from '../../../components/StudyGuideIntro.astro';
+
+<StudyGuideIntro studiesId="musician-studies">
+
+<div slot="lead">
 
 _Work in progress. More cards are on the way, and this one may still change._
 
 You have heard a great many attacks. You know how long a silence can be held before it breaks, when a repetition has started to wear, and how much of a voice can be taken apart before it stops being a voice. Whatever you work with, that knowledge is yours, and MayaFlux is a place to use all of it.
 
-Walk into one of the great voltage control studios and ask where middle C is. The room has no answer, and nothing is wrong with the room or with your playing. The question belongs to a keyboard, and the studio is built around something else: voltages shaping other voltages, for as long as you care to patch them.
+</div>
+
+Walk into one of the great voltage control studios and ask **where middle C is**. The room has no answer, and nothing is wrong with the room or with your playing. The question belongs to a keyboard, and the studio is built around something else: voltages shaping other voltages, for as long as you care to patch them.
 
 Asking MayaFlux for an oscillator and an ADSR envelope is that question again, one step on. You can have both in a few lines, but they are the studio's terms. MayaFlux is built around numbers and whatever you can compute with them:
 
@@ -40,6 +44,18 @@ Asking MayaFlux for an oscillator and an ADSR envelope is that question again, o
 - A recording can be cut where its sounds begin, sorted by how they sound, laid out again, and cut a second time.
 - A decision can be a rule that remembers what it did last, rewrites its own score while it plays, or waits until you stop speaking.
 
+<div slot="closing">
+
 So start by asking for what you know. Each card answers with a short working program and its sound, then removes something you had assumed had to be there.
 
+</div>
+
+</StudyGuideIntro>
+
+<section class="study-guide-collection" aria-labelledby="musician-studies">
+
+<h2 id="musician-studies">Studies</h2>
+
 <TutorialSequence sequence={props.lessonSequence} slots={props.lessonSlots} />
+
+</section>

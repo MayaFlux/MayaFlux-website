@@ -6,17 +6,82 @@ navigation:
   parent: "/personas/musician_starting/"
   unlisted: true
 compatibility: "0.6"
+study:
+  id: past
+  accent: mint
+  opening:
+    question: "Can what I have already played become the instrument?"
+    anchor: can-what-i-have-already-played-become-the-instrument
+    audio:
+      src: "/audio/musician/past-open.wav"
+      label: "Short grains with three readings of their own recent past"
+  variations:
+    push:
+      title: "Let the grains move the tape"
+      accent: amber
+      audio:
+        src: "/audio/musician/past-push.wav"
+        label: "Taps bending to new distances each time the gate opens or closes"
+    pull:
+      title: "Let the tape shape the grains"
+      accent: lavender
+      audio:
+        src: "/audio/musician/past-pull.wav"
+        label: "Grains taking their pitch from what the taps are reading, while the gate moves the taps"
+    cloud:
+      title: "Turn a few grains into a cloud"
+      accent: blue
+      audio:
+        src: "/audio/musician/past-cloud.wav"
+        label: "Sixteen fading readings of sparse grains forming a shifting cloud"
+    keep:
+      title: "Keep a moment"
+      accent: coral
+      audio:
+        src: "/audio/musician/past-keep.wav"
+        label: "Copies of past moments replayed slowly and backwards under the live grains"
+    feeds:
+      title: "Let the tape remember its own memory"
+      accent: mint
+      audio:
+        src: "/audio/musician/past-feeds.wav"
+        label: "Grains recirculating through the ring and piling up on themselves"
+    instruments:
+      title: "Remember two instruments instead"
+      accent: rose
+      audio:
+        src: "/audio/musician/past-instruments.wav"
+        label: "A pipe and a string read back from the past, each strike moving a tap"
+    masses:
+      title: "From grains to masses"
+      accent: lime
+      audio:
+        src: "/audio/musician/past-masses.wav"
+        label: "Separate grains closing into one even mass and then splitting into three unlike textures"
 ---
 
-import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import StudyVariation from '../../../../components/StudyVariation.astro';
 
-_Work in progress. This card may still change._
+<StudyReading study={frontmatter.study}>
 
-## "Can what I have already played become the instrument?"
+<p class="study-status" slot="status"><em>Work in progress. This card may still change.</em></p>
+
+<div slot="introduction">
 
 Yes. First something to remember. Counters that wrap after a few thousand samples, at lengths that never line up, each draw a short grain through a polynomial. A third, slower one opens and closes a logic gate that decides whether the two grains are added or multiplied.
 
 It all goes into a `ring`, which holds the last few seconds. Three taps read it from different distances behind the present. Two of those distances move, and a tap whose distance is changing changes pitch.
+
+</div>
+
+<div slot="opening-observation">
+
+Nothing here was recorded in advance. What you hear behind the grains is the same grains, a moment or several seconds old.
+
+</div>
+
+<div slot="opening-program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -80,13 +145,13 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Short grains with three readings of their own recent past" src="/audio/musician/past-open.wav"></audio>
+</div>
 
-Nothing here was recorded in advance. What you hear behind the grains is the same grains, a moment or several seconds old.
-
-<Disclosure title={"Let the grains move the tape"}>
+<StudyVariation study={frontmatter.study} variation="push">
 
 Now the gate that shapes the grains also decides where the taps read from. When it opens they jump to new distances, and when it closes the nearest and farthest trade places. A tap slides to its new distance instead of cutting to it, so every move is heard as a bend.
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -166,13 +231,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Taps bending to new distances each time the gate opens or closes" src="/audio/musician/past-push.wav"></audio>
+</div>
 
-</Disclosure>
+</StudyVariation>
 
-<Disclosure title={"Let the tape shape the grains"}>
+<StudyVariation study={frontmatter.study} variation="pull">
 
 The link also runs back. Each time a grain's counter comes round, its pitch is taken from whatever one tap is reading at that instant. Often that is silence and the grain stays low. Now and then it catches something and jumps.
+
+<div slot="observation">
+
+The source decides what the past does, and the past decides what the source is. Neither was written first.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -271,15 +344,15 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Grains taking their pitch from what the taps are reading, while the gate moves the taps" src="/audio/musician/past-pull.wav"></audio>
+</div>
 
-The source decides what the past does, and the past decides what the source is. Neither was written first.
+</StudyVariation>
 
-</Disclosure>
-
-<Disclosure title={"Turn a few grains into a cloud"}>
+<StudyVariation study={frontmatter.study} variation="cloud">
 
 Sixteen taps, each with its own speed and its own small window of the past, fading out before it reaches the edge of that window.
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -358,13 +431,15 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Sixteen fading readings of sparse grains forming a shifting cloud" src="/audio/musician/past-cloud.wav"></audio>
+</div>
 
-</Disclosure>
+</StudyVariation>
 
-<Disclosure title={"Keep a moment"}>
+<StudyVariation study={frontmatter.study} variation="keep">
 
 A ring forgets. Every few seconds this takes a copy of the last two, and plays it at a quarter of its speed and, over that, backwards at half. Three copies are kept and the oldest makes way.
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -453,13 +528,15 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Copies of past moments replayed slowly and backwards under the live grains" src="/audio/musician/past-keep.wav"></audio>
+</div>
 
-</Disclosure>
+</StudyVariation>
 
-<Disclosure title={"Let the tape remember its own memory"}>
+<StudyVariation study={frontmatter.study} variation="feeds">
 
 Before each block is recorded, what the ring held a moment ago is added into it. What returns is recorded again, and again. The gate changes how long ago that moment is.
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -542,13 +619,15 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Grains recirculating through the ring and piling up on themselves" src="/audio/musician/past-feeds.wav"></audio>
+</div>
 
-</Disclosure>
+</StudyVariation>
 
-<Disclosure title={"Remember two instruments instead"}>
+<StudyVariation study={frontmatter.study} variation="instruments">
 
 The source can be anything that fills a buffer. Here it is the reed pipe and a string from the last card, and each strike of the string moves one of the taps.
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -637,13 +716,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="A pipe and a string read back from the past, each strike moving a tap" src="/audio/musician/past-instruments.wav"></audio>
+</div>
 
-</Disclosure>
+</StudyVariation>
 
-<Disclosure title={"From grains to masses"}>
+<StudyVariation study={frontmatter.study} variation="masses">
 
 Twelve streams of grains, and their lengths and rates are allowed to move. For a while they are separate events. Then every period shortens toward the same few milliseconds and each grain stretches to fill it, and the events close into one continuous body. Then that body comes apart again, into long swells, fast ticks and short bursts that share nothing but where they came from.
+
+<div slot="observation">
+
+A grain is only a few numbers: how often it comes, how much of that time it fills, and how many times it turns inside it. Move those and there is no line between a grain, a tone and a rhythm.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -725,10 +812,14 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Separate grains closing into one even mass and then splitting into three unlike textures" src="/audio/musician/past-masses.wav"></audio>
+</div>
 
-A grain is only a few numbers: how often it comes, how much of that time it fills, and how many times it turns inside it. Move those and there is no line between a grain, a tone and a rhythm.
+</StudyVariation>
 
-</Disclosure>
+<div slot="after-variations">
 
 A recording is often where a sound ends up. Here it is one more thing that can be read, moved by what is happening, and listened to by it.
+
+</div>
+
+</StudyReading>

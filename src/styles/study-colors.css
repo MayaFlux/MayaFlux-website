@@ -1,0 +1,27 @@
+[data-study-accent="amber"] {
+  --study-accent: #e5b96e;
+}
+
+[data-study-accent="lavender"] {
+  --study-accent: #c4a7e7;
+}
+
+[data-study-accent="blue"] {
+  --study-accent: #8bbfe8;
+}
+
+[data-study-accent="coral"] {
+  --study-accent: #ee9f97;
+}
+
+[data-study-accent="mint"] {
+  --study-accent: #8cd4bd;
+}
+
+[data-study-accent="rose"] {
+  --study-accent: #e2a9cc;
+}
+
+[data-study-accent="lime"] {
+  --study-accent: #bfd589;
+}

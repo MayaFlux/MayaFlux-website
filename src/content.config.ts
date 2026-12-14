@@ -73,15 +73,33 @@ const releases = defineCollection({
   }),
 });
 
+const studyKey = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const studyAccent = z.enum(['amber', 'lavender', 'blue', 'coral', 'mint', 'rose', 'lime']);
+const studyAudio = z.strictObject({
+  src: z.string().startsWith('/audio/'),
+  label: z.string().min(1),
+});
+
 const guides = defineCollection({
   loader: glob({ base: './src/content/guides', pattern: '**/*.{md,mdx}' }),
   schema: z.object({
     title: z.string().min(1),
     url: z.string().startsWith('/').endsWith('/'),
     description: z.string().optional(),
-    previewAudio: z.strictObject({
-      src: z.string().startsWith('/audio/'),
-      label: z.string().min(1),
+    study: z.strictObject({
+      id: studyKey,
+      accent: studyAccent,
+      opening: z.strictObject({
+        question: z.string().min(1),
+        anchor: studyKey,
+        audio: studyAudio,
+        result: studyAudio.optional(),
+      }),
+      variations: z.record(studyKey, z.strictObject({
+        title: z.string().min(1),
+        accent: studyAccent,
+        audio: studyAudio,
+      })),
     }).optional(),
     navigation,
     compatibility: z.enum(['0.5', '0.6', 'nightly']).optional(),

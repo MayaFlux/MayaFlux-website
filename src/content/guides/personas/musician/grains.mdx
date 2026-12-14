@@ -6,19 +6,69 @@ navigation:
   parent: "/personas/musician_starting/"
   unlisted: true
 compatibility: "0.6"
+study:
+  id: grains
+  accent: amber
+  opening:
+    question: "Can I take a recording to pieces and put it back another way?"
+    anchor: can-i-take-a-recording-to-pieces-and-put-it-back-another-way
+    audio:
+      src: "/audio/musician/jabberwocky-source.wav"
+      label: "The unprocessed reading of Jabberwocky"
+    result:
+      src: "/audio/musician/grains-loudness.wav"
+      label: "The same reading with its pieces ordered from quietest to loudest"
+  variations:
+    cloud:
+      title: "Order by likeness, and give the pieces room"
+      accent: amber
+      audio:
+        src: "/audio/musician/grains-cloud.wav"
+        label: "The reading cut at its onsets, ordered by likeness and scattered"
+    mirror:
+      title: "Walk the path, then walk it back"
+      accent: lavender
+      audio:
+        src: "/audio/musician/grains-mirror.wav"
+        label: "The same pieces following the likeness path and then walking back along it"
+    window:
+      title: "Open the pieces in a window and keep going"
+      accent: blue
+      audio:
+        src: "/audio/musician/grains-window.wav"
+        label: "The scattered cloud cut again, with four echoes trailing each piece"
+    live:
+      title: "Do it to what you just said"
+      accent: coral
+      audio:
+        src: "/audio/musician/grains-live.wav"
+        label: "Each phrase of the reading followed by its own pieces, quietest first"
 ---
 
-import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import StudyVariation from '../../../../components/StudyVariation.astro';
 
-_Work in progress. This card may still change._
+<StudyReading study={frontmatter.study}>
 
-## "Can I take a recording to pieces and put it back another way?"
+<p class="study-status" slot="status"><em>Work in progress. This card may still change.</em></p>
+
+<div slot="introduction">
 
 Yes. Here is Lewis Carroll's *Jabberwocky*, read for [LibriVox](https://librivox.org/jabberwocky-by-lewis-carroll/) and in the public domain. [Download it](/audio/musician/jabberwocky-source.wav), or use any recording of your own.
 
-<audio controls preload="none" aria-label="The unprocessed reading of Jabberwocky" src="/audio/musician/jabberwocky-source.wav"></audio>
-
 Put this in `src/user_project.hpp` of a new Weave project, build, run, and choose the file.
+
+</div>
+
+<div slot="opening-observation">
+
+Four calls do the work: `cut` at the places where things begin, `select` them in order of level, quietest first, `joined` end to end, and `to_stream` to make a sound of it. The poem is now told from its faintest sound to its loudest.
+
+Your ear is the judge of what that did. A consonant that was on its way to a word now stands among others as quiet as itself, and the voice grows as a shape it never had when it was speaking.
+
+</div>
+
+<div slot="opening-program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -46,17 +96,19 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="The same reading with its pieces ordered from quietest to loudest" src="/audio/musician/grains-loudness.wav"></audio>
+</div>
 
-Four calls do the work: `cut` at the places where things begin, `select` them in order of level, quietest first, `joined` end to end, and `to_stream` to make a sound of it. The poem is now told from its faintest sound to its loudest.
-
-Your ear is the judge of what that did. A consonant that was on its way to a word now stands among others as quiet as itself, and the voice grows as a shape it never had when it was speaking.
+<div slot="before-variations">
 
 Each of those calls is a choice you can make differently. The versions below each change one.
 
-<Disclosure title={"Order by likeness, and give the pieces room"}>
+</div>
+
+<StudyVariation study={frontmatter.study} variation="cloud">
 
 Level is one thing to hear by. Here each next piece is whichever is closest to the last in brightness and noisiness, and the pieces are laid down at uneven distances, from a tenth of a second to just over a second apart, each at its own place between left and right.
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -115,13 +167,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="The reading cut at its onsets, ordered by likeness and scattered" src="/audio/musician/grains-cloud.wav"></audio>
+</div>
 
-</Disclosure>
+</StudyVariation>
 
-<Disclosure title={"Walk the path, then walk it back"}>
+<StudyVariation study={frontmatter.study} variation="mirror" programLabel="program change">
 
-Order is a step, and steps chain. In the version above, add a second sorter that runs the path to its end and then returns along it.
+Order is a step, and steps chain. In the [version above](#grains-cloud), add a second sorter that runs the path to its end and then returns along it.
+
+<div slot="observation">
+
+That is a form chosen by how things sound, with no timeline involved in making it.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 Granular::GrainSorterConfig back;
@@ -135,17 +195,25 @@ const auto made = Granular::SegmentGrains(sound)
                       .to_stream();
 ```
 
-<audio controls preload="none" aria-label="The same pieces following the likeness path and then walking back along it" src="/audio/musician/grains-mirror.wav"></audio>
+</div>
 
-That is a form chosen by how things sound, with no timeline involved in making it.
+</StudyVariation>
 
-</Disclosure>
-
-<Disclosure title={"Open the pieces in a window and keep going"}>
+<StudyVariation study={frontmatter.study} variation="window">
 
 What comes back is a sound like any other, so it can be cut again. This version takes the scattered cloud, cuts it at its own onsets, lays those pieces down once more with echoes trailing each, and keeps all three stages where you can work on them.
 
 Fetch the assets `swiftf0`, `silero_vad`, `hubert_phoneme_en` and `material_design_icons` for this one, from Weave's asset picker or with `Weave manage <project> --asset <id>`.
+
+<div slot="observation">
+
+The window holds your source, the cloud and the second cut as three lanes. Mark regions in any of them, draw a level or pitch curve and apply it, set taps reading it, or cut it a third time.
+
+Open the operations window on a lane and press **grains**. Each piece is now a point in a space whose axes are measurements you pick, so you can place one by hand, select a neighbourhood by ear, connect pieces and walk the connections.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -229,17 +297,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="The scattered cloud cut again, with four echoes trailing each piece" src="/audio/musician/grains-window.wav"></audio>
+</div>
 
-The window holds your source, the cloud and the second cut as three lanes. Mark regions in any of them, draw a level or pitch curve and apply it, set taps reading it, or cut it a third time.
+</StudyVariation>
 
-Open the operations window on a lane and press **grains**. Each piece is now a point in a space whose axes are measurements you pick, so you can place one by hand, select a neighbourhood by ear, connect pieces and walk the connections.
-
-</Disclosure>
-
-<Disclosure title={"Do it to what you just said"}>
+<StudyVariation study={frontmatter.study} variation="live">
 
 The recording does not have to exist yet. This listens to your microphone, waits for you to stop, and answers each phrase with its own pieces, quietest first. Use headphones so it does not answer itself.
+
+<div slot="observation">
+
+In this clip the reading plays in place of a microphone: you hear it speak, and each time it pauses, the answer. Speak, sing, or tap the table, and the answer is made from nothing but what you just did.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -280,10 +352,14 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Each phrase of the reading followed by its own pieces, quietest first" src="/audio/musician/grains-live.wav"></audio>
+</div>
 
-In this clip the reading plays in place of a microphone: you hear it speak, and each time it pauses, the answer. Speak, sing, or tap the table, and the answer is made from nothing but what you just did.
+</StudyVariation>
 
-</Disclosure>
+<div slot="after-variations">
 
 A piece here is a stretch of sound with measurements on it. Which measurement orders them, what they are laid onto, and when an answer is allowed to happen are all yours to write. The [Granular guide](https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Granular-Guide.md) goes through the windows and the code.
+
+</div>
+
+</StudyReading>

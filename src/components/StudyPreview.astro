@@ -1,28 +1,36 @@
 ---
 import type { tutorialLessonAttributes } from '../data/tutorials';
+import type { Study } from '../data/studies';
+import '../styles/study-colors.css';
+import StudyPlaylist from './StudyPlaylist';
 
 interface Props {
   id: string;
   href: string;
   title: string;
   description?: string;
-  audio: { src: string; label: string };
+  study: Study;
   compatibility?: string;
   lessonAttributes: ReturnType<typeof tutorialLessonAttributes>;
 }
 
-const { id, href, title, description, audio, compatibility, lessonAttributes } = Astro.props;
+const { id, href, title, description, study, compatibility, lessonAttributes } = Astro.props;
+const { audio, question, result } = study.opening;
+const openingRecording = { title: 'Opening example', ...(result ?? audio) };
+const variations = Object.values(study.variations).map(({ title, audio: recording }) => ({ title, ...recording }));
 const headingId = `${id}-title`;
 ---
-<section class="study-preview" id={id} aria-labelledby={headingId}
+<section class="study-preview" id={id} aria-labelledby={headingId} data-study-accent={study.accent}
   data-mayaflux-compatibility={compatibility} {...lessonAttributes}>
   <div class="study-preview__banner">
-    <h2 id={headingId}>
-      <a href={href}>{title} <span aria-hidden="true">→</span></a>
-    </h2>
+    <h2 id={headingId}>{title}</h2>
+    <p class="study-preview__question">{question}</p>
     {description && <p>{description}</p>}
+    <p class="study-preview__action">
+      <a href={href} aria-label={`Open study ${title}`}>Open study <span aria-hidden="true">→</span></a>
+    </p>
   </div>
-  <audio controls preload="none" aria-label={audio.label} src={audio.src}></audio>
+  <StudyPlaylist client:visible recordings={[openingRecording, ...variations]} />
 </section>
 
 <style>
@@ -33,7 +41,7 @@ const headingId = `${id}-title`;
     margin-block: 2rem;
     padding: clamp(1rem, 3vw, 1.75rem);
     border: 1px solid var(--border);
-    border-inline-start: 3px solid var(--heading);
+    border-inline-start: 3px solid var(--study-accent);
     background: var(--bg-alt);
   }
 
@@ -43,13 +51,28 @@ const headingId = `${id}-title`;
 
   .study-preview__banner h2 {
     margin: 0;
+    color: var(--study-accent);
     font: 400 clamp(1.6rem, 3.3vw, 2.45rem) / 1.05 Georgia, "Times New Roman", serif;
     letter-spacing: -0.03em;
   }
 
   .study-preview__banner a {
-    color: var(--text);
-    text-underline-offset: 0.15em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-block-size: 44px;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--study-accent);
+    border-radius: 3px;
+    background: var(--study-accent);
+    color: var(--bg);
+    font: 600 0.85rem / 1.2 var(--font-mono);
+  }
+
+  .study-preview__banner:hover a,
+  .study-preview__banner a:focus-visible {
+    background: color-mix(in srgb, var(--study-accent) 78%, var(--text));
+    text-decoration: none;
   }
 
   .study-preview__banner a::after {
@@ -59,8 +82,7 @@ const headingId = `${id}-title`;
   }
 
   .study-preview__banner a span {
-    color: var(--heading);
-    font: 0.8em var(--font-mono);
+    font-size: 1.15em;
   }
 
   .study-preview__banner p {
@@ -69,9 +91,84 @@ const headingId = `${id}-title`;
     font: 1.1rem / 1.55 Georgia, "Times New Roman", serif;
   }
 
-  .study-preview audio {
+  .study-preview__banner .study-preview__question {
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .study-preview__banner .study-preview__action {
+    margin-block-start: 0.9rem;
+  }
+
+  .study-preview :global(.study-playlist) {
+    min-width: 0;
+    max-inline-size: 26rem;
+  }
+
+  .study-preview :global(.study-playlist audio) {
     display: block;
-    inline-size: min(100%, 26rem);
+    inline-size: 100%;
+  }
+
+  .study-preview :global(.study-playlist__current) {
+    margin-block: 0 0.45rem;
+    color: var(--text);
+    font: 1.08rem / 1.35 Georgia, "Times New Roman", serif;
+  }
+
+  .study-preview :global(.study-playlist__recordings) {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .study-preview :global(.study-playlist__recordings summary) {
+    inline-size: fit-content;
+    margin: 0;
+    padding: 0.65rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--bg-alt);
+    color: var(--text);
+    font: 600 0.82rem / 1.5 var(--font-mono);
+    opacity: 1;
+  }
+
+  .study-preview :global(.study-playlist__recordings summary span) {
+    color: var(--study-accent);
+  }
+
+  .study-preview :global(.study-playlist__recordings ul) {
+    margin: 0.55rem 0 0;
+    padding: 0;
+    border-block-start: 1px solid var(--border);
+    list-style: none;
+  }
+
+  .study-preview :global(.study-playlist__recordings a) {
+    display: block;
+    padding: 0.55rem 0.7rem;
+    border-block-end: 1px solid var(--border);
+    color: var(--text);
+    font: 1rem / 1.35 Georgia, "Times New Roman", serif;
+    text-underline-offset: 0.17em;
+  }
+
+  .study-preview :global(.study-playlist__recordings a[aria-current]) {
+    background: color-mix(in srgb, var(--study-accent) 12%, var(--bg-alt));
+    color: var(--study-accent);
+    font-weight: 700;
+  }
+
+  .study-preview :global(.study-playlist__error) {
+    margin: 0.6rem 0 0;
+    color: var(--text-light);
+    font-size: 0.8rem;
+  }
+
+  .study-preview:has(:global(.study-playlist__recordings[open])) {
+    align-items: start;
   }
 
   @media (min-width: 780px) {

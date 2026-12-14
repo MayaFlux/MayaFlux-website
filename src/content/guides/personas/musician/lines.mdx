@@ -6,15 +6,68 @@ navigation:
   parent: "/personas/musician_starting/"
   unlisted: true
 compatibility: "0.6"
+study:
+  id: lines
+  accent: blue
+  opening:
+    question: "Can each part of what I play follow its own line?"
+    anchor: can-each-part-of-what-i-play-follow-its-own-line
+    audio:
+      src: "/audio/musician/lines-open.wav"
+      label: "A reed pipe and four struck strings, each following its own repeating line"
+  variations:
+    listen:
+      title: "Let them listen, on and off"
+      accent: amber
+      audio:
+        src: "/audio/musician/lines-listen.wav"
+        label: "The strings and pipe falling into and out of dependence on each other"
+    form:
+      title: "Give it somewhere to go"
+      accent: lavender
+      audio:
+        src: "/audio/musician/lines-form.wav"
+        label: "A minute that opens with strings alone, gathers, crowds and dies away"
+    nexus:
+      title: "Let where something is decide"
+      accent: blue
+      audio:
+        src: "/audio/musician/lines-nexus.wav"
+        label: "Two wandering points striking strings and waking the pipe as they pass"
+    beyond:
+      title: "Push until it is not a string"
+      accent: coral
+      audio:
+        src: "/audio/musician/lines-beyond.wav"
+        label: "Lines accelerating until struck strings and pipe stop sounding like themselves"
+    folded:
+      title: "Fold one into the other"
+      accent: mint
+      audio:
+        src: "/audio/musician/lines-folded.wav"
+        label: "The pipe bent by the strings, folded and fed back on itself"
 ---
 
-import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import StudyVariation from '../../../../components/StudyVariation.astro';
 
-_Work in progress. This card may still change._
+<StudyReading study={frontmatter.study}>
 
-## "Can each part of what I play follow its own line?"
+<p class="study-status" slot="status"><em>Work in progress. This card may still change.</em></p>
+
+<div slot="introduction">
 
 Yes. Here are a reed pipe and four strings. One line chooses which string is next, another chooses where it is struck, a third is the breath in the pipe, and a fourth changes the pipe's length, a little, while it is blown. Each repeats a short list of values against a short list of waits, and none of them knows about the others.
+
+</div>
+
+<div slot="opening-observation">
+
+A line is a list of values and a list of waits. When the two lists differ in length they slide against each other, so a few numbers go a long way. `loose` moves every wait by a little, `near` does the same for pitch, place and force, and no two runs come out alike.
+
+</div>
+
+<div slot="opening-program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -78,15 +131,25 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="A reed pipe and four struck strings, each following its own repeating line" src="/audio/musician/lines-open.wav"></audio>
+</div>
 
-A line is a list of values and a list of waits. When the two lists differ in length they slide against each other, so a few numbers go a long way. `loose` moves every wait by a little, `near` does the same for pitch, place and force, and no two runs come out alike.
+<div slot="before-variations">
 
 Change one list and listen to how much of the whole it was holding.
 
-<Disclosure title={"Let them listen, on and off"}>
+</div>
+
+<StudyVariation study={frontmatter.study} variation="listen">
 
 For uneven stretches the two instruments are tied. Each strike sets the pipe's breath, and if the pipe is already loud, the highest string is struck instead of the one the pitch line asked for. Then they let go again.
+
+<div slot="observation">
+
+Dependence here is an ordinary `if`. It can read anything you can compute, and it can be switched by a line of its own.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -169,15 +232,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="The strings and pipe falling into and out of dependence on each other" src="/audio/musician/lines-listen.wav"></audio>
+</div>
 
-Dependence here is an ordinary `if`. It can read anything you can compute, and it can be switched by a line of its own.
+</StudyVariation>
 
-</Disclosure>
-
-<Disclosure title={"Give it somewhere to go"}>
+<StudyVariation study={frontmatter.study} variation="form">
 
 An `EventChain` changes the lines while they run. The strings begin alone. The breath enters, the two start listening, the strikes crowd together, then everything thins and stops.
+
+<div slot="observation">
+
+Scheduling a pattern under a name that is already running replaces it, so a new section is just new lines.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -296,15 +365,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="A minute that opens with strings alone, gathers, crowds and dies away" src="/audio/musician/lines-form.wav"></audio>
+</div>
 
-Scheduling a pattern under a name that is already running replaces it, so a new section is just new lines.
+</StudyVariation>
 
-</Disclosure>
-
-<Disclosure title={"Let where something is decide"}>
+<StudyVariation study={frontmatter.study} variation="nexus">
 
 No list of events here. Two points wander a flat space, a little further out as time passes. A string is struck when a point enters its region, and the pipe breathes while one is near the middle.
+
+<div slot="observation">
+
+`Nexus` keeps track of positions and tells you when something crosses into a region. What a region does is a function you write.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -386,15 +461,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Two wandering points striking strings and waking the pipe as they pass" src="/audio/musician/lines-nexus.wav"></audio>
+</div>
 
-`Nexus` keeps track of positions and tells you when something crosses into a region. What a region does is a function you write.
+</StudyVariation>
 
-</Disclosure>
-
-<Disclosure title={"Push until it is not a string"}>
+<StudyVariation study={frontmatter.study} variation="beyond">
 
 The same kind of lines, with their waits shrinking over half a minute, from something you can count to a few thousandths of a second. Strikes that were a rhythm arrive too fast to be heard apart, and a new strike lands before the last has had time to ring.
+
+<div slot="observation">
+
+Nothing about these objects says how often you may strike them.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -476,15 +557,21 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="Lines accelerating until struck strings and pipe stop sounding like themselves" src="/audio/musician/lines-beyond.wav"></audio>
+</div>
 
-Nothing about these objects says how often you may strike them.
+</StudyVariation>
 
-</Disclosure>
-
-<Disclosure title={"Fold one into the other"}>
+<StudyVariation study={frontmatter.study} variation="folded">
 
 Now neither instrument goes to the speakers. The pipe fills a buffer, and a function of your own rewrites that buffer: what the strings are doing bends each sample of the pipe, the result is folded through a sine, and what came out a fraction of a second ago is added back. The left output holds the result and the right one takes a copy of it.
+
+<div slot="observation">
+
+An instrument's output is a block of numbers. Whatever you can do to numbers you can do to it, including with another instrument's numbers.
+
+</div>
+
+<div slot="program">
 
 ```cpp
 #include "MayaFlux/MayaFlux.hpp"
@@ -579,10 +666,14 @@ void compose()
 }
 ```
 
-<audio controls preload="none" aria-label="The pipe bent by the strings, folded and fed back on itself" src="/audio/musician/lines-folded.wav"></audio>
+</div>
 
-An instrument's output is a block of numbers. Whatever you can do to numbers you can do to it, including with another instrument's numbers.
+</StudyVariation>
 
-</Disclosure>
+<div slot="after-variations">
 
 The pipe and the strings are two things to start from. What drives them, what they hear of each other and what happens to their sound afterwards are yours.
+
+</div>
+
+</StudyReading>

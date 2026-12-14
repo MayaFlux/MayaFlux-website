@@ -1,0 +1,135 @@
+---
+interface Props { studiesId: string; }
+const { studiesId } = Astro.props;
+---
+<div class="study-guide-intro">
+  <div class="study-guide-intro__lead">
+    <slot name="lead" />
+    <a href={`#${studiesId}`}>Explore the studies <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="study-guide-intro__body"><slot /></div>
+  <div class="study-guide-intro__closing"><slot name="closing" /></div>
+</div>
+
+<style>
+  :global(article:has(> .study-guide-intro)) {
+    --intro-field: #0d1512;
+    --intro-mint: #a2dfcc;
+    --intro-gold: #e5b96e;
+    --intro-serif: Georgia, "Times New Roman", serif;
+    --intro-padding: clamp(1.15rem, 5vw, 4.5rem);
+    --intro-edge: #3d5a50;
+  }
+
+  :global(.content > article:has(> .study-guide-intro) > h1) {
+    margin: 0;
+    padding: clamp(1.5rem, 4vw, 3.2rem) var(--intro-padding) 0.8rem;
+    border: 1px solid var(--intro-edge);
+    border-block-end: 0;
+    background: var(--intro-field);
+    color: var(--intro-mint);
+    font: 400 clamp(2.6rem, 6vw, 5.4rem) / 0.98 var(--intro-serif);
+    letter-spacing: -0.052em;
+    text-wrap: balance;
+  }
+
+  :global(.content > article:has(> .study-guide-intro) > h1)::before {
+    display: block;
+    inline-size: 1.3rem;
+    block-size: 0.22rem;
+    margin-block-end: clamp(1rem, 2.5vw, 1.8rem);
+    background: var(--intro-gold);
+    box-shadow: 1.65rem 0 #8bbfe8, 3.3rem 0 #8cd4bd, 4.95rem 0 #c4a7e7;
+    content: "";
+  }
+
+  :global(article:has(> .study-guide-intro) > .tutorial-lesson-navigation) {
+    display: none;
+  }
+
+  .study-guide-intro {
+    display: grid;
+    gap: clamp(1.3rem, 2.5vw, 1.85rem);
+    padding: 0 var(--intro-padding) clamp(1.3rem, 4vw, 3.1rem);
+    border: 1px solid var(--intro-edge);
+    border-block-start: 0;
+    background: var(--intro-field);
+    font: 1.17rem / 1.55 var(--intro-serif);
+  }
+
+  .study-guide-intro__lead :global(p:first-child) {
+    margin: 0 0 1.4rem;
+    color: #b4c3be;
+    font: 0.79rem / 1.6 var(--font-mono);
+  }
+
+  .study-guide-intro__lead :global(p:last-child) {
+    max-inline-size: 62ch;
+    margin: 0;
+    font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+    line-height: 1.38;
+  }
+
+  .study-guide-intro__body {
+    max-inline-size: 74ch;
+    padding: clamp(0.9rem, 2.5vw, 1.6rem);
+    border-inline-start: 2px solid var(--intro-gold);
+    background: color-mix(in srgb, var(--bg) 27%, var(--intro-field));
+  }
+
+  .study-guide-intro__body :global(ul) {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  .study-guide-intro__body :global(li + li) {
+    margin-block-start: 0.65rem;
+  }
+
+  .study-guide-intro__body :global(li)::marker {
+    color: var(--intro-mint);
+  }
+
+  .study-guide-intro__closing {
+    border-block-start: 1px solid var(--intro-edge);
+    padding-block-start: 1.05rem;
+  }
+
+  .study-guide-intro__closing :global(p) {
+    max-inline-size: 67ch;
+  }
+
+  .study-guide-intro__lead a {
+    display: inline-flex;
+    gap: 0.65rem;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: 1rem;
+    padding: 0.42rem 0.85rem;
+    border: 1px solid var(--intro-mint);
+    color: var(--intro-mint);
+    font: 600 0.85rem / 1.2 var(--font-mono);
+  }
+
+  .study-guide-intro__lead a:hover {
+    background: color-mix(in srgb, var(--intro-mint) 13%, var(--intro-field));
+    text-decoration: none;
+  }
+
+  :global(.content .study-guide-intro + .study-guide-collection > h2) {
+    margin-block: clamp(2.3rem, 5vw, 4.2rem) 1rem;
+    color: var(--text);
+    font: 400 clamp(1.9rem, 4vw, 3rem) / 1.1 var(--intro-serif);
+    letter-spacing: -0.035em;
+  }
+
+  @media (max-width: 768px) {
+    :global(.content:has(> article > .study-guide-intro) > .toc-sidebar) {
+      display: none;
+    }
+
+    :global(.study-guide-collection > h2[id]) {
+      scroll-margin-top: max(var(--heading-offset, 0px), 10rem);
+    }
+  }
+</style>

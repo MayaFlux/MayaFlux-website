@@ -1,12 +1,53 @@
-<div class="study-reading">
-  <slot />
+---
+import type { Study } from '../data/studies';
+import '../styles/study-colors.css';
+import StudyProgram from './StudyProgram.astro';
+
+interface Props { study: Study; }
+
+const { study } = Astro.props;
+const { opening, variations, id } = study;
+const captionId = `${id}-opening-caption`;
+const mapId = `${id}-variations`;
+---
+<div class="study-reading" data-study-accent={study.accent}>
+  <slot name="status" />
+  <div class="study-opening">
+    <div class="study-introduction">
+      <h2 id={opening.anchor}>“{opening.question}”</h2>
+      <slot name="introduction" />
+    </div>
+    <figure class="study-opening-recording">
+      <figcaption id={captionId}>{opening.audio.label}</figcaption>
+      <audio controls preload="none" aria-labelledby={captionId} src={opening.audio.src}></audio>
+    </figure>
+    <div class="study-opening-observation">
+      {opening.result && (
+        <audio controls preload="none" aria-label={opening.result.label} src={opening.result.src}></audio>
+      )}
+      <slot name="opening-observation" />
+    </div>
+  </div>
+  <StudyProgram id={`${id}-open-program`} label="opening program">
+    <slot name="opening-program" />
+  </StudyProgram>
+  <slot name="before-variations" />
+  <nav class="study-variations" aria-labelledby={mapId}>
+    <p id={mapId}>Variations</p>
+    <ul>
+      {Object.entries(variations).map(([key, variation]) => (
+        <li><a href={`#${id}-${key}`} data-study-accent={variation.accent}>{variation.title}</a></li>
+      ))}
+    </ul>
+  </nav>
+  <div class="study-branches"><slot /></div>
+  <slot name="after-variations" />
 </div>
 
 <style>
   .study-reading {
     --study-serif: Georgia, "Times New Roman", serif;
     --study-rule: color-mix(in srgb, var(--text) 28%, transparent);
-    --study-accent: var(--heading);
     --branch-inset: 1.25rem;
     min-width: 0;
   }
@@ -14,7 +55,7 @@
   :global(.content > article:has(> .study-reading) > h1) {
     max-inline-size: 19ch;
     margin-block: 0 0.75rem;
-    color: var(--text);
+    color: var(--study-accent, var(--heading));
     font: 400 clamp(2.55rem, 6vw, 5.5rem) / 0.99 Georgia, "Times New Roman", serif;
     letter-spacing: -0.055em;
     text-wrap: balance;
@@ -123,26 +164,6 @@
     content: "";
   }
 
-  .study-reading :global([data-study-branch="words-strings"]) {
-    --study-accent: #e5b96e;
-  }
-
-  .study-reading :global([data-study-branch="words-voice"]) {
-    --study-accent: #c4a7e7;
-  }
-
-  .study-reading :global([data-study-branch="words-plates"]) {
-    --study-accent: #8bbfe8;
-  }
-
-  .study-reading :global([data-study-branch="words-systems"]) {
-    --study-accent: #ee9f97;
-  }
-
-  .study-reading :global([data-study-branch="words-drone"]) {
-    --study-accent: #8cd4bd;
-  }
-
   .study-reading :global(.study-branches) {
     position: relative;
     display: grid;
@@ -249,7 +270,7 @@
       grid-area: 1 / 2 / span 2;
     }
 
-    .study-reading :global(.study-opening > p) {
+    .study-reading :global(.study-opening-observation) {
       grid-column: 1;
     }
 

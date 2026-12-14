@@ -13,14 +13,14 @@ const item = sequence?.lessons.find(({ id }) => id === lesson);
 if (!item) throw new Error(`Tutorial card "${lesson}" is missing from the lesson sequence`);
 const { title, summary, outcome, open, entry, fragment, position } = item;
 const guide = entry?.collection === 'guides' ? entry : undefined;
-const preview = guide?.data.previewAudio;
-const Content = entry && !preview ? (await render(entry)).Content : undefined;
+const study = guide?.data.study;
+const Content = entry && !study ? (await render(entry)).Content : undefined;
 const compatibility = entry?.data.compatibility;
 const lessonAttributes = tutorialLessonAttributes(sequence, item);
 ---
-{guide && preview ? (
+{guide && study ? (
   <StudyPreview id={fragment} href={guide.data.url} title={guide.data.title}
-    description={summary ?? guide.data.description} audio={preview} compatibility={compatibility}
+    description={summary ?? guide.data.description} study={study} compatibility={compatibility}
     lessonAttributes={lessonAttributes} />
 ) : (
   <details class="tutorial-lesson" id={fragment} open={open} data-mayaflux-compatibility={compatibility} {...lessonAttributes}>
