@@ -111,6 +111,9 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     foundations = origin + "/tutorials/sculpting-data/foundations/"
     musician = origin + "/personas/musician_starting/"
     releases = origin + "/releases/"
+    home = (DIST / "index.html").read_text(encoding="utf-8")
+    for path in ("/llms.txt", "/sitemap.xml", "/robots.txt"):
+        assert re.search(rf'<a\b[^>]*\shref="{re.escape(path)}"', home), f"Missing homepage link to {path}"
     robots = (DIST / "robots.txt").read_text(encoding="utf-8").splitlines()
     assert f"Sitemap: {origin}/sitemap.xml" in robots
     llms = (DIST / "llms.txt").read_text(encoding="utf-8")

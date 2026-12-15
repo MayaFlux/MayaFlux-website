@@ -11,6 +11,21 @@ footer {
     color: var(--text-light);
 }
 
+.footer-discovery {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1rem;
+    margin-top: 0.65rem;
+    font-size: 0.875rem;
+}
+
+.footer-discovery a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
 /* =========================================================
    13. RESPONSIVE OVERRIDES
 ========================================================= */
