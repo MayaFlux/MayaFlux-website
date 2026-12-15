@@ -115,6 +115,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     for path in ("/llms.txt", "/sitemap.xml", "/robots.txt"):
         assert re.search(rf'<a\b[^>]*\shref="{re.escape(path)}"', home), f"Missing homepage link to {path}"
     robots = (DIST / "robots.txt").read_text(encoding="utf-8").splitlines()
+    assert robots[:3] == ["User-agent: *", "User-agent: Google-Extended", "Allow: /"]
     assert f"Sitemap: {origin}/sitemap.xml" in robots
     llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     assert llms.startswith("# MayaFlux\n")
