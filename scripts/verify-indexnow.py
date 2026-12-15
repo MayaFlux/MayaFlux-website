@@ -52,6 +52,22 @@ class IndexNowTest(TestCase):
                 indexnow.prepare(dist, batch)
             self.assertFalse(batch.exists())
 
+    def test_manual_batch_includes_all_canonical_urls(self):
+        current = sitemap({'words': '2026-12-14', 'grains': '2026-12-01'})
+        with TemporaryDirectory() as temporary:
+            dist = Path(temporary)
+            batch = dist / 'batch.json'
+            output = dist / 'output'
+            (dist / 'sitemap.xml').write_bytes(current)
+            with patch.dict('os.environ', {'INDEXNOW_KEY': 'example-test-key', 'GITHUB_OUTPUT': str(output)}):
+                with patch.object(indexnow, 'fetch') as fetch:
+                    indexnow.prepare(dist, batch, all_urls=True)
+                    fetch.assert_not_called()
+            self.assertEqual(json.loads(batch.read_text())['urls'], [
+                f'{indexnow.ORIGIN}/grains/', f'{indexnow.ORIGIN}/words/',
+            ])
+            self.assertEqual(output.read_text(), 'has_batch=true\n')
+
     def test_rejects_other_origins(self):
         invalid = sitemap({'same': '2026-12-01'}).replace(b'mayaflux.org', b'example.net')
         with self.assertRaisesRegex(ValueError, 'canonical URL'):

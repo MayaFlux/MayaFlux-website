@@ -18,6 +18,8 @@ Set the repository Actions secret `INDEXNOW_KEY` to a random verification key. T
 
 After Pages deploys, the notification job confirms that the expected sitemap and verification file are live, then submits the batch to IndexNow. The batch artifact contains URLs and a sitemap checksum. It can be reused by rerunning the failed notification job within seven days. Build-time comparison and notification failures are separate from publishing the site. The workflow logs a warning when the secret is absent or the comparison fails.
 
+When the sitemap is unchanged, the notification job is skipped. To resubmit the live sitemap, run **Build and deploy Astro to Pages** on `main` with **Submit all sitemap URLs to IndexNow after deploying** selected.
+
 ## Verify the deployed site
 
 - Fetch `/robots.txt`, `/sitemap.xml` and `/llms.txt` from the public domain. Check the intended crawl policy and confirm that each canonical guide and its Markdown alternate are discoverable.

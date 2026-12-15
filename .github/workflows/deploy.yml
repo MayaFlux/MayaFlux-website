@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      submit_all_to_indexnow:
+        description: Submit all sitemap URLs to IndexNow after deploying
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,7 +56,13 @@ jobs:
         continue-on-error: true
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-        run: python3 -B scripts/indexnow.py prepare --batch "$RUNNER_TEMP/indexnow.json"
+          INDEXNOW_PREPARE_ALL: ${{ inputs.submit_all_to_indexnow && '1' || '0' }}
+        run: |
+          args=()
+          if [[ "$INDEXNOW_PREPARE_ALL" == 1 ]]; then
+            args+=(--all)
+          fi
+          python3 -B scripts/indexnow.py prepare --batch "$RUNNER_TEMP/indexnow.json" "${args[@]}"
 
       - name: Save the IndexNow batch
         id: indexnow_upload
@@ -96,6 +107,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.build.outputs.indexnow_artifact }}
           path: ${{ runner.temp }}/indexnow
+          merge-multiple: true
       - name: Notify IndexNow of changed canonical URLs
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

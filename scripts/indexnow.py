@@ -58,7 +58,7 @@ def configured_key():
     return key
 
 
-def prepare(dist, batch):
+def prepare(dist, batch, *, all_urls=False):
     key = configured_key()
     if not key:
         print('::warning::IndexNow is skipped until INDEXNOW_KEY is configured.')
@@ -70,15 +70,18 @@ def prepare(dist, batch):
         raise ValueError('The build sitemap is empty')
     (dist / f'{key}.txt').write_text(key + '\n', encoding='utf-8')
 
-    try:
-        _, previous_sitemap = fetch(SITEMAP)
-    except HTTPError as error:
-        if error.code != 404:
-            raise
-        previous = {}
+    if all_urls:
+        urls = sorted(current)
     else:
-        previous = sitemap_entries(previous_sitemap)
-    urls = changed_urls(previous, current)
+        try:
+            _, previous_sitemap = fetch(SITEMAP)
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+            previous = {}
+        else:
+            previous = sitemap_entries(previous_sitemap)
+        urls = changed_urls(previous, current)
     if not urls:
         print('No canonical sitemap URLs changed.')
         return
@@ -126,8 +129,9 @@ if __name__ == '__main__':
     parser.add_argument('step', choices=['prepare', 'notify'])
     parser.add_argument('--dist', type=Path, default=Path('dist'))
     parser.add_argument('--batch', type=Path, required=True)
+    parser.add_argument('--all', dest='all_urls', action='store_true', help='prepare all canonical sitemap URLs')
     args = parser.parse_args()
     if args.step == 'prepare':
-        prepare(args.dist, args.batch)
+        prepare(args.dist, args.batch, all_urls=args.all_urls)
     else:
         notify(args.batch)
