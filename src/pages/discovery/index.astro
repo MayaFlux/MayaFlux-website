@@ -1,0 +1,26 @@
+---
+import { discoveryMarkdownPath, discoverySections } from '../../data/discovery';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+const sections = await discoverySections();
+---
+<SiteLayout title="Documentation index" canonical="/discovery/"
+  description="Browse MayaFlux guides, studies, tutorials, and release notes, with Markdown exports.">
+  <article class="container content standard-page">
+    <h1>Documentation index</h1>
+    {sections.map(({ title, links }) => (
+      <section>
+        <h2>{title}</h2>
+        <ul>
+          {links.map(({ title, url, description }) => (
+            <li>
+              <a href={url}>{title}</a>{' '}
+              <a href={discoveryMarkdownPath(url)} aria-label={`Markdown for ${title}`}>(Markdown)</a>
+              {description && <p>{description}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</SiteLayout>

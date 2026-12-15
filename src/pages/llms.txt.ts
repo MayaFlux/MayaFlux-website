@@ -1,26 +1,19 @@
 import type { APIRoute } from 'astro';
-import { discoveryMarkdownPath, releaseDiscovery } from '../data/discovery';
-import { seriesDiscovery } from '../data/seriesDiscovery';
+import { discoveryMarkdownPath, discoverySections } from '../data/discovery';
 
 export const GET: APIRoute = async ({ site }) => {
-  const [series, releases] = await Promise.all([seriesDiscovery(), releaseDiscovery()]);
-  function link(data: { title: string; url: string }, description?: string) {
-    const title = data.title.replace(/[\\[\]]/g, '\\$&');
-    const markdown = new URL(discoveryMarkdownPath(data.url), site).href;
-    return `- [${title}](${markdown})${description ? `: ${description}` : ''}`;
-  }
-  const sections = series.map(({ entry, lessons }) => {
-    const links = [entry, ...lessons].map(({ data }) => {
-      const version = data.compatibility === 'nightly' ? 'MayaFlux nightly' : `MayaFlux ${data.compatibility}`;
-      return link(data, `${data.description} (${version})`);
-    });
-    return [`## ${entry.data.title}`, ...links].join('\n');
-  });
+  const sections = (await discoverySections()).map(({ title, links }) => [
+    `## ${title}`,
+    ...links.map(({ title, url, description }) => {
+      const label = title.replace(/[\\[\]]/g, '\\$&');
+      const markdown = new URL(discoveryMarkdownPath(url), site).href;
+      return `- [${label}](${markdown})${description ? `: ${description}` : ''}`;
+    }),
+  ].join('\n'));
   return new Response([
     '# MayaFlux',
     '> MayaFlux is a C++ framework for multimedia computation across audio, graphics, and other data.',
     'This index supports automated discovery of MayaFlux documentation and release history. Each Markdown page links to its public HTML source.',
-    ['## Releases', ...releases.map(({ data }) => link(data, data.summary))].join('\n'),
     ...sections,
   ].join('\n\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

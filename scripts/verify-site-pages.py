@@ -112,7 +112,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     musician = origin + "/personas/musician_starting/"
     releases = origin + "/releases/"
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for path in ("/llms.txt", "/sitemap.xml", "/robots.txt"):
+    for path in ("/discovery/", "/llms.txt", "/sitemap.xml", "/robots.txt"):
         assert re.search(rf'<a\b[^>]*\shref="{re.escape(path)}"', home), f"Missing homepage link to {path}"
     robots = (DIST / "robots.txt").read_text(encoding="utf-8").splitlines()
     assert robots[:3] == ["User-agent: *", "User-agent: Google-Extended", "Allow: /"]
@@ -121,6 +121,11 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert llms.startswith("# MayaFlux\n")
     urls = re.findall(r"^- \[.+?\]\((https://mayaflux\.org/.+?/index\.md)\)(?:: .+)?$", llms, flags=re.M)
     assert len(urls) == len(set(urls)), "Duplicate Markdown URLs in llms.txt"
+    discovery = parse_page(DIST / "discovery/index.html")
+    discovery_links = [value for attribute, value in discovery.values if attribute == "href"]
+    markdown_paths = [urlparse(url).path for url in urls]
+    assert [url for url in discovery_links if url.endswith("/index.md")] == markdown_paths
+    assert all(url.removesuffix("index.md") in discovery_links for url in markdown_paths)
     assert {url for url in urls if url.startswith(releases)} == {
         url + "index.md" for url in sitemap_urls if url.startswith(releases)
     }, "Release discovery index differs from the public release routes"
