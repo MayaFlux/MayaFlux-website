@@ -9,3 +9,19 @@ The build adds the HTML pages to `sitemap.xml` and advertises the sitemap in `ro
 Musician study exports group recordings and C++ under their musical examples. Each opening and variation links to its heading on the HTML page. The Knowledge index includes that same source link, the recordings, and whether the program is complete or a change to another example.
 
 `navigation.unlisted` still controls menus and section lists independently. The existing production indexing checks apply to the public HTML pages. `npm test` verifies the generated discovery files against the site's rendered routes.
+
+## Crawl freshness
+
+The sitemap derives `lastmod` from the latest Git commit for a page's authored source and the content it uses. That includes listed children, embedded lessons and groups, guide companions, and referenced public media. The Pages workflow checks out full history. Rebuilding the site keeps those dates stable. Release dates still control release ordering and feeds.
+
+Set the repository Actions secret `INDEXNOW_KEY` to a random verification key. The production build publishes the required key file at the root and compares its sitemap with the live sitemap. A batch includes added URLs, removed URLs, and URLs whose `lastmod` changed. The first rollout may include existing pages that gain a modification date.
+
+After Pages deploys, the notification job confirms that the expected sitemap and verification file are live, then submits the batch to IndexNow. The batch artifact contains URLs and a sitemap checksum. It can be reused by rerunning the failed notification job within seven days. Build-time comparison and notification failures are separate from publishing the site. The workflow logs a warning when the secret is absent or the comparison fails.
+
+## Verify the deployed site
+
+- Fetch `/robots.txt`, `/sitemap.xml` and `/llms.txt` from the public domain. Check the intended crawl policy and confirm that each canonical guide and its Markdown alternate are discoverable.
+- Fetch a study's raw HTML and Markdown export. Confirm that its headings, program fences and recording links are present. Check the HTTP and HTML robots directives on the public HTML, and follow an older link to its canonical URL.
+- In a verified [Google Search Console](https://search.google.com/search-console/) property, submit `https://mayaflux.org/sitemap.xml` and use URL Inspection's live test for the guide and an individual study. The API reports the indexed copy. Use the dashboard for the live test.
+- In a verified [Bing Webmaster Tools](https://www.bing.com/webmasters/) property, confirm the sitemap is listed and can be read. Review the IndexNow job's accepted response after a production deployment.
+- Compare a direct fetch with a search result when testing freshness. OpenAI documents separate search and user-initiated fetchers. Follow [OpenAI's crawler guidance](https://developers.openai.com/api/docs/bots) when testing ChatGPT Search access.

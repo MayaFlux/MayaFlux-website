@@ -6,6 +6,7 @@ import json
 import os
 import re
 from collections import Counter
+from datetime import datetime
 from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
@@ -250,6 +251,12 @@ def main() -> None:
         assert re.search(r'<source type="image/webp" srcset="[^"]+ \d+w, [^"]+ \d+w"', page), filename
 
     publish = os.environ.get("MAYAFLUX_PUBLISH") == "1"
+    if publish:
+        namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        for entry in sitemap.findall(f"{namespace}url"):
+            modified = entry.findtext(f"{namespace}lastmod")
+            assert modified, f"Missing Git modification date for {entry.findtext(f'{namespace}loc')}"
+            assert datetime.fromisoformat(modified).tzinfo is not None, modified
     verify_automated_discovery(locations, publish)
     assert ('name="robots" content="noindex"' in home) != publish, "Incorrect indexing policy"
     assert ("https://gc.zgo.at/count.js" in home) == publish, "Incorrect analytics policy"
