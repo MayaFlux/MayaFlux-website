@@ -87,16 +87,12 @@ const { entries } = Astro.props;
 
   .persona-lead :global(section) {
     padding-block-start: 0.9rem;
-    border-block-start: 3px solid var(--lead-accent, var(--border));
+    border-block-start: 3px solid color-mix(in srgb, var(--heading) 48%, var(--border));
   }
-
-  .persona-lead :global(section[data-accent="mint"]) { --lead-accent: #8cd4bd; }
-  .persona-lead :global(section[data-accent="amber"]) { --lead-accent: #e5b96e; }
-  .persona-lead :global(section[data-accent="lavender"]) { --lead-accent: #c4a7e7; }
 
   .persona-lead :global(p) {
     margin: 0 0 0.7rem;
-    color: #c9d3cf;
+    color: color-mix(in srgb, var(--text) 55%, var(--text-light));
     text-wrap: pretty;
   }
 
@@ -150,7 +146,7 @@ const { entries } = Astro.props;
   .persona-ideas :global(.persona-ideas__back a) {
     display: inline-block;
     margin-block-start: 1rem;
-    color: #a2dfcc;
+    color: var(--primary);
     font: 600 0.85rem / 1.2 var(--font-mono);
     text-decoration: none;
   }
@@ -160,8 +156,13 @@ const { entries } = Astro.props;
     font-style: italic;
   }
 
-  .persona-jump {
+  .persona-jump,
+  .persona-hub {
     --persona-serif: Georgia, "Times New Roman", serif;
+    --persona-outline: color-mix(in srgb, var(--text-light) 32%, var(--border));
+  }
+
+  .persona-jump {
     margin-block: 1.2rem 0;
   }
 
@@ -183,8 +184,8 @@ const { entries } = Astro.props;
   }
 
   .persona-jump__secondary {
-    border: 1px solid #e5b96e;
-    color: #e5b96e;
+    border: 1px solid var(--heading-soft);
+    color: var(--heading);
   }
 
   .persona-jump__actions a:hover {
@@ -193,7 +194,7 @@ const { entries } = Astro.props;
 
   .persona-jump__label {
     margin: 0 0 0.35rem;
-    color: #b4c3be;
+    color: var(--text-light);
     font: 0.74rem / 1.4 var(--font-mono);
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -214,7 +215,7 @@ const { entries } = Astro.props;
     align-items: center;
     min-block-size: 36px;
     padding: 0.2rem 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--study-accent) 40%, transparent);
+    border: 1px solid var(--persona-outline);
     border-radius: 999px;
     color: var(--text);
     font: 0.98rem / 1.25 var(--persona-serif);
@@ -222,7 +223,7 @@ const { entries } = Astro.props;
   }
 
   .persona-jump li a:hover {
-    background: color-mix(in srgb, var(--study-accent) 16%, transparent);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
   }
 
   .persona-jump__dot {
@@ -234,12 +235,11 @@ const { entries } = Astro.props;
   }
 
   .persona-jump__state {
-    color: #b4c3be;
+    color: var(--text-light);
     font-size: 0.88rem;
   }
 
   .persona-hub {
-    --persona-serif: Georgia, "Times New Roman", serif;
     scroll-margin-top: 5rem;
     display: grid;
     gap: 1.25rem;
@@ -261,7 +261,7 @@ const { entries } = Astro.props;
     min-inline-size: 0;
     padding: 1.2rem 1.4rem 1.3rem;
     border: 1px solid var(--border);
-    border-inline-start: 0.28rem solid var(--study-accent);
+    border-inline-start: 0.28rem solid color-mix(in srgb, var(--study-accent) 68%, var(--bg-alt));
     border-radius: 6px;
     background: var(--bg-alt);
     font: 1.05rem / 1.6 var(--persona-serif);
@@ -295,14 +295,14 @@ const { entries } = Astro.props;
 
   .persona > h2 {
     margin: 0;
-    color: var(--study-accent);
+    color: var(--heading);
     font: 400 clamp(1.7rem, 3.4vw, 2.3rem) / 1.1 var(--persona-serif);
     letter-spacing: -0.02em;
   }
 
   .persona__status {
     padding: 0.1rem 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--study-accent) 55%, transparent);
+    border: 1px solid var(--persona-outline);
     border-radius: 3px;
     font: 0.75rem / 1.5 var(--font-mono);
     letter-spacing: 0.03em;
@@ -323,14 +323,14 @@ const { entries } = Astro.props;
     align-items: center;
     min-block-size: 44px;
     padding: 0.4rem 0.9rem;
-    border: 1px solid var(--study-accent);
-    color: var(--study-accent);
+    border: 1px solid var(--primary);
+    color: var(--primary);
     font: 600 0.85rem / 1.2 var(--font-mono);
     text-decoration: none;
   }
 
   .persona__primary a:hover {
-    background: color-mix(in srgb, var(--study-accent) 14%, var(--bg-alt));
+    background: color-mix(in srgb, var(--primary) 14%, var(--bg-alt));
   }
 
   .persona__group {
@@ -339,7 +339,7 @@ const { entries } = Astro.props;
 
   .persona__group > h3 {
     margin: 0 0 0.35rem;
-    color: #b4c3be;
+    color: var(--text-light);
     font: 0.76rem / 1.4 var(--font-mono);
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -370,7 +370,7 @@ const { entries } = Astro.props;
   .persona__group ul.persona__pills a {
     display: inline-block;
     padding: 0.15rem 0.7rem;
-    border: 1px solid color-mix(in srgb, var(--study-accent) 40%, transparent);
+    border: 1px solid var(--persona-outline);
     border-radius: 999px;
     color: var(--text);
     font-size: 0.98rem;
@@ -378,12 +378,12 @@ const { entries } = Astro.props;
   }
 
   .persona__group ul.persona__pills a:hover {
-    background: color-mix(in srgb, var(--study-accent) 16%, transparent);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
   }
 
   .persona__group li span {
     display: block;
-    color: #b4c3be;
+    color: var(--text-light);
     font-size: 0.95rem;
   }
 </style>
