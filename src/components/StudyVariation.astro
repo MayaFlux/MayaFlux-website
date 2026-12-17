@@ -1,5 +1,6 @@
 ---
 import type { Study } from '../data/studies';
+import MediaFrame from './MediaFrame.astro';
 import StudyProgram from './StudyProgram.astro';
 
 interface Props {
@@ -12,11 +13,21 @@ const { study, variation, programKind } = Astro.props;
 const branch = study.variations[variation];
 if (!branch) throw new Error(`Unknown variation ${variation} in study ${study.id}`);
 const id = `${study.id}-${variation}`;
+const media = branch.media ? (Array.isArray(branch.media) ? branch.media : [branch.media]) : [];
 ---
 <section class="study-variation" data-study-accent={branch.accent} data-study-example={id}>
   <h3 id={id}>{branch.title}</h3>
   <slot />
-  <audio controls preload="none" aria-label={branch.audio.label} src={branch.audio.src}></audio>
+  {branch.audio && <audio controls preload="none" aria-label={branch.audio.label} src={branch.audio.src}></audio>}
+  {media.length > 0 && (
+    <div class="study-variation__media">
+      {media.map((item) => (
+        <MediaFrame kind={item.kind} src={'src' in item ? item.src : undefined}
+          poster={'poster' in item ? item.poster : undefined} alt={item.label}
+          caption={item.caption} ratio={item.ratio} />
+      ))}
+    </div>
+  )}
   <slot name="observation" />
   {Astro.slots.has('program') && (
     <StudyProgram id={`${id}-program`} title={branch.title} kind={programKind}>
@@ -24,3 +35,12 @@ const id = `${study.id}-${variation}`;
     </StudyProgram>
   )}
 </section>
+
+<style>
+  .study-variation__media {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0.75rem;
+    margin-block: 0.85rem 1rem;
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+// A still, a muted loop with controls loaded on demand, a YouTube thumbnail that opens the film, or a "Loop to record" placeholder. Used by StudyReading, StudyVariation and StudyPreview for a study's media, and by the visual artist draft.
+interface Props {
+  kind: 'youtube' | 'still' | 'loop' | 'planned';
+  id?: string;
+  src?: string;
+  poster?: string;
+  alt?: string;
+  caption?: string;
+  ratio?: string;
+}
+
+const { kind, id, src, poster, alt = '', caption, ratio = '16 / 9' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = (path?: string) => (path && path.startsWith('/') ? `${base}${path}` : path);
+---
+<figure class="media-frame" data-kind={kind} style={`--media-ratio: ${ratio}`}>
+  {kind === 'youtube' && (
+    <a class="media-frame__box" href={`https://youtu.be/${id}`} aria-label={`${alt}: watch on YouTube`}>
+      <img src={url(poster)} alt="" loading="lazy" decoding="async" />
+      <span class="media-frame__tag">Watch ↗</span>
+    </a>
+  )}
+  {kind === 'still' && (
+    <div class="media-frame__box"><img src={url(src)} alt={alt} loading="lazy" decoding="async" /></div>
+  )}
+  {kind === 'loop' && (
+    <div class="media-frame__box">
+      <video muted loop playsinline controls preload="none" poster={url(poster)} src={url(src)} aria-label={alt}></video>
+    </div>
+  )}
+  {kind === 'planned' && (
+    <div class="media-frame__box media-frame__box--planned"><span>Loop to record</span></div>
+  )}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .media-frame {
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .media-frame__box {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--media-ratio);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #0d0f12;
+  }
+
+  .media-frame__box img,
+  .media-frame__box video {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .media-frame__box--planned {
+    display: grid;
+    place-items: center;
+    border-style: dashed;
+    color: #b4c3be;
+    font: 0.78rem / 1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .media-frame__tag {
+    position: absolute;
+    inset-block-end: 0.5rem;
+    inset-inline-start: 0.5rem;
+    padding: 0.15rem 0.55rem;
+    background: rgb(13 15 18 / 85%);
+    color: #fff;
+    font: 600 0.78rem / 1.4 var(--font-mono);
+  }
+
+  a.media-frame__box:hover {
+    border-color: var(--study-accent, #a2dfcc);
+  }
+
+  .media-frame figcaption {
+    margin-block-start: 0.45rem;
+    color: #c9d3cf;
+    font: 0.95rem / 1.45 Georgia, "Times New Roman", serif;
+    text-wrap: pretty;
+  }
+</style>

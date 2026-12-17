@@ -80,6 +80,32 @@ const studyAudio = z.strictObject({
   src: z.string().startsWith('/audio/'),
   label: z.string().min(1),
 });
+const studyMedia = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('still'),
+    src: z.string().startsWith('/images/'),
+    label: z.string().min(1),
+    caption: z.string().min(1).optional(),
+    ratio: z.string().optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('loop'),
+    src: z.string().startsWith('/video/'),
+    poster: z.string().startsWith('/images/').optional(),
+    label: z.string().min(1),
+    caption: z.string().min(1).optional(),
+    ratio: z.string().optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('planned'),
+    label: z.string().min(1),
+    caption: z.string().min(1).optional(),
+    ratio: z.string().optional(),
+  }),
+]);
+const studyMediaSet = z.union([studyMedia, z.array(studyMedia).min(1)]);
+const hasRecording = (entry: { audio?: unknown; media?: unknown }) => Boolean(entry.audio || entry.media);
+const needsRecording = { message: 'A study entry needs audio, media or both.' };
 
 const guides = defineCollection({
   loader: glob({ base: './src/content/guides', pattern: '**/*.{md,mdx}' }),
@@ -96,14 +122,16 @@ const guides = defineCollection({
       opening: z.strictObject({
         question: z.string().min(1),
         anchor: studyKey,
-        audio: studyAudio,
+        audio: studyAudio.optional(),
+        media: studyMedia.optional(),
         result: studyAudio.optional(),
-      }),
+      }).refine(hasRecording, needsRecording),
       variations: z.record(studyKey, z.strictObject({
         title: z.string().min(1),
         accent: studyAccent,
-        audio: studyAudio,
-      })),
+        audio: studyAudio.optional(),
+        media: studyMediaSet.optional(),
+      }).refine(hasRecording, needsRecording)),
     }).optional(),
     navigation,
     compatibility: z.enum(['0.5', '0.6', 'nightly']).optional(),

@@ -3,6 +3,7 @@ import type { tutorialLessonAttributes } from '../data/tutorials';
 import type { Study } from '../data/studies';
 import '../styles/study-colors.css';
 import StudyPlaylist from './StudyPlaylist';
+import MediaFrame from './MediaFrame.astro';
 
 interface Props {
   id: string;
@@ -15,9 +16,11 @@ interface Props {
 }
 
 const { id, href, title, description, study, compatibility, lessonAttributes } = Astro.props;
-const { audio, question, result } = study.opening;
-const openingRecording = { title: 'Opening example', ...(result ?? audio) };
-const variations = Object.values(study.variations).map(({ title, audio: recording }) => ({ title, ...recording }));
+const { audio, media, question, result } = study.opening;
+const recordings = [
+  ...((result ?? audio) ? [{ title: 'Opening example', ...(result ?? audio)! }] : []),
+  ...Object.values(study.variations).flatMap(({ title, audio: recording }) => (recording ? [{ title, ...recording }] : [])),
+];
 const headingId = `${id}-title`;
 ---
 <section class="study-preview" id={id} aria-labelledby={headingId} data-study-accent={study.accent}
@@ -30,7 +33,11 @@ const headingId = `${id}-title`;
       <a href={href} aria-label={`Open study ${title}`}>Open study <span aria-hidden="true">→</span></a>
     </p>
   </div>
-  <StudyPlaylist client:visible recordings={[openingRecording, ...variations]} />
+  {recordings.length > 0 && <StudyPlaylist client:visible recordings={recordings as [typeof recordings[0], ...typeof recordings]} />}
+  {recordings.length === 0 && media && (
+    <MediaFrame kind={media.kind} src={'src' in media ? media.src : undefined}
+      poster={'poster' in media ? media.poster : undefined} alt={media.label} caption={media.caption} ratio={media.ratio} />
+  )}
 </section>
 
 <style>

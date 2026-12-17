@@ -1,6 +1,7 @@
 ---
 import type { Study } from '../data/studies';
 import '../styles/study-colors.css';
+import MediaFrame from './MediaFrame.astro';
 import StudyProgram from './StudyProgram.astro';
 
 interface Props { study: Study; }
@@ -18,10 +19,19 @@ const mapId = `${id}-variations`;
         <h2 id={opening.anchor}>“{opening.question}”</h2>
         <slot name="introduction" />
       </div>
-      <figure class="study-opening-recording">
-        <figcaption id={captionId}>{opening.audio.label}</figcaption>
-        <audio controls preload="none" aria-labelledby={captionId} src={opening.audio.src}></audio>
-      </figure>
+      {opening.audio && (
+        <figure class="study-opening-recording">
+          <figcaption id={captionId}>{opening.audio.label}</figcaption>
+          <audio controls preload="none" aria-labelledby={captionId} src={opening.audio.src}></audio>
+        </figure>
+      )}
+      {opening.media && (
+        <div class="study-opening-media">
+          <MediaFrame kind={opening.media.kind} src={'src' in opening.media ? opening.media.src : undefined}
+            poster={'poster' in opening.media ? opening.media.poster : undefined} alt={opening.media.label}
+            caption={opening.media.caption} ratio={opening.media.ratio} />
+        </div>
+      )}
       <div class="study-opening-observation">
         {opening.result && (
           <audio controls preload="none" aria-label={opening.result.label} src={opening.result.src}></audio>
@@ -34,6 +44,7 @@ const mapId = `${id}-variations`;
     </StudyProgram>
   </section>
   <slot name="before-variations" />
+  {Object.keys(variations).length > 0 && (
   <nav class="study-variations" aria-labelledby={mapId}>
     <p id={mapId}>Variations</p>
     <ul>
@@ -42,6 +53,7 @@ const mapId = `${id}-variations`;
       ))}
     </ul>
   </nav>
+  )}
   <div class="study-branches"><slot /></div>
   <slot name="after-variations" />
 </div>
@@ -119,6 +131,15 @@ const mapId = `${id}-variations`;
     inline-size: 100%;
     margin-block: 1rem 0;
     color-scheme: light;
+  }
+
+  .study-reading :global(.study-opening-media) {
+    align-self: start;
+    margin: 0 0 1.15rem;
+  }
+
+  .study-reading :global(.media-frame figcaption) {
+    color: var(--text-light);
   }
 
   .study-reading :global(.study-variations) {

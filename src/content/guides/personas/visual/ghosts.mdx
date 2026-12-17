@@ -1,0 +1,859 @@
+---
+title: "Ghosts"
+url: "/personas/visual_artist_draft/ghosts/"
+description: "Keep the last few seconds of a film in the picture, each moment in a colour of its own."
+navigation:
+  parent: "/personas/visual_artist_draft/"
+  unlisted: true
+compatibility: "0.6"
+study:
+  id: ghosts
+  accent: amber
+  opening:
+    question: "Can a picture keep where things have been?"
+    anchor: can-a-picture-keep-where-things-have-been
+    media:
+      kind: loop
+      src: "/video/visual/ghosts-open.mp4"
+      poster: "/images/visual/ghosts-open.jpg"
+      label: "Dancers in costume spread across a lawn, painted again at every place they were in the last five seconds, each moment in its own colour, on a dark ground"
+      caption: "Thirty two moments of one film, back to five seconds, each in a colour of its own."
+  variations:
+    paint:
+      title: "Paint that stays"
+      accent: coral
+      media:
+        - kind: loop
+          src: "/video/visual/ghosts-paint-deer.mp4"
+          poster: "/images/visual/ghosts-paint-deer.jpg"
+          label: "Dancers on a lawn drawn as dense dark and white enamel marks on raw canvas, only where they moved"
+          caption: "The deer dance."
+        - kind: loop
+          src: "/video/visual/ghosts-paint-lantern.mp4"
+          poster: "/images/visual/ghosts-paint-lantern.jpg"
+          label: "A lantern pyramid and a steel lattice drawn in black ink lines on raw canvas, then a wall of lanterns as scribble"
+          caption: "The 1000 Lanterns Festival."
+    absence:
+      title: "Figures that are no longer there"
+      accent: lavender
+      media:
+        - kind: loop
+          src: "/video/visual/ghosts-absence-deer.mp4"
+          poster: "/images/visual/ghosts-absence-deer.jpg"
+          label: "A dark flat lawn with the dancers of the last few seconds showing through as flickering red negatives"
+          caption: "The deer dance."
+        - kind: loop
+          src: "/video/visual/ghosts-absence-lantern.mp4"
+          poster: "/images/visual/ghosts-absence-lantern.jpg"
+          label: "A dark lantern festival with figures and lights of the past showing through as flickering red negatives"
+          caption: "The 1000 Lanterns Festival."
+    bend:
+      title: "The past turns the room"
+      accent: mint
+      media:
+        - kind: loop
+          src: "/video/visual/ghosts-bend-deer.mp4"
+          poster: "/images/visual/ghosts-bend-deer.jpg"
+          label: "A lawn twisted into a vortex with the dancers smeared into painterly versions of themselves"
+          caption: "The deer dance."
+        - kind: loop
+          src: "/video/visual/ghosts-bend-lantern.mp4"
+          poster: "/images/visual/ghosts-bend-lantern.jpg"
+          label: "A lantern pyramid twisted like a ribbon, a steel lattice swirling into a whirlpool and a wall of lanterns turned into a marbled eye"
+          caption: "The 1000 Lanterns Festival."
+    grid:
+      title: "Four become one"
+      accent: rose
+      media:
+        - kind: loop
+          src: "/video/visual/ghosts-grid-deer.mp4"
+          poster: "/images/visual/ghosts-grid-deer.jpg"
+          label: "Four moments of the dancers in a grid that turns, shears and twists into a vortex and settles into one clear picture, and back"
+          caption: "The deer dance."
+        - kind: loop
+          src: "/video/visual/ghosts-grid-lantern.mp4"
+          poster: "/images/visual/ghosts-grid-lantern.jpg"
+          label: "Four moments of a lantern festival in a grid that folds, swirls and settles into one clear picture, and back"
+          caption: "The 1000 Lanterns Festival."
+---
+
+{/* TENTATIVE. Opening part of the first card of the visual artist guide. The variations are not written. Unlisted, not in the hub or in discovery. The programs and shaders below are the files that were run: entries/ghosts.hpp, entries/var_{pollock,absence,bend,grid}.hpp and the matching data/shaders/*.frag in planning/projects/visual_time, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2), with choose_video answered by the film named here. Each recorded for 16 to 22 seconds, frames checked by eye. Not run on Linux or Windows. Status: experimental until the author reviews it. See planning/Visual-Sources.md for the film. */}
+
+import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import StudyVariation from '../../../../components/StudyVariation.astro';
+
+<StudyReading study={frontmatter.study}>
+
+<div slot="status">
+
+<p class="study-status">Work in progress. The opening is written. The variations are not.</p>
+
+</div>
+
+<div slot="introduction">
+
+Yes. A film shows you one moment and forgets it. Here the last five seconds are all kept, and the picture is made of the places where they disagree.
+
+Here is a deer dance, filmed on a lawn in Cobán by Rtgarcia and released under CC0. [Download it](https://commons.wikimedia.org/wiki/Special:FilePath/Performance_of_Mayan_Deer_Dance_in_Coban,_Guatemala.webm), or use any film of your own with movement across the whole frame. The [original](https://commons.wikimedia.org/wiki/File:Performance_of_Mayan_Deer_Dance_in_Coban,_Guatemala.webm) is worth a look first.
+
+Put the program in `src/user_project.hpp` of a new Weave project, save the shader as `data/shaders/ghosts.frag`, build, run, and choose the film.
+
+<Disclosure title={"The shader, ghosts.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+vec3 hue_by_age(float age)
+{
+    return 0.5 + 0.5 * cos(6.28318 * (age + vec3(0.0, 0.33, 0.67)));
+}
+
+vec3 decode_srgb(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+void main()
+{
+    vec3 painted = vec3(0.0);
+    float covered = 0.0;
+    float last = float(pc.layer_count - 1u);
+
+    for (uint i = pc.layer_count - 1u; i >= 1u; --i) {
+        vec3 older = texture(textureArray, vec3(fragTexCoord, float(i))).rgb;
+        vec3 newer = texture(textureArray, vec3(fragTexCoord, float(i - 1u))).rgb;
+        float change = dot(abs(older - newer), vec3(0.3333));
+        float moved = smoothstep(0.05, 0.24, change);
+        float light = dot(newer, vec3(0.299, 0.587, 0.114));
+        vec3 ghost = mix(newer, hue_by_age(float(i) / last) * (0.3 + 1.2 * light), 0.7);
+        painted = mix(painted, ghost, moved);
+        covered = max(covered, moved);
+    }
+
+    vec3 now = texture(textureArray, vec3(fragTexCoord, 0.0)).rgb;
+    vec3 shown = mix(now * 0.10, painted, covered);
+    outColor = vec4(decode_srgb(clamp(shown, 0.0, 1.0)), 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="opening-observation">
+
+The dancers are not in the picture as they were filmed. What is there is where they have been. A costume crossing the lawn leaves a trail, and every moment of the trail is a different colour. A dancer who stands still sinks into the dark, and moving is what puts you back in the picture.
+
+Thirty two moments are held at once, and the shader paints a place from a moment only where that moment differs from the next. That is the whole idea. The rest is deciding which moments to keep. Look at where the trails are packed close and where they are far apart.
+</div>
+
+<div slot="opening-program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    constexpr uint32_t width = 640;
+    constexpr uint32_t height = 360;
+    constexpr uint32_t moments = 32;
+
+    auto window = create_window({ "Ghosts", 960, 540 });
+
+    auto io = get_io_manager();
+    auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
+    film->set_looping(true);
+    auto frames = io->hook_video_container_to_buffer(film);
+
+    auto past = std::make_shared<Kakshya::TextureCollection>(
+        Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
+
+    auto builder = create_chimera(
+        { .width = width, .height = height, .ring_frames = moments },
+        { .target_window = window, .fragment_shader = "ghosts.frag" });
+
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, past));
+
+    builder.layer().from(past).lag(0.0);
+    for (uint32_t i = 1; i < moments; ++i) {
+        builder.layer().from(past).lag(0.04 * std::pow(1.17, i));
+    }
+
+    store(builder.start());
+    window->show();
+}
+```
+
+</div>
+
+<div slot="before-variations">
+
+The same program runs every variation below. Only the shader changes, and a clock is added so it can move. Two of the four move the picture in space as well as time, and the last also chooses how the picture is sampled. Each is shown on the deer film and on a second film, the [1000 Lanterns Festival in Emukae, Japan](https://commons.wikimedia.org/wiki/File:1000_Lanterns_Festival_(Emukae_Sentourou)_(975183).webm), a U.S. Navy video by Petty Officer 2nd Class Grant Gorzocoski, in the public domain.
+
+</div>
+
+<StudyVariation study={frontmatter.study} variation="paint">
+
+Stop painting the dancers. Paint only the edge of where they moved, one colour for each moment, on bare canvas, and never wipe it. The lawn is left alone and the dancers become a record of everything they did.
+
+<div slot="observation">
+
+Each moment keeps one enamel colour for as long as it lasts, chosen once from a list of shares. Change the shares in `enamel` and you change who is painting. Save the shader as `data/shaders/pollock.frag`.
+
+<Disclosure title={"The shader, pollock.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+vec3 moment(vec2 uv, uint layer)
+{
+    return texture(textureArray, vec3(uv, float(layer))).rgb;
+}
+
+float light(vec3 c)
+{
+    return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+float hash(vec2 p)
+{
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+vec3 decode_srgb(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+vec3 enamel(uint layer)
+{
+    float pick = hash(vec2(float(layer), 7.0));
+    if (pick < 0.42) return vec3(0.04, 0.04, 0.05);
+    if (pick < 0.62) return vec3(0.95, 0.93, 0.88);
+    if (pick < 0.78) return vec3(0.76, 0.55, 0.20);
+    if (pick < 0.90) return vec3(0.60, 0.63, 0.66);
+    if (pick < 0.97) return vec3(0.30, 0.16, 0.08);
+    return vec3(0.82, 0.22, 0.10);
+}
+
+float moved(vec2 uv, uint older, uint newer)
+{
+    float change = dot(abs(moment(uv, older) - moment(uv, newer)), vec3(0.3333));
+    return smoothstep(0.10, 0.30, change);
+}
+
+void main()
+{
+    vec2 uv = fragTexCoord;
+    vec2 texel = 1.0 / vec2(textureSize(textureArray, 0).xy);
+
+    vec3 canvas = vec3(0.80, 0.74, 0.62) * (0.93 + 0.07 * hash(uv * vec2(900.0, 500.0)));
+
+    for (uint i = pc.layer_count - 1u; i >= 3u; i -= 3u) {
+        float here = moved(uv, i, i - 3u);
+        float across = moved(uv + vec2(texel.x * 4.0, 0.0), i, i - 3u);
+        float down = moved(uv + vec2(0.0, texel.y * 4.0), i, i - 3u);
+        float line = clamp(abs(here - across) + abs(here - down), 0.0, 1.0);
+        float drip = moved(uv - vec2(0.0, texel.y * 12.0), i, i - 3u) * (1.0 - here);
+        float spatter = drip * smoothstep(0.55, 0.95, hash(vec2(uv.x * 500.0, float(i))));
+        float paint = smoothstep(0.35, 0.8, line) + spatter;
+        canvas = mix(canvas, enamel(i), clamp(paint, 0.0, 1.0));
+    }
+
+    outColor = vec4(decode_srgb(canvas), 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    constexpr uint32_t width = 640;
+    constexpr uint32_t height = 360;
+    constexpr uint32_t moments = 32;
+
+    auto window = create_window({ "Ghosts", 960, 540 });
+
+    auto io = get_io_manager();
+    auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
+    film->set_looping(true);
+    auto frames = io->hook_video_container_to_buffer(film);
+
+    auto past = std::make_shared<Kakshya::TextureCollection>(
+        Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
+
+    auto builder = create_chimera(
+        { .width = width, .height = height, .ring_frames = moments },
+        { .target_window = window, .fragment_shader = "pollock.frag" });
+
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, past));
+
+    builder.layer().from(past).lag(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
+    for (uint32_t i = 1; i < moments; ++i) {
+        builder.layer().from(past).lag(0.04 * std::pow(1.17, i));
+    }
+
+    auto clock = std::make_shared<double>(0.0);
+    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+        *clock += 1.0 / 60.0;
+        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+    });
+
+    store(builder.start());
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="absence">
+
+Keep the present dark and plain, and let the places where people were, and are not now, show through in red. Nothing in the film is red. The figures come from comparing now with a moment between a fifth of a second and five seconds ago, and they flicker.
+
+<div slot="observation">
+
+Only the present is in the room, and the red is where it disagrees with the past. The `7.0` is how many times a second the flicker changes. Save the shader as `data/shaders/absence.frag`.
+
+<Disclosure title={"The shader, absence.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+vec3 moment(vec2 uv, uint layer)
+{
+    return texture(textureArray, vec3(uv, float(layer))).rgb;
+}
+
+float light(vec3 c)
+{
+    return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+float hash(vec2 p)
+{
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+vec3 decode_srgb(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+void main()
+{
+    vec2 uv = fragTexCoord;
+    float clock = layerData[0].x;
+
+    vec3 now = moment(uv, 0u);
+    vec2 centre = uv - 0.5;
+    vec3 room = vec3(light(now)) * vec3(1.0, 0.82, 0.74) * 0.55;
+    room *= 1.0 - 1.6 * dot(centre, centre);
+
+    vec3 apparition = vec3(0.0);
+    for (uint i = 10u; i < pc.layer_count; i += 3u) {
+        vec3 old = moment(uv, i);
+        float there = smoothstep(0.10, 0.36, dot(abs(old - now), vec3(0.3333)));
+        float flicker = step(0.42, hash(vec2(float(i), floor(clock * 7.0))));
+        float breath = 0.5 + 0.5 * sin(clock * 0.6 + float(i));
+        float negative = 1.0 - light(old);
+        apparition = max(apparition, vec3(1.0, 0.10, 0.06) * negative * there * flicker * breath);
+    }
+
+    outColor = vec4(decode_srgb(clamp(room + apparition, 0.0, 1.0)), 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    constexpr uint32_t width = 640;
+    constexpr uint32_t height = 360;
+    constexpr uint32_t moments = 32;
+
+    auto window = create_window({ "Ghosts", 960, 540 });
+
+    auto io = get_io_manager();
+    auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
+    film->set_looping(true);
+    auto frames = io->hook_video_container_to_buffer(film);
+
+    auto past = std::make_shared<Kakshya::TextureCollection>(
+        Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
+
+    auto builder = create_chimera(
+        { .width = width, .height = height, .ring_frames = moments },
+        { .target_window = window, .fragment_shader = "absence.frag" });
+
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, past));
+
+    builder.layer().from(past).lag(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
+    for (uint32_t i = 1; i < moments; ++i) {
+        builder.layer().from(past).lag(0.04 * std::pow(1.17, i));
+    }
+
+    auto clock = std::make_shared<double>(0.0);
+    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+        *clock += 1.0 / 60.0;
+        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+    });
+
+    store(builder.start());
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="bend">
+
+Now move the picture itself. Older images decide how far each part of the picture is turned, and the frame is slid along the motion between two moments, so shapes flow into their own past instead of fading to it. The colour is the film's, with red, green and blue pulled by different amounts. It is space that moves.
+
+<div slot="observation">
+
+The turn comes from `twirl` and is strongest in the middle of the frame. The slide comes from `flow`, a guess at which way each place moved between two moments. Save the shader as `data/shaders/bend.frag`.
+
+<Disclosure title={"The shader, bend.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+vec3 moment(vec2 uv, uint layer)
+{
+    return texture(textureArray, vec3(uv, float(layer))).rgb;
+}
+
+float light(vec3 c)
+{
+    return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+float hash(vec2 p)
+{
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+vec3 decode_srgb(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+
+vec2 twirl(vec2 uv, float angle)
+{
+    vec2 p = uv - 0.5;
+    float falloff = 1.0 - smoothstep(0.0, 0.85, length(p));
+    float a = angle * falloff;
+    float c = cos(a);
+    float s = sin(a);
+    return vec2(c * p.x - s * p.y, s * p.x + c * p.y) + 0.5;
+}
+
+vec2 flow(vec2 uv, vec2 texel, uint newer, uint older)
+{
+    float here = light(moment(uv, newer));
+    vec2 g = vec2(
+        light(moment(uv + vec2(texel.x, 0.0), newer)) - here,
+        light(moment(uv + vec2(0.0, texel.y), newer)) - here);
+    float change = light(moment(uv, older)) - here;
+    vec2 v = -change * g / (dot(g, g) + 0.002);
+    return clamp(v, vec2(-22.0), vec2(22.0)) * texel;
+}
+
+void main()
+{
+    vec2 uv = fragTexCoord;
+    vec2 texel = 1.0 / vec2(textureSize(textureArray, 0).xy);
+    float clock = layerData[0].x;
+
+    float lean = (light(moment(uv, 9u)) - 0.5) * 3.2 + 1.1 * sin(clock * 0.31);
+    vec2 turned = twirl(uv, lean);
+
+    vec2 toward = flow(turned, texel, 3u, 13u) * 5.0;
+    float between = 0.5 + 0.5 * sin(clock * 0.4 + 6.0 * light(moment(uv, 21u)));
+
+    vec3 forward = vec3(
+        moment(turned + toward, 3u).r,
+        moment(turned + toward * 0.75, 3u).g,
+        moment(turned + toward * 0.5, 3u).b);
+    vec3 backward = vec3(
+        moment(turned - toward * 0.5, 13u).r,
+        moment(turned - toward * 0.75, 13u).g,
+        moment(turned - toward, 13u).b);
+
+    outColor = vec4(decode_srgb(mix(forward, backward, between)), 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    constexpr uint32_t width = 640;
+    constexpr uint32_t height = 360;
+    constexpr uint32_t moments = 32;
+
+    auto window = create_window({ "Ghosts", 960, 540 });
+
+    auto io = get_io_manager();
+    auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
+    film->set_looping(true);
+    auto frames = io->hook_video_container_to_buffer(film);
+
+    auto past = std::make_shared<Kakshya::TextureCollection>(
+        Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
+
+    auto builder = create_chimera(
+        { .width = width, .height = height, .ring_frames = moments },
+        { .target_window = window, .fragment_shader = "bend.frag" });
+
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, past));
+
+    builder.layer().from(past).lag(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
+    for (uint32_t i = 1; i < moments; ++i) {
+        builder.layer().from(past).lag(0.04 * std::pow(1.17, i));
+    }
+
+    auto clock = std::make_shared<double>(0.0);
+    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+        *clock += 1.0 / 60.0;
+        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+    });
+
+    store(builder.start());
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="grid">
+
+Four moments of the film sit in a grid, side by side. Then each cell's axes begin to turn, shear and swap, and the whole picture twists, until the four have folded into one.
+
+<div slot="observation">
+
+The sampler decides what happens when a cell is pushed past its edge. Here it is `mirrored()`, so the picture folds back on itself. Change it to `repeating()` and the same push wraps around instead. Save the shader as `data/shaders/grid.frag`.
+
+<Disclosure title={"The shader, grid.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+vec3 moment(vec2 uv, uint layer)
+{
+    return texture(textureArray, vec3(uv, float(layer))).rgb;
+}
+
+float light(vec3 c)
+{
+    return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+float hash(vec2 p)
+{
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+vec3 decode_srgb(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+vec2 turn(vec2 p, float angle)
+{
+    float c = cos(angle);
+    float s = sin(angle);
+    return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+}
+
+mat2 cell_axes(int cell)
+{
+    if (cell == 1) return mat2(0.0, -1.0, 1.0, 0.0);
+    if (cell == 2) return mat2(1.0, 0.5, -0.5, 1.0);
+    if (cell == 3) return mat2(-1.0, 0.0, 0.0, 1.0);
+    return mat2(1.0, 0.0, 0.0, 1.0);
+}
+
+uint cell_moment(int cell)
+{
+    if (cell == 1) return 12u;
+    if (cell == 2) return 20u;
+    if (cell == 3) return 28u;
+    return 0u;
+}
+
+void main()
+{
+    vec2 uv = fragTexCoord;
+    float clock = layerData[0].x;
+
+    float phase = 0.5 + 0.5 * sin(clock * 0.52 - 1.5708);
+    float t = smoothstep(0.12, 0.88, phase);
+    float mid = 4.0 * t * (1.0 - t);
+
+    vec2 p = uv - 0.5;
+    float reach = 1.0 - smoothstep(0.0, 0.8, length(p));
+    p = turn(p, mid * 6.5 * reach * sign(sin(clock * 0.52)));
+    p = mix(p, vec2(p.y, -0.5 * p.x) * 1.6, 0.55 * mid);
+    p += mid * 0.07 * vec2(sin(p.y * 9.0 + clock), cos(p.x * 9.0 - clock));
+
+    vec2 q = (p + 0.5) * mix(2.0, 1.0, t);
+    ivec2 index = ivec2(floor(q));
+    vec2 local = fract(q);
+    int cell = (index.x & 1) + 2 * (index.y & 1);
+
+    vec2 inside = cell_axes(cell) * (local - 0.5) + 0.5;
+    local = mix(local, inside, mid);
+    local = (local - 0.5) * (1.0 + 0.7 * mid) + 0.5;
+
+    uint moment_here = cell_moment(cell);
+    vec3 shown = vec3(
+        moment(local + mid * 0.012, moment_here).r,
+        moment(local, moment_here).g,
+        moment(local - mid * 0.012, moment_here).b);
+
+    outColor = vec4(decode_srgb(shown), 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/Portal/Graphics/SamplerForge.hpp"
+
+void settings()
+{
+}
+
+void compose()
+{
+    constexpr uint32_t width = 640;
+    constexpr uint32_t height = 360;
+    constexpr uint32_t moments = 32;
+
+    auto window = create_window({ "Ghosts", 960, 540 });
+
+    auto io = get_io_manager();
+    auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
+    film->set_looping(true);
+    auto frames = io->hook_video_container_to_buffer(film);
+
+    auto past = std::make_shared<Kakshya::TextureCollection>(
+        Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
+
+    auto builder = create_chimera(
+        { .width = width, .height = height, .ring_frames = moments },
+        { .target_window = window, .fragment_shader = "grid.frag", .default_sampler = Portal::Graphics::SamplerPresets::mirrored() });
+
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, past));
+
+    builder.layer().from(past).lag(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
+    for (uint32_t i = 1; i < moments; ++i) {
+        builder.layer().from(past).lag(0.04 * std::pow(1.17, i));
+    }
+
+    auto clock = std::make_shared<double>(0.0);
+    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+        *clock += 1.0 / 60.0;
+        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+    });
+
+    store(builder.start());
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<div slot="after-variations">
+
+A film is a river of frames, and here every frame goes to the graphics card as an image you can name. The last six seconds stay there, thirty two of them are read at once, and a fragment shader can look at any of them, at any place in the picture, sixty times a second. That is the whole machine. Everything above came out of it, and the variations barely touched what it can hold.
+
+The frames do not have to come from one film. A layer can be a still from a folder, a camera, a picture another shader is drawing, or the edges and motion that [vision analysis](https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Vision.md) finds in a film. A stack can mix a photograph, a performance and a calculation, and the shader decides what they mean to one another.
+
+Some places to go next:
+
+- Fill a stack with stills from a folder, and let a painted map, or the brightness of a film, choose which still each place shows.
+- Sort the moments at every place and keep the middle one. Everything that passes through disappears, and only what stays is left. Then show the difference.
+- Run the film backward in some places and forward in others, and cut one layer to a moment far away.
+- Put a different film in each cell of the grid and let the morph decide which one survives.
+- Give the stack the film's edges and its motion beside the film itself, and paint with all three.
+- Let a sound decide how far back in time the picture reaches.
+- Hand a layer the picture another shader is making, and read it as one more moment.
+
+Pick the one you would least expect to work, and change one number in it. [A Picture Made of Many](/tutorials/sculpting-data/foundations/05-a-picture-made-of-many/) goes through how the layers are made and fed.
+
+</div>
+
+</StudyReading>
