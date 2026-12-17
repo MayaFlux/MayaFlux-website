@@ -111,6 +111,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     foundations = origin + "/tutorials/sculpting-data/foundations/"
     musician = origin + "/personas/musician_starting/"
     releases = origin + "/releases/"
+    archived_article = "/releases/news/the_shape_of_material/"
     home = (DIST / "index.html").read_text(encoding="utf-8")
     for path in ("/discovery/", "/llms.txt", "/sitemap.xml", "/robots.txt"):
         assert re.search(rf'<a\b[^>]*\shref="{re.escape(path)}"', home), f"Missing homepage link to {path}"
@@ -121,13 +122,16 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert llms.startswith("# MayaFlux\n")
     urls = re.findall(r"^- \[.+?\]\((https://mayaflux\.org/.+?/index\.md)\)(?:: .+)?$", llms, flags=re.M)
     assert len(urls) == len(set(urls)), "Duplicate Markdown URLs in llms.txt"
-    discovery = parse_page(DIST / "discovery/index.html")
+    discovery_html = (DIST / "discovery/index.html").read_text(encoding="utf-8")
+    discovery = Links()
+    discovery.feed(discovery_html.split("<main>", 1)[1].split("</main>", 1)[0])
     discovery_links = [value for attribute, value in discovery.values if attribute == "href"]
     markdown_paths = [urlparse(url).path for url in urls]
     assert [url for url in discovery_links if url.endswith("/index.md")] == markdown_paths
     assert all(url.removesuffix("index.md") in discovery_links for url in markdown_paths)
+    assert archived_article not in discovery_links
     assert {url for url in urls if url.startswith(releases)} == {
-        url + "index.md" for url in sitemap_urls if url.startswith(releases)
+        url + "index.md" for url in sitemap_urls if url.startswith(releases) and url != origin + archived_article
     }, "Release discovery index differs from the public release routes"
     foundation_pages = sorted(url for url in PUBLIC_BASELINE["sitemap"] if url.startswith(foundations))
     expected = [url + "index.md" for url in foundation_pages]
@@ -138,6 +142,14 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert [url for url in urls if url.startswith(musician)] == [
         url + "index.md" for url in [musician, *study_pages, familiar]
     ], "Missing or misordered musician studies"
+    assert all(url.startswith((releases, foundations, musician)) for url in urls)
+
+    for path in (archived_article, "/personas/"):
+        directory = DIST / path.strip("/")
+        assert origin + path in sitemap_urls, path
+        assert (directory / "index.html").is_file(), path
+        assert not (directory / "index.md").exists(), path
+        assert 'type="text/markdown"' not in (directory / "index.html").read_text(encoding="utf-8"), path
 
     for url in urls:
         route = urlparse(url).path.removesuffix("index.md")
@@ -145,6 +157,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         directory = DIST / route.strip("/")
         html = (directory / "index.html").read_text(encoding="utf-8")
         markdown = (directory / "index.md").read_text(encoding="utf-8")
+        assert archived_article not in markdown, f"Archived article linked from {url}"
         assert source in sitemap_urls, source
         assert f'rel="canonical" href="{source}"' in html, source
         assert f'type="text/markdown" href="{route}index.md"' in html, source
@@ -185,8 +198,6 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert all(value in drone for value in (
         musician + "words/#words-drone", origin + "/audio/musician/words-drone.wav", "grown once and read around",
     ))
-    release_article = (DIST / "releases/news/the_shape_of_material/index.md").read_text(encoding="utf-8")
-    assert "https://www.youtube.com/embed/" in release_article, "Missing release article video links"
 
 
 def main() -> None:

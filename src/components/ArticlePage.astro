@@ -8,7 +8,7 @@ import { articleAncestors, siteEntries } from '../data/siteStructure';
 import { knowledgeFragment } from '../data/knowledge';
 import { tutorialLessonAttributes, tutorialLessonLink, tutorialPlacement, tutorialSequence } from '../data/tutorials';
 import { seriesDiscovery } from '../data/seriesDiscovery';
-import { discoveryMarkdownPath } from '../data/discovery';
+import { allowsMarkdownExport, discoveryMarkdownPath } from '../data/discovery';
 
 interface Props { entry: CollectionEntry<'pages' | 'releases' | 'guides' | 'tutorials'>; }
 const { entry } = Astro.props;
@@ -42,7 +42,7 @@ const discovery = release || discoverableSeries.some(({ entry: root, lessons }) 
 ));
 ---
 <SiteLayout title={title} description={description} canonical={discovery ? url : undefined}
-  markdown={discovery ? discoveryMarkdownPath(url) : undefined}>
+  markdown={discovery && allowsMarkdownExport(entry.data) ? discoveryMarkdownPath(url) : undefined}>
   <div class:list={['container', 'content', lessonLayout ? 'tutorial-page' : 'standard-page']}>
     <div class="article-navigation">
       <nav class="breadcrumb" aria-label="Breadcrumb">

@@ -11,6 +11,10 @@ export function discoveryMarkdownPath(url: string) {
   return `${url}index.md`;
 }
 
+export function allowsMarkdownExport(data: object) {
+  return !('markdownExport' in data) || data.markdownExport !== false;
+}
+
 export async function releaseDiscovery() {
   const entries = await getCollection('releases');
   const index = entries.find(({ data }) => data.url === releaseIndex);
@@ -22,7 +26,7 @@ export async function releaseDiscovery() {
     return (second?.version ?? '').localeCompare(first?.version ?? '', 'en', { numeric: true }) ||
       left.data.url.localeCompare(right.data.url);
   });
-  return [index, ...notes];
+  return [index, ...notes].filter(({ data }) => allowsMarkdownExport(data));
 }
 
 export async function discoverySections(): Promise<DiscoverySection[]> {
@@ -34,11 +38,13 @@ export async function discoverySections(): Promise<DiscoverySection[]> {
     },
     ...series.map(({ entry, lessons }) => ({
       title: entry.data.title,
-      links: [entry, ...lessons].map(({ data: { title, url, description, compatibility } }) => ({
-        title,
-        url,
-        description: `${description} (MayaFlux ${compatibility})`,
-      })),
+      links: [entry, ...lessons]
+        .filter(({ data }) => allowsMarkdownExport(data))
+        .map(({ data: { title, url, description, compatibility } }) => ({
+          title,
+          url,
+          description: `${description} (MayaFlux ${compatibility})`,
+        })),
     })),
-  ];
+  ].filter(({ links }) => links.length > 0);
 }

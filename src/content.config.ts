@@ -51,6 +51,7 @@ const releases = defineCollection({
     title: z.string().min(1),
     url: z.string().startsWith('/releases/').endsWith('/'),
     summary: z.string().optional(),
+    markdownExport: z.literal(false).optional(),
     release: z.object({
       category: z.enum(['stable', 'patch', 'news']),
       version: z.string().regex(/^\d+\.\d+(?:\.\d+)?$/),
@@ -87,6 +88,7 @@ const guides = defineCollection({
     url: z.string().startsWith('/').endsWith('/'),
     description: z.string().optional(),
     automatedDiscovery: z.literal(true).optional(),
+    markdownExport: z.literal(false).optional(),
     companions: z.array(reference('guides')).min(1).optional(),
     study: z.strictObject({
       id: studyKey,

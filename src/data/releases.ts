@@ -14,6 +14,7 @@ export async function releaseEntries(category: ReleaseCategory) {
       version,
       menuLabel: menuLabel ?? defaultLabel,
       landingLabel: landingLabel ?? defaultLabel,
+      markdownExport: data.markdownExport,
     }];
   });
   return entries.sort((left, right) => left.version.localeCompare(right.version, 'en', { numeric: true }) ||

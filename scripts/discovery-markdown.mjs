@@ -80,7 +80,7 @@ async function exportArticle(file) {
     .map((node) => attribute(node, 'href').slice(1)));
   for (const node of content) {
     // The series export links to standalone lessons in sequence order.
-    if (standalone.has(attribute(node, 'id')) ||
+    if (attribute(node, 'data-markdown-exclude') === 'true' || standalone.has(attribute(node, 'id')) ||
         (standalone.size && ['data-lesson-divider', 'data-study-collection'].some(
           (name) => attribute(node, name) !== undefined,
         ))) {
