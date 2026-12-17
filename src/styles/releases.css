@@ -1,0 +1,309 @@
+.releases-page {
+  --release-accent: #b7d8bc;
+  --release-rule: #43534a;
+  --release-field: #18231c;
+  --release-serif: Georgia, "Times New Roman", serif;
+  inline-size: min(100% - 2rem, 72rem);
+  padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+.releases-page [data-release-family="0.5"] { --release-accent: #cbbbe5; }
+.releases-page [data-release-family="0.4"] { --release-accent: #a9c9e0; }
+.releases-page [data-release-family="0.3"] { --release-accent: #e1bd83; }
+.releases-page [data-release-family="0.2"] { --release-accent: #dfaaa5; }
+.releases-page [data-release-family="0.1"] { --release-accent: #b4c8bf; }
+
+.releases-page article > h1 {
+  margin: 0 0 1.3rem;
+  font: 400 clamp(2.6rem, 5.5vw, 4.8rem) / 1.04 var(--release-serif);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.releases-page .release-feature {
+  padding: clamp(1.25rem, 5vw, 3.4rem);
+  border: 1px solid var(--release-rule);
+  background: linear-gradient(115deg, #213128, var(--release-field) 68%);
+}
+
+.releases-page .release-version {
+  margin: 0;
+  color: var(--release-accent);
+  font: 0.85rem / 1.5 var(--font-mono);
+}
+
+.releases-page .release-feature h2 {
+  max-inline-size: 20ch;
+  margin: 0.5rem 0 0.9rem;
+  color: var(--text);
+  font: 400 clamp(2.25rem, 5.8vw, 4.7rem) / 1 var(--release-serif);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.releases-page .release-feature__summary {
+  max-inline-size: 65ch;
+  margin: 0;
+  color: #d0d8cf;
+  font: 1.2rem / 1.55 var(--release-serif);
+}
+
+.release-actions,
+.releases-page .release-jumps ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.release-actions { margin-block-start: 1.2rem; }
+
+.releases-page .release-action,
+.releases-page .release-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  gap: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #647c6b;
+  color: var(--release-accent);
+  font: 0.82rem / 1.35 var(--font-mono);
+}
+
+.releases-page .release-action--primary {
+  border-color: var(--release-accent);
+  background: var(--release-accent);
+  color: #172219;
+}
+
+.releases-page .release-archive { margin-block-start: 2.75rem; }
+
+.releases-page .release-archive > h2,
+.releases-page .release-section > h2 {
+  margin: 0 0 1.15rem;
+  color: var(--text);
+  font: 400 clamp(1.8rem, 3.2vw, 2.65rem) / 1.12 var(--release-serif);
+  letter-spacing: -0.025em;
+}
+
+.releases-page .release-timeline,
+.releases-page .release-branches,
+.releases-page .release-jumps ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.release-timeline__entry {
+  position: relative;
+  padding: 1.05rem 0 1.1rem clamp(1.1rem, 3.5vw, 2.5rem);
+  border-inline-start: 1px solid var(--release-rule);
+  border-block-start: 1px solid var(--border);
+}
+
+.release-timeline__entry::before {
+  position: absolute;
+  inset: 1.4rem auto auto -0.25rem;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: var(--release-accent);
+  content: "";
+}
+
+.release-timeline__note {
+  display: grid;
+  gap: 0.25rem 1.2rem;
+  align-items: baseline;
+}
+
+.releases-page .release-timeline h3 {
+  margin: 0;
+  font: 400 clamp(1.25rem, 2.35vw, 1.75rem) / 1.2 var(--release-serif);
+}
+
+.releases-page .release-timeline h3 a { color: var(--text); }
+
+.releases-page .release-timeline__summary {
+  max-inline-size: 82ch;
+  margin: 0.3rem 0 0;
+  color: var(--text-light);
+  font: 1rem / 1.55 system-ui, sans-serif;
+}
+
+.releases-page .release-branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.65rem 0 0.1rem;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 1px solid var(--release-rule);
+  font: 0.83rem / 1.5 var(--font-mono);
+}
+
+.releases-page .release-branches a { color: var(--release-accent); }
+
+@media (min-width: 42rem) {
+  .release-timeline__note { grid-template-columns: 5rem minmax(0, 1fr); }
+  .release-timeline__summary { grid-column: 2; }
+  .releases-page .release-timeline .release-branches { margin-inline-start: 6.2rem; }
+}
+
+.releases-page .release-notes > h1 {
+  padding: clamp(1.1rem, 4vw, 2.5rem);
+  border: 1px solid var(--release-rule);
+  border-inline-start: 3px solid var(--release-accent);
+  background: color-mix(in srgb, var(--release-accent) 12%, var(--bg));
+  font-size: clamp(2rem, 5vw, 3.7rem);
+}
+
+.releases-page :not(pre) > code {
+  border-color: color-mix(in srgb, var(--release-accent) 28%, var(--border));
+  background: color-mix(in srgb, var(--release-accent) 8%, var(--bg)) !important;
+  color: var(--release-accent);
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.release-jumps { margin-block: 1.25rem 2rem; }
+
+.releases-page .release-notes > h2 {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--release-rule);
+  color: var(--release-accent);
+  font: 400 clamp(1.55rem, 2.7vw, 2.25rem) / 1.2 var(--release-serif);
+}
+
+.release-notes:not(:has(> .release-section)) {
+  --release-indent: clamp(0.65rem, 2vw, 1.55rem);
+}
+
+.releases-page .release-notes:not(:has(> .release-section)) > :is(h2, h3, h4) {
+  padding-inline-start: 0.65rem;
+  border-inline-start: 2px solid var(--release-accent);
+}
+
+.releases-page .release-notes:not(:has(> .release-section)) > :is(h2, h3, h4) ~ :is(p, blockquote, pre),
+.releases-page .release-notes:not(:has(> .release-section)) .card > :is(h2, h3, h4) ~ :is(p, blockquote, pre) {
+  margin-inline-start: var(--release-indent);
+}
+
+.releases-page .release-notes:not(:has(> .release-section)) > :is(h2, h3, h4) ~ :is(ul, ol),
+.releases-page .release-notes:not(:has(> .release-section)) .card > :is(h2, h3, h4) ~ :is(ul, ol) {
+  margin-inline-start: calc(var(--release-indent) + 1.25rem);
+}
+
+.release-section {
+  min-inline-size: 0;
+  margin-block: 2.2rem;
+  padding: clamp(1rem, 3.5vw, 2.4rem);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-alt) 75%, transparent);
+}
+
+.release-section--pillar { border-block-start: 2px solid #71947b; }
+.release-section--pillar:nth-of-type(2) { border-block-start-color: #829fb8; }
+.release-section--pillar:nth-of-type(3) { border-block-start-color: #a396b8; }
+
+.release-section--migration {
+  border-inline-start: 3px solid #c5a774;
+  background: #211e18;
+}
+
+.releases-page .release-section--migration > h2 { color: #e5cd9f; }
+
+.release-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 0.9rem;
+}
+
+.release-module {
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-block-start-color: var(--release-accent);
+  overflow-wrap: anywhere;
+}
+
+.release-module:nth-child(3n + 2) { --release-accent: #a9c9e0; }
+.release-module:nth-child(3n) { --release-accent: #cbbbe5; }
+.releases-page .release-module > p:first-child { color: var(--release-accent); }
+.releases-page .release-module > ul:last-child { margin-block-end: 0; }
+
+.release-history {
+  margin-block: 1.5rem;
+  padding: 0 1rem;
+  border: 1px solid color-mix(in srgb, var(--release-accent) 48%, var(--border));
+  background: color-mix(in srgb, var(--release-accent) 11%, var(--bg));
+}
+
+.release-history > summary {
+  display: flex;
+  min-block-size: 3.8rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--release-accent);
+  cursor: pointer;
+  list-style: none;
+}
+
+.release-history > summary::-webkit-details-marker { display: none; }
+
+.release-history > summary::before {
+  order: 2;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  margin-inline-end: 0.25rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  content: "";
+}
+
+.release-history > summary::after {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid currentColor;
+  font: 0.77rem / 1.35 var(--font-mono);
+  content: "Show commits";
+}
+
+.release-history[open] > summary {
+  margin-block-end: 0.95rem;
+  border-block-end: 1px solid var(--release-rule);
+}
+
+.release-history[open] > summary::before { transform: rotate(225deg); }
+.release-history[open] > summary::after { content: "Hide commits"; }
+.release-history > summary:hover { color: var(--text); }
+
+.releases-page .release-history > summary > :is(h2, h3, h4) {
+  margin: 0;
+  font: 600 0.96rem / 1.35 var(--font-mono);
+}
+
+.release-history > pre {
+  max-block-size: min(55vh, 28rem);
+  margin-block-end: 1rem;
+  overflow: auto;
+  border-color: #587060;
+  scrollbar-color: #a6bfae #28372e;
+  scrollbar-gutter: stable;
+}
+
+.release-history[open]:has(> pre .line:nth-child(26)) > summary > :is(h2, h3, h4)::after {
+  display: block;
+  margin-block-start: 0.25rem;
+  color: var(--text-light);
+  font: 400 0.73rem / 1.25 var(--font-mono);
+  content: "Scroll inside the log for more commits";
+}
+
+@media (max-width: 34rem) {
+  .release-section { overflow-wrap: anywhere; }
+  .releases-page .release-notes .card-grid { grid-template-columns: minmax(0, 1fr); }
+  .release-history > summary { gap: 0.55rem; }
+}

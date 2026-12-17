@@ -53,18 +53,22 @@ function checkMenu(page) {
 function checkLanding(page) {
   const article = [...descendants(page)].find((node) => node.tagName === 'article');
   assert.ok(article, 'The release landing article is missing');
-  const actual = [];
-  let heading = '';
-  for (const node of descendants(article, (item) => hasClass(item, 'section-index'))) {
-    if (node.tagName === 'h2') heading = text(node);
-    if (node.tagName === 'a' && knownPaths.has(attr(node, 'href'))) {
-      actual.push([heading, text(node), attr(node, 'href')]);
+  const catalog = [...descendants(article)].find((node) => hasClass(node, 'release-catalog'));
+  assert.ok(catalog, 'The release catalog is missing');
+  assert.deepEqual(knownLinks(catalog).map(([, href]) => href).sort(), [...knownPaths].sort(),
+    'The release catalog must link to each published release once');
+  const featured = [...descendants(catalog)].find((node) => hasClass(node, 'release-feature'));
+  assert.ok(featured, 'The featured release is missing');
+  const primary = [...descendants(featured)].find((node) => hasClass(node, 'release-action--primary'));
+  assert.match(attr(primary, 'href') ?? '', /^\/releases\/release\//, 'Feature a stable release');
+  const archive = [...descendants(catalog)].find((node) => hasClass(node, 'release-timeline'));
+  assert.ok(archive, 'The release timeline is missing');
+  for (const entry of children(archive, 'li')) {
+    const links = knownLinks(entry).map(([, href]) => href);
+    if (links.includes('/releases/release/030/')) {
+      assert.deepEqual(links, ['/releases/release/030/', '/releases/patch/03/', '/releases/news/the_shape_of_material/']);
     }
   }
-  assert.deepEqual(actual, baseline.landing, 'Published release landing labels, sections, or order changed');
-  const index = [...descendants(article)].find((node) => hasClass(node, 'section-index'));
-  assert.ok(index, 'The release landing section index is missing');
-  assert.deepEqual(knownLinks(index), baseline.feedItems, 'Published release section index labels or order changed');
 }
 
 checkMenu(readPage('index.html'));

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ArticlePage from '../../components/ArticlePage.astro';
+import '../../styles/releases.css';
 
 export async function getStaticPaths() {
   const entries = await getCollection('releases');

@@ -53,7 +53,12 @@ Removed symbols:
 
 No functional changes to committed systems. The `DomainSpec` pipe syntax and channel binding semantics remain stable.
 
+<details class="release-history">
+<summary>
+
 #### Commit Summary
+
+</summary>
 
 <p>See full diff: <a href="https://github.com/MayaFlux/MayaFlux/compare/v0.3.0...v0.3.1">Github</a></p>
 
@@ -63,6 +68,8 @@ No functional changes to committed systems. The `DomainSpec` pipe syntax and cha
 5962cec00 fix(Lila): inject FreeType include path into JIT compiler flags
 e14d29ab2 refactor(API): remove CreationProxy, PendingChannel, and Domain operator| overloads (0.3.1)
 ```
+
+</details>
 
 
 ---
@@ -99,7 +106,12 @@ The engine shutdown gate on Linux used `std::cin.get()`, which blocks indefinite
 
 No API changes. Drop-in replacement for 0.3.1. The `is_engine_initialized` query remains available but should be migrated to `is_engine_configured()` if initialization state distinction is relevant; `is_running()` covers the active processing case.
 
+<details class="release-history">
+<summary>
+
 #### Commit Summary
+
+</summary>
 
 <p>See full diff: <a href="https://github.com/MayaFlux/MayaFlux/compare/v0.3.1...v0.3.2">Github</a></p>
 
@@ -112,6 +124,8 @@ fe491465d fix(windowing): resolve GLFW platform hint before applying in configur
 356a88bc4 fix(MeshNetworkBuffer): move per-slot texture bindings from binding=2 to binding=3
 d41eae286 fix(MeshNetworkProcessor): ensure slot sort order before first GPU upload in on_attach
 ```
+
+</details>
 
 
 ---
@@ -166,7 +180,12 @@ Hardcoded `lib` install paths in `install.cmake` and `MayaFluxConfig.cmake.in` w
 
 Library installation now targets `lib64` on 64-bit Fedora/RHEL systems without manual correction.
 
+<details class="release-history">
+<summary>
+
 #### Commit Summary
+
+</summary>
 
 <p>See full diff: <a href="https://github.com/MayaFlux/MayaFlux/compare/v0.3.2...v0.3.3">Github</a></p>
 
@@ -176,6 +195,8 @@ d5f2f28f7 Prepare for 0.3.3 release.
 ee1a8ca75 refactor(api): unify Temporal channel binding with DomainSpec
 d267d523b fix(cmake): use GNUInstallDirs for lib directory resolution
 ```
+
+</details>
 
 
 ---
@@ -238,7 +259,12 @@ No API changes. Drop-in replacement for 0.3.3.
 
 New optional parameters on `PathOperator::add_path` are backward compatible; existing calls without them use operator defaults as before. New accessors and dispatch methods are additive.
 
+<details class="release-history">
+<summary>
+
 #### Commit Summary
+
+</summary>
 
 <p>See full diff: <a href="https://github.com/MayaFlux/MayaFlux/compare/v0.3.3...v0.3.4">Github</a></p>
 
@@ -256,4 +282,6 @@ c3af0fb06 feat(nodes): extend set_samples_per_segment to TopologyOperator
 35347dbe2 feat(nodes): add get_path and get_topology accessors on operator collections
 3ccccfed6 feat(buffers): register CompositeGeometryBuffer in proxy registry and public header
 ```
+
+</details>
 

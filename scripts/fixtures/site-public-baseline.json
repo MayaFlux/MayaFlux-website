@@ -76,20 +76,7 @@
         "/posters/cpponline-2026/"
       ]
     },
-    "releases/index.html": {
-      "sections": [
-        "/releases/release/010/",
-        "/releases/release/020/",
-        "/releases/news/the_shape_of_material/",
-        "/releases/release/030/",
-        "/releases/release/040/",
-        "/releases/release/050/",
-        "/releases/patch/01/",
-        "/releases/patch/02/",
-        "/releases/patch/03/",
-        "/releases/patch/04/"
-      ]
-    },
+    "releases/index.html": {},
     "releases/news/the_shape_of_material/index.html": {
       "embeds": [
         [

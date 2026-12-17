@@ -40,7 +40,12 @@ No API changes. Drop-in replacement for 0.4.0.
 
 The RMS normalization corrects the existing documented contract (`output_scale` unity) and aligns perceived loudness with intuitive expectations. Existing sessions may sound slightly louder; rebalance `output_scale` values if needed. The node mock-process and container reference fixes are transparent correctness corrections with no user-facing API impact.
 
+<details class="release-history">
+<summary>
+
 #### Commit Summary
+
+</summary>
 
 <p>See full diff: <a href="https://github.com/MayaFlux/MayaFlux/compare/v0.4.0...v0.4.1">Github</a></p>
 
@@ -51,4 +56,6 @@ f113ea047 prepare for 0.4.1 release
 f61bb5b19 fix(nodes): move mock-process flag from Generator to Node base
 f2a54060a refactor(NDimensionalContainer): fix dangling reference in get_region_group
 ```
+
+</details>
 

@@ -21,6 +21,8 @@ None of the sections below is a separate feature list. Each is one of these thre
 
 ---
 
+<section class="release-section release-section--pillar">
+
 ## Pillar 1: Hardening
 
 ### Threads, queues and lifetimes
@@ -64,7 +66,9 @@ This is the largest source of breaking changes in the release, and it is also wh
 
 The tests live in the `mayaflux-tests` submodule, with more than 21,000 registered test cases, written adversarially: boundaries, malformed input, ordering, teardown and concurrency, not only the happy path. Many of the fixes above were found by those tests. ThreadSanitizer, AddressSanitizer and gcov coverage presets exist. CI shares one cache and build graph across platforms, reflection sidecars are checked in CI, and every release builds every platform with a standard checksum.
 
----
+</section>
+
+<section class="release-section release-section--pillar">
 
 ## Pillar 2: Using what we already depend on
 
@@ -96,7 +100,9 @@ HIDAPI and the descriptors it exposes are now parsed. Reports decode by usage th
 
 PyTorch checkpoints (`.pt`, `.pth`, `.ckpt`, `.bin`) are read without running their pickle. Safetensors, `.npy`, `.npz` and headerless raw tensors read and write through a format registry, with DLPack zero copy exchange. Model weights (Silero, HuBERT, SwiftF0, DINOv2, ViTPose, Track-On2) are not bundled with the library. They are listed in `data/assets.json`, hash pinned and tagged by purpose, and the asset script fetches them into `data/tensors/<name>/` with progress and stall detection. An operation backed by a model reports which assets it is missing instead of failing obscurely. Some checkpoints carry their own licences (the whole body pose head is trained on data that is research use only), so read the notice beside each asset before shipping it.
 
----
+</section>
+
+<section class="release-section release-section--pillar">
 
 ## Pillar 3: Reuse, extension and openness
 
@@ -146,11 +152,17 @@ Forma renders everything placed in one shared buffer per layer, with glyph quads
 
 Buffers draw into images, several targets from one buffer, with mip chains, layers and sampleable depth, and Forma works on such surfaces without a window. Layer tables remove the per-draw descriptor limit, which is what lets imported materials with many maps draw at all. Subdivision surfaces, displacement, skinning, morph targets, instancing and volumes in solid cells all draw through the same pipeline.
 
----
+</section>
+
+<section class="release-section release-section--modules">
 
 ## Also in 0.6, by module
 
 The sections above follow the causes. This is some of the rest of the surface, by where you will look for it. It is a selection, not a complete list. The git history from `v0.5.0` is the full record.
+
+<div class="release-module-grid">
+
+<div class="release-module">
 
 **Kinesis**
 - Signal: `Discrete::resample` (polyphase Kaiser sinc) and the streaming `Discrete::Resampler`, windowed `periodicity`, continuous fundamental following near an estimate (`refine_fundamental`), `SpectralSelection` with `select_gain` and Burg autoregressive extension so edges are not mirrored, `SortOrder` with custom comparators and a mountain order, `onset_gaps` (a rhythm as gaps), interval tools (`spans_between`, `trough_positions`, `unjoin_intervals`, `IntervalScanner`), `k_means`, exponential tilt, frequency scaling and pitch scaled splitting for grains.
@@ -158,34 +170,72 @@ The sections above follow the causes. This is some of the rest of the surface, b
 - Viewpoint and radiometry: one owned `Viewpoint` with `Frustum` for every view and viewpoint operations for orbit, pan, dolly and scale, ray through a view, `Radiometry` (attenuation, Fresnel, GGX, tone curves), area irradiance, order-2 spherical harmonics and GGX prefiltering, sRGB transfer functions, `RenderTransform`.
 - Acoustics: bore, radiation and reed pieces for FDTD ducts, a bracketed Newton root finder, radial fan cubic interpolation.
 
+</div>
+
+<div class="release-module">
+
 **Kakshya**
 - `SemanticContainer`, `SequenceContainer`, `TensorContainer`, `MeshAssemblyContainer`, `TimeSampling`, `TimedValues`, `FrameSource` and `ResidentFrames`, `ForestIndex` and `DataForestTraversal` for hierarchical rows, nested compound and list fields in `Composite`, exact `glm` fields, described `Vertex` records, an `INSTANCE` axis role, a shared half-float codec, `GpuValue` and std430 push constant layout.
 - `RegionSequencer` and `RegionWalkProcessor` replace the old region processors (selection patterns, overlap and crossfade, byte-budget cache), `WindowContainer::region_crops`, and `RegionSelector` for selecting regions by values measured over their spans.
 
+</div>
+
+<div class="release-module">
+
 **IO**
 - XML `Composite` reading and writing (hierarchy, attributes, described decoding into structs), `StagedFileSet` for staged multi-file commits so a failed save leaves the earlier one readable, a format-agnostic tensor layer, safetensors, `.npy`, `.npz` and PyTorch readers, blank CSV and TSV line handling, per-format typed file facts, image regions validated before decode, and `SoundWriteOptions`.
+
+</div>
+
+<div class="release-module">
 
 **Portal and graphics**
 - Buffers draw into images (several targets from one buffer, mip chains, layers, storage use, sampleable depth), `SampledTexture` with per-binding sampler choice and named `SamplerPresets`, `TextureLoom` image residency clearance and holder counts, `PassMontage`, `PrimitiveMill` with billboarded points and ribbons, `SlotArena` leases, and a texture array history ring with a faded mean, max or min shader.
 - Texture capture reaches `TextureCollection` and rings from a pipeline (`capture_to_collection`, `capture_to_ring`), and texture array layer weights are read through a device address so the 30 layer cap is gone.
 
+</div>
+
+<div class="release-module">
+
 **Core and platform**
 - The stream configuration is resolved against the device before the engine is sized. Window `request_close`, clipboard text on Wayland, Cocoa and Win32, cursor modes with pointer lock and a picture as the cursor on every backend. Library and local endpoint acquisition with a Homebrew lookup through `brew --prefix`, table driven platform candidates, and `vswhere` discovery on Windows.
 - Transitive is split into dependency free and live targets, so the Host and Lila link only what they need. Host gains `Session` and `Dependencies`. `mayaflux_reflect` and `mayaflux_signatures` can generate sidecars for your own project headers. A GPU image cache is released when owners drop it.
 
+</div>
+
+<div class="release-module">
+
 **Text and Forma**
 - Glyph quads from a shared atlas with several atlases per buffer, glyph alpha, icons from a font in `data/fonts` (words where none), `Pastelle` palettes, fitted text, one line prompts with commit and cancel, `Forma::ask`, picture slots in the shared batch, `Dropdown`, `ColorPicker`, tick box, `readout`, range fader and momentary elements, rewired and owned elements, rounded and shadowed shapes, and keyboard focus set from code.
+
+</div>
+
+<div class="release-module">
 
 **Kriya and Vruta**
 - `SamplingPipeline` trigger, envelope and offset starts, `Course::time_after`, `Course::fade_weight`, `Course::scrub`, markers and follow, `each_cycle` and `window_event`, `mouse_dragged` with start and end, ranges and recurring ranges in `pattern`, `ConditionalWorker` threads, and `TokenTraits` for guarded duration conversion.
 
+</div>
+
+<div class="release-module">
+
 **Nexus and Stagecraft**
 - `Fabric::commit_every`, `cancel_wiring`, `set_all`, `set_each` and `set_within`, wirings with several triggers and endings, track anchors on skinned meshes, `Locus::follow` and `mix_viewpoints`, `InfluenceList` for many emitters in one buffer, spot cones and attenuation, and `Stagecraft` save and load.
+
+</div>
+
+<div class="release-module">
 
 **Packaging and tools**
 - udev rules for graphics tablets, an installed IO guide and Granular guide, the reflection tools in the development RPM, a precompiled-header tool for Lila host projects, and `scripts/lila.ps1` with printed connect commands on Windows.
 
----
+</div>
+
+</div>
+
+</section>
+
+<section class="release-section release-section--migration">
 
 ## Upgrading from 0.5
 
@@ -243,6 +293,8 @@ The breaking changes by area. Each has a reason in the pillars above.
 - Forma `create_buffer`, `create_batch` and window-taking `create_element` are replaced by `create_buffer(RenderConfig)`. `Editor` is `Grip`. `Mirror.hpp` is removed. Layers used with a `Bridge` must be owned by a `shared_ptr`.
 - `Lila::initialize` no longer takes a mode or port. `listen(Address)` returns a `Result`. `LiveAid` is removed.
 
+</section>
+
 ---
 
 **Source**: [github.com/MayaFlux/MayaFlux](https://github.com/MayaFlux/MayaFlux)
@@ -251,7 +303,12 @@ The breaking changes by area. Each has a reason in the pillars above.
 
 ---
 
+<details class="release-history">
+<summary>
+
 ## Commit Summary
+
+</summary>
 
 <p>See full diff: <a href="https://github.com/MayaFlux/MayaFlux/compare/v0.5.0...v0.6.0">Github</a></p>
 
@@ -1301,3 +1358,5 @@ bc25c8718a feat(nodes): return ids from hook registration and make hook lists th
 7a397c7ae2 refactor(tests): move tests/ to the mayaflux-tests submodule
 6fda766be8 chore(version): kick off 1.0.0 development cycle
 ```
+
+</details>

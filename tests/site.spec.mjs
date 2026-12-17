@@ -63,6 +63,28 @@ test('article fragments reopen lessons and remain below the sticky navigation', 
   )).toBe(true);
 });
 
+test('release notes collapse commit history and keep its deep link usable', async ({ page }) => {
+  const release = '/releases/release/060/';
+  await page.goto('/releases/');
+  await expect(page.getByRole('link', { name: 'Upgrading from 0.5' })).toHaveAttribute('href', `${release}#upgrading-from-05`);
+  await page.getByRole('link', { name: 'Read release notes' }).click();
+  const inline = page.locator('code.astro-code').filter({ hasText: 'Facet<T>' }).first();
+  await expect(inline.locator('span[style*="color"]').first()).toBeVisible();
+  await expect(inline).not.toHaveAttribute('tabindex');
+  const history = page.locator('details.release-history');
+  const summary = history.locator('summary');
+  const commits = history.locator('pre');
+  await expect(commits).toBeHidden();
+  await summary.focus();
+  await page.keyboard.press('Space');
+  await expect(commits).toBeVisible();
+  await expect(commits).toContainText('7e8ca55b6f');
+  await summary.click();
+  await expect(commits).toBeHidden();
+  await page.goto(`${release}#commit-summary`);
+  await expect(commits).toBeVisible();
+});
+
 test('study programs open wide and dock the same source', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 390, height: 844 });

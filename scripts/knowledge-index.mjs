@@ -276,7 +276,9 @@ function scan(html, route, catalog) {
     const format = node.tagName === 'pre' ? 'code' :
       HEADINGS.has(node.tagName) || node.tagName === 'summary' ? 'heading' : 'prose';
     const start = node.sourceCodeLocation?.startTag;
-    if (BLOCKS.has(node.tagName) && start) {
+    // A summary with a heading should index the heading's existing fragment.
+    const summaryHasHeading = node.tagName === 'summary' && node.childNodes.some((child) => HEADINGS.has(child.tagName));
+    if (BLOCKS.has(node.tagName) && start && !summaryHasHeading) {
       const exclude = node.tagName === 'li' ? new Set([...SKIP, 'ol', 'ul', 'p', 'pre']) : SKIP;
       const sourceText = textOf(node, exclude);
       const text = clean(sourceText);

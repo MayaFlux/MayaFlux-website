@@ -1,0 +1,9 @@
+---
+import { Code } from 'astro:components';
+
+interface Props { code: string; }
+const { code } = Astro.props;
+---
+<Code {code} lang="cpp" theme="github-dark-dimmed" inline transformers={[{
+  pre(node) { delete node.properties.tabindex; },
+}]} />

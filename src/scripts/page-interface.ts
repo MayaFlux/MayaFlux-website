@@ -69,7 +69,10 @@ function wireOutline() {
 
   let visible: HTMLElement[] = [];
   const refreshHeadings = () => {
-    visible = headings.filter((heading) => !heading.closest('details:not([open])') && heading.getClientRects().length > 0);
+    visible = headings.filter((heading) => {
+      const closed = heading.closest('details:not([open])');
+      return (!closed || closed.querySelector(':scope > summary')?.contains(heading)) && heading.getClientRects().length > 0;
+    });
     const shown = new Set(visible);
     for (const [heading, item] of links) item.hidden = !shown.has(heading);
     sidebar.hidden = visible.length === 0;

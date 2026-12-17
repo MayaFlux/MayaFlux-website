@@ -35,7 +35,9 @@ markdown.remove((node) => node.nodeName === 'NAV' && node.classList.contains('fa
 markdown.remove((node) => node.nodeName === 'NAV' && node.classList.contains('study-rail'));
 markdown.addRule('disclosureSummary', {
   filter: 'summary',
-  replacement: (content) => `\n\n**${content.trim()}**\n\n`,
+  replacement: (content, node) => node.parentNode.classList.contains('release-history')
+    ? `\n\n${content.trim()}\n\n`
+    : `\n\n**${content.trim()}**\n\n`,
 });
 markdown.addRule('recordingLink', {
   filter: (node) => node.nodeName === 'AUDIO' && node.hasAttribute('src'),

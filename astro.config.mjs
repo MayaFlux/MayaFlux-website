@@ -1,13 +1,15 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import react from '@astrojs/react';
 import knowledgeIndex from './scripts/knowledge-index.mjs';
 import discoveryMarkdown from './scripts/discovery-markdown.mjs';
+import releaseInlineCode from './scripts/release-inline-code.mjs';
 
 export default defineConfig({
   site: 'https://mayaflux.org',
   output: 'static',
-  integrations: [mdx(), react(), knowledgeIndex(), discoveryMarkdown()],
+  integrations: [mdx({ processor: unified({ remarkPlugins: [releaseInlineCode] }) }), react(), knowledgeIndex(), discoveryMarkdown()],
   markdown: {
     syntaxHighlight: 'shiki',
     shikiConfig: {

@@ -1,28 +1,67 @@
 ---
-import { releaseEntries } from '../data/releases';
+import { getEntry, render } from 'astro:content';
 import { allowsMarkdownExport } from '../data/discovery';
-const groups = [
-  { heading: 'Initial Release', links: await releaseEntries('stable') },
-  { heading: 'Patch release', links: await releaseEntries('patch') },
-  { sectionTitle: 'News', heading: 'The 3D paradigm', links: await releaseEntries('news') },
-].map((group) => ({ ...group, excludeFromMarkdown: !group.links.some(allowsMarkdownExport) }));
+import { releaseEntries, releaseFamily } from '../data/releases';
+
+const [stable, patches, articles] = await Promise.all([
+  releaseEntries('stable'), releaseEntries('patch'), releaseEntries('news'),
+]);
+const branches = [
+  ...patches.map((entry) => ({ ...entry, label: `Patch notes ${entry.landingLabel}` })),
+  ...articles.map((entry) => ({ ...entry, label: entry.title })),
+];
+const entries = stable.reverse().map((entry) => ({
+  ...entry,
+  headline: entry.title.replace(`MayaFlux ${entry.version}: `, ''),
+  related: branches.filter((branch) => releaseFamily(branch.version) === releaseFamily(entry.version)),
+}));
+const [latest, ...archive] = entries;
+const ungrouped = branches.filter((branch) => !entries.some((entry) => releaseFamily(entry.version) === releaseFamily(branch.version)));
+const latestEntry = latest && await getEntry('releases', latest.id);
+const upgrade = latestEntry && (await render(latestEntry)).headings.find(({ text }) => /^Upgrading from\b/i.test(text));
 ---
-{groups.filter(({ links }) => links.length).map(({ sectionTitle, heading, links, excludeFromMarkdown }) => (
-  <>
-    {sectionTitle && <><br data-markdown-exclude={excludeFromMarkdown} /><h1 data-markdown-exclude={excludeFromMarkdown}>{sectionTitle}</h1></>}
-    <div class="card" data-markdown-exclude={excludeFromMarkdown}>
-      <div class="header">
-        <h2>{heading}</h2>
-        <p>
-          {links.map((link, index) => {
-            const excludeLink = !allowsMarkdownExport(link);
-            return <>
-              {index > 0 && <br data-markdown-exclude={excludeLink} />}
-              <a href={link.href} data-markdown-exclude={excludeLink}><strong>{link.landingLabel}</strong></a>
-            </>;
-          })}
-        </p>
+<div class="release-catalog">
+  {latest && (
+    <section class="release-feature" aria-labelledby="latest-release-title" data-release-family={releaseFamily(latest.version)}>
+      <div data-markdown-exclude={!allowsMarkdownExport(latest)}>
+        <p class="release-version">MayaFlux {latest.version}</p>
+        <h2 id="latest-release-title">{latest.headline}</h2>
+        {latest.summary && <p class="release-feature__summary">{latest.summary}</p>}
+        <div class="release-actions">
+          <a class="release-action release-action--primary" href={latest.href}>Read release notes <span aria-hidden="true">→</span></a>
+          {upgrade && <a class="release-action" href={`${latest.href}#${upgrade.slug}`}>{upgrade.text}</a>}
+        </div>
       </div>
-    </div>
-  </>
-))}
+      {latest.related.length > 0 && <ul class="release-branches">
+        {latest.related.map((entry) => <li data-markdown-exclude={!allowsMarkdownExport(entry)}>
+          <a href={entry.href}>{entry.label}</a>
+        </li>)}
+      </ul>}
+    </section>
+  )}
+  {archive.length > 0 && (
+    <section class="release-archive" aria-labelledby="release-archive-title">
+      <h2 id="release-archive-title">Earlier releases</h2>
+      <ol class="release-timeline">
+        {archive.map((entry) => (
+          <li class="release-timeline__entry" data-release-family={releaseFamily(entry.version)}>
+            <div class="release-timeline__note" data-markdown-exclude={!allowsMarkdownExport(entry)}>
+              <p class="release-version">{entry.version}</p>
+              <h3><a href={entry.href}>{entry.headline}</a></h3>
+              {entry.summary && <p class="release-timeline__summary">{entry.summary}</p>}
+            </div>
+            {entry.related.length > 0 && <ul class="release-branches">
+              {entry.related.map((branch) => <li data-markdown-exclude={!allowsMarkdownExport(branch)}>
+                <a href={branch.href}>{branch.label}</a>
+              </li>)}
+            </ul>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+  {ungrouped.length > 0 && <section aria-labelledby="other-releases-title">
+    <h2 id="other-releases-title">Other release notes</h2>
+    <ul>{ungrouped.map((entry) => <li data-markdown-exclude={!allowsMarkdownExport(entry)}><a href={entry.href}>{entry.label}</a></li>)}</ul>
+  </section>}
+</div>
