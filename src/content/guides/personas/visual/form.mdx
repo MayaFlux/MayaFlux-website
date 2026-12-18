@@ -35,9 +35,18 @@ study:
         poster: "/images/visual/form-instances.jpg"
         label: "A wall of old printed plates and marbled papers, each card tilting and bending a little differently as the wall begins to loosen and drift apart"
         caption: "338 cards, each with a picture of its own. The camera was held still."
+    meshes:
+      title: "Many become one"
+      accent: coral
+      media:
+        kind: loop
+        src: "/video/visual/form-meshes.mp4"
+        poster: "/images/visual/form-meshes.jpg"
+        label: "Dozens of smooth lumps in lava, mossy stone, white marble and travertine surfaces gathering into a few clusters and then fusing into one large body that shares a single surface"
+        caption: "One mesh network of 151 pieces. Lumps gather into clusters, and the clusters become one body. The camera was held still."
 ---
 
-{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its recording is to be made by the author on another machine, so its media is marked planned. The second variation is the visual_form_instances project beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The mouse and the Space key were not exercised in the recording, which had no input, and the pointer to world mapping assumes a 1280 by 720 window. The 17 pictures are twelve plates and five Met papers, recorded in the planning notes. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
+{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its recording is to be made by the author on another machine, so its media is marked planned. The second variation is the visual_form_instances project beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The mouse and the Space key were not exercised in the recording, which had no input, and the pointer to world mapping assumes a 1280 by 720 window. The 17 pictures are twelve plates and five Met papers, recorded in the planning notes. The third variation is the visual_form_meshes project beside the checkout (entries/jelly.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64, recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The nine surfaces are ambientCG CC0 maps. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -47,7 +56,7 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <div slot="status">
 
-<p class="study-status">Work in progress. The opening and two variations are written. The first variation has no recording yet.</p>
+<p class="study-status">Work in progress. The opening and three variations are written. The first variation has no recording yet.</p>
 
 </div>
 
@@ -338,7 +347,7 @@ void compose()
 
 The garden was made of copies of one shape, so what held it together was a list of places.
 
-A variation here means the same habit of mind given to a different part of the library. The first has no mesh and no instances. It is points, thousands of them, and what holds the picture together is what the points do to one another. The second goes back to copies and makes every one of them different.
+A variation here means the same habit of mind given to a different part of the library. The first has no mesh and no instances. It is points, thousands of them, and what holds the picture together is what the points do to one another. The second goes back to copies and makes every one of them different. The third is one mesh network of many pieces that join into one body and come apart again.
 
 </div>
 
@@ -813,9 +822,254 @@ void compose()
 
 </StudyVariation>
 
+<StudyVariation study={frontmatter.study} variation="meshes">
+
+Forty-eight lumps of jelly drift about, each wearing one of nine surfaces and with two droplets circling it. Then they gather. The lumps in a cluster join and take one surface, the clusters join into a single body, and after a while it comes apart again, each lump taking one of the nine surfaces once more.
+
+<div slot="observation">
+
+#### How the pieces are organised
+
+- One mesh network holds all of it, 151 pieces in a hierarchy. Six clusters carry eight lumps each, and every lump carries two droplets.
+- Each lump and each droplet is its own mesh with its own shape: a sphere whose radius wanders with the angle, a different wander for every one.
+- A cluster moves, and everything it carries moves with it.
+
+#### How they join and part
+
+The program keeps two numbers: how together the lumps are, and how together the clusters are. Every frame it works out each piece's place and size from them.
+
+- **Apart.** Each lump drifts its own way inside its cluster, and its droplets circle it. The clusters drift about the room.
+- **Together.** The drifting shrinks to nothing and the lumps swell, so they overlap into one mass. The droplets shrink away into it.
+- **Surfaces.** Every piece has a place in a table of nine surfaces. When lumps join, the ones in a cluster take the cluster's surface. When clusters join, everything takes one. When they part, each takes its own again.
+
+#### What the graphics card does
+
+Two fields run over every vertex of every piece, every frame, on the card.
+
+- **The wobble.** A ripple and a squash move through each lump like jelly, stronger the faster the pieces are joining or parting.
+- **The light.** Each vertex is shaded from where it lies on its lump, with a highlight, so a surface drawn as flat colour comes out round.
+
+The program hands the card one number for the wobble, how fast things are changing, and nothing else about the vertices.
+
+#### What moves them
+
+A pattern with five steps: apart, lumps together, everything together, lumps apart, apart again, waiting seven, six, eight, six and seven seconds. Each step says how together the lumps and the clusters want to be, and every frame they ease toward it. Each step also hands out new surfaces. The pieces follow those two numbers and do not know where they came from, so a key, a sound or another pattern could write them in place of this one.
+
+#### Who does what
+
+- **The program** builds the 151 pieces, gives each its motion, and keeps the two numbers and the wobble up to date.
+- **The graphics card** moves every vertex of every piece, and shades it, every frame.
+
+#### The pictures
+
+The nine surfaces are from [ambientCG](https://ambientcg.com) (CC0): Lava 001, 004 and 005, Ice 003, Onyx 015 and 006, Travertine 009, Marble 012 and Rock 064. Any seamless pictures work. Put them in `data/textures` in the project.
+
+</div>
+
+<div slot="program">
+
+```cpp
+#pragma once
+
+#include "MayaFlux/Buffers/Network/MeshNetworkBuffer.hpp"
+#include "MayaFlux/Buffers/Textures/LayerTable.hpp"
+#include "MayaFlux/IO/Image/ImageReader.hpp"
+#include "MayaFlux/Kinesis/GeometryPrimitives.hpp"
+#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/Nodes/Network/MeshNetwork.hpp"
+#include "MayaFlux/Nodes/Network/Operators/GpuFieldOperator.hpp"
+#include "MayaFlux/Nodes/Network/Operators/MeshTransformOperator.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+
+/** Jelly. Many lumps, each its own mesh, that gather into one body and come apart again. */
+
+void settings()
+{
+}
+
+namespace MayaFlux::Fields {
+using namespace MayaFlux::ShaderCompat;
+
+/** The wobble of jelly, run on the graphics card over every vertex of every lump. a.x is how excited the jelly is. */
+const auto wobble = MF_FIELD_P(wobble, [](vec3 p, float t, vec4 a) -> vec3 {
+    float d = max(length(p), 0.001f);
+    float lobes = sin(p.x * 2.9f + t * 1.7f) * sin(p.y * 2.3f - t * 1.3f) * sin(p.z * 3.1f + t * 1.1f);
+    float squash = sin(t * 2.2f);
+    return (p / d) * (lobes * (0.12f + 0.4f * a.x)) + vec3(p.x, 0.0f - p.y, p.z) * (0.1f * squash * (0.5f + a.x));
+});
+
+/** A light from above and to one side, worked out from where each vertex lies on its lump, with a highlight and a slow drift across the surface. */
+const auto sheen = MF_FIELD_T(sheen, [](vec3 p, float t) -> vec3 {
+    float d = max(length(p), 0.001f);
+    float facing = dot(p / d, vec3(0.45f, 0.8f, 0.4f));
+    float s = max(facing, 0.0f);
+    float v = 0.55f + 0.35f * facing + 0.12f * sin(p.x * 2.0f + p.y * 1.7f - t * 1.4f) + 1.1f * s * s * s * s * s * s;
+    return vec3(v, v, v);
+});
+}
+
+/** Every picture in a folder, in one table. */
+std::shared_ptr<Buffers::LayerTable> load_pictures(const std::string& folder)
+{
+    std::vector<std::string> files;
+    for (const auto& entry : std::filesystem::directory_iterator(folder)) {
+        files.push_back(entry.path().string());
+    }
+    std::sort(files.begin(), files.end());
+
+    IO::ImageDecodeOptions options { 4 };
+    options.encoding = IO::ColorEncoding::Srgb;
+    std::vector<Buffers::LayerTable::Entry> entries;
+    for (const auto& file : files) {
+        if (auto image = IO::ImageReader::load_texture(file, options)) {
+            entries.push_back({ { image }, {} });
+        }
+    }
+    auto table = Buffers::LayerTable::create(entries, 1024);
+    for (const auto& entry : entries) {
+        Portal::Graphics::get_texture_manager().release_image(entry.first.front());
+    }
+    return table;
+}
+
+/** The next value in a fixed sequence, so every run is the same. */
+float unit(float lo = 0.0F, float hi = 1.0F)
+{
+    static uint32_t n = 0;
+    return lo + (hi - lo) * Kinesis::Stochastic::hashed_unit(n++);
+}
+
+/** A lump: a sphere whose radius wanders with the angle, a different one for each seed. */
+Kakshya::MeshData lump(float seed)
+{
+    return Kinesis::generate_parametric_surface([seed](float u, float v) {
+        const float theta = u * glm::two_pi<float>();
+        const float phi = v * glm::pi<float>();
+        const float radius = 1.0F + 0.13F * std::sin(2.0F * theta + 2.0F * phi + seed) + 0.08F * std::sin(3.0F * phi - 2.0F * theta + 2.0F * seed) + 0.04F * std::sin(5.0F * theta + 3.0F * seed);
+        return radius * glm::vec3(std::sin(phi) * std::cos(theta), std::cos(phi), std::sin(phi) * std::sin(theta));
+    },
+        40, 28);
+}
+
+/** How together the lumps are: 0 apart, 1 one body. Lumps gather into clusters, clusters into the whole. */
+struct Gather {
+    float lumps { 0.0F };
+    float clusters { 0.0F };
+    float want_lumps { 0.0F };
+    float want_clusters { 0.0F };
+    float stir { 0.0F };
+};
+
+void compose()
+{
+    auto window = create_window({ "Jelly", 1280, 720 });
+    window->show();
+
+    auto table = load_pictures("data/textures");
+    if (!table) {
+        return;
+    }
+    const auto surfaces = table->entry_count();
+
+    auto net = std::make_shared<Nodes::Network::MeshNetwork>();
+    net->set_layer_table(table);
+    get_node_graph_manager()->add_network(net, Nodes::ProcessingToken::VISUAL_RATE);
+
+    const auto whole = net->add_slot("whole", nullptr);
+    constexpr int clusters = 6, lumps = 8, drops = 2;
+    std::vector<uint32_t> cluster_slots, lump_slots, drop_slots;
+    auto gather = std::make_shared<Gather>();
+    auto transforms = net->create_operator<Nodes::Network::MeshTransformOperator>();
+
+    for (int c = 0; c < clusters; ++c) {
+        const auto cluster = net->add_slot("cluster", nullptr, whole);
+        cluster_slots.push_back(cluster);
+        const float angle = glm::two_pi<float>() * static_cast<float>(c) / clusters;
+        const float rise = unit(-1.0F, 1.0F);
+        transforms->bind(cluster, [gather, angle, rise](float t) {
+            const glm::vec3 apart(8.0F * std::cos(angle + 0.05F * t), 3.0F * std::sin(0.11F * t + rise * 3.0F), 8.0F * std::sin(angle + 0.05F * t));
+            return glm::translate(glm::mat4(1.0F), (1.0F - gather->clusters) * apart) * glm::scale(glm::mat4(1.0F), glm::vec3(1.0F + 1.6F * gather->clusters));
+        });
+
+        for (int l = 0; l < lumps; ++l) {
+            auto node = std::make_shared<Nodes::GpuSync::MeshWriterNode>();
+            node->set_mesh(lump(unit(0.0F, 6.28F)));
+            const auto slot = net->add_slot("lump", node, cluster);
+            lump_slots.push_back(slot);
+            const float size = unit(1.0F, 1.6F);
+            const glm::vec3 phase(unit(0.0F, 6.28F), unit(0.0F, 6.28F), unit(0.0F, 6.28F));
+            const float reach = unit(2.4F, 4.0F);
+            transforms->bind(slot, [gather, size, phase, reach](float t) {
+                const glm::vec3 apart = reach * glm::vec3(std::sin(0.31F * t + phase.x), std::sin(0.27F * t + phase.y), std::sin(0.23F * t + phase.z));
+                const float body = size * (0.8F + 0.7F * gather->lumps) * (1.0F + 0.08F * std::sin(1.9F * t + phase.x));
+                return glm::translate(glm::mat4(1.0F), (1.0F - gather->lumps) * apart) * glm::scale(glm::mat4(1.0F), glm::vec3(body));
+            });
+
+            for (int d = 0; d < drops; ++d) {
+                auto bead = std::make_shared<Nodes::GpuSync::MeshWriterNode>();
+                bead->set_mesh(lump(unit(0.0F, 6.28F)));
+                const auto drop = net->add_slot("drop", bead, slot);
+                drop_slots.push_back(drop);
+                const float turn = unit(0.0F, 6.28F);
+                transforms->bind(drop, [gather, turn, d](float t) {
+                    const float a = turn + (0.6F + 0.2F * static_cast<float>(d)) * t;
+                    const float out = 1.0F - gather->lumps;
+                    return glm::translate(glm::mat4(1.0F), 1.7F * out * glm::vec3(std::cos(a), 0.6F * std::sin(1.3F * a), std::sin(a))) * glm::scale(glm::mat4(1.0F), glm::vec3(0.1F + 0.3F * out));
+                });
+            }
+        }
+    }
+
+    auto gpu = net->get_operator_chain()->emplace<Nodes::Network::GpuFieldOperator>(
+        Kakshya::VertexLayout::for_meshes(sizeof(Kakshya::MeshVertex)));
+    gpu->bind(Nodes::Network::FieldTarget::POSITION, Fields::wobble);
+    gpu->bind(Nodes::Network::FieldTarget::COLOR, Fields::sheen);
+
+    auto buffer = std::make_shared<Buffers::MeshNetworkBuffer>(net);
+    register_graphics_buffer(buffer);
+    buffer->setup_rendering({ .target_window = window });
+
+    const auto dress = [net, surfaces, cluster_slots, lump_slots, drop_slots](int mode) {
+        std::vector<uint32_t> whole_entry(cluster_slots.size());
+        for (auto& entry : whole_entry) {
+            entry = static_cast<uint32_t>(unit(0.0F, static_cast<float>(surfaces))) % surfaces;
+        }
+        const uint32_t single = static_cast<uint32_t>(unit(0.0F, static_cast<float>(surfaces))) % surfaces;
+        for (size_t i = 0; i < lump_slots.size(); ++i) {
+            const uint32_t entry = mode == 2 ? single : mode == 1 ? whole_entry[i / 8] : static_cast<uint32_t>(unit(0.0F, static_cast<float>(surfaces))) % surfaces;
+            net->set_slot_entry(lump_slots[i], entry);
+            net->set_slot_entry(drop_slots[2 * i], entry);
+            net->set_slot_entry(drop_slots[2 * i + 1], entry);
+        }
+    };
+    dress(0);
+
+    schedule_metro(1.0 / 60.0, [gather, gpu] {
+        const float before = gather->lumps + gather->clusters;
+        gather->lumps += 0.02F * (gather->want_lumps - gather->lumps);
+        gather->clusters += 0.02F * (gather->want_clusters - gather->clusters);
+        gather->stir += 0.08F * (60.0F * std::abs(gather->lumps + gather->clusters - before) - gather->stir);
+        gpu->set({ .params = glm::vec4(gather->stir, 0.0F, 0.0F, 0.0F) }); }, "settle", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    schedule_pattern(Kriya::recurring(std::vector<glm::vec2> { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 1, 0 }, { 0, 0 } }),
+        [gather, dress](const glm::vec2& want) {
+            gather->want_lumps = want.x;
+            gather->want_clusters = want.y;
+            dress(want.y > 0.5F ? 2 : want.x > 0.5F ? 1 : 0); },
+        std::vector<double> { 7.0, 6.0, 8.0, 6.0, 7.0 }, "gather", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    buffer->get_render_processor()->set_view_transform(Kinesis::look_at_perspective({ 0.0F, 4.0F, 19.0F }, { 0.0F, 0.0F, 0.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 200.0F));
+}
+```
+
+</div>
+
+</StudyVariation>
+
 <div slot="after-variations">
 
-The garden and these two pieces look nothing alike, and they start in the same place: a function of a couple of numbers gives the form, and a short list says where each one goes. In the garden the function made leaves, copied. In the second piece it made clouds of points that hold themselves together and catch one another. In the third it made a card, and every copy answers to its own number.
+The garden and these three pieces look nothing alike, and they start in the same place: a function of a couple of numbers gives the form, and a short list says where each one goes. In the garden the function made leaves, copied. In the second piece it made clouds of points that hold themselves together and catch one another. In the third it made a card, and every copy answers to its own number. In the fourth it made lumps of jelly that join into one body and come apart.
 
 Some places to go next:
 
@@ -828,6 +1082,9 @@ Some places to go next:
 - Feed the loudness of a sound into the hand's place, so that music reaches in and shapes the cards.
 - Add a sixth form to the shader and see which cards lean toward it.
 - Give each card a picture chosen by something other than chance, such as its row or its distance from the hand.
+- Add a key that pulls every lump together at once and lets go when it is pressed again.
+- Feed the loudness of a sound into the wobble, so that the jelly shivers with the music.
+- Add more clusters, or more droplets to a lump, and see how the body comes apart.
 
 </div>
 
