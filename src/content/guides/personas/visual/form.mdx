@@ -44,9 +44,18 @@ study:
         poster: "/images/visual/form-meshes.jpg"
         label: "Dozens of smooth lumps in lava, mossy stone, white marble and travertine surfaces gathering into a few clusters and then fusing into one large body that shares a single surface"
         caption: "One mesh network of 151 pieces. Lumps gather into clusters, and the clusters become one body. The camera was held still."
+    light:
+      title: "Light is only numbers"
+      accent: rose
+      media:
+        kind: loop
+        src: "/video/visual/form-light.mp4"
+        poster: "/images/visual/form-light.jpg"
+        label: "Stones of six shapes, a cut stone, a column, a ball, a ring, a lens and a knot, hang at different depths in front of a dark picture, some of glass that tints what is behind it, some of metal that shows coloured panels as reflections"
+        caption: "Six shapes, twelve materials and one lamp. The scene repeats every twelve seconds. The camera was held still."
 ---
 
-{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its recording is to be made by the author on another machine, so its media is marked planned. The second variation is the visual_form_instances project beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The mouse and the Space key were not exercised in the recording, which had no input, and the pointer to world mapping assumes a 1280 by 720 window. The 17 pictures are twelve plates and five Met papers, recorded in the planning notes. The third variation is the visual_form_meshes project beside the checkout (entries/jelly.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64, recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The nine surfaces are ambientCG CC0 maps. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
+{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its recording is to be made by the author on another machine, so its media is marked planned. The second variation is the visual_form_instances project beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The mouse and the Space key were not exercised in the recording, which had no input, and the pointer to world mapping assumes a 1280 by 720 window. The 17 pictures are twelve plates and five Met papers, recorded in the planning notes. The third variation is the visual_form_meshes project beside the checkout (entries/jelly.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64, recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The nine surfaces are ambientCG CC0 maps. The fourth variation is the visual_form_light project beside the checkout (entries/gems.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64. It ran at about 16 frames a second on the M2, was recorded with the window capture and a fixed camera, and cut to exactly one repeat of its 12 second period (352 frames at 30 per second), so the author's recording on the RTX laptop is expected to replace it. The backdrop is a Haeckel plate darkened toward the middle with tools/vignette.sh. The lamp is not yet playable and no cue changes the materials, and that the rewritten refraction and film numbers change the look was not checked. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -56,7 +65,7 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <div slot="status">
 
-<p class="study-status">Work in progress. The opening and three variations are written. The first variation has no recording yet.</p>
+<p class="study-status">Work in progress. The opening and four variations are written. The first variation has no recording yet.</p>
 
 </div>
 
@@ -347,7 +356,7 @@ void compose()
 
 The garden was made of copies of one shape, so what held it together was a list of places.
 
-A variation here means the same habit of mind given to a different part of the library. The first has no mesh and no instances. It is points, thousands of them, and what holds the picture together is what the points do to one another. The second goes back to copies and makes every one of them different. The third is one mesh network of many pieces that join into one body and come apart again.
+A variation here means the same habit of mind given to a different part of the library. The first has no mesh and no instances. It is points, thousands of them, and what holds the picture together is what the points do to one another. The second goes back to copies and makes every one of them different. The third is one mesh network of many pieces that join into one body and come apart again. The fourth is about light itself.
 
 </div>
 
@@ -1067,9 +1076,374 @@ void compose()
 
 </StudyVariation>
 
+<StudyVariation study={frontmatter.study} variation="light">
+
+A cluster of stones hangs in a deep room: a cut stone, a column of crystal, a ball, a ring, a lens and a knot. Some are glass that tints what is behind it, some are metal that shows the room in its surface, one is a film that changes colour as it turns. A lamp circles them. None of this is a special part of the program. Reflection, glass and light are numbers of the same kind as a position or a size, and you change them the same way.
+
+<div slot="observation">
+
+#### What a stone is made of
+
+A material is a short list of numbers. How metallic it is, how rough, how much light passes through it, what colour it takes out of that light and over what distance, how glossy a coat on top is, how much a soft sheen shows at its edge, whether it glows, how thick a thin film of colour is. No pictures are involved. A stone names its material by number, and there are twelve:
+
+- clear glass,
+- teal, amber and rose glass,
+- frosted glass,
+- gold,
+- a mirror,
+- brushed metal,
+- a colour film,
+- a red coat,
+- velvet,
+- and a glowing one.
+
+#### Six shapes
+
+The cut stone and the column are flat triangles, each with its own direction. The ball, the ring and the lens each come from a function of two numbers. The knot is a tube along a curve. Each shape has its own group of stones, and all six groups share one table of materials and one lamp.
+
+#### What light is here
+
+- **A lamp** is a position, a colour, a strength and a reach. The program sends those four numbers every frame, so anything that can write numbers can move the lamp. Here it follows a path.
+- **The room** is a small array of colours painted in the program, with some values brighter than white: a strip overhead, a cyan panel and an amber panel. Shiny surfaces show them as reflections. Paint other numbers and every reflection changes.
+- **Glass** lets the picture behind show through, tinted by the colour it takes out. Two of its numbers, how strongly the glass bends light and how thick the colour film is, are rewritten every frame.
+
+#### Depth and motion
+
+The stones are placed through about a dozen units of depth, nearer in the middle and further at the edges. They may overlap a little and no more. Every stone drifts in all three directions and turns at its own pace, and each turns a whole number of times every twelve seconds, so the scene repeats exactly and so does the video.
+
+#### Who does what
+
+- **The program** builds the six shapes, lists the twelve materials, paints the room, places and moves the stones and sends the lamp.
+- **The graphics card** shades every pixel from those numbers, every frame.
+
+#### The picture
+
+Behind the stones is one plate from Ernst Haeckel's *Kunstformen der Natur* (public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Kunstformen_der_Natur)), darkened gently toward its middle so that it stays at the edges. Save any picture as `data/backdrop.jpg`. The program reads it as sRGB colour, which is how a photograph or a scan is stored.
+
+</div>
+
+<div slot="program">
+
+```cpp
+#pragma once
+
+#include "MayaFlux/Buffers/Network/InstanceNetworkBuffer.hpp"
+#include "MayaFlux/Buffers/Textures/LayerTable.hpp"
+#include "MayaFlux/Buffers/Geometry/MeshBuffer.hpp"
+#include "MayaFlux/IO/Detail/IOTransitions.hpp"
+#include "MayaFlux/IO/Image/ImageReader.hpp"
+#include "MayaFlux/Kinesis/GeometryPrimitives.hpp"
+#include "MayaFlux/Kakshya/NDData/MeshAssemblyData.hpp"
+#include "MayaFlux/Kinesis/Radiometry/Prefilter.hpp"
+#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/Nexus/Pheme/FieldTargets.hpp"
+#include "MayaFlux/Nexus/Pheme/InfluenceList.hpp"
+#include "MayaFlux/Nodes/Network/InstanceNetwork.hpp"
+#include "MayaFlux/Nodes/Network/Operators/InstanceFieldOperator.hpp"
+
+/** A cabinet of cut stones. Every one is made of something else, and the light and what surrounds them keep changing. */
+
+void settings()
+{
+}
+
+/** Flat triangles with a normal and a tangent each, turned to face away from the middle. */
+Kakshya::MeshData faceted(const std::vector<std::array<glm::vec3, 3>>& triangles)
+{
+    std::vector<Kakshya::MeshVertex> vertices;
+    std::vector<uint32_t> indices;
+    for (auto [a, b, c] : triangles) {
+        glm::vec3 n = glm::normalize(glm::cross(b - a, c - a));
+        if (glm::dot(n, a + b + c) < 0.0F) {
+            std::swap(b, c);
+            n = -n;
+        }
+        const glm::vec4 tangent(glm::normalize(glm::cross(glm::vec3(0.0F, 1.0F, 0.0F), n) + glm::vec3(1e-4F)), 1.0F);
+        for (const auto& p : { a, b, c }) {
+            Kakshya::MeshVertex v;
+            v.position = p;
+            v.normal = n;
+            v.tangent = tangent;
+            v.uv = { 0.5F + 0.5F * p.x, 0.5F + 0.5F * p.z };
+            indices.push_back(static_cast<uint32_t>(vertices.size()));
+            vertices.push_back(v);
+        }
+    }
+    return Kakshya::MeshData::from_vertices(vertices, std::span<const uint32_t>(indices)).value();
+}
+
+/** A point on a circle of the given radius and height, turned a little. */
+glm::vec3 round_at(int i, int sides, float radius, float y)
+{
+    const float a = 6.28318530718F * static_cast<float>(i % sides) / static_cast<float>(sides) + 0.2F;
+    return { radius * std::cos(a), y, radius * std::sin(a) };
+}
+
+/** A cut stone: a flat table, eight facets of crown and eight of pavilion running down to a point. */
+Kakshya::MeshData gem()
+{
+    std::vector<std::array<glm::vec3, 3>> t;
+    for (int i = 0; i < 8; ++i) {
+        t.push_back({ glm::vec3(0.0F, 0.45F, 0.0F), round_at(i, 8, 0.55F, 0.45F), round_at(i + 1, 8, 0.55F, 0.45F) });
+        t.push_back({ round_at(i, 8, 0.55F, 0.45F), round_at(i, 8, 1.0F, 0.0F), round_at(i + 1, 8, 1.0F, 0.0F) });
+        t.push_back({ round_at(i, 8, 0.55F, 0.45F), round_at(i + 1, 8, 1.0F, 0.0F), round_at(i + 1, 8, 0.55F, 0.45F) });
+        t.push_back({ round_at(i, 8, 1.0F, 0.0F), glm::vec3(0.0F, -1.0F, 0.0F), round_at(i + 1, 8, 1.0F, 0.0F) });
+    }
+    return faceted(t);
+}
+
+/** A six sided column of crystal, pointed at both ends. */
+Kakshya::MeshData column()
+{
+    std::vector<std::array<glm::vec3, 3>> t;
+    for (int i = 0; i < 6; ++i) {
+        t.push_back({ round_at(i, 6, 0.5F, 0.6F), round_at(i, 6, 0.5F, -0.9F), round_at(i + 1, 6, 0.5F, -0.9F) });
+        t.push_back({ round_at(i, 6, 0.5F, 0.6F), round_at(i + 1, 6, 0.5F, -0.9F), round_at(i + 1, 6, 0.5F, 0.6F) });
+        t.push_back({ round_at(i, 6, 0.5F, 0.6F), round_at(i + 1, 6, 0.5F, 0.6F), glm::vec3(0.0F, 1.3F, 0.0F) });
+        t.push_back({ round_at(i, 6, 0.5F, -0.9F), glm::vec3(0.0F, -1.5F, 0.0F), round_at(i + 1, 6, 0.5F, -0.9F) });
+    }
+    return faceted(t);
+}
+
+/** A smooth ball. */
+Kakshya::MeshData marble()
+{
+    return Kinesis::generate_parametric_surface([](float u, float v) {
+        const float theta = u * glm::two_pi<float>();
+        const float phi = v * glm::pi<float>();
+        return 0.9F * glm::vec3(std::sin(phi) * std::cos(theta), std::cos(phi), std::sin(phi) * std::sin(theta));
+    },
+        32, 24);
+}
+
+/** A thick ring. */
+Kakshya::MeshData ring()
+{
+    return Kinesis::generate_parametric_surface([](float u, float v) {
+        const float a = u * glm::two_pi<float>();
+        const float b = v * glm::two_pi<float>();
+        const float radius = 0.75F + 0.3F * std::cos(b);
+        return glm::vec3(radius * std::cos(a), 0.3F * std::sin(b), radius * std::sin(a));
+    },
+        40, 20);
+}
+
+/** A flat lens, thick in the middle and thin at the rim. */
+Kakshya::MeshData lens()
+{
+    return Kinesis::generate_parametric_surface([](float u, float v) {
+        const float theta = u * glm::two_pi<float>();
+        const float phi = v * glm::pi<float>();
+        return glm::vec3(1.1F * std::sin(phi) * std::cos(theta), 0.4F * std::cos(phi), 1.1F * std::sin(phi) * std::sin(theta));
+    },
+        32, 24);
+}
+
+/** A trefoil knot drawn as a thick tube. */
+Kakshya::MeshData knot()
+{
+    const auto path = Kinesis::sample_parametric_curve([](float t) {
+        const float a = t * glm::two_pi<float>();
+        return 0.22F * glm::vec3(std::sin(a) + 2.0F * std::sin(2.0F * a), std::cos(a) - 2.0F * std::cos(2.0F * a), -std::sin(3.0F * a));
+    },
+        120);
+    return Kinesis::generate_tube(path, [](float) { return 0.16F; }, 10, true);
+}
+
+/** What a stone can be made of: each a material with no pictures, only how it treats light. */
+std::vector<Kakshya::MeshAssemblyMaterial> materials()
+{
+    std::vector<Kakshya::MeshAssemblyMaterial> out;
+    const auto add = [&out](const glm::vec4& colour, const std::function<void(Kakshya::MeshAssemblySurface&)>& shape) {
+        Kakshya::MeshAssemblySurface surface;
+        surface.base_color = colour;
+        shape(surface);
+        Kakshya::MeshAssemblyMaterial material { .name = "stone" + std::to_string(out.size()) };
+        material.facets.set(surface);
+        out.push_back(std::move(material));
+    };
+    const glm::vec4 white(1.0F);
+    add(white, [](auto& s) { s.roughness = 0.0F; s.transmission = 1.0F; s.thickness = 0.8F; });
+    add(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.7F; s.attenuation_color = { 0.1F, 0.75F, 0.65F }; });
+    add(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.6F; s.attenuation_color = { 1.0F, 0.5F, 0.08F }; });
+    add(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.5F; s.attenuation_color = { 0.95F, 0.15F, 0.5F }; });
+    add(white, [](auto& s) { s.roughness = 0.45F; s.transmission = 1.0F; s.thickness = 0.5F; });
+    add({ 1.0F, 0.78F, 0.35F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.18F; });
+    add({ 0.95F, 0.95F, 0.97F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.02F; });
+    add({ 0.9F, 0.9F, 0.92F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.4F; s.anisotropy = 0.95F; });
+    add({ 0.02F, 0.02F, 0.02F, 1.0F }, [](auto& s) { s.roughness = 0.25F; s.iridescence = 1.0F; s.iridescence_thickness_min = 200.0F; s.iridescence_thickness_max = 800.0F; });
+    add({ 0.7F, 0.04F, 0.04F, 1.0F }, [](auto& s) { s.roughness = 0.6F; s.clearcoat = 1.0F; s.clearcoat_roughness = 0.04F; });
+    add({ 0.05F, 0.02F, 0.08F, 1.0F }, [](auto& s) { s.roughness = 0.9F; s.sheen_color = { 0.35F, 0.45F, 1.0F }; s.sheen_roughness = 0.4F; });
+    add({ 0.02F, 0.03F, 0.04F, 1.0F }, [](auto& s) { s.roughness = 0.6F; s.emissive = { 0.2F, 0.9F, 1.0F }; });
+    return out;
+}
+
+/** A dark room with soft boxes: one strip overhead and a cyan and an amber panel at the sides, which are what shiny stones show of their surroundings. */
+Kinesis::SurroundRadiance room()
+{
+    constexpr uint32_t width = 64, height = 32;
+    std::vector<float> pixels;
+    for (uint32_t y = 0; y < height; ++y) {
+        for (uint32_t x = 0; x < width; ++x) {
+            const glm::vec3 d = Kinesis::grid_direction({ (static_cast<float>(x) + 0.5F) / width, (static_cast<float>(y) + 0.5F) / height });
+            glm::vec3 c = glm::mix(glm::vec3(0.02F, 0.025F, 0.04F), glm::vec3(0.06F, 0.07F, 0.1F), 0.5F + 0.5F * d.y);
+            if (d.y > 0.7F && std::abs(d.x) < 0.5F) {
+                c = glm::vec3(6.0F, 5.6F, 5.0F);
+            }
+            if (d.x < -0.6F && std::abs(d.y) < 0.4F) {
+                c = glm::vec3(0.3F, 2.4F, 3.0F);
+            }
+            if (d.x > 0.6F && std::abs(d.y - 0.1F) < 0.3F) {
+                c = glm::vec3(3.2F, 1.5F, 0.3F);
+            }
+            pixels.insert(pixels.end(), { c.x, c.y, c.z });
+        }
+    }
+    return Kinesis::prefilter_surround({ .pixels = pixels, .width = width, .height = height, .channels = 3 }, 128);
+}
+
+/** The next value in a fixed sequence, so every run is the same. */
+float unit(float lo = 0.0F, float hi = 1.0F)
+{
+    static uint32_t n = 0;
+    return lo + (hi - lo) * Kinesis::Stochastic::hashed_unit(n++);
+}
+
+/** The scene repeats every twelve seconds: everything that moves turns a whole number of times in that period. */
+constexpr float period = 12.0F;
+constexpr float beat = 6.28318530718F / period;
+
+/** Where a stone lives and how it moves: a home somewhere in a deep room, a drift of its own in all three directions, a size and a spin. */
+struct Stone {
+    glm::vec3 home;
+    glm::vec3 drift;
+    glm::vec3 phase;
+    glm::ivec3 beats;
+    glm::vec3 axis;
+    float size;
+    int turns;
+    uint32_t material;
+};
+
+void compose()
+{
+    auto window = create_window({ "Cabinet", 960, 540 });
+    window->show();
+
+    const auto stuff = materials();
+    const auto table = IO::Detail::make_layer_table(stuff, "stones");
+    if (!table) {
+        return;
+    }
+    const uint32_t kinds = table->entry_count();
+
+    const std::array<Kakshya::MeshData, 6> shapes { gem(), column(), marble(), ring(), lens(), knot() };
+
+    std::vector<Stone> placed;
+    for (int tries = 0; placed.size() < 30 && tries < 4000; ++tries) {
+        const float angle = unit(0.0F, 6.28318F);
+        const float edge = std::pow(unit(), 0.55F);
+        const float size = 1.15F * unit(0.9F, 1.4F) * (1.3F - 0.5F * edge);
+        const glm::vec3 home { 12.0F * edge * std::cos(angle), 6.0F * edge * std::sin(angle), 4.5F - 11.0F * edge * edge + unit(-1.0F, 1.0F) };
+        const float seen = 17.0F / (17.0F - home.z);
+        bool crowded = false;
+        for (const auto& other : placed) {
+            const float other_seen = 17.0F / (17.0F - other.home.z);
+            const float apart = glm::distance(glm::vec2(home) * seen, glm::vec2(other.home) * other_seen);
+            crowded = crowded || apart < 0.8F * 1.1F * (size * seen + other.size * other_seen);
+        }
+        if (crowded) {
+            continue;
+        }
+        placed.push_back({
+            .home = home,
+            .drift = { unit(0.2F, 0.5F), unit(0.2F, 0.5F), unit(0.8F, 1.6F) },
+            .phase = { unit(0.0F, 6.28F), unit(0.0F, 6.28F), unit(0.0F, 6.28F) },
+            .beats = { 1 + static_cast<int>(unit(0.0F, 2.99F)), 1 + static_cast<int>(unit(0.0F, 2.99F)), 1 + static_cast<int>(unit(0.0F, 2.99F)) },
+            .axis = glm::normalize(glm::vec3(unit(-1.0F, 1.0F), unit(0.2F, 1.0F), unit(-1.0F, 1.0F))),
+            .size = size,
+            .turns = (unit() < 0.5F ? -1 : 1) * (1 + static_cast<int>(unit(0.0F, 1.99F))),
+            .material = static_cast<uint32_t>(unit(0.0F, static_cast<float>(kinds))) % kinds });
+    }
+    std::array<std::vector<Stone>, 6> stones;
+    for (size_t i = 0; i < placed.size(); ++i) {
+        stones[i % shapes.size()].push_back(placed[i]);
+    }
+
+    auto clock = std::make_shared<float>(0.0F);
+    auto lights = std::make_shared<Nexus::InfluenceList>();
+    lights->set_surround(room());
+    std::vector<std::function<void(const Nexus::InfluenceBlock&)>> lamps;
+    std::vector<std::shared_ptr<Buffers::RenderProcessor>> renderers;
+
+    for (size_t k = 0; k < shapes.size(); ++k) {
+        auto form = vega.MeshWriterNode() | Graphics;
+        form->set_mesh(shapes[k]);
+        auto group = std::make_shared<Nodes::Network::InstanceNetwork>() | Graphics;
+        auto field = group->create_operator<Nodes::Network::InstanceFieldOperator>();
+        for (const auto& stone : stones[k]) {
+            const auto index = group->add_slot("stone", form);
+            group->get_slot(index).texture = stone.material;
+            field->bind_transform(index, [stone, clock](const glm::mat4&) {
+                const float t = *clock;
+                const glm::vec3 at = stone.home + stone.drift * glm::vec3(std::sin(beat * static_cast<float>(stone.beats.x) * t + stone.phase.x), std::sin(beat * static_cast<float>(stone.beats.y) * t + stone.phase.y), std::sin(beat * static_cast<float>(stone.beats.z) * t + stone.phase.z));
+                return glm::translate(glm::mat4(1.0F), at) * glm::rotate(glm::mat4(1.0F), beat * static_cast<float>(stone.turns) * t + stone.phase.x, stone.axis) * glm::scale(glm::mat4(1.0F), glm::vec3(stone.size));
+            });
+        }
+        auto buffer = std::make_shared<Buffers::InstanceNetworkBuffer>(group) | Graphics;
+        buffer->set_layer_table(table);
+        buffer->setup_rendering({ .target_window = window, .fragment_shader = "instance_lit.frag.spv" });
+        auto renderer = buffer->get_render_processor();
+        lights->bind(renderer);
+        lamps.push_back(Nexus::bind_influence_block(renderer));
+        renderers.push_back(renderer);
+    }
+
+    auto wall = vega.MeshBuffer(Kinesis::generate_parametric_surface(
+                    [](float u, float v) { return glm::vec3(64.0F * (u - 0.5F), 36.0F * (v - 0.5F), -11.0F); }, 2, 2))
+        | Graphics;
+    IO::ImageDecodeOptions options { 4 };
+    options.encoding = IO::ColorEncoding::Srgb;
+    wall->bind_diffuse_texture(IO::ImageReader::load_texture("data/backdrop.jpg", options));
+    wall->setup_rendering({ .target_window = window });
+
+    schedule_metro(1.0 / 60.0, [clock, lamps, table, kinds] {
+        *clock += 1.0F / 60.0F;
+        const float t = *clock;
+        Nexus::InfluenceBlock light;
+        light.position = { 11.0F * std::cos(beat * t), 4.0F * std::sin(2.0F * beat * t), 4.0F + 6.0F * std::sin(beat * t) };
+        light.color = { 1.0F, 0.95F, 0.85F };
+        light.intensity = 1600.0F;
+        light.radius = 70.0F;
+        for (const auto& send : lamps) {
+            send(light);
+        }
+        for (uint32_t entry = 0; entry < 5 && entry < kinds; ++entry) {
+            auto values = table->get_values(entry);
+            values[16].x = 1.2F + 0.6F * (0.5F + 0.5F * std::sin(beat * t + static_cast<float>(entry)));
+            table->set_values(entry, values);
+        }
+        auto film = table->get_values(8);
+        film[21].y = 150.0F + 250.0F * (0.5F + 0.5F * std::sin(2.0F * beat * t));
+        film[21].z = film[21].y + 400.0F;
+        table->set_values(8, film); }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    const auto view = Kinesis::look_at_perspective({ 0.0F, 0.5F, 17.0F }, { 0.0F, 0.0F, -2.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 150.0F);
+    for (const auto& renderer : renderers) {
+        renderer->set_view_transform(view);
+    }
+    wall->get_render_processor()->set_view_transform(view);
+}
+```
+
+</div>
+
+</StudyVariation>
+
 <div slot="after-variations">
 
-The garden and these three pieces look nothing alike, and they start in the same place: a function of a couple of numbers gives the form, and a short list says where each one goes. In the garden the function made leaves, copied. In the second piece it made clouds of points that hold themselves together and catch one another. In the third it made a card, and every copy answers to its own number. In the fourth it made lumps of jelly that join into one body and come apart.
+The garden and these four pieces look nothing alike, and they start in the same place: a function of a couple of numbers gives the form, and a short list says where each one goes. In the garden the function made leaves, copied. In the second piece it made clouds of points that hold themselves together and catch one another. In the third it made a card, and every copy answers to its own number. In the fourth it made lumps of jelly that join into one body and come apart. In the fifth it made stones that differ only in what they do to light.
 
 Some places to go next:
 
@@ -1085,6 +1459,9 @@ Some places to go next:
 - Add a key that pulls every lump together at once and lets go when it is pressed again.
 - Feed the loudness of a sound into the wobble, so that the jelly shivers with the music.
 - Add more clusters, or more droplets to a lump, and see how the body comes apart.
+- Make the lamp follow the mouse instead of its path.
+- Paint another coloured panel into the room and watch every shiny stone change.
+- Change the number a stone names and it becomes another material.
 
 </div>
 
