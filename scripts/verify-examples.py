@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Check that the downloadable examples are the programs their cards show.
+
+For every bundle in examples/bundles.json: each C++ and GLSL code block on its cards
+is one of the bundle's files, each program and each shader is one of the code blocks
+(shaders copied from the library are listed in from_library instead), and each
+assets.json is a Weave project asset list whose licence notices are among its files.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "examples"
+FENCE = re.compile(r"```(cpp|glsl)\n(.*?)\n```", re.S)
+SHADER_SUFFIXES = {".vert", ".frag", ".comp", ".geom", ".tesc", ".tese", ".glsl"}
+
+
+def text(path):
+    return path.read_text(encoding="utf-8").rstrip("\n")
+
+
+def check(bundle):
+    errors = []
+    folder = EXAMPLES / bundle["folder"]
+    fences = [m.group(2) for card in bundle["cards"] for m in FENCE.finditer((ROOT / card).read_text(encoding="utf-8"))]
+    library = set(bundle.get("from_library", []))
+    shown = {}
+    for f in sorted(folder.rglob("*")):
+        rel = f.relative_to(folder).as_posix()
+        if f.name == "user_project.hpp" or (f.suffix in SHADER_SUFFIXES and f.parent.name == "shaders" and rel not in library):
+            shown[rel] = text(f)
+    examples = sorted({p.parent.parent for p in folder.rglob("src/user_project.hpp")})
+    if not examples:
+        errors.append(f"{bundle['id']}: no examples in {folder}")
+    bodies = set(shown.values())
+    for i, fence in enumerate(fences):
+        if fence not in bodies:
+            errors.append(f"{bundle['id']}: code block {i + 1} on its cards is in no example file")
+    for rel, body in shown.items():
+        if body not in fences:
+            errors.append(f"{bundle['id']}: {rel} differs from every code block on its cards")
+    for rel in library:
+        if not (folder / rel).is_file():
+            errors.append(f"{bundle['id']}: from_library file {rel} is missing")
+    for manifest in sorted(folder.rglob("assets.json")):
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        where = manifest.relative_to(EXAMPLES).as_posix()
+        if data.get("schema_version") != 1 or not data.get("assets"):
+            errors.append(f"{where}: not a schema_version 1 asset list")
+        for asset in data.get("assets", []):
+            notice = asset.get("license", {}).get("notice")
+            if not notice or notice not in {f.get("to") for f in asset.get("files", [])}:
+                errors.append(f"{where}: {asset.get('id')} has no licence notice among its files")
+    return errors, len(examples), len(fences)
+
+
+def main():
+    errors = []
+    summary = []
+    for bundle in json.loads((EXAMPLES / "bundles.json").read_text())["bundles"]:
+        found, examples, fences = check(bundle)
+        errors += found
+        summary.append(f"{bundle['id']} ({examples} examples, {fences} code blocks)")
+    if errors:
+        print("\n".join(errors))
+        return 1
+    print("Verified downloadable examples against their cards: " + ", ".join(summary))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

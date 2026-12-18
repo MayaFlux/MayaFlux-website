@@ -1,0 +1,119 @@
+---
+// A download of a study's programs as ready-to-make MayaFlux projects. The button sits at the side; how to run it opens in a small popup. The zips are built from examples/ by scripts/build-example-bundles.py.
+interface Props {
+  bundle: string;
+  label?: string;
+  float?: boolean;
+}
+
+const { bundle, label = 'Download the programs', float = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = `${base}/downloads/examples/${bundle}-examples.zip`;
+const popup = `run-${bundle}`;
+---
+<div class:list={['example-download', { 'example-download--float': float }]}>
+  <a class="example-download__button" href={href} download>{label} <span aria-hidden="true">↓</span></a>
+  <button type="button" class="example-download__help" popovertarget={popup}>How to run</button>
+  <dialog id={popup} popover class="example-download__popup" aria-label="How to run the programs">
+    <p>Unzip it, then in that folder run</p>
+    <p class="example-download__command"><code>python3 make_projects.py</code></p>
+    <p>On Windows: <code>py make_projects.py</code>. It needs Weave on PATH (run <code>Weave install-cli</code> once), makes a Weave project for every example, and asks whether to fetch a set of free pictures or use your own.</p>
+    <button type="button" class="example-download__close" popovertarget={popup} popovertargetaction="hide">Close</button>
+  </dialog>
+</div>
+
+<style>
+  .example-download {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-block: 0.5rem;
+  }
+
+  .example-download--float {
+    float: inline-end;
+    margin: 0 0 0.5rem 1rem;
+  }
+
+  @media (max-width: 640px) {
+    .example-download--float {
+      float: none;
+      justify-content: flex-start;
+      margin: 0 0 0.5rem;
+    }
+  }
+
+  .example-download__button,
+  .example-download__help {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-block-size: 36px;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--study-accent, #a2dfcc);
+    border-radius: 3px;
+    background: none;
+    color: var(--study-accent, #a2dfcc);
+    font: 600 0.8rem / 1.2 var(--font-mono);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .example-download__help {
+    border-color: var(--border);
+    color: var(--text-light);
+  }
+
+  .example-download__button:hover,
+  .example-download__button:focus-visible,
+  .example-download__help:hover,
+  .example-download__help:focus-visible {
+    background: color-mix(in srgb, var(--study-accent, #a2dfcc) 14%, transparent);
+    text-decoration: none;
+  }
+
+  .example-download__popup {
+    position: fixed;
+    inset: 0;
+    block-size: fit-content;
+    margin: auto;
+    max-inline-size: min(28rem, calc(100vw - 2rem));
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--study-accent, #a2dfcc);
+    border-radius: 4px;
+    background: var(--bg-alt);
+    color: var(--text);
+    font: 1rem / 1.5 Georgia, "Times New Roman", serif;
+  }
+
+  .example-download__popup::backdrop {
+    background: rgb(0 0 0 / 35%);
+  }
+
+  .example-download__popup p {
+    margin: 0 0 0.6rem;
+  }
+
+  .example-download__popup .example-download__command {
+    margin: 0 0 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .example-download__popup code {
+    font-size: 0.85em;
+  }
+
+  .example-download__close {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: none;
+    color: var(--text-light);
+    font: 600 0.8rem / 1.2 var(--font-mono);
+    cursor: pointer;
+  }
+</style>

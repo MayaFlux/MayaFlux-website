@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "lantern_maps",
+      "description": "Colour maps of the glTF sample model Lantern, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/Lantern/glTF/Lantern_baseColor.png",
+          "to": "backdrop.jpg",
+          "sha256": "a2d6aa660f0b9ce46b3863e955248454e73be96063218b799af9f750e0f7be71",
+          "size_bytes": 4461532
+        },
+        {
+          "from": "Models/Lantern/LICENSE.md",
+          "to": "licenses/Lantern/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/Lantern/LICENSE.md"
+      }
+    }
+  ]
+}

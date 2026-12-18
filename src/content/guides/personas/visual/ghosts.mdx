@@ -81,11 +81,14 @@ study:
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
 import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <StudyReading study={frontmatter.study}>
 
 <div slot="status">
+
+<ExampleDownload bundle="visual-ghosts" />
 
 <p class="study-status">Work in progress. The opening is written. The variations are not.</p>
 

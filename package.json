@@ -6,12 +6,14 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "predev": "python3 -B scripts/build-example-bundles.py",
     "dev": "astro dev",
+    "prebuild": "python3 -B scripts/build-example-bundles.py",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
     "test:browser": "playwright test",
-    "test": "python3 -B scripts/verify-site-pages.py && python3 -B scripts/verify-public-navigation.py && node scripts/verify-release-navigation.mjs && python3 -B scripts/verify-tutorials.py && python3 -B scripts/verify-knowledge-index.py && node scripts/verify-knowledge-evidence.mjs && node scripts/verify-code-rendering.mjs && python3 -B scripts/verify-indexnow.py"
+    "test": "python3 -B scripts/verify-site-pages.py && python3 -B scripts/verify-public-navigation.py && node scripts/verify-release-navigation.mjs && python3 -B scripts/verify-tutorials.py && python3 -B scripts/verify-examples.py && python3 -B scripts/verify-knowledge-index.py && node scripts/verify-knowledge-evidence.mjs && node scripts/verify-code-rendering.mjs && python3 -B scripts/verify-indexnow.py"
   },
   "dependencies": {
     "@astrojs/mdx": "6.0.3",

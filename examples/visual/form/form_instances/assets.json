@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "antique_camera_maps",
+      "description": "Colour maps of the glTF sample model AntiqueCamera, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/AntiqueCamera/glTF/camera_camera_BaseColor.png",
+          "to": "textures/AntiqueCamera_camera_camera_BaseColor.png",
+          "sha256": "06def92ef51ce4034906f32a6d2e994423a775b4b310e2f6751c699d214154b8",
+          "size_bytes": 1551223
+        },
+        {
+          "from": "Models/AntiqueCamera/glTF/camera_tripod_BaseColor.png",
+          "to": "textures/AntiqueCamera_camera_tripod_BaseColor.png",
+          "sha256": "3b7027564cf5bd231a09ec07cd9e5c09e1af8ede062c6c6236bba4234dd55b95",
+          "size_bytes": 4427688
+        },
+        {
+          "from": "Models/AntiqueCamera/LICENSE.md",
+          "to": "licenses/AntiqueCamera/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/AntiqueCamera/LICENSE.md"
+      }
+    },
+    {
+      "id": "avocado_maps",
+      "description": "Colour maps of the glTF sample model Avocado, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/Avocado/glTF/Avocado_baseColor.png",
+          "to": "textures/Avocado_Avocado_baseColor.png",
+          "sha256": "385dce948c3b9e8bc93e1c930d796e72b02cbd474b121a160d577de95ebbb48f",
+          "size_bytes": 3158729
+        },
+        {
+          "from": "Models/Avocado/LICENSE.md",
+          "to": "licenses/Avocado/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/Avocado/LICENSE.md"
+      }
+    },
+    {
+      "id": "boom_box_maps",
+      "description": "Colour maps of the glTF sample model BoomBox, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/BoomBox/glTF/BoomBox_baseColor.png",
+          "to": "textures/BoomBox_BoomBox_baseColor.png",
+          "sha256": "099816a7afc5f6690494313ac8039806fd6d5b84179126a808b2678aaab3563a",
+          "size_bytes": 3285844
+        },
+        {
+          "from": "Models/BoomBox/LICENSE.md",
+          "to": "licenses/BoomBox/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/BoomBox/LICENSE.md"
+      }
+    },
+    {
+      "id": "corset_maps",
+      "description": "Colour maps of the glTF sample model Corset, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/Corset/glTF/Corset_baseColor.png",
+          "to": "textures/Corset_Corset_baseColor.png",
+          "sha256": "76a4c45762a26e3bc8a62ea72cf791bd376d310b7bb0856daecac2278c00e626",
+          "size_bytes": 4501246
+        },
+        {
+          "from": "Models/Corset/LICENSE.md",
+          "to": "licenses/Corset/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/Corset/LICENSE.md"
+      }
+    },
+    {
+      "id": "flight_helmet_maps",
+      "description": "Colour maps of the glTF sample model FlightHelmet, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_GlassPlasticMat_BaseColor.png",
+          "to": "textures/FlightHelmet_FlightHelmet_Materials_GlassPlasticMat_BaseColor.png",
+          "sha256": "0914544aabe161046f417274051e34ecc85163cfce6698581b3e1e18c96fe4f1",
+          "size_bytes": 2306649
+        },
+        {
+          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_LeatherPartsMat_BaseColor.png",
+          "to": "textures/FlightHelmet_FlightHelmet_Materials_LeatherPartsMat_BaseColor.png",
+          "sha256": "c9346ac6daa3ad34d0b36c1e7cf311ccbcc298710ea453cdf3b6ad40dc60013f",
+          "size_bytes": 5478748
+        },
+        {
+          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_LensesMat_BaseColor.png",
+          "to": "textures/FlightHelmet_FlightHelmet_Materials_LensesMat_BaseColor.png",
+          "sha256": "b55f6561f8adabc907360443aab010f3effaf05074fdccea46d8c2d66247cf16",
+          "size_bytes": 696304
+        },
+        {
+          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_MetalPartsMat_BaseColor.png",
+          "to": "textures/FlightHelmet_FlightHelmet_Materials_MetalPartsMat_BaseColor.png",
+          "sha256": "8e26add3ad1b2398d58638580bb1fe56f2fbae3572b4a682b6595a5a26fb1b40",
+          "size_bytes": 2680488
+        },
+        {
+          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_RubberWoodMat_BaseColor.png",
+          "to": "textures/FlightHelmet_FlightHelmet_Materials_RubberWoodMat_BaseColor.png",
+          "sha256": "f751d643d1f220b300705d9ad57ed284a883eb7d3788469199b752f4381dcc37",
+          "size_bytes": 3594300
+        },
+        {
+          "from": "Models/FlightHelmet/LICENSE.md",
+          "to": "licenses/FlightHelmet/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/FlightHelmet/LICENSE.md"
+      }
+    },
+    {
+      "id": "lantern_maps",
+      "description": "Colour maps of the glTF sample model Lantern, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/Lantern/glTF/Lantern_baseColor.png",
+          "to": "textures/Lantern_Lantern_baseColor.png",
+          "sha256": "a2d6aa660f0b9ce46b3863e955248454e73be96063218b799af9f750e0f7be71",
+          "size_bytes": 4461532
+        },
+        {
+          "from": "Models/Lantern/LICENSE.md",
+          "to": "licenses/Lantern/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/Lantern/LICENSE.md"
+      }
+    },
+    {
+      "id": "sheen_chair_maps",
+      "description": "Colour maps of the glTF sample model SheenChair, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/SheenChair/glTF/chair_fabric_albedo.png",
+          "to": "textures/SheenChair_chair_fabric_albedo.png",
+          "sha256": "f70cffab27db1c53211d3882354adf25752096e17e4f02dced5fc48c4b042b28",
+          "size_bytes": 133702
+        },
+        {
+          "from": "Models/SheenChair/glTF/chair_wood_albedo.png",
+          "to": "textures/SheenChair_chair_wood_albedo.png",
+          "sha256": "b090fa7da19eb6553c70dd7e355a198961740f81d834135b70f51f0589e0f133",
+          "size_bytes": 181170
+        },
+        {
+          "from": "Models/SheenChair/LICENSE.md",
+          "to": "licenses/SheenChair/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/SheenChair/LICENSE.md"
+      }
+    },
+    {
+      "id": "water_bottle_maps",
+      "description": "Colour maps of the glTF sample model WaterBottle, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/WaterBottle/glTF/WaterBottle_baseColor.png",
+          "to": "textures/WaterBottle_WaterBottle_baseColor.png",
+          "sha256": "62d0ad9b4e2c75e9bc7d67644a50d697563000ffa586d2e185ea38f5000e0a63",
+          "size_bytes": 2165850
+        },
+        {
+          "from": "Models/WaterBottle/LICENSE.md",
+          "to": "licenses/WaterBottle/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/WaterBottle/LICENSE.md"
+      }
+    }
+  ]
+}

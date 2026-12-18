@@ -1,0 +1,28 @@
+{
+  "bundles": [
+    {
+      "id": "visual-ghosts",
+      "title": "Ghosts",
+      "folder": "visual/ghosts",
+      "cards": ["src/content/guides/personas/visual/ghosts.mdx"],
+      "from_library": []
+    },
+    {
+      "id": "visual-form",
+      "title": "Form",
+      "folder": "visual/form",
+      "cards": ["src/content/guides/personas/visual/form.mdx"],
+      "from_library": ["form_light/data/shaders/instance_lit.frag"]
+    },
+    {
+      "id": "visual-artist",
+      "title": "Starting as a visual artist",
+      "folder": "visual",
+      "cards": [
+        "src/content/guides/personas/visual/ghosts.mdx",
+        "src/content/guides/personas/visual/form.mdx"
+      ],
+      "from_library": ["form/form_light/data/shaders/instance_lit.frag"]
+    }
+  ]
+}

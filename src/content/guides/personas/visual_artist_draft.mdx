@@ -25,6 +25,7 @@ import StudyOutline from '../../../components/StudyOutline.astro';
 import DecisionTiles from '../../../components/DecisionTiles.astro';
 import PieceStrip from '../../../components/PieceStrip.astro';
 import DraftMark from '../../../components/DraftMark.astro';
+import ExampleDownload from '../../../components/ExampleDownload.astro';
 
 export const practices = [
   { id: 'photographer', title: 'Photographer', accent: 'mint', cards: [1, 2, 4],
@@ -133,6 +134,8 @@ Visual work is many practices, and each brings its own habits. Find the nearest 
 <TutorialCard lesson="form" sequence={props.lessonSequence} />
 
 <StudyOutline studies={studies.filter((study) => study.n > 3)} />
+
+<ExampleDownload bundle="visual-artist" label="Download the programs of every study" float={false} />
 
 </section>
 
