@@ -1,0 +1,104 @@
+---
+// TENTATIVE AND EXPERIMENTAL: built for the visual artist draft (practice tiles). Shape may change.
+import '../styles/study-colors.css';
+
+interface Practice {
+  id: string;
+  title: string;
+  accent: string;
+  hand: string;
+  here: string;
+  cards: number[];
+}
+
+interface Props {
+  heading: string;
+  id: string;
+  practices: Practice[];
+  written?: Record<number, string>;
+}
+
+const { heading, id, practices, written = {} } = Astro.props;
+---
+<section class="practice-grid" aria-labelledby={id}>
+  <h2 id={id}>{heading}</h2>
+  <slot />
+  <ul>
+    {practices.map((practice) => (
+      <li data-study-accent={practice.accent}>
+        <h3>{practice.title}</h3>
+        <p class="practice-grid__hand">{practice.hand}</p>
+        <p>{practice.here}</p>
+        <p class="practice-grid__cards">
+          Studies {practice.cards.map((n, i) => (
+            <>{i > 0 && ', '}<a href={`#${written[n] ?? `study-${n}`}`}>{n}</a></>
+          ))}
+        </p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .practice-grid {
+    --practice-serif: Georgia, "Times New Roman", serif;
+    margin-block: 2.6rem;
+    font: 1.05rem / 1.6 var(--practice-serif);
+  }
+
+  .practice-grid > h2 {
+    margin-block: 0 0.6rem;
+    font: 400 clamp(1.7rem, 3.4vw, 2.3rem) / 1.15 var(--practice-serif);
+    letter-spacing: -0.02em;
+  }
+
+  .practice-grid > :global(p) {
+    max-inline-size: 46rem;
+    margin-block: 0 1.2rem;
+    text-wrap: pretty;
+  }
+
+  .practice-grid ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .practice-grid li {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--border);
+    border-block-start: 3px solid var(--study-accent);
+    border-radius: 0 0 6px 6px;
+    background: var(--bg-alt);
+  }
+
+  .practice-grid h3 {
+    margin: 0 0 0.35rem;
+    color: var(--study-accent);
+    font: 400 1.35rem / 1.2 var(--practice-serif);
+    letter-spacing: -0.01em;
+  }
+
+  .practice-grid li p {
+    margin: 0.5rem 0 0;
+    text-wrap: pretty;
+  }
+
+  .practice-grid__hand {
+    font-style: italic;
+  }
+
+  .practice-grid__cards {
+    color: #b4c3be;
+    font: 0.8rem / 1.5 var(--font-mono);
+  }
+
+  .practice-grid__cards a {
+    color: var(--study-accent);
+  }
+</style>

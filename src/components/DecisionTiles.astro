@@ -1,0 +1,63 @@
+---
+// TENTATIVE AND EXPERIMENTAL: built for the visual artist draft (three tiles with media). Shape may change.
+import MediaFrame from './MediaFrame.astro';
+
+interface Tile {
+  title: string;
+  text: string;
+  accent: string;
+  media: { kind: 'youtube' | 'still' | 'loop' | 'planned'; id?: string; src?: string; poster?: string; alt?: string; caption?: string };
+}
+
+interface Props {
+  tiles: Tile[];
+}
+
+const { tiles } = Astro.props;
+---
+<ul class="decision-tiles">
+  {tiles.map((tile) => (
+    <li style={`--tile-accent: ${tile.accent}`}>
+      <h3>{tile.title}</h3>
+      <p>{tile.text}</p>
+      <MediaFrame {...tile.media} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .decision-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .decision-tiles li {
+    min-inline-size: 0;
+    margin: 0 !important;
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--intro-edge, #3d5a50);
+    border-block-start: 3px solid var(--tile-accent);
+    background: color-mix(in srgb, var(--bg) 27%, var(--intro-field, #0d1512));
+    font: 1.05rem / 1.5 Georgia, "Times New Roman", serif;
+  }
+
+  .decision-tiles li::marker {
+    content: "";
+  }
+
+  .decision-tiles h3 {
+    margin: 0 0 0.3rem;
+    color: var(--tile-accent);
+    font: 400 1.4rem / 1.2 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.01em;
+  }
+
+  .decision-tiles p {
+    margin: 0 0 0.9rem;
+    text-wrap: pretty;
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+// TENTATIVE AND EXPERIMENTAL: built for the visual artist draft (a strip of YouTube thumbnails). Shape may change.
+import MediaFrame from './MediaFrame.astro';
+
+interface Piece {
+  id: string;
+  title: string;
+  poster: string;
+  line: string;
+}
+
+interface Props {
+  label: string;
+  pieces: Piece[];
+}
+
+const { label, pieces } = Astro.props;
+---
+<div class="piece-strip">
+  <p class="piece-strip__label">{label}</p>
+  <ul>
+    {pieces.map((piece) => (
+      <li>
+        <MediaFrame kind="youtube" id={piece.id} poster={piece.poster} alt={piece.title} caption={`${piece.title}. ${piece.line}`} />
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .piece-strip__label {
+    margin: 0 0 0.5rem;
+    color: #b4c3be;
+    font: 0.76rem / 1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .piece-strip ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .piece-strip li {
+    margin: 0;
+  }
+
+  .piece-strip li::marker {
+    content: "";
+  }
+</style>

@@ -5,16 +5,18 @@ interface Recording {
   title: string;
   src: string;
   label: string;
+  poster?: string;
 }
 
 interface Props {
   recordings: [Recording, ...Recording[]];
+  kind?: 'audio' | 'video';
 }
 
-export default function StudyPlaylist({ recordings }: Props) {
+export default function StudyPlaylist({ recordings, kind = 'audio' }: Props) {
   const [selected, setSelected] = useState(0);
   const [playbackFailed, setPlaybackFailed] = useState(false);
-  const playerRef = useRef<HTMLAudioElement>(null);
+  const playerRef = useRef<HTMLMediaElement | null>(null);
   const recording = recordings[selected];
 
   function chooseRecording(event: MouseEvent<HTMLAnchorElement>, index: number) {
@@ -35,16 +37,23 @@ export default function StudyPlaylist({ recordings }: Props) {
 
   function pauseOtherPlayers() {
     setPlaybackFailed(false);
-    for (const player of document.querySelectorAll<HTMLAudioElement>('audio[data-study-playlist]')) {
+    for (const player of document.querySelectorAll<HTMLMediaElement>('[data-study-playlist]')) {
       if (player !== playerRef.current) player.pause();
     }
   }
 
   return (
-    <div className="study-playlist">
+    <div className="study-playlist" data-kind={kind}>
       <p className="study-playlist__current" aria-live="polite">{recording.title}</p>
-      <audio ref={playerRef} controls preload="none" src={recording.src} aria-label={recording.label}
-        data-study-playlist="" onPlay={pauseOtherPlayers} onError={() => setPlaybackFailed(true)} />
+      {kind === 'video' ? (
+        <video ref={(element) => { playerRef.current = element; }} controls muted loop playsInline preload="none"
+          poster={recording.poster} src={recording.src} aria-label={recording.label}
+          data-study-playlist="" onPlay={pauseOtherPlayers} onError={() => setPlaybackFailed(true)} />
+      ) : (
+        <audio ref={(element) => { playerRef.current = element; }} controls preload="none" src={recording.src}
+          aria-label={recording.label} data-study-playlist="" onPlay={pauseOtherPlayers}
+          onError={() => setPlaybackFailed(true)} />
+      )}
       {playbackFailed && (
         <p className="study-playlist__error" role="status">
           Playback could not start. <a href={recording.src}>Open the recording</a>.

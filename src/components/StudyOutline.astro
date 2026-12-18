@@ -1,0 +1,135 @@
+---
+// TENTATIVE AND EXPERIMENTAL: built for the visual artist draft (study question cards). Shape may change.
+import '../styles/study-colors.css';
+import MediaFrame from './MediaFrame.astro';
+
+interface Study {
+  n: number;
+  accent: string;
+  question: string;
+  doors: string;
+  leap: string;
+  practices: string;
+  media: string;
+}
+
+interface Props {
+  studies: Study[];
+}
+
+const { studies } = Astro.props;
+---
+<ol class="study-outline">
+  {studies.map((study) => (
+    <li id={`study-${study.n}`} data-study-accent={study.accent}>
+      <p class="study-outline__label">Study {study.n} <span>Question only, not written yet</span></p>
+      <h3>{study.question}</h3>
+      <MediaFrame kind="planned" caption={study.media} />
+      <p>{study.leap}</p>
+      <dl>
+        <div><dt>Start from</dt><dd>{study.doors}</dd></div>
+        <div><dt>Recognised by</dt><dd>{study.practices}</dd></div>
+      </dl>
+    </li>
+  ))}
+</ol>
+
+<style>
+  :global(.study-outline__note) {
+    margin: 0 0 1.2rem;
+    font: 1.05rem / 1.6 Georgia, "Times New Roman", serif;
+  }
+
+  .study-outline {
+    --outline-serif: Georgia, "Times New Roman", serif;
+    display: grid;
+    gap: 1.1rem;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font: 1.05rem / 1.6 var(--outline-serif);
+  }
+
+  @media (min-width: 52rem) {
+    .study-outline {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .study-outline li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .study-outline li {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 1.1rem 1.3rem 1.2rem;
+    scroll-margin-top: 5rem;
+    border: 1px solid var(--border);
+    border-inline-start: 0.28rem dashed var(--study-accent);
+    border-radius: 6px;
+    background: var(--bg-alt);
+  }
+
+  .study-outline li::marker {
+    content: "";
+  }
+
+  .study-outline__label {
+    margin: 0 0 0.3rem;
+    font: 0.78rem / 1.5 var(--font-mono);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .study-outline__label span {
+    margin-inline-start: 0.5rem;
+    color: #b4c3be;
+    text-transform: none;
+  }
+
+  .study-outline h3 {
+    margin: 0 0 0.5rem;
+    color: var(--study-accent);
+    font: 400 clamp(1.45rem, 2.6vw, 1.85rem) / 1.2 var(--outline-serif);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .study-outline li > p:not(.study-outline__label) {
+    margin: 0.8rem 0 0;
+    text-wrap: pretty;
+  }
+
+  .study-outline dl {
+    margin: 0.9rem 0 0;
+  }
+
+  .study-outline dl > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.6rem;
+    padding-block: 0.3rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .study-outline dt {
+    color: #b4c3be;
+    font: 0.76rem / 1.6 var(--font-mono);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .study-outline dd {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 32rem) {
+    .study-outline dl > div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

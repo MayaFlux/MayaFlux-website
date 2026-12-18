@@ -21,9 +21,19 @@ const recordings = [
   ...((result ?? audio) ? [{ title: 'Opening example', ...(result ?? audio)! }] : []),
   ...Object.values(study.variations).flatMap(({ title, audio: recording }) => (recording ? [{ title, ...recording }] : [])),
 ];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = (path?: string) => (path && path.startsWith('/') ? `${base}${path}` : path);
+const loops = (item: NonNullable<typeof media>) => (item.kind === 'loop' ? [item] : []);
+const films = [
+  ...(media ? loops(media).map((item) => ({ title: 'The opening', item })) : []),
+  ...Object.values(study.variations).flatMap(({ title, media: set }) => {
+    const items = (set ? (Array.isArray(set) ? set : [set]) : []).flatMap(loops);
+    return items.map((item) => ({ title: items.length > 1 && item.caption ? `${title}: ${item.caption.replace(/\.$/, '')}` : title, item }));
+  }),
+].map(({ title, item }) => ({ title, src: url(item.src)!, label: item.label, poster: url(item.poster) }));
 const headingId = `${id}-title`;
 ---
-<section class="study-preview" id={id} aria-labelledby={headingId} data-study-accent={study.accent}
+<section class:list={['study-preview', { 'study-preview--video': recordings.length === 0 && films.length > 0 }]} id={id} aria-labelledby={headingId} data-study-accent={study.accent}
   data-mayaflux-compatibility={compatibility} {...lessonAttributes}>
   <div class="study-preview__banner">
     <h2 id={headingId}>{title}</h2>
@@ -34,7 +44,8 @@ const headingId = `${id}-title`;
     </p>
   </div>
   {recordings.length > 0 && <StudyPlaylist client:visible recordings={recordings as [typeof recordings[0], ...typeof recordings]} />}
-  {recordings.length === 0 && media && (
+  {recordings.length === 0 && films.length > 0 && <StudyPlaylist client:visible kind="video" recordings={films as [typeof films[0], ...typeof films]} />}
+  {recordings.length === 0 && films.length === 0 && media && (
     <MediaFrame kind={media.kind} src={'src' in media ? media.src : undefined}
       poster={'poster' in media ? media.poster : undefined} alt={media.label} caption={media.caption} ratio={media.ratio} />
   )}
@@ -117,6 +128,19 @@ const headingId = `${id}-title`;
     inline-size: 100%;
   }
 
+  .study-preview :global(.study-playlist video) {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--border);
+    background: #0d0f12;
+    object-fit: cover;
+  }
+
+  .study-preview--video :global(.study-playlist) {
+    max-inline-size: none;
+  }
+
   .study-preview :global(.study-playlist__current) {
     margin-block: 0 0.45rem;
     color: var(--text);
@@ -181,6 +205,10 @@ const headingId = `${id}-title`;
   @media (min-width: 780px) {
     .study-preview {
       grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr);
+    }
+
+    .study-preview--video {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     }
   }
 </style>
