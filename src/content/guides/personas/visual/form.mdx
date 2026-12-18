@@ -1,0 +1,501 @@
+---
+title: "Form"
+url: "/personas/visual_artist_draft/form/"
+description: "A garden made from functions: a leaf is a function, a plant is a rule that calls itself, and a garden is a list of places."
+navigation:
+  parent: "/personas/visual_artist_draft/"
+  unlisted: true
+compatibility: "0.6"
+study:
+  id: form
+  accent: lime
+  opening:
+    question: "Can a form come from a rule?"
+    anchor: can-a-form-come-from-a-rule
+    media:
+      kind: loop
+      src: "/video/visual/form-open.mp4"
+      poster: "/images/visual/form-open.jpg"
+      label: "A round patch of grass with twenty plants in five clusters, pink, gold and green leaves, thin glass ferns and violet glass umbrellas, all swaying"
+      caption: "Twenty plants in five clusters, each plant one rule repeated. The camera was held still."
+  variations:
+    assembly:
+      title: "Bodies that catch each other"
+      accent: lavender
+      media:
+        kind: planned
+        label: "Six bodies of coloured points, two lumpy cells, three wandering vines and a ruffled sheet, drifting together and catching one another where they touch"
+        caption: "Six bodies of points, pulled gently together. Where they touch they bond and tug each other. The camera is held still."
+---
+
+{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its recording is to be made by the author on another machine, so its media is marked planned. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
+
+import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import StudyVariation from '../../../../components/StudyVariation.astro';
+
+<StudyReading study={frontmatter.study}>
+
+<div slot="status">
+
+<p class="study-status">Work in progress. The opening and the first variation are written. The first variation has no recording yet.</p>
+
+</div>
+
+<div slot="introduction">
+
+Yes. A leaf is a function, a plant is a rule that calls itself, and a garden is a list of places.
+
+- **A leaf is a function.** A function of two numbers gives a leaf, another gives a dome, another gives a blade of grass.
+- **A plant is a rule that calls itself.** It decides how many copies a plant has, how big each one is and how it turns.
+- **A garden is a list of places.** The list says where each plant and each blade of grass stands.
+
+A rectangle, a circle or a cube is a finished shape that you place. Here a shape is a result. Nothing is typed by hand and nothing is loaded from a file, so the whole garden can be asked for again with other numbers.
+
+That is what makes it generative and not only geometry. The rule is what you edit, and the garden is what the rule produces. The same functions grow a different garden from every set of numbers, and copies of a shape are made together, as one object.
+
+### To run it
+
+1. Put the program in `src/user_project.hpp` of a new Weave project.
+2. Save the two shaders in `data/shaders` under the names shown.
+3. Build and run.
+4. Drag with the middle mouse button to orbit, and scroll to come closer.
+
+</div>
+
+<div slot="opening-observation">
+
+### What is there
+
+- Twenty plants in five clusters. Each cluster has one big plant with smaller ones round it.
+- Thin ferns and umbrellas made of glass, so you see through them and their edges are brighter.
+
+### What it is made of
+
+Every leaf, every stem and every blade of grass comes from seven shapes and a list of places for each. The list for the plants is made by one function that calls itself.
+
+### What to look at
+
+Look at how a plant is the same leaves again and again, each smaller and turned a little.
+
+<Disclosure title={"The shader, garden.frag"}>
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 in_color;
+layout(location = 1) in vec2 in_uv;
+layout(location = 2) in vec3 in_normal;
+layout(location = 3) in vec3 in_placed_pos;
+layout(location = 5) flat in float in_scalar;
+
+layout(location = 0) out vec4 out_color;
+
+void main()
+{
+    vec3 n = normalize(gl_FrontFacing ? in_normal : -in_normal);
+    float key = 0.5 + 0.5 * dot(n, normalize(vec3(0.4, 0.8, 0.5)));
+    float fade = 1.0 - smoothstep(10.0, 15.0, length(in_placed_pos.xz));
+    out_color = vec4(in_color * in_scalar * mix(0.5, 1.0, in_uv.y) * (0.3 + 0.7 * key) * fade, 1.0);
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The shader, glass.frag"}>
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 in_color;
+layout(location = 1) in vec2 in_uv;
+layout(location = 2) in vec3 in_normal;
+layout(location = 3) in vec3 in_placed_pos;
+layout(location = 5) flat in float in_scalar;
+layout(location = 8) flat in vec4 in_eye;
+
+layout(location = 0) out vec4 out_color;
+
+void main()
+{
+    vec3 n = normalize(gl_FrontFacing ? in_normal : -in_normal);
+    vec3 v = normalize(in_eye.xyz - in_placed_pos);
+    float rim = pow(1.0 - abs(dot(n, v)), 2.0);
+    float key = 0.5 + 0.5 * dot(n, normalize(vec3(0.4, 0.8, 0.5)));
+    vec3 body = in_color * in_scalar * mix(0.6, 1.0, in_uv.y) * (0.4 + 0.6 * key);
+    out_color = vec4(body + rim * in_color, mix(0.25, 0.8, rim));
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="opening-program">
+
+```cpp
+#pragma once
+
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+#include "MayaFlux/Kinesis/MatrixTransforms.hpp"
+#include "MayaFlux/Kinesis/Stochastic/Directions.hpp"
+#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
+
+/** A garden made from functions: a leaf is a function, a plant is a rule that calls itself, a garden is a list of places. */
+
+void settings()
+{
+}
+
+/** A surface: u and v run from 0 to 1, and the function says where that point is. */
+using Surface = std::function<glm::vec3(float, float)>;
+
+/** One kind of thing: its shape, its growth rule and its look. */
+struct Species {
+    Surface surface;
+    glm::uvec2 cells; ///< cuts across and up
+    int depth; ///< how many times the rule repeats
+    int fan; ///< children per copy
+    glm::vec3 colour; ///< colour at the base
+    glm::vec3 alt; ///< colour it shades toward higher up
+    float sway;
+    bool glass;
+};
+
+constexpr size_t plants = 5; // kinds 0 to 4 are plants
+constexpr size_t grass = 5;
+constexpr size_t stems = 6; // the stems of every plant
+
+// The shapes
+
+/** A leaf one unit long, growing up the y axis. */
+Surface leaf(float width, float curl)
+{
+    return [=](float u, float v) {
+        return glm::vec3(width * std::sin(3.1416F * std::pow(v, 0.75F)) * (2.0F * u - 1.0F), // widest low down, a point at the tip
+            v, // v is the height
+            curl * v * v); // the tip leans over
+    };
+}
+
+/** A dome: v runs from the top to the rim, u goes round. */
+Surface dome()
+{
+    return [](float u, float v) {
+        const float rim = 0.5F * std::sin(1.57F * v); // distance from the axis, 0 at the top
+        return glm::vec3(rim * std::cos(6.283F * u), 0.35F * std::cos(1.57F * v), rim * std::sin(6.283F * u));
+    };
+}
+
+/** A blade of grass: a strip that narrows to a point and leans over. */
+Surface blade()
+{
+    return [](float u, float v) { return glm::vec3(0.05F * (1.0F - v) * (2.0F * u - 1.0F), v, 0.3F * v * v); };
+}
+
+/** A stem: a cone 0.9 long, 0.04 wide at the foot and 0.02 at the top. */
+Surface stem()
+{
+    return [](float u, float v) {
+        const float radius = 0.04F - 0.02F * v;
+        return glm::vec3(radius * std::cos(6.283F * u), 0.9F * v, radius * std::sin(6.283F * u));
+    };
+}
+
+/** The seven kinds: five plants, then grass, then stems. */
+std::array<Species, 7> make_species()
+{
+    return { {
+        { leaf(0.30F, 0.2F), { 8, 8 }, 4, 3, { 1.0F, 0.35F, 0.55F }, { 1.0F, 0.65F, 0.3F }, 0.1F, false }, // pink
+        { leaf(0.10F, 0.5F), { 8, 8 }, 5, 2, { 0.3F, 0.95F, 0.6F }, { 0.8F, 1.0F, 0.3F }, 0.1F, false }, // green needles
+        { leaf(0.55F, 0.0F), { 8, 8 }, 3, 3, { 1.0F, 0.75F, 0.2F }, { 1.0F, 0.4F, 0.2F }, 0.1F, false }, // broad gold leaves
+        { leaf(0.07F, 0.9F), { 8, 8 }, 6, 2, { 0.1F, 0.8F, 1.0F }, { 0.6F, 0.5F, 1.0F }, 0.1F, true }, // glass fern
+        { dome(), { 12, 8 }, 4, 2, { 0.65F, 0.2F, 1.0F }, { 1.0F, 0.4F, 0.2F }, 0.1F, true }, // glass umbrellas
+        { blade(), { 1, 4 }, 0, 0, { 0.08F, 0.45F, 0.1F }, { 0.55F, 0.8F, 0.2F }, 0.3F, false },
+        { stem(), { 5, 1 }, 0, 0, { 0.25F, 0.4F, 0.15F }, { 0.45F, 0.3F, 0.15F }, 0.1F, false },
+    } };
+}
+
+// The places
+
+/** The next value in a fixed sequence, so every run grows the same garden. */
+float unit(float lo = 0.0F, float hi = 1.0F)
+{
+    static uint32_t n = 0;
+    return lo + (hi - lo) * Kinesis::Stochastic::hashed_unit(n++);
+}
+
+/** Where child k of a copy stands: from the tip, spread round the stem and leaning out. */
+glm::mat4 child(const glm::mat4& tip, const Species& s, int k, int level)
+{
+    const float spread = glm::two_pi<float>() * static_cast<float>(k) / static_cast<float>(s.fan) + 0.7F * static_cast<float>(level); // each level is turned a little
+    const glm::quat turn = glm::angleAxis(spread, glm::vec3(0, 1, 0)) * glm::angleAxis(0.5F, glm::vec3(1, 0, 0));
+    return tip * Kinesis::compose_transform({}, turn, glm::vec3(0.68F)); // each level is 0.68 the size
+}
+
+/** Grow a plant by calling itself: a stem, a leaf on its tip, then children from the tip. */
+void grow(std::vector<glm::mat4>& leaves, std::vector<glm::mat4>& stem_places, const Species& s, const glm::mat4& at, int level)
+{
+    const glm::mat4 tip = glm::translate(at, { 0.0F, 0.9F, 0.0F }); // a stem is 0.9 long
+    leaves.push_back(tip);
+    stem_places.push_back(at);
+    for (int k = 0; level < s.depth && k < s.fan; ++k) {
+        grow(leaves, stem_places, s, child(tip, s, k, level), level + 1);
+    }
+}
+
+/** Twenty plants in five clusters. Each cluster has one big plant at its centre and three smaller ones round it. */
+void plant_clusters(const std::array<Species, 7>& species, std::array<std::vector<glm::mat4>, 7>& mats)
+{
+    const std::array<glm::vec2, 5> centres { { { -7.0F, -3.0F }, { -1.0F, -8.0F }, { 6.0F, -4.0F }, { 3.0F, 4.5F }, { -6.0F, 5.5F } } }; // placed unevenly
+    for (int plant = 0; plant < 20; ++plant) {
+        const int cluster = plant % 5, rank = plant / 5; // rank 0 is the big one
+        const float a = unit(0.0F, glm::two_pi<float>());
+        const glm::vec2 at = centres[cluster] + (rank ? 2.4F + 2.0F * unit() : 0.0F) * glm::vec2(std::cos(a), std::sin(a));
+        const size_t s = static_cast<size_t>((cluster + rank) % plants);
+        grow(mats[s], mats[stems], species[s],
+            Kinesis::compose_transform({ at.x, 0.0F, at.y }, glm::angleAxis(a, glm::vec3(0, 1, 0)), glm::vec3(rank ? unit(1.2F, 1.9F) : unit(2.6F, 3.2F))), 0);
+    }
+}
+
+/** Grass: 6800 blades spread evenly over a disk of radius 14. */
+void grass_field(std::vector<glm::mat4>& blades)
+{
+    for (uint32_t i = 0; i < 6800; ++i) {
+        const glm::vec2 p = 14.0F * Kinesis::Stochastic::square_to_disk(Kinesis::Stochastic::hammersley_point(i, 6800));
+        blades.push_back(Kinesis::compose_transform({ p.x, 0.0F, p.y },
+            glm::angleAxis(unit(0.0F, 6.28F), glm::vec3(0, 1, 0)) * glm::angleAxis(unit(0.0F, 0.3F), glm::vec3(1, 0, 0)),
+            { 1.0F, unit(0.15F, 0.38F), 1.0F })); // each blade is 0.15 to 0.38 tall
+    }
+}
+
+// Making them
+
+/** Make every copy of one kind in a single call. */
+std::shared_ptr<Nodes::Network::InstanceNetwork> make_kind(const std::shared_ptr<Core::Window>& window, const Species& s, const std::vector<glm::mat4>& mats)
+{
+    auto group = vega.mint(StructureConfig::Instances {
+        .prototype_mesh = Kinesis::generate_parametric_surface(s.surface, s.cells.x, s.cells.y),
+        .transforms = mats,
+        .render = { .target_window = window, .fragment_shader = s.glass ? "glass.frag" : "garden.frag" },
+    });
+    group->get_render_processor()->set_transparent(s.glass);
+    return group->get_network();
+}
+
+/** How far a copy leans at a moment: more the higher it is, and the phase drifts across the ground so a gust crosses the garden. */
+float lean(float sway, const glm::mat4& base, float seconds)
+{
+    return sway * (1.0F + base[3].y) * std::sin(glm::two_pi<float>() * (0.24F * seconds + 0.02F * base[3].x + 0.015F * base[3].z));
+}
+
+/** Give every copy its colour and brightness, and a rule that runs each frame to move it in the wind. */
+void dress(const std::shared_ptr<Nodes::Network::InstanceNetwork>& net, const Species& s, const std::vector<glm::mat4>& mats, const std::shared_ptr<float>& clock)
+{
+    auto field = net->create_operator<Nodes::Network::InstanceFieldOperator>();
+    for (uint32_t i = 0; i < mats.size(); ++i) {
+        const glm::mat4 base = mats[i];
+        const glm::vec3 foot(base[3].x, 0.0F, base[3].z); // the point on the ground below it
+        const float sway = s.sway;
+        net->get_slot(i).tint = glm::mix(s.colour, s.alt, glm::clamp(0.08F * base[3].y + 0.5F * unit(), 0.0F, 1.0F)); // shades with height
+        net->get_slot(i).scalar = std::min(0.5F + 0.06F * base[3].y, 1.1F); // higher is brighter
+        field->bind_transform(i, [=](const glm::mat4&) {
+            return Kinesis::pivot_transform(foot, foot, glm::angleAxis(lean(sway, base, *clock), glm::vec3(0, 0, 1))) * base; // turn about the foot
+        });
+    }
+}
+
+void compose()
+{
+    auto window = create_window({ "Garden", 1280, 800 });
+
+    const auto species = make_species();
+    std::array<std::vector<glm::mat4>, 7> mats; // one matrix for every copy of each kind
+    plant_clusters(species, mats);
+    grass_field(mats[grass]);
+
+    auto clock = std::make_shared<float>(0.0F); // seconds
+    schedule_metro(1.0 / 60.0, [clock] { *clock += 1.0F / 60.0F; }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+    for (size_t k = 0; k < species.size(); ++k) {
+        dress(make_kind(window, species[k], mats[k]), species[k], mats[k], clock);
+    }
+
+    bind_orbit_preset(window, { .focal_point = { 0.0F, 1.5F, 0.0F }, .initial_distance = 22.0F, .initial_elevation = 0.95F }, {}, "garden");
+    for (const auto& buffer : window->get_rendering_buffers()) {
+        buffer->get_render_processor()->set_cull_mode(Portal::Graphics::CullMode::NONE);
+    }
+    window->show();
+}
+```
+
+</div>
+
+
+<div slot="before-variations">
+
+The garden was made of copies of one shape, so what held it together was a list of places.
+
+A variation here means the same habit of mind given to a different part of the library. This one has no mesh and no instances. It is points, thousands of them, and what holds the picture together is what the points do to one another.
+
+</div>
+
+<StudyVariation study={frontmatter.study} variation="assembly">
+
+Six bodies float in the dark:
+
+- two lumpy cells,
+- three vines that wander and swell and thin,
+- and a ruffled sheet.
+
+A weak pull brings them together, and where they touch they catch. A cell snags a vine, the vine drags on the sheet, and the bodies stick, tug and trail into the gap between them. Nothing is shown to mark the links. You see them in how the bodies move.
+
+<div slot="observation">
+
+#### How a body is made
+
+Every body is made the same way. A function takes two numbers between 0 and 1 and gives a place in space, and the program scatters thousands of points over it. Only the function changes from body to body.
+
+- For the cells the function is a sphere with a wobbling radius.
+- For a vine it is a curve that wanders.
+- For the sheet it is a lobed disc with ruffles.
+
+Each body is then tilted at random, thickened a little with chance, and tinted from one colour to another along its length. Each is given a mass, so the heavy cells push the light vines about.
+
+#### What holds the bodies together
+
+The points never become a mesh and never get lines between them. What joins them is contact. Every frame:
+
+1. The graphics card sorts all the points into a grid in space.
+2. It finds the pairs that are touching, including pairs from different bodies.
+3. It hands those pairs back.
+4. The physics turns each pair into a small spring.
+5. The springs act on the next frame.
+
+That is why a body holds its own shape, and it is why two bodies stick where they meet and deform each other. The picture is the result of those links, and the links themselves are never shown.
+
+#### Who does what
+
+- **The program** does the part that is rich in structure. It decides which bodies exist, builds their shapes, gives them colours and masses, and sets how strong the pull and the springs are.
+- **The graphics card** does the part that has to happen for every point, every frame. It moves them with a slow boil that bends each body differently wherever it happens to be, and it finds what is touching what.
+
+Information goes both ways here. The program sends points and settings down to the card, and the card sends the contacts back up to become springs. Neither side is a place you hand finished work to.
+
+#### To run it
+
+1. Save the program as `src/user_project.hpp` of a new Weave project.
+2. It needs no shaders in `data/shaders`.
+3. Orbit and zoom with the mouse as before.
+
+</div>
+
+<div slot="program">
+
+```cpp
+#pragma once
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
+
+/**
+ * Six bodies of points: two lumpy cells, three wandering vines and a ruffled sheet. A weak pull brings them together,
+ * and where points touch they bond, so the bodies stick, tug and deform one another. No lines are shown; the links are felt in the motion.
+ */
+
+void settings() { }
+
+namespace MayaFlux::Fields {
+using namespace MayaFlux::ShaderCompat;
+
+/** A slow boil in world space: it bends every body a little differently, wherever it happens to be. */
+const auto boil = MF_FIELD_T(boil, [](vec3 p, float t) -> vec3 {
+    vec3 q = p * 0.45f;
+    return vec3(sin(q.y + t * 0.7f) + cos(q.z - t * 0.5f), sin(q.z + t * 0.6f) + cos(q.x - t * 0.4f), sin(q.x - t * 0.8f) + cos(q.y + t * 0.5f)) * 0.12f;
+});
+}
+
+/** A repeatable roll of the dice between lo and hi. */
+float unit(float lo = 0.0F, float hi = 1.0F) { static uint32_t n = 0; return lo + (hi - lo) * Kinesis::Stochastic::hashed_unit(n++); }
+/** A small random push in any direction. */
+glm::vec3 jitter() { return { unit(-1.0F, 1.0F), unit(-1.0F, 1.0F), unit(-1.0F, 1.0F) }; }
+
+/** Points scattered over any shape of two numbers in [0, 1]: a ball, a curve, a sheet. Tilted at random, tinted from a to b along the first number. */
+std::vector<Kakshya::PointVertex> body(const std::function<glm::vec3(float, float)>& shape, const glm::vec3& at, size_t n, float thick, const glm::vec3& a, const glm::vec3& b, float size)
+{
+    const glm::quat tilt = glm::angleAxis(unit(0.0F, 6.28F), glm::normalize(jitter()));
+    std::vector<Kakshya::PointVertex> out(n);
+    for (auto& p : out) {
+        const float u = unit(), v = unit();
+        p = { .position = at + tilt * shape(u, v) + thick * jitter(), .color = glm::vec4(glm::mix(a, b, u) * unit(0.8F, 1.1F), 1.0F), .size = size * unit(0.7F, 1.3F) };
+    }
+    return out;
+}
+
+void compose()
+{
+    auto window = create_window({ "Assembly", 1600, 900 });
+    auto particles = vega.ParticleNetwork(0, glm::vec3(-16.0F), glm::vec3(16.0F)) | Graphics;
+    auto physics = particles->create_operator<Nodes::Network::PhysicsOperator>();
+    // no gravity, a little drag and turbulence; bonds are what holds bodies together and makes them catch one another
+    physics->set({ .gravity = glm::vec3(0.0F), .drag = 0.15F, .interaction_radius = 0.2F, .turbulence = 0.05F, .bounds = Kinesis::SamplerBounds { glm::vec3(-16.0F), glm::vec3(16.0F) },
+        .bounds_mode = Nodes::Network::PhysicsOperator::BoundsMode::BOUNCE, .bond_stiffness = 3.0F, .bond_rest_length = 0.1F, .bonds_enabled = true });
+    physics->add_force_field(Kinesis::ForceFields::point_attractor(glm::vec3(0.0F), 1.2F)); // a weak pull toward the middle
+
+    /** A lumpy cell: a sphere whose radius wobbles with angle and height. */
+    const auto amoeba = [](float u, float v) { // a lumpy cell: the radius wobbles with angle and height
+        const float c = 2 * v - 1, s = std::sqrt(1.0F - c * c), a = 6.283F * u;
+        return 3.0F * (1.0F + 0.3F * std::sin(3 * a + 2 * c) + 0.2F * std::sin(5 * c + 1.7F * a)) * (1.0F - 0.2F * unit()) * glm::vec3(s * std::cos(a), c, s * std::sin(a));
+    };
+    /** A wandering curve that swells and thins. f stretches it and g shifts it, so each call is a different vine. */
+    const auto vine = [](float f, float g) {
+        return [=](float u, float) {
+            const float w = 0.1F + 0.4F * std::pow(std::sin(11.0F * u + g), 2.0F); // how thick it is here
+            return glm::vec3(5 * std::sin(3 * f * u + g) + 2.5F * std::sin(7.3F * f * u + 1.1F), 18.0F * (u - 0.5F) + 2 * std::sin(5 * f * u), 4 * std::cos(2.6F * f * u) + 1.8F * std::sin(9 * f * u + g)) + w * jitter();
+        };
+    };
+    /** A ruffled sheet: a disc with five lobes, folded by two waves. */
+    const auto membrane = [](float u, float v) {
+        const float a = 6.283F * u, r = 7.0F * std::sqrt(v) * (1.0F + 0.25F * std::sin(5 * a));
+        return glm::vec3(r * std::cos(a), 1.8F * std::sin(0.9F * r * std::cos(a)) + 1.2F * std::sin(1.7F * r * std::sin(a) + 2 * a), r * std::sin(a));
+    };
+
+    // body(shape, where, how many points, how thick, colour at one end, colour at the other, point size), then a mass
+    physics->add_collection(body(amoeba, { -7, 2, 0 }, 9000, 0.05F, { 1.0F, 0.55F, 0.2F }, { 1.0F, 0.9F, 0.5F }, 4.0F), 3.0F);
+    physics->add_collection(body(amoeba, { 8, -3, 4 }, 9000, 0.05F, { 0.2F, 0.6F, 1.0F }, { 0.7F, 0.9F, 1.0F }, 4.0F), 3.0F);
+    physics->add_collection(body(vine(1.0F, 0.3F), { 1, 0, -5 }, 5000, 0.0F, { 1.0F, 0.25F, 0.5F }, { 1.0F, 0.8F, 0.3F }, 3.5F), 1.0F);
+    physics->add_collection(body(vine(1.4F, 2.1F), { 0, 5, 5 }, 5000, 0.0F, { 0.4F, 1.0F, 0.6F }, { 0.2F, 0.5F, 1.0F }, 3.5F), 1.0F);
+    physics->add_collection(body(vine(0.8F, 4.0F), { 6, 6, -4 }, 4000, 0.0F, { 1.0F, 0.9F, 0.4F }, { 1.0F, 0.3F, 0.2F }, 3.5F), 1.0F);
+    physics->add_collection(body(membrane, { -2, -6, 0 }, 8000, 0.05F, { 0.7F, 0.4F, 1.0F }, { 1.0F, 0.6F, 0.8F }, 3.0F), 1.5F);
+
+    // the graphics card finds touching points (a grid of 0.25, touching under 0.12) and, across bodies too, hands them back as bonds
+    auto field = particles->get_operator_chain()->emplace<Nodes::Network::GpuFieldOperator>(Kakshya::VertexLayout::for_points(),
+        Nodes::Network::SpatialFieldConfig { .cell_size = 0.25F, .absorb_radius = 0.12F, .cosmetic_swallow = false, .cross_cluster = true });
+    field->bind(Nodes::Network::FieldTarget::POSITION, Fields::boil); // every point is moved by the boil on the card
+
+    auto geometry = vega.NetworkGeometryBuffer(particles) | Graphics;
+    geometry->setup_rendering({ .target_window = window });
+    bind_orbit_preset(window, { .focal_point = { 0.0F, 0.0F, 0.0F }, .initial_distance = 32.0F, .initial_azimuth = 0.5F, .initial_elevation = 0.3F }, {}, "assembly");
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<div slot="after-variations">
+
+The garden and this piece look nothing alike, and they start in the same place: a function of a couple of numbers gives the form, and a short list says where each one goes. In the garden the function made leaves, copied. Here it made clouds of points that hold themselves together and catch one another.
+
+Some places to go next:
+
+- Write a new function of two numbers and add it as a seventh body. Nothing else needs to change.
+- Make one body very heavy and watch what it drags.
+- Change how close two points must be to count as touching, and see how the bodies go from sliding past one another to sticking.
+- Switch the touching on and off from a key, so the bodies can be pulled apart and let go.
+- Replace the boil with a field that listens to something: the loudness of a sound, or where the mouse is.
+- Give one body a field of its own, so that it moves differently from the rest.
+
+</div>
+
+</StudyReading>

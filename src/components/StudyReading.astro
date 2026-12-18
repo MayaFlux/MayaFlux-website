@@ -14,9 +14,17 @@ const mapId = `${id}-variations`;
 <div class="study-reading" data-study-accent={study.accent}>
   <slot name="status" />
   <section data-study-example={opening.anchor}>
-    <div class="study-opening">
+    <div class:list={['study-opening', opening.media && 'study-opening--media']}>
+      {opening.media && <h2 id={opening.anchor}>“{opening.question}”</h2>}
+      {opening.media && (
+        <div class="study-opening-media">
+          <MediaFrame kind={opening.media.kind} src={'src' in opening.media ? opening.media.src : undefined}
+            poster={'poster' in opening.media ? opening.media.poster : undefined} alt={opening.media.label}
+            caption={opening.media.caption} ratio={opening.media.ratio} />
+        </div>
+      )}
       <div class="study-introduction">
-        <h2 id={opening.anchor}>“{opening.question}”</h2>
+        {!opening.media && <h2 id={opening.anchor}>“{opening.question}”</h2>}
         <slot name="introduction" />
       </div>
       {opening.audio && (
@@ -24,13 +32,6 @@ const mapId = `${id}-variations`;
           <figcaption id={captionId}>{opening.audio.label}</figcaption>
           <audio controls preload="none" aria-labelledby={captionId} src={opening.audio.src}></audio>
         </figure>
-      )}
-      {opening.media && (
-        <div class="study-opening-media">
-          <MediaFrame kind={opening.media.kind} src={'src' in opening.media ? opening.media.src : undefined}
-            poster={'poster' in opening.media ? opening.media.poster : undefined} alt={opening.media.label}
-            caption={opening.media.caption} ratio={opening.media.ratio} />
-        </div>
       )}
       <div class="study-opening-observation">
         {opening.result && (
@@ -133,9 +134,23 @@ const mapId = `${id}-variations`;
     color-scheme: light;
   }
 
+  .study-reading :global(:is(.study-introduction, .study-opening-observation) h3),
+  .study-reading :global(.study-variation h4) {
+    margin-block: 1.6rem 0.5rem;
+    font: 400 clamp(1.3rem, 2.2vw, 1.6rem) / 1.2 var(--study-serif);
+    letter-spacing: -0.02em;
+    color: var(--heading-soft);
+    text-wrap: balance;
+  }
+
   .study-reading :global(.study-opening-media) {
     align-self: start;
     margin: 0 0 1.15rem;
+  }
+
+  .study-reading :global(:is(.study-introduction, .study-opening-observation, .study-variation) :is(ul, ol)) {
+    max-inline-size: 67ch;
+    font: 1.19rem / 1.62 var(--study-serif);
   }
 
   .study-reading :global(.media-frame figcaption) {
@@ -294,6 +309,24 @@ const mapId = `${id}-variations`;
     }
 
     .study-reading :global(.study-opening-observation) {
+      grid-column: 1;
+    }
+
+    .study-reading :global(.study-opening--media) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .study-reading :global(.study-opening--media > h2),
+    .study-reading :global(.study-opening--media > .study-opening-media) {
+      grid-column: 1 / -1;
+    }
+
+    .study-reading :global(.study-opening--media > .study-opening-observation) {
+      grid-column: 2;
+    }
+
+    .study-reading :global(.study-opening--media > .study-introduction) {
       grid-column: 1;
     }
 
