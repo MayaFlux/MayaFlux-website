@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zip each bundle in examples/bundles.json into public/downloads/examples/<id>-examples.zip.
 
-A zip holds make_projects.py, a README and the bundle's example folders. The zips
+A zip holds make_projects.py, its launchers (examples/launchers, temporary), a README and the bundle's example folders. The zips
 are built, not committed, and are the same bytes for the same examples.
 """
 
@@ -12,18 +12,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
 OUT = ROOT / "public" / "downloads" / "examples"
+LAUNCHERS = EXAMPLES / "launchers"
 STAMP = (1980, 1, 1, 0, 0, 0)
 
 README = """{title}: the programs of the study, ready to become MayaFlux projects.
 
-Run, from this folder:
+First make sure you have downloaded Weave and installed MayaFlux. Then double-click the
+launcher for your system:
 
-    python3 make_projects.py        (Windows: py make_projects.py)
+    make_projects.command           macOS
+    make_projects.bat               Windows
+    make_projects.sh                Linux
 
-It needs Weave on PATH (run `Weave install-cli` once) and MayaFlux installed with Weave.
+or, in a terminal opened in this folder, run:
+
+    ./make_projects.py
+
 For every example it makes a Weave project with the Claude skill, copies in the program
-(src/user_project.hpp) and its shaders (data/shaders), and asks whether Weave should fetch
-the free pictures the example's assets.json lists, or whether you will use your own.
+(src/user_project.hpp) and its shaders (data/shaders), has Weave fetch the models and fonts
+its assets.json lists for the program, and asks whether Weave should fetch the free pictures
+it lists too, or whether you will use your own.
 
 Then, in each project folder:
 
@@ -31,7 +39,7 @@ Then, in each project folder:
     cmake --build --preset release
     ./build/<name>                  (Windows: .\\build\\<name>.exe)
 
-`python3 make_projects.py --help` lists the options: where the projects go, another agent
+`./make_projects.py --help` lists the options: where the projects go, another agent
 skill or none, pictures fetched or your own, and making only some examples.
 """
 
@@ -50,6 +58,8 @@ def build(bundle):
     target = OUT / f"{name}.zip"
     with zipfile.ZipFile(target, "w") as archive:
         add(archive, f"{name}/make_projects.py", (EXAMPLES / "make_projects.py").read_bytes(), executable=True)
+        for launcher in sorted(LAUNCHERS.iterdir()):
+            add(archive, f"{name}/{launcher.name}", launcher.read_bytes(), executable=launcher.suffix != ".bat")
         add(archive, f"{name}/README.txt", README.format(title=bundle["title"]).encode())
         for f in files:
             add(archive, f"{name}/{f.relative_to(folder).as_posix()}", f.read_bytes())

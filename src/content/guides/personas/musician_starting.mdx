@@ -34,6 +34,7 @@ import TutorialSequence from '../../../components/TutorialSequence.astro';
 import StudyGuideIntro from '../../../components/StudyGuideIntro.astro';
 import StudyRail from '../../../components/StudyRail.astro';
 import UseTiles from '../../../components/UseTiles.astro';
+import ExampleDownload from '../../../components/ExampleDownload.astro';
 
 <StudyGuideIntro studiesId="musician-studies"
   companion={{ href: '/personas/musician_starting/familiar/', label: 'The familiar things first',
@@ -74,5 +75,7 @@ So start by asking for what you know. Each card answers with a short working pro
 <h2 id="musician-studies">Studies</h2>
 
 <TutorialSequence sequence={props.lessonSequence} slots={props.lessonSlots} />
+
+<ExampleDownload bundle="musician" label="Download the programs of every card" float={false} />
 
 </section>

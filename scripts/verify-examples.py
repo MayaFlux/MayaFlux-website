@@ -2,7 +2,7 @@
 """Check that the downloadable examples are the programs their cards show.
 
 For every bundle in examples/bundles.json: each C++ and GLSL code block on its cards
-is one of the bundle's files, each program and each shader is one of the code blocks
+is one of the bundle's files (blocks in a variation marked programKind="patch" are changes, not programs, and are skipped), each program and each shader is one of the code blocks
 (shaders copied from the library are listed in from_library instead), and each
 assets.json is a Weave project asset list whose licence notices are among its files.
 """
@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
 FENCE = re.compile(r"```(cpp|glsl)\n(.*?)\n```", re.S)
+# A variation marked programKind="patch" shows a change to the program above it, not a program.
+PATCH = re.compile(r'<StudyVariation\b[^>]*\bprogramKind="patch"[^>]*>.*?</StudyVariation>', re.S)
 SHADER_SUFFIXES = {".vert", ".frag", ".comp", ".geom", ".tesc", ".tese", ".glsl"}
 
 
@@ -25,7 +27,11 @@ def text(path):
 def check(bundle):
     errors = []
     folder = EXAMPLES / bundle["folder"]
-    fences = [m.group(2) for card in bundle["cards"] for m in FENCE.finditer((ROOT / card).read_text(encoding="utf-8"))]
+    fences = [
+        m.group(2)
+        for card in bundle["cards"]
+        for m in FENCE.finditer(PATCH.sub("", (ROOT / card).read_text(encoding="utf-8")))
+    ]
     library = set(bundle.get("from_library", []))
     shown = {}
     for f in sorted(folder.rglob("*")):

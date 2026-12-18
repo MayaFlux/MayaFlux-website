@@ -3,12 +3,13 @@
 
 Run it from the unzipped folder:
 
-    python3 make_projects.py            (Windows: py make_projects.py)
+    ./make_projects.py
 
 Each example is a folder holding src/user_project.hpp, and perhaps data/shaders/
 and an assets.json. For each one this asks Weave for a new project, copies the
-example's program and shaders into it, and, if you want them, has Weave fetch the
-pictures its assets.json lists. Weave does every download; this script does none.
+example's program and shaders into it, and has Weave fetch what its assets.json lists:
+the models and fonts the program needs, and, if you want them, the pictures. Weave does
+every download; this script does none.
 
 Options:
     --dest DIR          where the projects go (default: a "projects" folder here)
@@ -33,8 +34,8 @@ def find_weave():
     weave = shutil.which("Weave")
     if weave:
         return weave
-    print("Weave is not on PATH.")
-    print("Install Weave (https://github.com/MayaFlux/Weave/releases), run `Weave install-cli`,")
+    print("Weave's command line tool was not found.")
+    print("Download Weave (https://github.com/MayaFlux/Weave/releases), install MayaFlux with it,")
     print("open a new terminal and run this again.")
     sys.exit(1)
 
@@ -46,10 +47,19 @@ def find_examples(only):
     return examples
 
 
+def split_assets(manifest):
+    """The ids of an asset list: (pictures, which are yours to choose; everything else, which the program needs)."""
+    assets = json.loads(manifest.read_text(encoding="utf-8")).get("assets", [])
+    pictures = [a["id"] for a in assets if "textures" in a.get("tags", [])]
+    return pictures, [a["id"] for a in assets if a["id"] not in pictures]
+
+
 def picture_folders(manifest):
     data = json.loads(manifest.read_text(encoding="utf-8"))
     folders = set()
     for asset in data.get("assets", []):
+        if "textures" not in asset.get("tags", []):
+            continue
         notice = asset.get("license", {}).get("notice")
         for f in asset.get("files", []):
             if f["to"] != notice:
@@ -93,12 +103,18 @@ def make(weave, example, dest, agent, pictures):
     manifest = example / "assets.json"
     if manifest.is_file():
         shutil.copy2(manifest, project / "assets.json")
-        if pictures == "fetch":
-            if not run([weave, "manage", str(project), "--fetch-project-assets", str((project / "assets.json").resolve())]):
-                print("  Weave could not fetch every picture. Run the same command again later, or add your own.")
-        else:
+        listed = str((project / "assets.json").resolve())
+        optional, needed = split_assets(manifest)
+        ids = needed + (optional if pictures == "fetch" else [])
+        if ids:
+            command = [weave, "manage", str(project), "--fetch-project-assets", listed]
+            for asset_id in ids:
+                command += ["--asset", asset_id]
+            if not run(command):
+                print("  Weave could not fetch every file. Run the same command again later.")
+        if optional and pictures != "fetch":
             print("  Put your own pictures in: " + ", ".join(picture_folders(manifest)))
-            print(f'  To fetch the listed ones later: Weave manage "{project}" --fetch-project-assets "{(project / "assets.json").resolve()}"')
+            print(f'  To fetch the listed ones later: Weave manage "{project}" --fetch-project-assets "{listed}"')
     return True
 
 
@@ -117,7 +133,7 @@ def main():
         return 1
 
     pictures = args.pictures
-    if pictures is None and any((e / "assets.json").is_file() for e in examples):
+    if pictures is None and any(split_assets(e / "assets.json")[0] for e in examples if (e / "assets.json").is_file()):
         pictures = ask_pictures()
 
     args.dest.mkdir(parents=True, exist_ok=True)

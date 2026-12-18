@@ -50,9 +50,16 @@ study:
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
 import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <StudyReading study={frontmatter.study}>
+
+<div slot="status">
+
+<ExampleDownload bundle="musician-words" />
+
+</div>
 
 <div slot="introduction">
 

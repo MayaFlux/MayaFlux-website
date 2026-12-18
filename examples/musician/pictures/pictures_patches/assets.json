@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "antique_camera_maps",
+      "description": "Colour maps of the glTF sample model AntiqueCamera, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/AntiqueCamera/glTF/camera_camera_BaseColor.png",
+          "to": "textures/AntiqueCamera_camera_camera_BaseColor.png",
+          "sha256": "06def92ef51ce4034906f32a6d2e994423a775b4b310e2f6751c699d214154b8",
+          "size_bytes": 1551223
+        },
+        {
+          "from": "Models/AntiqueCamera/glTF/camera_tripod_BaseColor.png",
+          "to": "textures/AntiqueCamera_camera_tripod_BaseColor.png",
+          "sha256": "3b7027564cf5bd231a09ec07cd9e5c09e1af8ede062c6c6236bba4234dd55b95",
+          "size_bytes": 4427688
+        },
+        {
+          "from": "Models/AntiqueCamera/LICENSE.md",
+          "to": "licenses/AntiqueCamera/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/AntiqueCamera/LICENSE.md"
+      }
+    },
+    {
+      "id": "avocado_maps",
+      "description": "Colour maps of the glTF sample model Avocado, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/Avocado/glTF/Avocado_baseColor.png",
+          "to": "textures/Avocado_Avocado_baseColor.png",
+          "sha256": "385dce948c3b9e8bc93e1c930d796e72b02cbd474b121a160d577de95ebbb48f",
+          "size_bytes": 3158729
+        },
+        {
+          "from": "Models/Avocado/LICENSE.md",
+          "to": "licenses/Avocado/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/Avocado/LICENSE.md"
+      }
+    },
+    {
+      "id": "lantern_maps",
+      "description": "Colour maps of the glTF sample model Lantern, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/Lantern/glTF/Lantern_baseColor.png",
+          "to": "textures/Lantern_Lantern_baseColor.png",
+          "sha256": "a2d6aa660f0b9ce46b3863e955248454e73be96063218b799af9f750e0f7be71",
+          "size_bytes": 4461532
+        },
+        {
+          "from": "Models/Lantern/LICENSE.md",
+          "to": "licenses/Lantern/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/Lantern/LICENSE.md"
+      }
+    }
+  ]
+}

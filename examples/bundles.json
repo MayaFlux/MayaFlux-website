@@ -23,6 +23,54 @@
         "src/content/guides/personas/visual/form.mdx"
       ],
       "from_library": ["form/form_light/data/shaders/instance_lit.frag"]
+    },
+    {
+      "id": "musician-grains",
+      "title": "Take a recording to pieces",
+      "folder": "musician/grains",
+      "cards": ["src/content/guides/personas/musician/grains.mdx"],
+      "from_library": []
+    },
+    {
+      "id": "musician-lines",
+      "title": "Several lines, two instruments",
+      "folder": "musician/lines",
+      "cards": ["src/content/guides/personas/musician/lines.mdx"],
+      "from_library": []
+    },
+    {
+      "id": "musician-past",
+      "title": "What you have already played",
+      "folder": "musician/past",
+      "cards": ["src/content/guides/personas/musician/past.mdx"],
+      "from_library": []
+    },
+    {
+      "id": "musician-words",
+      "title": "Who decides what comes next",
+      "folder": "musician/words",
+      "cards": ["src/content/guides/personas/musician/words.mdx"],
+      "from_library": []
+    },
+    {
+      "id": "musician-pictures",
+      "title": "Play a picture",
+      "folder": "musician/pictures",
+      "cards": ["src/content/guides/personas/musician/pictures.mdx"],
+      "from_library": []
+    },
+    {
+      "id": "musician",
+      "title": "Starting as a musician",
+      "folder": "musician",
+      "cards": [
+        "src/content/guides/personas/musician/grains.mdx",
+        "src/content/guides/personas/musician/lines.mdx",
+        "src/content/guides/personas/musician/past.mdx",
+        "src/content/guides/personas/musician/words.mdx",
+        "src/content/guides/personas/musician/pictures.mdx"
+      ],
+      "from_library": []
     }
   ]
 }

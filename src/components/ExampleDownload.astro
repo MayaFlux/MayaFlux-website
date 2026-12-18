@@ -15,9 +15,14 @@ const popup = `run-${bundle}`;
   <a class="example-download__button" href={href} download>{label} <span aria-hidden="true">↓</span></a>
   <button type="button" class="example-download__help" popovertarget={popup}>How to run</button>
   <dialog id={popup} popover class="example-download__popup" aria-label="How to run the programs">
-    <p>Unzip it, then in that folder run</p>
-    <p class="example-download__command"><code>python3 make_projects.py</code></p>
-    <p>On Windows: <code>py make_projects.py</code>. It needs Weave on PATH (run <code>Weave install-cli</code> once), makes a Weave project for every example, and asks whether to fetch a set of free pictures or use your own.</p>
+    <ol class="example-download__steps">
+      <li><strong>Get ready.</strong> Make sure you have <a href={`${base}/download/`}>downloaded Weave</a> and installed MayaFlux.</li>
+      <li><strong>Unzip</strong> the download.</li>
+      <li><strong>Double-click</strong> the launcher for your system: <code>make_projects.command</code> on macOS, <code>make_projects.bat</code> on Windows, <code>make_projects.sh</code> on Linux. Or open a terminal in the folder and run:
+        <span class="example-download__command"><code>./make_projects.py</code></span>
+      </li>
+    </ol>
+    <p class="example-download__then">You can choose to download the assets used in the examples, or bring your own.</p>
     <button type="button" class="example-download__close" popovertarget={popup} popovertargetaction="hide">Close</button>
   </dialog>
 </div>
@@ -101,6 +106,24 @@ const popup = `run-${bundle}`;
     padding: 0.5rem 0.7rem;
     border: 1px solid var(--border);
     background: var(--bg);
+  }
+
+  .example-download__steps {
+    margin: 0 0 0.7rem;
+    padding-inline-start: 1.3rem;
+  }
+
+  .example-download__steps li {
+    margin-block-end: 0.45rem;
+  }
+
+  .example-download__steps .example-download__command {
+    display: block;
+    margin: 0.35rem 0 0;
+  }
+
+  .example-download__popup a {
+    color: var(--study-accent, #a2dfcc);
   }
 
   .example-download__popup code {
