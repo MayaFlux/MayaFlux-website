@@ -23,9 +23,11 @@ study:
       title: "Bodies that catch each other"
       accent: lavender
       media:
-        kind: planned
-        label: "Six bodies of coloured points, two lumpy cells, three wandering vines and a ruffled sheet, drifting together and catching one another where they touch"
-        caption: "Six bodies of points, pulled gently together. Where they touch they bond and tug each other. The camera is held still."
+        kind: loop
+        src: "/video/visual/form-assembly.mp4"
+        poster: "/images/visual/form-assembly.jpg"
+        label: "Six bodies of coloured points, two lumpy cells, three wandering vines and a ruffled sheet, caught on one another in a tangle, seen first from a distance and then from close among the points as the view circles"
+        caption: "Six bodies of points, pulled gently together. Where they touch they bond and tug each other. The camera circles slowly and closes in."
     instances:
       title: "Every one different"
       accent: mint
@@ -55,7 +57,7 @@ study:
         caption: "Six shapes, twelve materials and one lamp. The scene repeats every twelve seconds. The camera was held still."
 ---
 
-{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its recording is to be made by the author on another machine, so its media is marked planned. The second variation is the visual_form_instances project beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The mouse and the Space key were not exercised in the recording, which had no input, and the pointer to world mapping assumes a 1280 by 720 window. The 17 pictures are twelve plates and five Met papers, recorded in the planning notes. The third variation is the visual_form_meshes project beside the checkout (entries/jelly.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64, recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The nine surfaces are ambientCG CC0 maps. The fourth variation is the visual_form_light project beside the checkout (entries/gems.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64. It ran at about 16 frames a second on the M2, was recorded with the window capture and a fixed camera, and cut to exactly one repeat of its 12 second period (352 frames at 30 per second), so the author's recording on the RTX laptop is expected to replace it. The backdrop is a Haeckel plate darkened toward the middle with tools/vignette.sh. The lamp is not yet playable and no cue changes the materials, and that the rewritten refraction and film numbers change the look was not checked. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
+{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, written against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded on Linux (Arch, KDE Wayland) on an NVIDIA GeForce RTX 5070 Laptop GPU (driver 620.85.02) against the installed MayaFlux 0.6.0 package, at 60 frames a second, by a screen capture of the window cropped and scaled to 1280 by 720, cut to 42.5 seconds at 30 per second. The spatial grid was 0.25 on the Mac and is 0.33 here: at 0.25 the scene ran at about 15 frames a second on the RTX laptop, because the library's grid scan runs on one GPU thread over every cell (about 2.1 million at 0.25, 0.9 million at 0.33). For the recording only, the orbit controls were replaced by a scripted camera that starts where they start, circles slowly and closes in (set_view_transform_source on the geometry's render processor, driven by the same 1/60 clock as the other cards); that camera is not in the program below and is tentative. The clock advanced at about 0.6 of real time on this machine while the window drew about 60 frames a second, so the close-in that the program times at 5 to 36 seconds took about 24 to 60 seconds of the recording. The program's text otherwise matches what was run. The second variation is the visual_form_instances project beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The mouse and the Space key were not exercised in the recording, which had no input, and the pointer to world mapping assumes a 1280 by 720 window. The 17 pictures are twelve plates and five Met papers, recorded in the planning notes. The third variation is the visual_form_meshes project beside the checkout (entries/jelly.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64, recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The nine surfaces are ambientCG CC0 maps. The fourth variation is the visual_form_light project beside the checkout (entries/gems.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64. It ran at about 16 frames a second on the M2, was recorded with the window capture and a fixed camera, and cut to exactly one repeat of its 12 second period (352 frames at 30 per second), so the author's recording on the RTX laptop is expected to replace it. The backdrop is a Haeckel plate darkened toward the middle with tools/vignette.sh. The lamp is not yet playable and no cue changes the materials, and that the rewritten refraction and film numbers change the look was not checked. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -65,7 +67,7 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <div slot="status">
 
-<p class="study-status">Work in progress. The opening and four variations are written. The first variation has no recording yet.</p>
+<p class="study-status">Work in progress. The opening and four variations are written.</p>
 
 </div>
 
@@ -481,9 +483,9 @@ void compose()
     physics->add_collection(body(vine(0.8F, 4.0F), { 6, 6, -4 }, 4000, 0.0F, { 1.0F, 0.9F, 0.4F }, { 1.0F, 0.3F, 0.2F }, 3.5F), 1.0F);
     physics->add_collection(body(membrane, { -2, -6, 0 }, 8000, 0.05F, { 0.7F, 0.4F, 1.0F }, { 1.0F, 0.6F, 0.8F }, 3.0F), 1.5F);
 
-    // the graphics card finds touching points (a grid of 0.25, touching under 0.12) and, across bodies too, hands them back as bonds
+    // the graphics card finds touching points (a grid of 0.33, touching under 0.12) and, across bodies too, hands them back as bonds
     auto field = particles->get_operator_chain()->emplace<Nodes::Network::GpuFieldOperator>(Kakshya::VertexLayout::for_points(),
-        Nodes::Network::SpatialFieldConfig { .cell_size = 0.25F, .absorb_radius = 0.12F, .cosmetic_swallow = false, .cross_cluster = true });
+        Nodes::Network::SpatialFieldConfig { .cell_size = 0.33F, .absorb_radius = 0.12F, .cosmetic_swallow = false, .cross_cluster = true });
     field->bind(Nodes::Network::FieldTarget::POSITION, Fields::boil); // every point is moved by the boil on the card
 
     auto geometry = vega.NetworkGeometryBuffer(particles) | Graphics;
