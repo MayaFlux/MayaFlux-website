@@ -26,9 +26,18 @@ study:
         kind: planned
         label: "Six bodies of coloured points, two lumpy cells, three wandering vines and a ruffled sheet, drifting together and catching one another where they touch"
         caption: "Six bodies of points, pulled gently together. Where they touch they bond and tug each other. The camera is held still."
+    instances:
+      title: "Every one different"
+      accent: mint
+      media:
+        kind: loop
+        src: "/video/visual/form-instances.mp4"
+        poster: "/images/visual/form-instances.jpg"
+        label: "A wall of old printed plates and marbled papers, each card tilting and bending a little differently as the wall begins to loosen and drift apart"
+        caption: "338 cards, each with a picture of its own. The camera was held still."
 ---
 
-{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its recording is to be made by the author on another machine, so its media is marked planned. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
+{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its recording is to be made by the author on another machine, so its media is marked planned. The second variation is the visual_form_instances project beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The mouse and the Space key were not exercised in the recording, which had no input, and the pointer to world mapping assumes a 1280 by 720 window. The 17 pictures are twelve plates and five Met papers, recorded in the planning notes. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -38,7 +47,7 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <div slot="status">
 
-<p class="study-status">Work in progress. The opening and the first variation are written. The first variation has no recording yet.</p>
+<p class="study-status">Work in progress. The opening and two variations are written. The first variation has no recording yet.</p>
 
 </div>
 
@@ -53,13 +62,6 @@ Yes. A leaf is a function, a plant is a rule that calls itself, and a garden is 
 A rectangle, a circle or a cube is a finished shape that you place. Here a shape is a result. Nothing is typed by hand and nothing is loaded from a file, so the whole garden can be asked for again with other numbers.
 
 That is what makes it generative and not only geometry. The rule is what you edit, and the garden is what the rule produces. The same functions grow a different garden from every set of numbers, and copies of a shape are made together, as one object.
-
-### To run it
-
-1. Put the program in `src/user_project.hpp` of a new Weave project.
-2. Save the two shaders in `data/shaders` under the names shown.
-3. Build and run.
-4. Drag with the middle mouse button to orbit, and scroll to come closer.
 
 </div>
 
@@ -336,7 +338,7 @@ void compose()
 
 The garden was made of copies of one shape, so what held it together was a list of places.
 
-A variation here means the same habit of mind given to a different part of the library. This one has no mesh and no instances. It is points, thousands of them, and what holds the picture together is what the points do to one another.
+A variation here means the same habit of mind given to a different part of the library. The first has no mesh and no instances. It is points, thousands of them, and what holds the picture together is what the points do to one another. The second goes back to copies and makes every one of them different.
 
 </div>
 
@@ -380,12 +382,6 @@ That is why a body holds its own shape, and it is why two bodies stick where the
 - **The graphics card** does the part that has to happen for every point, every frame. It moves them with a slow boil that bends each body differently wherever it happens to be, and it finds what is touching what.
 
 Information goes both ways here. The program sends points and settings down to the card, and the card sends the contacts back up to become springs. Neither side is a place you hand finished work to.
-
-#### To run it
-
-1. Save the program as `src/user_project.hpp` of a new Weave project.
-2. It needs no shaders in `data/shaders`.
-3. Orbit and zoom with the mouse as before.
 
 </div>
 
@@ -483,9 +479,343 @@ void compose()
 
 </StudyVariation>
 
+<StudyVariation study={frontmatter.study} variation="instances">
+
+A wall of 338 plates, each with a picture of its own, and the wall does not stay a wall. The cards leave the grid, bend, turn over and come back with another picture. A hand that you move, or that a score moves, makes the cards near it swell into their full forms.
+
+<div slot="observation">
+
+#### How every card is different
+
+- Every card is the same piece of geometry, set out on a grid 26 across and 13 down.
+- The pictures live in one table, 17 of them here, and each card picks one by chance seeded from its number, so a run comes out the same every time.
+- Everything else is worked out on the graphics card from the card's number: where it drifts, how it tumbles, how large it grows and which form it leans toward.
+
+#### What a card can become
+
+There are five forms, five ways of folding the same flat card: the card itself, a disc, a scroll, a globe that wraps the picture round it, and a pleated sheet. Each card drifts between them on its own rhythm and goes only halfway, unless the hand is near. The wall lets go slowly, over the first half minute or so.
+
+#### What moves them
+
+The program tells the graphics card a few numbers each frame: the time, the seconds since the last cue, how many cues there have been, how many pictures there are, where the cue began and where the hand is. Nothing else crosses to the card. Anything can write those numbers, and here three things do:
+
+- **A score of cues.** A pattern fires a cue every few seconds, the gaps closing from seven seconds to three over a minute, each at another place. A cue spreads outward from its place, and each card, as it is reached, turns once and comes back with another picture.
+- **A score for the hand.** A second pattern moves the hand between six places.
+- **You.** The mouse moves the hand, and Space fires a cue wherever the hand is.
+
+Cards near the hand lean further into their forms and swell a little, and the rest stay soft. The card only reads numbers and does not know where they came from, so the same numbers could come from the loudness of a sound, a key or another program.
+
+#### Who does what
+
+- **The program** loads the pictures into one table, places the 338 cards, and keeps those few numbers up to date.
+- **The graphics card** works out everything about every card, every frame, from its number and those numbers.
+
+#### The pictures
+
+The ones in the recording are twelve plates from Ernst Haeckel's *Kunstformen der Natur* (1899 to 1904, scans on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Kunstformen_der_Natur), public domain) and five decorative and marbled papers from [The Metropolitan Museum of Art's Open Access collection](https://www.metmuseum.org/art/collection/search/823757) (CC0). Use any pictures you like and put them in `data/textures` in the project. Portrait ones fit best.
+
+<Disclosure title={"The shader, swarm.vert"}>
+
+```glsl
+#version 460
+
+layout(set = 0, binding = 0) uniform RenderTransformBlock {
+    mat4 view;
+    mat4 projection;
+    mat4 geometry;
+} vt;
+
+layout(set = 0, binding = 1) readonly buffer InstanceTransforms {
+    mat4 transforms[];
+};
+
+struct InstancePayload {
+    vec3 tint;
+    float scalar;
+    uint texture;
+    uint pad0;
+    uint pad1;
+    uint pad2;
+};
+
+layout(std430, set = 0, binding = 8) readonly buffer InstancePayloads {
+    InstancePayload payloads[];
+};
+
+layout(push_constant) uniform Swarm {
+    vec4 where;
+    float time;
+    float since;
+    float epoch;
+    float images;
+    vec4 hand;
+} pc;
+
+layout(location = 0) in vec3 in_position;
+layout(location = 1) in vec3 in_color;
+layout(location = 2) in float in_weight;
+layout(location = 3) in vec2 in_uv;
+layout(location = 4) in vec3 in_normal;
+layout(location = 5) in vec4 in_tangent;
+layout(location = 6) in uint in_group;
+
+layout(location = 0) out vec3 out_color;
+layout(location = 1) out vec2 out_uv;
+layout(location = 4) flat out uint out_texture;
+layout(location = 5) flat out float out_scalar;
+layout(location = 9) out vec4 out_map_uv0;
+layout(location = 10) out vec4 out_map_uv1;
+
+const float TAU = 6.28318530718;
+
+float hash(uint n)
+{
+    n = (n ^ 61u) ^ (n >> 16);
+    n *= 9u;
+    n ^= n >> 4;
+    n *= 0x27d4eb2du;
+    n ^= n >> 15;
+    return float(n) / 4294967295.0;
+}
+
+uint pick(uint card, float epoch)
+{
+    uint images = max(uint(pc.images), 1u);
+    return uint(hash(card * 131u + uint(epoch) * 977u) * float(images)) % images;
+}
+
+mat3 axis_angle(vec3 axis, float angle)
+{
+    vec3 a = normalize(axis);
+    float c = cos(angle), s = sin(angle), t = 1.0 - c;
+    return mat3(
+        t * a.x * a.x + c, t * a.x * a.y + s * a.z, t * a.x * a.z - s * a.y,
+        t * a.x * a.y - s * a.z, t * a.y * a.y + c, t * a.y * a.z + s * a.x,
+        t * a.x * a.z + s * a.y, t * a.y * a.z - s * a.x, t * a.z * a.z + c);
+}
+
+vec3 form(int kind, vec2 uv, vec2 q)
+{
+    if (kind == 1) {
+        vec2 disc = q * sqrt(max(vec2(1.0) - 0.5 * q.yx * q.yx, 0.0));
+        return vec3(0.5 * disc, 0.3 * dot(q, q));
+    }
+    if (kind == 2) {
+        float theta = 7.5 * uv.x;
+        float radius = 0.05 + 0.015 * theta;
+        return vec3(radius * cos(theta), q.y, radius * sin(theta));
+    }
+    if (kind == 3) {
+        float theta = TAU * uv.x;
+        float phi = 3.14159265 * uv.y;
+        return 0.9 * vec3(sin(phi) * cos(theta), -cos(phi), sin(phi) * sin(theta));
+    }
+    if (kind == 4) {
+        return vec3(0.4 * q.x, q.y, 0.2 * (abs(fract(uv.x * 5.0) * 2.0 - 1.0) * 2.0 - 1.0));
+    }
+    return vec3(0.72 * q.x, q.y, 0.0);
+}
+
+void main()
+{
+    uint card = uint(gl_InstanceIndex);
+    vec3 at = transforms[gl_InstanceIndex][3].xyz;
+    InstancePayload payload = payloads[gl_InstanceIndex];
+
+    float luck = hash(card);
+    float luck2 = hash(card * 7919u + 17u);
+    float luck3 = hash(card * 104729u + 3u);
+    float t = pc.time;
+    float loose = 1.0 - exp(-0.06 * t);
+
+    vec2 q = 2.0 * in_uv - 1.0;
+    vec3 local = in_position;
+
+    float cycle = luck * 5.0 + t * 0.07 * (0.6 + 0.8 * luck2);
+    int kind = int(floor(cycle)) % 5;
+    float into = smoothstep(0.5, 1.0, fract(cycle));
+    vec3 shaped = mix(form(kind, in_uv, q), form((kind + 1) % 5, in_uv, q), into);
+    vec2 away = at.xy - pc.hand.xy;
+    float held = pc.hand.z * exp(-0.012 * dot(away, away));
+    local = mix(local, shaped, clamp(0.5 * loose + 0.25 * held, 0.0, 1.0));
+
+    float twist = loose * 1.2 * sin(0.13 * t + TAU * luck3) * q.y;
+    local.xz = mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * local.xz;
+
+    float reach = distance(at, pc.where.xyz);
+    float raw = clamp((pc.since - 0.07 * reach - 0.4 * luck) / 2.2, 0.0, 1.0);
+    float turned = smoothstep(0.0, 1.0, raw);
+    float swing = TAU * turned;
+    local.z += 0.5 * sin(3.14159265 * turned) * q.x * q.x;
+    local = axis_angle(vec3(0.0, 1.0, 0.0), swing) * local;
+
+    local = axis_angle(vec3(luck - 0.5, luck2 - 0.5, 1.0), loose * 0.9 * sin(0.31 * t + TAU * luck2)) * local;
+    local *= mix(1.0, 1.0 + 0.6 * luck3, loose) * (1.0 + 0.2 * held);
+
+    vec3 flow = 4.5 * vec3(
+        sin(0.21 * at.y + 0.31 * t + TAU * luck),
+        sin(0.17 * at.x + 0.27 * t + TAU * luck2),
+        1.2 * sin(0.19 * (at.x + at.y) + 0.23 * t + TAU * luck3));
+
+    vec4 placed = vt.geometry * vec4(at + loose * flow + local, 1.0);
+    gl_Position = vt.projection * vt.view * placed;
+
+    float near = exp(-0.015 * reach * reach);
+    out_color = in_color * payload.tint * (0.9 + 0.3 * near);
+    out_uv = vec2(cos(swing) < 0.0 ? 1.0 - in_uv.x : in_uv.x, 1.0 - in_uv.y);
+    out_texture = pick(card, turned < 0.25 ? max(pc.epoch - 1.0, 0.0) : pc.epoch);
+    out_scalar = payload.scalar;
+    out_map_uv0 = vec4(in_uv, in_uv);
+    out_map_uv1 = vec4(0.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#pragma once
+
+#include "MayaFlux/Buffers/Network/InstanceNetworkBuffer.hpp"
+#include "MayaFlux/Buffers/Textures/LayerTable.hpp"
+#include "MayaFlux/IO/Image/ImageReader.hpp"
+#include "MayaFlux/Kinesis/GeometryPrimitives.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/Nodes/Network/InstanceNetwork.hpp"
+
+/** A wall of cards. Every card shows its own picture, and the graphics card decides when each one turns and what it turns to. */
+
+void settings()
+{
+}
+
+/** What the graphics card is told each frame. It must match the push block of swarm.vert. */
+struct Push {
+    glm::vec4 where;
+    float time;
+    float since;
+    float epoch;
+    float images;
+    glm::vec4 hand;
+};
+
+/** The few numbers that change. Everything else about every card is worked out on the card. */
+struct Cue {
+    glm::vec3 where { 0.0F };
+    glm::vec2 target { 0.0F };
+    glm::vec3 hand { 0.0F };
+    float time { 0.0F };
+    float since { 0.0F };
+    float epoch { 0.0F };
+    float images { 0.0F };
+};
+
+/** Every picture in a folder, in one table. */
+std::shared_ptr<Buffers::LayerTable> load_pictures(const std::string& folder)
+{
+    std::vector<std::string> files;
+    for (const auto& entry : std::filesystem::directory_iterator(folder)) {
+        files.push_back(entry.path().string());
+    }
+    std::sort(files.begin(), files.end());
+
+    IO::ImageDecodeOptions options { 4 };
+    options.encoding = IO::ColorEncoding::Srgb;
+    std::vector<Buffers::LayerTable::Entry> entries;
+    for (const auto& file : files) {
+        if (auto image = IO::ImageReader::load_texture(file, options)) {
+            entries.push_back({ { image }, {} });
+        }
+    }
+    auto table = Buffers::LayerTable::create(entries, 1024);
+    for (const auto& entry : entries) {
+        Portal::Graphics::get_texture_manager().release_image(entry.first.front());
+    }
+    return table;
+}
+
+void compose()
+{
+    auto window = create_window({ "Swarm", 1280, 720 });
+    window->show();
+
+    auto table = load_pictures("data/textures");
+    if (!table) {
+        return;
+    }
+
+    auto card = vega.MeshWriterNode() | Graphics;
+    card->set_mesh(Kinesis::generate_parametric_surface(
+        [](float u, float v) { return glm::vec3(1.44F * (u - 0.5F), 2.0F * (v - 0.5F), 0.0F); }, 20, 28));
+
+    constexpr int across = 26, down = 13;
+    auto cards = std::make_shared<Nodes::Network::InstanceNetwork>() | Graphics;
+    for (int y = 0; y < down; ++y) {
+        for (int x = 0; x < across; ++x) {
+            const auto index = cards->add_slot("card", card);
+            cards->get_slot(index).transform = glm::translate(glm::mat4(1.0F),
+                { 1.55F * (static_cast<float>(x) - 0.5F * across), 1.95F * (static_cast<float>(y) - 0.5F * down), 0.0F });
+        }
+    }
+
+    auto buffer = std::make_shared<Buffers::InstanceNetworkBuffer>(cards) | Graphics;
+    buffer->set_layer_table(table);
+    buffer->setup_rendering({ .target_window = window, .vertex_shader = "swarm.vert.spv" });
+
+    auto cue = std::make_shared<Cue>();
+    cue->images = static_cast<float>(table->entry_count());
+
+    auto renderer = buffer->get_render_processor();
+    renderer->set_push_constant_size<Push>();
+    renderer->feed("where_x", [cue] { return cue->where.x; }, offsetof(Push, where) + 0);
+    renderer->feed("where_y", [cue] { return cue->where.y; }, offsetof(Push, where) + 4);
+    renderer->feed("where_z", [cue] { return cue->where.z; }, offsetof(Push, where) + 8);
+    renderer->feed("time", [cue] { return cue->time; }, offsetof(Push, time));
+    renderer->feed("since", [cue] { return cue->since; }, offsetof(Push, since));
+    renderer->feed("epoch", [cue] { return cue->epoch; }, offsetof(Push, epoch));
+    renderer->feed("images", [cue] { return cue->images; }, offsetof(Push, images));
+    renderer->feed("hand_x", [cue] { return cue->hand.x; }, offsetof(Push, hand) + 0);
+    renderer->feed("hand_y", [cue] { return cue->hand.y; }, offsetof(Push, hand) + 4);
+    renderer->feed("hand_in", [cue] { return cue->hand.z; }, offsetof(Push, hand) + 8);
+
+    schedule_metro(1.0 / 60.0, [cue] {
+        cue->time += 1.0F / 60.0F;
+        cue->since += 1.0F / 60.0F;
+        cue->hand += glm::vec3(0.06F * (cue->target - glm::vec2(cue->hand)), 0.06F * (1.0F - cue->hand.z)); }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    on_mouse_move(window, [cue](double x, double y) {
+        cue->target = { 25.0F * (2.0F * static_cast<float>(x) / 1280.0F - 1.0F), 14.1F * (1.0F - 2.0F * static_cast<float>(y) / 720.0F) }; }, "hand");
+
+    on_key_pressed(window, IO::Keys::Space, [cue] {
+        cue->where = { cue->hand.x, cue->hand.y, 0.0F };
+        cue->epoch += 1.0F;
+        cue->since = 0.0F; }, "fire");
+
+    schedule_pattern(Kriya::recurring(std::vector<glm::vec2> { { -14, 6 }, { -4, -8 }, { 9, 5 }, { 15, -6 }, { 2, 9 }, { -10, -4 } }),
+        [cue](const glm::vec2& place) { cue->target = place; },
+        std::vector<double> { 5.0, 3.5, 6.0 }, "hand_score", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    schedule_pattern(Kriya::recurring(std::vector<glm::vec2> { { -18, -12 }, { 18, 12 }, { 0, 0 }, { -18, 12 }, { 18, -12 }, { 0, -12 } }),
+        [cue](const glm::vec2& place) {
+            cue->where = { place.x, place.y, 0.0F };
+            cue->epoch += 1.0F;
+            cue->since = 0.0F; },
+        Kinesis::TimeMaps::exponential(7.0, 3.0, 60.0), "cue", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    renderer->set_view_transform(Kinesis::look_at_perspective({ 0.0F, 0.0F, 34.0F }, { 0.0F, 0.0F, 0.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 200.0F));
+}
+```
+
+</div>
+
+</StudyVariation>
+
 <div slot="after-variations">
 
-The garden and this piece look nothing alike, and they start in the same place: a function of a couple of numbers gives the form, and a short list says where each one goes. In the garden the function made leaves, copied. Here it made clouds of points that hold themselves together and catch one another.
+The garden and these two pieces look nothing alike, and they start in the same place: a function of a couple of numbers gives the form, and a short list says where each one goes. In the garden the function made leaves, copied. In the second piece it made clouds of points that hold themselves together and catch one another. In the third it made a card, and every copy answers to its own number.
 
 Some places to go next:
 
@@ -495,6 +825,9 @@ Some places to go next:
 - Switch the touching on and off from a key, so the bodies can be pulled apart and let go.
 - Replace the boil with a field that listens to something: the loudness of a sound, or where the mouse is.
 - Give one body a field of its own, so that it moves differently from the rest.
+- Feed the loudness of a sound into the hand's place, so that music reaches in and shapes the cards.
+- Add a sixth form to the shader and see which cards lean toward it.
+- Give each card a picture chosen by something other than chance, such as its row or its distance from the hand.
 
 </div>
 
