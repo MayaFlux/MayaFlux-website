@@ -57,7 +57,7 @@ study:
         caption: "Six shapes, twelve materials and one lamp. The scene repeats every twelve seconds. The camera was held still."
 ---
 
-{/* TENTATIVE. Opening part of the Form card of the visual artist guide. The first variation is written, the others are not. Unlisted, not in the hub or in discovery. The program and the two shaders below are the files that were run: the visual_form project, beside the MayaFlux checkout, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop was recorded with the window capture at 1280 by 720 and a camera held still in place of the orbit controls, and every shape in it comes from the program with nothing loaded. The first variation is the visual_form_assembly project, beside the checkout, written against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded on Linux (Arch, KDE Wayland) on an NVIDIA GeForce RTX 5070 Laptop GPU (driver 620.85.02) against the installed MayaFlux 0.6.0 package, at 60 frames a second, by a screen capture of the window cropped and scaled to 1280 by 720, cut to 42.5 seconds at 30 per second. The spatial grid was 0.25 on the Mac and is 0.33 here: at 0.25 the scene ran at about 15 frames a second on the RTX laptop, because the library's grid scan runs on one GPU thread over every cell (about 2.1 million at 0.25, 0.9 million at 0.33). For the recording only, the orbit controls were replaced by a scripted camera that starts where they start, circles slowly and closes in (set_view_transform_source on the geometry's render processor, driven by the same 1/60 clock as the other cards); that camera is not in the program below and is tentative. The clock advanced at about 0.6 of real time on this machine while the window drew about 60 frames a second, so the close-in that the program times at 5 to 36 seconds took about 24 to 60 seconds of the recording. The program's text otherwise matches what was run. The second variation is the visual_form_instances project beside the checkout, built against the installed MayaFlux 0.6.0 on macOS arm64. Its loop was recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The mouse and the Space key were not exercised in the recording, which had no input, and the pointer to world mapping assumes a 1280 by 720 window. The 17 pictures are twelve plates and five Met papers, recorded in the planning notes. The third variation is the visual_form_meshes project beside the checkout (entries/jelly.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64, recorded with the window capture and a fixed camera, and cut to 11 seconds at 1280 by 720. The nine surfaces are ambientCG CC0 maps. The fourth variation is the visual_form_light project beside the checkout (entries/gems.hpp), built against the installed MayaFlux 0.6.0 on macOS arm64. It ran at about 16 frames a second on the M2 in a 960 by 540 window. Its loop was re-recorded on Linux (Arch, KDE Wayland) on an NVIDIA GeForce RTX 5070 Laptop GPU (driver 620.85.02) against the installed MayaFlux 0.6.0 package, with the window at 1920 by 1080 as in the program below, at 60 frames a second and display scaling at 100 percent. The window manager tiled it to 2560 by 1458; a screen capture of it was cropped to 2560 by 1440, scaled to 1920 by 1080 and cut to exactly one repeat of its 12 second period, which measured 12.03 to 12.05 seconds on that machine (361 frames at 30 per second; the seam is no larger than an ordinary frame step). The window capture (IOManager::capture_window) was tried and did not crash, but kept about 27 of every 60 frames and stamped them at 60, so its file played about 2.24 times too fast. The backdrop is Haeckel's plate 85, Ascidiae (Wikimedia Commons, public domain), at its full 2340 by 3292, darkened toward the middle to 72 percent. The lamp is not yet playable and no cue changes the materials, and that the rewritten refraction and film numbers change the look was not checked. The first and fourth variations ran on Linux as above; the opening and the second and third variations were not run on Linux, and nothing was run on Windows. Status: experimental until the author reviews it. */}
+{/* TENTATIVE. The Form card of the visual artist guide: an opening and four variations. Unlisted, not in the hub or in discovery. Every program and shader on the card is the file that was run. Each was written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2), then on 2026-12-18 rewritten to read better without changing what it does: libraries made through vega and vega.mint, numbers named (in the shaders too), helpers kept in the program, and every call of unit() in a statement of its own. The earlier programs called unit() several times inside one call or constructor, whose order C++ leaves to the compiler, so clang and GCC built slightly different scenes; the rewrite fixes the left to right order clang used. Every window was then set to 1920 by 1080. The opening and the first three variations were recorded from the rewritten programs, and the fourth from the earlier one (it differs from the rewritten program only in the stones' spin axes), all on Linux (Arch, KDE Wayland) on an NVIDIA GeForce RTX 5070 Laptop GPU (driver 620.85.02) against the installed MayaFlux 0.6.0 package, with display scaling at 100 percent, by a screen capture of the window at 60 frames a second, cropped to the window's 1920 by 1080 and cut at 30 frames a second. The opening: two gusts of wind, 8.33 seconds, which loops without a seam; the orbit controls were left untouched, so the camera held still; every shape comes from the program with nothing loaded. The first variation: the spatial grid was 0.25 on the Mac and is 0.33 here, because at 0.25 the scene ran at about 15 frames a second on the RTX laptop (the library's grid scan runs on one GPU thread over every cell, about 2.1 million at 0.25 and 0.9 million at 0.33). For the recording only, the orbit controls were replaced by a scripted camera that starts where they start, circles slowly and closes in (set_view_transform_source on the geometry's render processor, driven by the same 1/60 clock); that camera is not in the program below and is tentative. The clock advanced at about 0.6 of real time in this program while the window drew about 60 frames a second, so the close-in the camera times at 5 to 36 seconds takes the 42.5 seconds of the loop. The second variation: 12 seconds from the start, the wall loosening; the 17 pictures are twelve Haeckel plates (Acephala, Amphoridea, Basimycetes, Blastoidea, Bryozoa, Ciliata, Cyrtoidea, Desmidiea, Discoidea, Echinidea, Filicinae, Siphonophorae; Wikimedia Commons, public domain) and five Met papers (823757, 823755, 823756, 824468, 823390; CC0), cropped to a centred 3:4 at 768 by 1024. The mouse and the Space key were not exercised, and the pointer is mapped through the window's own size. The third variation: 16 seconds, from apart to one body; the nine surfaces are the ambientCG CC0 1K colour maps named on the card. The fourth variation: exactly one repeat of its 12 second period, which measured 12.03 to 12.05 seconds (361 frames at 30 per second, the seam no larger than an ordinary frame step); the window manager tiled the window to 2560 by 1458, and it was cropped to 2560 by 1440 and scaled to 1920 by 1080. The backdrop is Haeckel's plate 85, Ascidiae (Wikimedia Commons, public domain), at its full 2340 by 3292, darkened toward the middle to 72 percent. The lamp is not playable and no cue changes the materials. The window capture (IOManager::capture_window) was tried for the fourth and did not crash, but kept about 27 of every 60 frames and stamped them at 60, so its file played about 2.24 times too fast. Nothing was run on Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -113,12 +113,19 @@ layout(location = 5) flat in float in_scalar;
 
 layout(location = 0) out vec4 out_color;
 
+const vec3 KEY_LIGHT = normalize(vec3(0.4, 0.8, 0.5));
+const float FADE_START = 10.0;
+const float FADE_END = 15.0;
+const float BASE_SHADE = 0.5;
+const float AMBIENT = 0.3;
+
 void main()
 {
     vec3 n = normalize(gl_FrontFacing ? in_normal : -in_normal);
-    float key = 0.5 + 0.5 * dot(n, normalize(vec3(0.4, 0.8, 0.5)));
-    float fade = 1.0 - smoothstep(10.0, 15.0, length(in_placed_pos.xz));
-    out_color = vec4(in_color * in_scalar * mix(0.5, 1.0, in_uv.y) * (0.3 + 0.7 * key) * fade, 1.0);
+    float key = 0.5 + 0.5 * dot(n, KEY_LIGHT);
+    float fade = 1.0 - smoothstep(FADE_START, FADE_END, length(in_placed_pos.xz));
+    float lit = AMBIENT + (1.0 - AMBIENT) * key;
+    out_color = vec4(in_color * in_scalar * mix(BASE_SHADE, 1.0, in_uv.y) * lit * fade, 1.0);
 }
 ```
 
@@ -138,14 +145,22 @@ layout(location = 8) flat in vec4 in_eye;
 
 layout(location = 0) out vec4 out_color;
 
+const vec3 KEY_LIGHT = normalize(vec3(0.4, 0.8, 0.5));
+const float RIM_SHARPNESS = 2.0;
+const float BASE_SHADE = 0.6;
+const float AMBIENT = 0.4;
+const float FACE_ALPHA = 0.25;
+const float EDGE_ALPHA = 0.8;
+
 void main()
 {
     vec3 n = normalize(gl_FrontFacing ? in_normal : -in_normal);
     vec3 v = normalize(in_eye.xyz - in_placed_pos);
-    float rim = pow(1.0 - abs(dot(n, v)), 2.0);
-    float key = 0.5 + 0.5 * dot(n, normalize(vec3(0.4, 0.8, 0.5)));
-    vec3 body = in_color * in_scalar * mix(0.6, 1.0, in_uv.y) * (0.4 + 0.6 * key);
-    out_color = vec4(body + rim * in_color, mix(0.25, 0.8, rim));
+    float rim = pow(1.0 - abs(dot(n, v)), RIM_SHARPNESS);
+    float key = 0.5 + 0.5 * dot(n, KEY_LIGHT);
+    float lit = AMBIENT + (1.0 - AMBIENT) * key;
+    vec3 body = in_color * in_scalar * mix(BASE_SHADE, 1.0, in_uv.y) * lit;
+    out_color = vec4(body + rim * in_color, mix(FACE_ALPHA, EDGE_ALPHA, rim));
 }
 ```
 
@@ -170,6 +185,40 @@ void settings()
 {
 }
 
+// The numbers that shape the garden
+
+constexpr float stem_length = 0.9F;
+constexpr float child_scale = 0.68F; ///< each level of a plant is this much smaller
+constexpr float child_lean = 0.5F; ///< how far a child leans out from its parent, in radians
+constexpr float level_twist = 0.7F; ///< how far each level is turned from the one below, in radians
+
+constexpr int plant_count = 20;
+constexpr int cluster_count = 5;
+constexpr float ring_radius = 2.4F; ///< how far the smaller plants stand from the big one
+constexpr float ring_spread = 2.0F;
+constexpr glm::vec2 small_plant_size { 1.2F, 1.9F };
+constexpr glm::vec2 big_plant_size { 2.6F, 3.2F };
+
+constexpr uint32_t blade_count = 6800;
+constexpr float garden_radius = 14.0F; ///< garden.frag fades the ground out from 10 to 15
+constexpr float blade_lean = 0.3F;
+constexpr glm::vec2 blade_height { 0.15F, 0.38F };
+
+constexpr float gust_rate = 0.24F; ///< gusts a second
+constexpr glm::vec2 gust_drift { 0.02F, 0.015F }; ///< how the gust lags across the ground, per unit of x and of z
+
+constexpr float shade_with_height = 0.08F;
+constexpr float shade_by_chance = 0.5F;
+constexpr float base_brightness = 0.5F;
+constexpr float brightness_with_height = 0.06F;
+constexpr float max_brightness = 1.1F;
+
+constexpr float frame = 1.0F / 60.0F;
+
+const glm::vec3 up_axis { 0.0F, 1.0F, 0.0F };
+const glm::vec3 out_axis { 1.0F, 0.0F, 0.0F };
+const glm::vec3 wind_axis { 0.0F, 0.0F, 1.0F };
+
 /** A surface: u and v run from 0 to 1, and the function says where that point is. */
 using Surface = std::function<glm::vec3(float, float)>;
 
@@ -185,9 +234,9 @@ struct Species {
     bool glass;
 };
 
-constexpr size_t plants = 5; // kinds 0 to 4 are plants
-constexpr size_t grass = 5;
-constexpr size_t stems = 6; // the stems of every plant
+/** The seven kinds, in the order the table below lists them. */
+enum Kind : size_t { Pink, Needles, Gold, Fern, Umbrella, Grass, Stems, KindCount };
+constexpr size_t plant_kinds = Grass; ///< the kinds before Grass are plants
 
 // The shapes
 
@@ -195,53 +244,79 @@ constexpr size_t stems = 6; // the stems of every plant
 Surface leaf(float width, float curl)
 {
     return [=](float u, float v) {
-        return glm::vec3(width * std::sin(3.1416F * std::pow(v, 0.75F)) * (2.0F * u - 1.0F), // widest low down, a point at the tip
-            v, // v is the height
-            curl * v * v); // the tip leans over
+        const float across = 2.0F * u - 1.0F;
+        const float widest_low = std::sin(glm::pi<float>() * std::pow(v, 0.75F)); // widest low down, a point at the tip
+        return glm::vec3(width * widest_low * across, v, curl * v * v); // v is the height, and the tip leans over
     };
 }
 
 /** A dome: v runs from the top to the rim, u goes round. */
 Surface dome()
 {
-    return [](float u, float v) {
-        const float rim = 0.5F * std::sin(1.57F * v); // distance from the axis, 0 at the top
-        return glm::vec3(rim * std::cos(6.283F * u), 0.35F * std::cos(1.57F * v), rim * std::sin(6.283F * u));
+    constexpr float radius = 0.5F;
+    constexpr float height = 0.35F;
+    return [=](float u, float v) {
+        const float rim = radius * std::sin(glm::half_pi<float>() * v); // distance from the axis, 0 at the top
+        const float round = glm::two_pi<float>() * u;
+        return glm::vec3(rim * std::cos(round), height * std::cos(glm::half_pi<float>() * v), rim * std::sin(round));
     };
 }
 
 /** A blade of grass: a strip that narrows to a point and leans over. */
 Surface blade()
 {
-    return [](float u, float v) { return glm::vec3(0.05F * (1.0F - v) * (2.0F * u - 1.0F), v, 0.3F * v * v); };
+    constexpr float width = 0.05F;
+    constexpr float lean = 0.3F;
+    return [=](float u, float v) { return glm::vec3(width * (1.0F - v) * (2.0F * u - 1.0F), v, lean * v * v); };
 }
 
-/** A stem: a cone 0.9 long, 0.04 wide at the foot and 0.02 at the top. */
+/** A stem: a cone stem_length long, 0.04 wide at the foot and 0.02 at the top. */
 Surface stem()
 {
-    return [](float u, float v) {
-        const float radius = 0.04F - 0.02F * v;
-        return glm::vec3(radius * std::cos(6.283F * u), 0.9F * v, radius * std::sin(6.283F * u));
+    constexpr float foot = 0.04F;
+    constexpr float top = 0.02F;
+    return [=](float u, float v) {
+        const float radius = foot - (foot - top) * v;
+        const float round = glm::two_pi<float>() * u;
+        return glm::vec3(radius * std::cos(round), stem_length * v, radius * std::sin(round));
     };
 }
 
+// The colours
+
+const glm::vec3 pink { 1.0F, 0.35F, 0.55F };
+const glm::vec3 apricot { 1.0F, 0.65F, 0.3F };
+const glm::vec3 mint { 0.3F, 0.95F, 0.6F };
+const glm::vec3 lime { 0.8F, 1.0F, 0.3F };
+const glm::vec3 gold { 1.0F, 0.75F, 0.2F };
+const glm::vec3 rust { 1.0F, 0.4F, 0.2F };
+const glm::vec3 cyan { 0.1F, 0.8F, 1.0F };
+const glm::vec3 lilac { 0.6F, 0.5F, 1.0F };
+const glm::vec3 violet { 0.65F, 0.2F, 1.0F };
+const glm::vec3 moss { 0.08F, 0.45F, 0.1F };
+const glm::vec3 spring { 0.55F, 0.8F, 0.2F };
+const glm::vec3 stalk { 0.25F, 0.4F, 0.15F };
+const glm::vec3 bark { 0.45F, 0.3F, 0.15F };
+
 /** The seven kinds: five plants, then grass, then stems. */
-std::array<Species, 7> make_species()
+std::array<Species, KindCount> make_species()
 {
+    constexpr float plant_sway = 0.1F;
+    constexpr float grass_sway = 0.3F;
     return { {
-        { leaf(0.30F, 0.2F), { 8, 8 }, 4, 3, { 1.0F, 0.35F, 0.55F }, { 1.0F, 0.65F, 0.3F }, 0.1F, false }, // pink
-        { leaf(0.10F, 0.5F), { 8, 8 }, 5, 2, { 0.3F, 0.95F, 0.6F }, { 0.8F, 1.0F, 0.3F }, 0.1F, false }, // green needles
-        { leaf(0.55F, 0.0F), { 8, 8 }, 3, 3, { 1.0F, 0.75F, 0.2F }, { 1.0F, 0.4F, 0.2F }, 0.1F, false }, // broad gold leaves
-        { leaf(0.07F, 0.9F), { 8, 8 }, 6, 2, { 0.1F, 0.8F, 1.0F }, { 0.6F, 0.5F, 1.0F }, 0.1F, true }, // glass fern
-        { dome(), { 12, 8 }, 4, 2, { 0.65F, 0.2F, 1.0F }, { 1.0F, 0.4F, 0.2F }, 0.1F, true }, // glass umbrellas
-        { blade(), { 1, 4 }, 0, 0, { 0.08F, 0.45F, 0.1F }, { 0.55F, 0.8F, 0.2F }, 0.3F, false },
-        { stem(), { 5, 1 }, 0, 0, { 0.25F, 0.4F, 0.15F }, { 0.45F, 0.3F, 0.15F }, 0.1F, false },
+        { .surface = leaf(0.30F, 0.2F), .cells = { 8, 8 }, .depth = 4, .fan = 3, .colour = pink, .alt = apricot, .sway = plant_sway, .glass = false },
+        { .surface = leaf(0.10F, 0.5F), .cells = { 8, 8 }, .depth = 5, .fan = 2, .colour = mint, .alt = lime, .sway = plant_sway, .glass = false },
+        { .surface = leaf(0.55F, 0.0F), .cells = { 8, 8 }, .depth = 3, .fan = 3, .colour = gold, .alt = rust, .sway = plant_sway, .glass = false },
+        { .surface = leaf(0.07F, 0.9F), .cells = { 8, 8 }, .depth = 6, .fan = 2, .colour = cyan, .alt = lilac, .sway = plant_sway, .glass = true },
+        { .surface = dome(), .cells = { 12, 8 }, .depth = 4, .fan = 2, .colour = violet, .alt = rust, .sway = plant_sway, .glass = true },
+        { .surface = blade(), .cells = { 1, 4 }, .depth = 0, .fan = 0, .colour = moss, .alt = spring, .sway = grass_sway, .glass = false },
+        { .surface = stem(), .cells = { 5, 1 }, .depth = 0, .fan = 0, .colour = stalk, .alt = bark, .sway = plant_sway, .glass = false },
     } };
 }
 
 // The places
 
-/** The next value in a fixed sequence, so every run grows the same garden. */
+/** The next value in a fixed sequence, so every run grows the same garden. Call it once per statement, so every compiler hands out the values in the same order. */
 float unit(float lo = 0.0F, float hi = 1.0F)
 {
     static uint32_t n = 0;
@@ -251,15 +326,15 @@ float unit(float lo = 0.0F, float hi = 1.0F)
 /** Where child k of a copy stands: from the tip, spread round the stem and leaning out. */
 glm::mat4 child(const glm::mat4& tip, const Species& s, int k, int level)
 {
-    const float spread = glm::two_pi<float>() * static_cast<float>(k) / static_cast<float>(s.fan) + 0.7F * static_cast<float>(level); // each level is turned a little
-    const glm::quat turn = glm::angleAxis(spread, glm::vec3(0, 1, 0)) * glm::angleAxis(0.5F, glm::vec3(1, 0, 0));
-    return tip * Kinesis::compose_transform({}, turn, glm::vec3(0.68F)); // each level is 0.68 the size
+    const float spread = glm::two_pi<float>() * k / s.fan + level_twist * level;
+    const glm::quat turn = glm::angleAxis(spread, up_axis) * glm::angleAxis(child_lean, out_axis);
+    return tip * Kinesis::compose_transform({}, turn, glm::vec3(child_scale));
 }
 
 /** Grow a plant by calling itself: a stem, a leaf on its tip, then children from the tip. */
 void grow(std::vector<glm::mat4>& leaves, std::vector<glm::mat4>& stem_places, const Species& s, const glm::mat4& at, int level)
 {
-    const glm::mat4 tip = glm::translate(at, { 0.0F, 0.9F, 0.0F }); // a stem is 0.9 long
+    const glm::mat4 tip = glm::translate(at, { 0.0F, stem_length, 0.0F });
     leaves.push_back(tip);
     stem_places.push_back(at);
     for (int k = 0; level < s.depth && k < s.fan; ++k) {
@@ -268,27 +343,32 @@ void grow(std::vector<glm::mat4>& leaves, std::vector<glm::mat4>& stem_places, c
 }
 
 /** Twenty plants in five clusters. Each cluster has one big plant at its centre and three smaller ones round it. */
-void plant_clusters(const std::array<Species, 7>& species, std::array<std::vector<glm::mat4>, 7>& mats)
+void plant_clusters(const std::array<Species, KindCount>& species, std::array<std::vector<glm::mat4>, KindCount>& mats)
 {
-    const std::array<glm::vec2, 5> centres { { { -7.0F, -3.0F }, { -1.0F, -8.0F }, { 6.0F, -4.0F }, { 3.0F, 4.5F }, { -6.0F, 5.5F } } }; // placed unevenly
-    for (int plant = 0; plant < 20; ++plant) {
-        const int cluster = plant % 5, rank = plant / 5; // rank 0 is the big one
-        const float a = unit(0.0F, glm::two_pi<float>());
-        const glm::vec2 at = centres[cluster] + (rank ? 2.4F + 2.0F * unit() : 0.0F) * glm::vec2(std::cos(a), std::sin(a));
-        const size_t s = static_cast<size_t>((cluster + rank) % plants);
-        grow(mats[s], mats[stems], species[s],
-            Kinesis::compose_transform({ at.x, 0.0F, at.y }, glm::angleAxis(a, glm::vec3(0, 1, 0)), glm::vec3(rank ? unit(1.2F, 1.9F) : unit(2.6F, 3.2F))), 0);
+    const std::array<glm::vec2, cluster_count> centres { { { -7.0F, -3.0F }, { -1.0F, -8.0F }, { 6.0F, -4.0F }, { 3.0F, 4.5F }, { -6.0F, 5.5F } } }; // placed unevenly
+    for (int plant = 0; plant < plant_count; ++plant) {
+        const int cluster = plant % cluster_count;
+        const int rank = plant / cluster_count; // rank 0 is the big one
+        const bool big = rank == 0;
+        const float facing = unit(0.0F, glm::two_pi<float>());
+        const float away = big ? 0.0F : ring_radius + ring_spread * unit();
+        const glm::vec2 at = centres[cluster] + away * glm::vec2(std::cos(facing), std::sin(facing));
+        const float size = big ? unit(big_plant_size.x, big_plant_size.y) : unit(small_plant_size.x, small_plant_size.y);
+        const size_t kind = (cluster + rank) % plant_kinds;
+        grow(mats[kind], mats[Stems], species[kind], Kinesis::compose_transform({ at.x, 0.0F, at.y }, glm::angleAxis(facing, up_axis), glm::vec3(size)), 0);
     }
 }
 
-/** Grass: 6800 blades spread evenly over a disk of radius 14. */
+/** Grass: blade_count blades spread evenly over a disk of garden_radius. */
 void grass_field(std::vector<glm::mat4>& blades)
 {
-    for (uint32_t i = 0; i < 6800; ++i) {
-        const glm::vec2 p = 14.0F * Kinesis::Stochastic::square_to_disk(Kinesis::Stochastic::hammersley_point(i, 6800));
-        blades.push_back(Kinesis::compose_transform({ p.x, 0.0F, p.y },
-            glm::angleAxis(unit(0.0F, 6.28F), glm::vec3(0, 1, 0)) * glm::angleAxis(unit(0.0F, 0.3F), glm::vec3(1, 0, 0)),
-            { 1.0F, unit(0.15F, 0.38F), 1.0F })); // each blade is 0.15 to 0.38 tall
+    for (uint32_t i = 0; i < blade_count; ++i) {
+        const glm::vec2 p = garden_radius * Kinesis::Stochastic::square_to_disk(Kinesis::Stochastic::hammersley_point(i, blade_count));
+        const float facing = unit(0.0F, glm::two_pi<float>());
+        const float lean = unit(0.0F, blade_lean);
+        const float height = unit(blade_height.x, blade_height.y);
+        const glm::quat turn = glm::angleAxis(facing, up_axis) * glm::angleAxis(lean, out_axis);
+        blades.push_back(Kinesis::compose_transform({ p.x, 0.0F, p.y }, turn, { 1.0F, height, 1.0F }));
     }
 }
 
@@ -309,7 +389,9 @@ std::shared_ptr<Nodes::Network::InstanceNetwork> make_kind(const std::shared_ptr
 /** How far a copy leans at a moment: more the higher it is, and the phase drifts across the ground so a gust crosses the garden. */
 float lean(float sway, const glm::mat4& base, float seconds)
 {
-    return sway * (1.0F + base[3].y) * std::sin(glm::two_pi<float>() * (0.24F * seconds + 0.02F * base[3].x + 0.015F * base[3].z));
+    const glm::vec3 at(base[3]);
+    const float phase = gust_rate * seconds + gust_drift.x * at.x + gust_drift.y * at.z;
+    return sway * (1.0F + at.y) * std::sin(glm::two_pi<float>() * phase);
 }
 
 /** Give every copy its colour and brightness, and a rule that runs each frame to move it in the wind. */
@@ -318,34 +400,36 @@ void dress(const std::shared_ptr<Nodes::Network::InstanceNetwork>& net, const Sp
     auto field = net->create_operator<Nodes::Network::InstanceFieldOperator>();
     for (uint32_t i = 0; i < mats.size(); ++i) {
         const glm::mat4 base = mats[i];
-        const glm::vec3 foot(base[3].x, 0.0F, base[3].z); // the point on the ground below it
+        const glm::vec3 at(base[3]);
+        const glm::vec3 foot(at.x, 0.0F, at.z); // the point on the ground below it
         const float sway = s.sway;
-        net->get_slot(i).tint = glm::mix(s.colour, s.alt, glm::clamp(0.08F * base[3].y + 0.5F * unit(), 0.0F, 1.0F)); // shades with height
-        net->get_slot(i).scalar = std::min(0.5F + 0.06F * base[3].y, 1.1F); // higher is brighter
+        const float shade = glm::clamp(shade_with_height * at.y + shade_by_chance * unit(), 0.0F, 1.0F);
+        net->get_slot(i).tint = glm::mix(s.colour, s.alt, shade); // shades with height
+        net->get_slot(i).scalar = std::min(base_brightness + brightness_with_height * at.y, max_brightness); // higher is brighter
         field->bind_transform(i, [=](const glm::mat4&) {
-            return Kinesis::pivot_transform(foot, foot, glm::angleAxis(lean(sway, base, *clock), glm::vec3(0, 0, 1))) * base; // turn about the foot
+            return Kinesis::pivot_transform(foot, foot, glm::angleAxis(lean(sway, base, *clock), wind_axis)) * base; // turn about the foot
         });
     }
 }
 
 void compose()
 {
-    auto window = create_window({ "Garden", 1280, 800 });
+    auto window = create_window({ "Garden", 1920, 1080 });
 
     const auto species = make_species();
-    std::array<std::vector<glm::mat4>, 7> mats; // one matrix for every copy of each kind
+    std::array<std::vector<glm::mat4>, KindCount> mats; // one matrix for every copy of each kind
     plant_clusters(species, mats);
-    grass_field(mats[grass]);
+    grass_field(mats[Grass]);
 
     auto clock = std::make_shared<float>(0.0F); // seconds
-    schedule_metro(1.0 / 60.0, [clock] { *clock += 1.0F / 60.0F; }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
-    for (size_t k = 0; k < species.size(); ++k) {
+    schedule_metro(frame, [clock] { *clock += frame; }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+    for (size_t k = 0; k < KindCount; ++k) {
         dress(make_kind(window, species[k], mats[k]), species[k], mats[k], clock);
     }
 
     bind_orbit_preset(window, { .focal_point = { 0.0F, 1.5F, 0.0F }, .initial_distance = 22.0F, .initial_elevation = 0.95F }, {}, "garden");
     for (const auto& buffer : window->get_rendering_buffers()) {
-        buffer->get_render_processor()->set_cull_mode(Portal::Graphics::CullMode::NONE);
+        buffer->get_render_processor()->set_cull_mode(Portal::Graphics::CullMode::NONE); // after the orbit preset, which sets its own
     }
     window->show();
 }
@@ -409,6 +493,7 @@ Information goes both ways here. The program sends points and settings down to t
 
 ```cpp
 #pragma once
+
 #include "MayaFlux/MayaFlux.hpp"
 #include "MayaFlux/SimulationIncludes.hpp"
 #include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
@@ -418,74 +503,152 @@ Information goes both ways here. The program sends points and settings down to t
  * and where points touch they bond, so the bodies stick, tug and deform one another. No lines are shown; the links are felt in the motion.
  */
 
-void settings() { }
+void settings()
+{
+}
 
 namespace MayaFlux::Fields {
 using namespace MayaFlux::ShaderCompat;
 
 /** A slow boil in world space: it bends every body a little differently, wherever it happens to be. */
 const auto boil = MF_FIELD_T(boil, [](vec3 p, float t) -> vec3 {
-    vec3 q = p * 0.45f;
-    return vec3(sin(q.y + t * 0.7f) + cos(q.z - t * 0.5f), sin(q.z + t * 0.6f) + cos(q.x - t * 0.4f), sin(q.x - t * 0.8f) + cos(q.y + t * 0.5f)) * 0.12f;
+    const float scale = 0.45f;
+    const float strength = 0.12f;
+    vec3 q = p * scale;
+    return vec3(sin(q.y + t * 0.7f) + cos(q.z - t * 0.5f), sin(q.z + t * 0.6f) + cos(q.x - t * 0.4f), sin(q.x - t * 0.8f) + cos(q.y + t * 0.5f)) * strength;
 });
 }
 
-/** A repeatable roll of the dice between lo and hi. */
-float unit(float lo = 0.0F, float hi = 1.0F) { static uint32_t n = 0; return lo + (hi - lo) * Kinesis::Stochastic::hashed_unit(n++); }
-/** A small random push in any direction. */
-glm::vec3 jitter() { return { unit(-1.0F, 1.0F), unit(-1.0F, 1.0F), unit(-1.0F, 1.0F) }; }
+// The room and how things move in it
 
-/** Points scattered over any shape of two numbers in [0, 1]: a ball, a curve, a sheet. Tilted at random, tinted from a to b along the first number. */
-std::vector<Kakshya::PointVertex> body(const std::function<glm::vec3(float, float)>& shape, const glm::vec3& at, size_t n, float thick, const glm::vec3& a, const glm::vec3& b, float size)
+constexpr float room = 16.0F; ///< the bodies live in a box from -room to room
+constexpr float pull = 1.2F; ///< the weak pull toward the middle
+constexpr float touch_grid = 0.33F; ///< the grid the graphics card sorts points into
+constexpr float touching = 0.12F; ///< closer than this, two points bond
+
+// The colours, one pair per body, from one end to the other
+
+const glm::vec3 orange { 1.0F, 0.55F, 0.2F };
+const glm::vec3 cream { 1.0F, 0.9F, 0.5F };
+const glm::vec3 blue { 0.2F, 0.6F, 1.0F };
+const glm::vec3 ice { 0.7F, 0.9F, 1.0F };
+const glm::vec3 rose { 1.0F, 0.25F, 0.5F };
+const glm::vec3 amber { 1.0F, 0.8F, 0.3F };
+const glm::vec3 green { 0.4F, 1.0F, 0.6F };
+const glm::vec3 azure { 0.2F, 0.5F, 1.0F };
+const glm::vec3 yellow { 1.0F, 0.9F, 0.4F };
+const glm::vec3 scarlet { 1.0F, 0.3F, 0.2F };
+const glm::vec3 lavender { 0.7F, 0.4F, 1.0F };
+const glm::vec3 blush { 1.0F, 0.6F, 0.8F };
+
+/** The next value in a fixed sequence, so every run is the same. Call it once per statement, so every compiler hands out the values in the same order. */
+float unit(float lo = 0.0F, float hi = 1.0F)
 {
-    const glm::quat tilt = glm::angleAxis(unit(0.0F, 6.28F), glm::normalize(jitter()));
-    std::vector<Kakshya::PointVertex> out(n);
+    static uint32_t n = 0;
+    return lo + (hi - lo) * Kinesis::Stochastic::hashed_unit(n++);
+}
+
+/** A small random push in any direction. */
+glm::vec3 jitter()
+{
+    return { unit(-1.0F, 1.0F), unit(-1.0F, 1.0F), unit(-1.0F, 1.0F) };
+}
+
+/** A shape: two numbers in [0, 1] give a place in space. */
+using Shape = std::function<glm::vec3(float, float)>;
+
+/** A lumpy cell: a sphere whose radius wobbles with angle and height. */
+glm::vec3 amoeba(float u, float v)
+{
+    constexpr float radius = 3.0F;
+    const float height = 2.0F * v - 1.0F;
+    const float ring = std::sqrt(1.0F - height * height);
+    const float round = glm::two_pi<float>() * u;
+    const float lumps = 1.0F + 0.3F * std::sin(3.0F * round + 2.0F * height) + 0.2F * std::sin(5.0F * height + 1.7F * round);
+    const float roughness = 1.0F - 0.2F * unit();
+    return radius * lumps * roughness * glm::vec3(ring * std::cos(round), height, ring * std::sin(round));
+}
+
+/** A wandering curve that swells and thins. stretch and shift make each vine different. */
+Shape vine(float stretch, float shift)
+{
+    return [=](float u, float) {
+        const float thickness = 0.1F + 0.4F * std::pow(std::sin(11.0F * u + shift), 2.0F);
+        const glm::vec3 path(
+            5.0F * std::sin(3.0F * stretch * u + shift) + 2.5F * std::sin(7.3F * stretch * u + 1.1F),
+            18.0F * (u - 0.5F) + 2.0F * std::sin(5.0F * stretch * u),
+            4.0F * std::cos(2.6F * stretch * u) + 1.8F * std::sin(9.0F * stretch * u + shift));
+        return path + thickness * jitter();
+    };
+}
+
+/** A ruffled sheet: a disc with five lobes, folded by two waves. */
+glm::vec3 membrane(float u, float v)
+{
+    constexpr float radius = 7.0F;
+    const float round = glm::two_pi<float>() * u;
+    const float r = radius * std::sqrt(v) * (1.0F + 0.25F * std::sin(5.0F * round));
+    const float x = r * std::cos(round);
+    const float z = r * std::sin(round);
+    return { x, 1.8F * std::sin(0.9F * x) + 1.2F * std::sin(1.7F * z + 2.0F * round), z };
+}
+
+/** One body: its shape and where it starts, how many points and how fuzzy, its colours from one end to the other, how big each point is, and how heavy the body is. */
+struct Body {
+    Shape shape;
+    glm::vec3 at;
+    size_t points;
+    float fuzz;
+    glm::vec3 from;
+    glm::vec3 to;
+    float point_size;
+    float mass;
+};
+
+/** Points scattered over a body's shape, tilted at random, tinted from one colour to the other along the first number. */
+std::vector<Kakshya::PointVertex> scatter(const Body& body)
+{
+    const float tilt_angle = unit(0.0F, glm::two_pi<float>());
+    const glm::vec3 tilt_axis = glm::normalize(jitter());
+    const glm::quat tilt = glm::angleAxis(tilt_angle, tilt_axis);
+    std::vector<Kakshya::PointVertex> out(body.points);
     for (auto& p : out) {
-        const float u = unit(), v = unit();
-        p = { .position = at + tilt * shape(u, v) + thick * jitter(), .color = glm::vec4(glm::mix(a, b, u) * unit(0.8F, 1.1F), 1.0F), .size = size * unit(0.7F, 1.3F) };
+        const float u = unit();
+        const float v = unit();
+        const glm::vec3 on_shape = body.shape(u, v);
+        const glm::vec3 fuzz = body.fuzz * jitter();
+        const float shade = unit(0.8F, 1.1F);
+        const float size = body.point_size * unit(0.7F, 1.3F);
+        p = { .position = body.at + tilt * on_shape + fuzz, .color = glm::vec4(glm::mix(body.from, body.to, u) * shade, 1.0F), .size = size };
     }
     return out;
 }
 
 void compose()
 {
-    auto window = create_window({ "Assembly", 1600, 900 });
-    auto particles = vega.ParticleNetwork(0, glm::vec3(-16.0F), glm::vec3(16.0F)) | Graphics;
+    auto window = create_window({ "Assembly", 1920, 1080 });
+    auto particles = vega.ParticleNetwork(0, glm::vec3(-room), glm::vec3(room)) | Graphics;
     auto physics = particles->create_operator<Nodes::Network::PhysicsOperator>();
-    // no gravity, a little drag and turbulence; bonds are what holds bodies together and makes them catch one another
-    physics->set({ .gravity = glm::vec3(0.0F), .drag = 0.15F, .interaction_radius = 0.2F, .turbulence = 0.05F, .bounds = Kinesis::SamplerBounds { glm::vec3(-16.0F), glm::vec3(16.0F) },
-        .bounds_mode = Nodes::Network::PhysicsOperator::BoundsMode::BOUNCE, .bond_stiffness = 3.0F, .bond_rest_length = 0.1F, .bonds_enabled = true });
-    physics->add_force_field(Kinesis::ForceFields::point_attractor(glm::vec3(0.0F), 1.2F)); // a weak pull toward the middle
+    physics->set({ .gravity = glm::vec3(0.0F), .drag = 0.15F, .interaction_radius = 0.2F, .turbulence = 0.05F,
+        .bounds = Kinesis::SamplerBounds { glm::vec3(-room), glm::vec3(room) }, .bounds_mode = Nodes::Network::PhysicsOperator::BoundsMode::BOUNCE,
+        .bond_stiffness = 3.0F, .bond_rest_length = 0.1F, .bonds_enabled = true });
+    physics->add_force_field(Kinesis::ForceFields::point_attractor(glm::vec3(0.0F), pull));
 
-    /** A lumpy cell: a sphere whose radius wobbles with angle and height. */
-    const auto amoeba = [](float u, float v) { // a lumpy cell: the radius wobbles with angle and height
-        const float c = 2 * v - 1, s = std::sqrt(1.0F - c * c), a = 6.283F * u;
-        return 3.0F * (1.0F + 0.3F * std::sin(3 * a + 2 * c) + 0.2F * std::sin(5 * c + 1.7F * a)) * (1.0F - 0.2F * unit()) * glm::vec3(s * std::cos(a), c, s * std::sin(a));
-    };
-    /** A wandering curve that swells and thins. f stretches it and g shifts it, so each call is a different vine. */
-    const auto vine = [](float f, float g) {
-        return [=](float u, float) {
-            const float w = 0.1F + 0.4F * std::pow(std::sin(11.0F * u + g), 2.0F); // how thick it is here
-            return glm::vec3(5 * std::sin(3 * f * u + g) + 2.5F * std::sin(7.3F * f * u + 1.1F), 18.0F * (u - 0.5F) + 2 * std::sin(5 * f * u), 4 * std::cos(2.6F * f * u) + 1.8F * std::sin(9 * f * u + g)) + w * jitter();
-        };
-    };
-    /** A ruffled sheet: a disc with five lobes, folded by two waves. */
-    const auto membrane = [](float u, float v) {
-        const float a = 6.283F * u, r = 7.0F * std::sqrt(v) * (1.0F + 0.25F * std::sin(5 * a));
-        return glm::vec3(r * std::cos(a), 1.8F * std::sin(0.9F * r * std::cos(a)) + 1.2F * std::sin(1.7F * r * std::sin(a) + 2 * a), r * std::sin(a));
-    };
+    const std::array<Body, 6> bodies { {
+        { .shape = amoeba, .at = { -7, 2, 0 }, .points = 9000, .fuzz = 0.05F, .from = orange, .to = cream, .point_size = 4.0F, .mass = 3.0F },
+        { .shape = amoeba, .at = { 8, -3, 4 }, .points = 9000, .fuzz = 0.05F, .from = blue, .to = ice, .point_size = 4.0F, .mass = 3.0F },
+        { .shape = vine(1.0F, 0.3F), .at = { 1, 0, -5 }, .points = 5000, .fuzz = 0.0F, .from = rose, .to = amber, .point_size = 3.5F, .mass = 1.0F },
+        { .shape = vine(1.4F, 2.1F), .at = { 0, 5, 5 }, .points = 5000, .fuzz = 0.0F, .from = green, .to = azure, .point_size = 3.5F, .mass = 1.0F },
+        { .shape = vine(0.8F, 4.0F), .at = { 6, 6, -4 }, .points = 4000, .fuzz = 0.0F, .from = yellow, .to = scarlet, .point_size = 3.5F, .mass = 1.0F },
+        { .shape = membrane, .at = { -2, -6, 0 }, .points = 8000, .fuzz = 0.05F, .from = lavender, .to = blush, .point_size = 3.0F, .mass = 1.5F },
+    } };
+    for (const auto& body : bodies) {
+        physics->add_collection(scatter(body), body.mass);
+    }
 
-    // body(shape, where, how many points, how thick, colour at one end, colour at the other, point size), then a mass
-    physics->add_collection(body(amoeba, { -7, 2, 0 }, 9000, 0.05F, { 1.0F, 0.55F, 0.2F }, { 1.0F, 0.9F, 0.5F }, 4.0F), 3.0F);
-    physics->add_collection(body(amoeba, { 8, -3, 4 }, 9000, 0.05F, { 0.2F, 0.6F, 1.0F }, { 0.7F, 0.9F, 1.0F }, 4.0F), 3.0F);
-    physics->add_collection(body(vine(1.0F, 0.3F), { 1, 0, -5 }, 5000, 0.0F, { 1.0F, 0.25F, 0.5F }, { 1.0F, 0.8F, 0.3F }, 3.5F), 1.0F);
-    physics->add_collection(body(vine(1.4F, 2.1F), { 0, 5, 5 }, 5000, 0.0F, { 0.4F, 1.0F, 0.6F }, { 0.2F, 0.5F, 1.0F }, 3.5F), 1.0F);
-    physics->add_collection(body(vine(0.8F, 4.0F), { 6, 6, -4 }, 4000, 0.0F, { 1.0F, 0.9F, 0.4F }, { 1.0F, 0.3F, 0.2F }, 3.5F), 1.0F);
-    physics->add_collection(body(membrane, { -2, -6, 0 }, 8000, 0.05F, { 0.7F, 0.4F, 1.0F }, { 1.0F, 0.6F, 0.8F }, 3.0F), 1.5F);
-
-    // the graphics card finds touching points (a grid of 0.33, touching under 0.12) and, across bodies too, hands them back as bonds
+    // the graphics card finds touching points, across bodies too, and hands them back as bonds
     auto field = particles->get_operator_chain()->emplace<Nodes::Network::GpuFieldOperator>(Kakshya::VertexLayout::for_points(),
-        Nodes::Network::SpatialFieldConfig { .cell_size = 0.33F, .absorb_radius = 0.12F, .cosmetic_swallow = false, .cross_cluster = true });
+        Nodes::Network::SpatialFieldConfig { .cell_size = touch_grid, .absorb_radius = touching, .cosmetic_swallow = false, .cross_cluster = true });
     field->bind(Nodes::Network::FieldTarget::POSITION, Fields::boil); // every point is moved by the boil on the card
 
     auto geometry = vega.NetworkGeometryBuffer(particles) | Graphics;
@@ -587,6 +750,56 @@ layout(location = 9) out vec4 out_map_uv0;
 layout(location = 10) out vec4 out_map_uv1;
 
 const float TAU = 6.28318530718;
+const float PI = 3.14159265;
+
+// The flat card: half its width; the program's card_size is twice this across
+const float CARD_HALF_WIDTH = 0.72;
+
+// The five forms a card folds into
+const int FORMS = 5;
+const float DISC_SPREAD = 0.5;
+const float DISC_BULGE = 0.3;
+const float SCROLL_TURNS = 7.5;
+const float SCROLL_INNER = 0.05;
+const float SCROLL_GROWTH = 0.015;
+const float GLOBE_RADIUS = 0.9;
+const float PLEAT_WIDTH = 0.4;
+const float PLEATS = 5.0;
+const float PLEAT_DEPTH = 0.2;
+
+// How the wall lets go and how each card drifts between forms
+const float LOOSEN_RATE = 0.06;
+const float FORM_RATE = 0.07;
+const float FORM_RATE_LOW = 0.6;
+const float FORM_RATE_SPREAD = 0.8;
+const float FORM_SETTLE = 0.5;
+const float LOOSE_SHARE = 0.5;
+const float HELD_SHARE = 0.25;
+const float HAND_REACH = 0.012;
+const float TWIST = 1.2;
+const float TWIST_RATE = 0.13;
+const float TUMBLE = 0.9;
+const float TUMBLE_RATE = 0.31;
+const float GROWTH = 0.6;
+const float HELD_SWELL = 0.2;
+
+// The wave a cue sends across the wall
+const float WAVE_DELAY = 0.07;
+const float LUCK_DELAY = 0.4;
+const float TURN_SECONDS = 2.2;
+const float TURN_BULGE = 0.5;
+const float NEW_PICTURE_AT = 0.25;
+
+// The drift of the whole wall
+const float FLOW = 4.5;
+const float FLOW_DEPTH = 1.2;
+const vec3 FLOW_SCALE = vec3(0.21, 0.17, 0.19);
+const vec3 FLOW_SPEED = vec3(0.31, 0.27, 0.23);
+
+// The glow near a cue
+const float NEAR_FALLOFF = 0.015;
+const float GLOW_BASE = 0.9;
+const float GLOW_NEAR = 0.3;
 
 float hash(uint n)
 {
@@ -618,22 +831,22 @@ vec3 form(int kind, vec2 uv, vec2 q)
 {
     if (kind == 1) {
         vec2 disc = q * sqrt(max(vec2(1.0) - 0.5 * q.yx * q.yx, 0.0));
-        return vec3(0.5 * disc, 0.3 * dot(q, q));
+        return vec3(DISC_SPREAD * disc, DISC_BULGE * dot(q, q));
     }
     if (kind == 2) {
-        float theta = 7.5 * uv.x;
-        float radius = 0.05 + 0.015 * theta;
+        float theta = SCROLL_TURNS * uv.x;
+        float radius = SCROLL_INNER + SCROLL_GROWTH * theta;
         return vec3(radius * cos(theta), q.y, radius * sin(theta));
     }
     if (kind == 3) {
         float theta = TAU * uv.x;
-        float phi = 3.14159265 * uv.y;
-        return 0.9 * vec3(sin(phi) * cos(theta), -cos(phi), sin(phi) * sin(theta));
+        float phi = PI * uv.y;
+        return GLOBE_RADIUS * vec3(sin(phi) * cos(theta), -cos(phi), sin(phi) * sin(theta));
     }
     if (kind == 4) {
-        return vec3(0.4 * q.x, q.y, 0.2 * (abs(fract(uv.x * 5.0) * 2.0 - 1.0) * 2.0 - 1.0));
+        return vec3(PLEAT_WIDTH * q.x, q.y, PLEAT_DEPTH * (abs(fract(uv.x * PLEATS) * 2.0 - 1.0) * 2.0 - 1.0));
     }
-    return vec3(0.72 * q.x, q.y, 0.0);
+    return vec3(CARD_HALF_WIDTH * q.x, q.y, 0.0);
 }
 
 void main()
@@ -646,44 +859,44 @@ void main()
     float luck2 = hash(card * 7919u + 17u);
     float luck3 = hash(card * 104729u + 3u);
     float t = pc.time;
-    float loose = 1.0 - exp(-0.06 * t);
+    float loose = 1.0 - exp(-LOOSEN_RATE * t);
 
     vec2 q = 2.0 * in_uv - 1.0;
     vec3 local = in_position;
 
-    float cycle = luck * 5.0 + t * 0.07 * (0.6 + 0.8 * luck2);
-    int kind = int(floor(cycle)) % 5;
-    float into = smoothstep(0.5, 1.0, fract(cycle));
-    vec3 shaped = mix(form(kind, in_uv, q), form((kind + 1) % 5, in_uv, q), into);
+    float cycle = luck * float(FORMS) + t * FORM_RATE * (FORM_RATE_LOW + FORM_RATE_SPREAD * luck2);
+    int kind = int(floor(cycle)) % FORMS;
+    float into = smoothstep(FORM_SETTLE, 1.0, fract(cycle));
+    vec3 shaped = mix(form(kind, in_uv, q), form((kind + 1) % FORMS, in_uv, q), into);
     vec2 away = at.xy - pc.hand.xy;
-    float held = pc.hand.z * exp(-0.012 * dot(away, away));
-    local = mix(local, shaped, clamp(0.5 * loose + 0.25 * held, 0.0, 1.0));
+    float held = pc.hand.z * exp(-HAND_REACH * dot(away, away));
+    local = mix(local, shaped, clamp(LOOSE_SHARE * loose + HELD_SHARE * held, 0.0, 1.0));
 
-    float twist = loose * 1.2 * sin(0.13 * t + TAU * luck3) * q.y;
+    float twist = loose * TWIST * sin(TWIST_RATE * t + TAU * luck3) * q.y;
     local.xz = mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * local.xz;
 
     float reach = distance(at, pc.where.xyz);
-    float raw = clamp((pc.since - 0.07 * reach - 0.4 * luck) / 2.2, 0.0, 1.0);
+    float raw = clamp((pc.since - WAVE_DELAY * reach - LUCK_DELAY * luck) / TURN_SECONDS, 0.0, 1.0);
     float turned = smoothstep(0.0, 1.0, raw);
     float swing = TAU * turned;
-    local.z += 0.5 * sin(3.14159265 * turned) * q.x * q.x;
+    local.z += TURN_BULGE * sin(PI * turned) * q.x * q.x;
     local = axis_angle(vec3(0.0, 1.0, 0.0), swing) * local;
 
-    local = axis_angle(vec3(luck - 0.5, luck2 - 0.5, 1.0), loose * 0.9 * sin(0.31 * t + TAU * luck2)) * local;
-    local *= mix(1.0, 1.0 + 0.6 * luck3, loose) * (1.0 + 0.2 * held);
+    local = axis_angle(vec3(luck - 0.5, luck2 - 0.5, 1.0), loose * TUMBLE * sin(TUMBLE_RATE * t + TAU * luck2)) * local;
+    local *= mix(1.0, 1.0 + GROWTH * luck3, loose) * (1.0 + HELD_SWELL * held);
 
-    vec3 flow = 4.5 * vec3(
-        sin(0.21 * at.y + 0.31 * t + TAU * luck),
-        sin(0.17 * at.x + 0.27 * t + TAU * luck2),
-        1.2 * sin(0.19 * (at.x + at.y) + 0.23 * t + TAU * luck3));
+    vec3 flow = FLOW * vec3(
+        sin(FLOW_SCALE.x * at.y + FLOW_SPEED.x * t + TAU * luck),
+        sin(FLOW_SCALE.y * at.x + FLOW_SPEED.y * t + TAU * luck2),
+        FLOW_DEPTH * sin(FLOW_SCALE.z * (at.x + at.y) + FLOW_SPEED.z * t + TAU * luck3));
 
     vec4 placed = vt.geometry * vec4(at + loose * flow + local, 1.0);
     gl_Position = vt.projection * vt.view * placed;
 
-    float near = exp(-0.015 * reach * reach);
-    out_color = in_color * payload.tint * (0.9 + 0.3 * near);
+    float near = exp(-NEAR_FALLOFF * reach * reach);
+    out_color = in_color * payload.tint * (GLOW_BASE + GLOW_NEAR * near);
     out_uv = vec2(cos(swing) < 0.0 ? 1.0 - in_uv.x : in_uv.x, 1.0 - in_uv.y);
-    out_texture = pick(card, turned < 0.25 ? max(pc.epoch - 1.0, 0.0) : pc.epoch);
+    out_texture = pick(card, turned < NEW_PICTURE_AT ? max(pc.epoch - 1.0, 0.0) : pc.epoch);
     out_scalar = payload.scalar;
     out_map_uv0 = vec4(in_uv, in_uv);
     out_map_uv1 = vec4(0.0);
@@ -699,12 +912,8 @@ void main()
 ```cpp
 #pragma once
 
-#include "MayaFlux/Buffers/Network/InstanceNetworkBuffer.hpp"
-#include "MayaFlux/Buffers/Textures/LayerTable.hpp"
-#include "MayaFlux/IO/Image/ImageReader.hpp"
-#include "MayaFlux/Kinesis/GeometryPrimitives.hpp"
 #include "MayaFlux/MayaFlux.hpp"
-#include "MayaFlux/Nodes/Network/InstanceNetwork.hpp"
+#include "MayaFlux/Buffers/Textures/LayerTable.hpp"
 
 /** A wall of cards. Every card shows its own picture, and the graphics card decides when each one turns and what it turns to. */
 
@@ -712,26 +921,52 @@ void settings()
 {
 }
 
+// The wall
+
+constexpr int columns = 26;
+constexpr int rows = 13;
+constexpr glm::vec2 spacing { 1.55F, 1.95F }; ///< from one card to the next, across and up
+constexpr glm::vec2 card_size { 1.44F, 2.0F }; ///< swarm.vert's flat form is half as wide, CARD_HALF_WIDTH
+constexpr glm::uvec2 card_cells { 20, 28 }; ///< cuts across and up, so a card can bend
+constexpr uint32_t picture_size = 1024; ///< the largest side a picture keeps in the table
+
+// The cues and the hand
+
+constexpr glm::vec2 wall_reach { 25.0F, 14.1F }; ///< half the wall the camera sees, across and up, for the mouse
+constexpr float hand_ease = 0.06F; ///< how much of the way the hand moves toward its target each frame
+const std::vector<glm::vec2> hand_places { { -14, 6 }, { -4, -8 }, { 9, 5 }, { 15, -6 }, { 2, 9 }, { -10, -4 } };
+const std::vector<double> hand_gaps { 5.0, 3.5, 6.0 }; ///< seconds between the hand's moves
+const std::vector<glm::vec2> cue_places { { -18, -12 }, { 18, 12 }, { 0, 0 }, { -18, 12 }, { 18, -12 }, { 0, -12 } };
+constexpr double first_cue_gap = 7.0; ///< seconds between the first cues
+constexpr double last_cue_gap = 3.0; ///< and between the cues a minute later
+constexpr double gaps_close_over = 60.0;
+
+constexpr float camera_distance = 34.0F;
+constexpr float frame = 1.0F / 60.0F;
+
 /** What the graphics card is told each frame. It must match the push block of swarm.vert. */
-struct Push {
-    glm::vec4 where;
-    float time;
-    float since;
-    float epoch;
-    float images;
-    glm::vec4 hand;
+struct Swarm {
+    glm::vec4 where { 0.0F }; ///< where the last cue began
+    float time { 0.0F };
+    float since { 0.0F }; ///< seconds since the last cue
+    float epoch { 0.0F }; ///< how many cues there have been
+    float images { 0.0F }; ///< how many pictures the table holds
+    glm::vec4 hand { 0.0F }; ///< where the hand is, and in z how present it is
 };
 
-/** The few numbers that change. Everything else about every card is worked out on the card. */
+/** The few numbers that change: what the card is told, and where the hand is heading. */
 struct Cue {
-    glm::vec3 where { 0.0F };
+    Swarm sent;
     glm::vec2 target { 0.0F };
-    glm::vec3 hand { 0.0F };
-    float time { 0.0F };
-    float since { 0.0F };
-    float epoch { 0.0F };
-    float images { 0.0F };
 };
+
+/** A cue starts at a place. Every card it reaches turns once and comes back with another picture. */
+void fire(Cue& cue, glm::vec2 place)
+{
+    cue.sent.where = glm::vec4(place, 0.0F, 0.0F);
+    cue.sent.epoch += 1.0F;
+    cue.sent.since = 0.0F;
+}
 
 /** Every picture in a folder, in one table. */
 std::shared_ptr<Buffers::LayerTable> load_pictures(const std::string& folder)
@@ -742,15 +977,15 @@ std::shared_ptr<Buffers::LayerTable> load_pictures(const std::string& folder)
     }
     std::sort(files.begin(), files.end());
 
-    IO::ImageDecodeOptions options { 4 };
-    options.encoding = IO::ColorEncoding::Srgb;
+    IO::ImageDecodeOptions photograph; // four channels by default
+    photograph.encoding = IO::ColorEncoding::Srgb; // how a photograph or a scan is stored
     std::vector<Buffers::LayerTable::Entry> entries;
     for (const auto& file : files) {
-        if (auto image = IO::ImageReader::load_texture(file, options)) {
+        if (auto image = IO::ImageReader::load_texture(file, photograph)) {
             entries.push_back({ { image }, {} });
         }
     }
-    auto table = Buffers::LayerTable::create(entries, 1024);
+    auto table = Buffers::LayerTable::create(entries, picture_size);
     for (const auto& entry : entries) {
         Portal::Graphics::get_texture_manager().release_image(entry.first.front());
     }
@@ -759,7 +994,7 @@ std::shared_ptr<Buffers::LayerTable> load_pictures(const std::string& folder)
 
 void compose()
 {
-    auto window = create_window({ "Swarm", 1280, 720 });
+    auto window = create_window({ "Swarm", 1920, 1080 });
     window->show();
 
     auto table = load_pictures("data/textures");
@@ -767,65 +1002,51 @@ void compose()
         return;
     }
 
-    auto card = vega.MeshWriterNode() | Graphics;
+    auto card = vega.MeshWriterNode();
     card->set_mesh(Kinesis::generate_parametric_surface(
-        [](float u, float v) { return glm::vec3(1.44F * (u - 0.5F), 2.0F * (v - 0.5F), 0.0F); }, 20, 28));
+        [](float u, float v) { return glm::vec3(card_size.x * (u - 0.5F), card_size.y * (v - 0.5F), 0.0F); }, card_cells.x, card_cells.y));
 
-    constexpr int across = 26, down = 13;
-    auto cards = std::make_shared<Nodes::Network::InstanceNetwork>() | Graphics;
-    for (int y = 0; y < down; ++y) {
-        for (int x = 0; x < across; ++x) {
+    auto cards = vega.InstanceNetwork() | Graphics;
+    for (int row = 0; row < rows; ++row) {
+        for (int column = 0; column < columns; ++column) {
             const auto index = cards->add_slot("card", card);
             cards->get_slot(index).transform = glm::translate(glm::mat4(1.0F),
-                { 1.55F * (static_cast<float>(x) - 0.5F * across), 1.95F * (static_cast<float>(y) - 0.5F * down), 0.0F });
+                { spacing.x * (column - 0.5F * columns), spacing.y * (row - 0.5F * rows), 0.0F });
         }
     }
 
-    auto buffer = std::make_shared<Buffers::InstanceNetworkBuffer>(cards) | Graphics;
-    buffer->set_layer_table(table);
+    auto buffer = vega.InstanceNetworkBuffer(cards) | Graphics;
+    buffer->set_layer_table(table); // before setup_rendering, so the cards draw from it
     buffer->setup_rendering({ .target_window = window, .vertex_shader = "swarm.vert.spv" });
 
     auto cue = std::make_shared<Cue>();
-    cue->images = static_cast<float>(table->entry_count());
+    cue->sent.images = table->entry_count();
 
     auto renderer = buffer->get_render_processor();
-    renderer->set_push_constant_size<Push>();
-    renderer->feed("where_x", [cue] { return cue->where.x; }, offsetof(Push, where) + 0);
-    renderer->feed("where_y", [cue] { return cue->where.y; }, offsetof(Push, where) + 4);
-    renderer->feed("where_z", [cue] { return cue->where.z; }, offsetof(Push, where) + 8);
-    renderer->feed("time", [cue] { return cue->time; }, offsetof(Push, time));
-    renderer->feed("since", [cue] { return cue->since; }, offsetof(Push, since));
-    renderer->feed("epoch", [cue] { return cue->epoch; }, offsetof(Push, epoch));
-    renderer->feed("images", [cue] { return cue->images; }, offsetof(Push, images));
-    renderer->feed("hand_x", [cue] { return cue->hand.x; }, offsetof(Push, hand) + 0);
-    renderer->feed("hand_y", [cue] { return cue->hand.y; }, offsetof(Push, hand) + 4);
-    renderer->feed("hand_in", [cue] { return cue->hand.z; }, offsetof(Push, hand) + 8);
+    renderer->set_push_constant_size<Swarm>();
+    schedule_metro(frame, [cue, renderer] {
+        auto& sent = cue->sent;
+        sent.time += frame;
+        sent.since += frame;
+        sent.hand += glm::vec4(hand_ease * (cue->target - glm::vec2(sent.hand)), hand_ease * (1.0F - sent.hand.z), 0.0F);
+        renderer->set_push_constant_data(sent); }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
 
-    schedule_metro(1.0 / 60.0, [cue] {
-        cue->time += 1.0F / 60.0F;
-        cue->since += 1.0F / 60.0F;
-        cue->hand += glm::vec3(0.06F * (cue->target - glm::vec2(cue->hand)), 0.06F * (1.0F - cue->hand.z)); }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+    on_mouse_move(window, [cue, window](double x, double y) {
+        const float width = window->get_state().current_width;
+        const float height = window->get_state().current_height;
+        const float across = 2.0F * x / width - 1.0F;
+        const float up = 1.0F - 2.0F * y / height;
+        cue->target = wall_reach * glm::vec2(across, up); }, "hand");
 
-    on_mouse_move(window, [cue](double x, double y) {
-        cue->target = { 25.0F * (2.0F * static_cast<float>(x) / 1280.0F - 1.0F), 14.1F * (1.0F - 2.0F * static_cast<float>(y) / 720.0F) }; }, "hand");
+    on_key_pressed(window, IO::Keys::Space, [cue] { fire(*cue, glm::vec2(cue->sent.hand)); }, "fire");
 
-    on_key_pressed(window, IO::Keys::Space, [cue] {
-        cue->where = { cue->hand.x, cue->hand.y, 0.0F };
-        cue->epoch += 1.0F;
-        cue->since = 0.0F; }, "fire");
+    schedule_pattern(Kriya::recurring(hand_places), [cue](const glm::vec2& place) { cue->target = place; },
+        hand_gaps, "hand_score", Vruta::ProcessingToken::FRAME_ACCURATE);
 
-    schedule_pattern(Kriya::recurring(std::vector<glm::vec2> { { -14, 6 }, { -4, -8 }, { 9, 5 }, { 15, -6 }, { 2, 9 }, { -10, -4 } }),
-        [cue](const glm::vec2& place) { cue->target = place; },
-        std::vector<double> { 5.0, 3.5, 6.0 }, "hand_score", Vruta::ProcessingToken::FRAME_ACCURATE);
+    schedule_pattern(Kriya::recurring(cue_places), [cue](const glm::vec2& place) { fire(*cue, place); },
+        Kinesis::TimeMaps::exponential(first_cue_gap, last_cue_gap, gaps_close_over), "cue", Vruta::ProcessingToken::FRAME_ACCURATE);
 
-    schedule_pattern(Kriya::recurring(std::vector<glm::vec2> { { -18, -12 }, { 18, 12 }, { 0, 0 }, { -18, 12 }, { 18, -12 }, { 0, -12 } }),
-        [cue](const glm::vec2& place) {
-            cue->where = { place.x, place.y, 0.0F };
-            cue->epoch += 1.0F;
-            cue->since = 0.0F; },
-        Kinesis::TimeMaps::exponential(7.0, 3.0, 60.0), "cue", Vruta::ProcessingToken::FRAME_ACCURATE);
-
-    renderer->set_view_transform(Kinesis::look_at_perspective({ 0.0F, 0.0F, 34.0F }, { 0.0F, 0.0F, 0.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 200.0F));
+    renderer->set_view_transform(Kinesis::look_at_perspective({ 0.0F, 0.0F, camera_distance }, { 0.0F, 0.0F, 0.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 200.0F));
 }
 ```
 
@@ -882,16 +1103,11 @@ The nine surfaces are from [ambientCG](https://ambientcg.com) (CC0): Lava 001, 0
 ```cpp
 #pragma once
 
-#include "MayaFlux/Buffers/Network/MeshNetworkBuffer.hpp"
-#include "MayaFlux/Buffers/Textures/LayerTable.hpp"
-#include "MayaFlux/IO/Image/ImageReader.hpp"
-#include "MayaFlux/Kinesis/GeometryPrimitives.hpp"
-#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
 #include "MayaFlux/MayaFlux.hpp"
-#include "MayaFlux/Nodes/Network/MeshNetwork.hpp"
-#include "MayaFlux/Nodes/Network/Operators/GpuFieldOperator.hpp"
-#include "MayaFlux/Nodes/Network/Operators/MeshTransformOperator.hpp"
 #include "MayaFlux/SimulationIncludes.hpp"
+#include "MayaFlux/Buffers/Textures/LayerTable.hpp"
+#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
+#include "MayaFlux/Nodes/Network/Operators/MeshTransformOperator.hpp"
 
 /** Jelly. Many lumps, each its own mesh, that gather into one body and come apart again. */
 
@@ -904,21 +1120,71 @@ using namespace MayaFlux::ShaderCompat;
 
 /** The wobble of jelly, run on the graphics card over every vertex of every lump. a.x is how excited the jelly is. */
 const auto wobble = MF_FIELD_P(wobble, [](vec3 p, float t, vec4 a) -> vec3 {
+    const float calm_ripple = 0.12f;
+    const float excited_ripple = 0.4f;
+    const float squash_rate = 2.2f;
+    const float squash_depth = 0.1f;
     float d = max(length(p), 0.001f);
     float lobes = sin(p.x * 2.9f + t * 1.7f) * sin(p.y * 2.3f - t * 1.3f) * sin(p.z * 3.1f + t * 1.1f);
-    float squash = sin(t * 2.2f);
-    return (p / d) * (lobes * (0.12f + 0.4f * a.x)) + vec3(p.x, 0.0f - p.y, p.z) * (0.1f * squash * (0.5f + a.x));
+    float squash = sin(t * squash_rate);
+    return (p / d) * (lobes * (calm_ripple + excited_ripple * a.x)) + vec3(p.x, 0.0f - p.y, p.z) * (squash_depth * squash * (0.5f + a.x));
 });
 
 /** A light from above and to one side, worked out from where each vertex lies on its lump, with a highlight and a slow drift across the surface. */
 const auto sheen = MF_FIELD_T(sheen, [](vec3 p, float t) -> vec3 {
+    const vec3 light = vec3(0.45f, 0.8f, 0.4f);
+    const float ambient = 0.55f;
+    const float diffuse = 0.35f;
+    const float drift = 0.12f;
+    const float highlight = 1.1f;
     float d = max(length(p), 0.001f);
-    float facing = dot(p / d, vec3(0.45f, 0.8f, 0.4f));
+    float facing = dot(p / d, light);
     float s = max(facing, 0.0f);
-    float v = 0.55f + 0.35f * facing + 0.12f * sin(p.x * 2.0f + p.y * 1.7f - t * 1.4f) + 1.1f * s * s * s * s * s * s;
+    float v = ambient + diffuse * facing + drift * sin(p.x * 2.0f + p.y * 1.7f - t * 1.4f) + highlight * s * s * s * s * s * s;
     return vec3(v, v, v);
 });
 }
+
+// How the jelly is built
+
+constexpr int clusters = 6;
+constexpr int lumps = 8; ///< in each cluster
+constexpr int drops = 2; ///< circling each lump
+constexpr glm::uvec2 lump_cells { 40, 28 }; ///< cuts round and up
+constexpr uint32_t picture_size = 1024; ///< the largest side a picture keeps in the table
+
+// How it moves
+
+constexpr float cluster_ring = 8.0F; ///< how far apart the clusters drift
+constexpr float cluster_rise = 3.0F;
+constexpr float cluster_drift = 0.05F; ///< turns of the ring a second, in radians
+constexpr float cluster_bob = 0.11F;
+constexpr float rise_phase = 3.0F; ///< how far apart the clusters' bobbing starts
+constexpr float cluster_swell = 1.6F; ///< how much bigger a cluster grows when everything is together
+
+constexpr glm::vec2 lump_size { 1.0F, 1.6F };
+constexpr glm::vec2 lump_reach { 2.4F, 4.0F }; ///< how far a lump wanders from its cluster
+constexpr glm::vec3 lump_wander { 0.31F, 0.27F, 0.23F }; ///< how fast it wanders along each axis
+constexpr float apart_size = 0.8F; ///< a lump's size apart, and how much it grows together
+constexpr float together_growth = 0.7F;
+constexpr float pulse = 0.08F;
+constexpr float pulse_rate = 1.9F;
+
+constexpr float drop_orbit = 1.7F;
+constexpr float drop_speed = 0.6F; ///< and each further drop a little faster
+constexpr float drop_speed_step = 0.2F;
+constexpr float drop_lift = 0.6F;
+constexpr float drop_lift_rate = 1.3F;
+constexpr float drop_size_together = 0.1F;
+constexpr float drop_size_apart = 0.3F;
+
+constexpr float settle = 0.02F; ///< how much of the way the jelly moves toward what it wants each frame
+constexpr float stir_ease = 0.08F;
+constexpr float frame = 1.0F / 60.0F;
+
+/** How together the lumps and the clusters want to be at each step of the score: 0 apart, 1 one body. */
+const std::vector<glm::vec2> score { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 1, 0 }, { 0, 0 } };
+const std::vector<double> score_gaps { 7.0, 6.0, 8.0, 6.0, 7.0 }; ///< seconds each step lasts
 
 /** Every picture in a folder, in one table. */
 std::shared_ptr<Buffers::LayerTable> load_pictures(const std::string& folder)
@@ -929,26 +1195,33 @@ std::shared_ptr<Buffers::LayerTable> load_pictures(const std::string& folder)
     }
     std::sort(files.begin(), files.end());
 
-    IO::ImageDecodeOptions options { 4 };
-    options.encoding = IO::ColorEncoding::Srgb;
+    IO::ImageDecodeOptions photograph; // four channels by default
+    photograph.encoding = IO::ColorEncoding::Srgb; // how a photograph or a scan is stored
     std::vector<Buffers::LayerTable::Entry> entries;
     for (const auto& file : files) {
-        if (auto image = IO::ImageReader::load_texture(file, options)) {
+        if (auto image = IO::ImageReader::load_texture(file, photograph)) {
             entries.push_back({ { image }, {} });
         }
     }
-    auto table = Buffers::LayerTable::create(entries, 1024);
+    auto table = Buffers::LayerTable::create(entries, picture_size);
     for (const auto& entry : entries) {
         Portal::Graphics::get_texture_manager().release_image(entry.first.front());
     }
     return table;
 }
 
-/** The next value in a fixed sequence, so every run is the same. */
+/** The next value in a fixed sequence, so every run is the same. Call it once per statement, so every compiler hands out the values in the same order. */
 float unit(float lo = 0.0F, float hi = 1.0F)
 {
     static uint32_t n = 0;
     return lo + (hi - lo) * Kinesis::Stochastic::hashed_unit(n++);
+}
+
+/** One of count surfaces, by chance. */
+uint32_t pick(uint32_t count)
+{
+    const uint32_t chosen = unit(0.0F, count);
+    return chosen % count;
 }
 
 /** A lump: a sphere whose radius wanders with the angle, a different one for each seed. */
@@ -960,7 +1233,7 @@ Kakshya::MeshData lump(float seed)
         const float radius = 1.0F + 0.13F * std::sin(2.0F * theta + 2.0F * phi + seed) + 0.08F * std::sin(3.0F * phi - 2.0F * theta + 2.0F * seed) + 0.04F * std::sin(5.0F * theta + 3.0F * seed);
         return radius * glm::vec3(std::sin(phi) * std::cos(theta), std::cos(phi), std::sin(phi) * std::sin(theta));
     },
-        40, 28);
+        lump_cells.x, lump_cells.y);
 }
 
 /** How together the lumps are: 0 apart, 1 one body. Lumps gather into clusters, clusters into the whole. */
@@ -969,64 +1242,101 @@ struct Gather {
     float clusters { 0.0F };
     float want_lumps { 0.0F };
     float want_clusters { 0.0F };
-    float stir { 0.0F };
+    float stir { 0.0F }; ///< how fast things are changing, for the wobble
 };
+
+/** The slots of every piece, so their surfaces can be changed together. */
+struct Pieces {
+    std::vector<uint32_t> clusters;
+    std::vector<uint32_t> lumps;
+    std::vector<uint32_t> drops;
+};
+
+/** Who shares a surface: each lump its own, each cluster one, or everything one. */
+enum class Dress { Own, Cluster, Whole };
+
+/** Hand out new surfaces. A lump's droplets always wear its surface. */
+void dress(Nodes::Network::MeshNetwork& net, const Pieces& pieces, uint32_t surfaces, Dress mode)
+{
+    std::vector<uint32_t> cluster_surface(pieces.clusters.size());
+    for (auto& surface : cluster_surface) {
+        surface = pick(surfaces);
+    }
+    const uint32_t whole_surface = pick(surfaces);
+    for (size_t i = 0; i < pieces.lumps.size(); ++i) {
+        uint32_t surface = 0;
+        if (mode == Dress::Whole) {
+            surface = whole_surface;
+        } else if (mode == Dress::Cluster) {
+            surface = cluster_surface[i / lumps];
+        } else {
+            surface = pick(surfaces);
+        }
+        net.set_slot_entry(pieces.lumps[i], surface);
+        for (size_t d = 0; d < drops; ++d) {
+            net.set_slot_entry(pieces.drops[drops * i + d], surface);
+        }
+    }
+}
 
 void compose()
 {
-    auto window = create_window({ "Jelly", 1280, 720 });
+    auto window = create_window({ "Jelly", 1920, 1080 });
     window->show();
 
     auto table = load_pictures("data/textures");
     if (!table) {
         return;
     }
-    const auto surfaces = table->entry_count();
+    const uint32_t surfaces = table->entry_count();
 
-    auto net = std::make_shared<Nodes::Network::MeshNetwork>();
+    auto net = vega.MeshNetwork() | Graphics;
     net->set_layer_table(table);
-    get_node_graph_manager()->add_network(net, Nodes::ProcessingToken::VISUAL_RATE);
 
     const auto whole = net->add_slot("whole", nullptr);
-    constexpr int clusters = 6, lumps = 8, drops = 2;
-    std::vector<uint32_t> cluster_slots, lump_slots, drop_slots;
+    Pieces pieces;
     auto gather = std::make_shared<Gather>();
     auto transforms = net->create_operator<Nodes::Network::MeshTransformOperator>();
 
     for (int c = 0; c < clusters; ++c) {
         const auto cluster = net->add_slot("cluster", nullptr, whole);
-        cluster_slots.push_back(cluster);
-        const float angle = glm::two_pi<float>() * static_cast<float>(c) / clusters;
+        pieces.clusters.push_back(cluster);
+        const float angle = glm::two_pi<float>() * c / clusters;
         const float rise = unit(-1.0F, 1.0F);
         transforms->bind(cluster, [gather, angle, rise](float t) {
-            const glm::vec3 apart(8.0F * std::cos(angle + 0.05F * t), 3.0F * std::sin(0.11F * t + rise * 3.0F), 8.0F * std::sin(angle + 0.05F * t));
-            return glm::translate(glm::mat4(1.0F), (1.0F - gather->clusters) * apart) * glm::scale(glm::mat4(1.0F), glm::vec3(1.0F + 1.6F * gather->clusters));
+            const glm::vec3 apart(cluster_ring * std::cos(angle + cluster_drift * t), cluster_rise * std::sin(cluster_bob * t + rise * rise_phase), cluster_ring * std::sin(angle + cluster_drift * t));
+            return glm::translate(glm::mat4(1.0F), (1.0F - gather->clusters) * apart) * glm::scale(glm::mat4(1.0F), glm::vec3(1.0F + cluster_swell * gather->clusters));
         });
 
         for (int l = 0; l < lumps; ++l) {
-            auto node = std::make_shared<Nodes::GpuSync::MeshWriterNode>();
-            node->set_mesh(lump(unit(0.0F, 6.28F)));
+            auto node = vega.MeshWriterNode();
+            node->set_mesh(lump(unit(0.0F, glm::two_pi<float>())));
             const auto slot = net->add_slot("lump", node, cluster);
-            lump_slots.push_back(slot);
-            const float size = unit(1.0F, 1.6F);
-            const glm::vec3 phase(unit(0.0F, 6.28F), unit(0.0F, 6.28F), unit(0.0F, 6.28F));
-            const float reach = unit(2.4F, 4.0F);
+            pieces.lumps.push_back(slot);
+            const float size = unit(lump_size.x, lump_size.y);
+            const float phase_x = unit(0.0F, glm::two_pi<float>());
+            const float phase_y = unit(0.0F, glm::two_pi<float>());
+            const float phase_z = unit(0.0F, glm::two_pi<float>());
+            const glm::vec3 phase(phase_x, phase_y, phase_z);
+            const float reach = unit(lump_reach.x, lump_reach.y);
             transforms->bind(slot, [gather, size, phase, reach](float t) {
-                const glm::vec3 apart = reach * glm::vec3(std::sin(0.31F * t + phase.x), std::sin(0.27F * t + phase.y), std::sin(0.23F * t + phase.z));
-                const float body = size * (0.8F + 0.7F * gather->lumps) * (1.0F + 0.08F * std::sin(1.9F * t + phase.x));
-                return glm::translate(glm::mat4(1.0F), (1.0F - gather->lumps) * apart) * glm::scale(glm::mat4(1.0F), glm::vec3(body));
+                const glm::vec3 wander = glm::sin(lump_wander * t + phase);
+                const float body = size * (apart_size + together_growth * gather->lumps) * (1.0F + pulse * std::sin(pulse_rate * t + phase.x));
+                return glm::translate(glm::mat4(1.0F), (1.0F - gather->lumps) * reach * wander) * glm::scale(glm::mat4(1.0F), glm::vec3(body));
             });
 
             for (int d = 0; d < drops; ++d) {
-                auto bead = std::make_shared<Nodes::GpuSync::MeshWriterNode>();
-                bead->set_mesh(lump(unit(0.0F, 6.28F)));
+                auto bead = vega.MeshWriterNode();
+                bead->set_mesh(lump(unit(0.0F, glm::two_pi<float>())));
                 const auto drop = net->add_slot("drop", bead, slot);
-                drop_slots.push_back(drop);
-                const float turn = unit(0.0F, 6.28F);
-                transforms->bind(drop, [gather, turn, d](float t) {
-                    const float a = turn + (0.6F + 0.2F * static_cast<float>(d)) * t;
+                pieces.drops.push_back(drop);
+                const float turn = unit(0.0F, glm::two_pi<float>());
+                const float speed = drop_speed + drop_speed_step * d;
+                transforms->bind(drop, [gather, turn, speed](float t) {
+                    const float a = turn + speed * t;
                     const float out = 1.0F - gather->lumps;
-                    return glm::translate(glm::mat4(1.0F), 1.7F * out * glm::vec3(std::cos(a), 0.6F * std::sin(1.3F * a), std::sin(a))) * glm::scale(glm::mat4(1.0F), glm::vec3(0.1F + 0.3F * out));
+                    const glm::vec3 orbit(std::cos(a), drop_lift * std::sin(drop_lift_rate * a), std::sin(a));
+                    return glm::translate(glm::mat4(1.0F), drop_orbit * out * orbit) * glm::scale(glm::mat4(1.0F), glm::vec3(drop_size_together + drop_size_apart * out));
                 });
             }
         }
@@ -1037,40 +1347,26 @@ void compose()
     gpu->bind(Nodes::Network::FieldTarget::POSITION, Fields::wobble);
     gpu->bind(Nodes::Network::FieldTarget::COLOR, Fields::sheen);
 
-    auto buffer = std::make_shared<Buffers::MeshNetworkBuffer>(net);
-    register_graphics_buffer(buffer);
-    buffer->setup_rendering({ .target_window = window });
+    auto jelly = vega.mint(StructureConfig::Model { .network = net, .render = { .target_window = window } });
 
-    const auto dress = [net, surfaces, cluster_slots, lump_slots, drop_slots](int mode) {
-        std::vector<uint32_t> whole_entry(cluster_slots.size());
-        for (auto& entry : whole_entry) {
-            entry = static_cast<uint32_t>(unit(0.0F, static_cast<float>(surfaces))) % surfaces;
-        }
-        const uint32_t single = static_cast<uint32_t>(unit(0.0F, static_cast<float>(surfaces))) % surfaces;
-        for (size_t i = 0; i < lump_slots.size(); ++i) {
-            const uint32_t entry = mode == 2 ? single : mode == 1 ? whole_entry[i / 8] : static_cast<uint32_t>(unit(0.0F, static_cast<float>(surfaces))) % surfaces;
-            net->set_slot_entry(lump_slots[i], entry);
-            net->set_slot_entry(drop_slots[2 * i], entry);
-            net->set_slot_entry(drop_slots[2 * i + 1], entry);
-        }
-    };
-    dress(0);
+    dress(*net, pieces, surfaces, Dress::Own);
 
-    schedule_metro(1.0 / 60.0, [gather, gpu] {
+    schedule_metro(frame, [gather, gpu] {
         const float before = gather->lumps + gather->clusters;
-        gather->lumps += 0.02F * (gather->want_lumps - gather->lumps);
-        gather->clusters += 0.02F * (gather->want_clusters - gather->clusters);
-        gather->stir += 0.08F * (60.0F * std::abs(gather->lumps + gather->clusters - before) - gather->stir);
+        gather->lumps += settle * (gather->want_lumps - gather->lumps);
+        gather->clusters += settle * (gather->want_clusters - gather->clusters);
+        const float change_per_second = std::abs(gather->lumps + gather->clusters - before) / frame;
+        gather->stir += stir_ease * (change_per_second - gather->stir);
         gpu->set({ .params = glm::vec4(gather->stir, 0.0F, 0.0F, 0.0F) }); }, "settle", Vruta::ProcessingToken::FRAME_ACCURATE);
 
-    schedule_pattern(Kriya::recurring(std::vector<glm::vec2> { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 1, 0 }, { 0, 0 } }),
-        [gather, dress](const glm::vec2& want) {
+    schedule_pattern(Kriya::recurring(score), [gather, net, pieces, surfaces](const glm::vec2& want) {
             gather->want_lumps = want.x;
             gather->want_clusters = want.y;
-            dress(want.y > 0.5F ? 2 : want.x > 0.5F ? 1 : 0); },
-        std::vector<double> { 7.0, 6.0, 8.0, 6.0, 7.0 }, "gather", Vruta::ProcessingToken::FRAME_ACCURATE);
+            const Dress mode = want.y > 0.5F ? Dress::Whole : want.x > 0.5F ? Dress::Cluster : Dress::Own;
+            dress(*net, pieces, surfaces, mode); },
+        score_gaps, "gather", Vruta::ProcessingToken::FRAME_ACCURATE);
 
-    buffer->get_render_processor()->set_view_transform(Kinesis::look_at_perspective({ 0.0F, 4.0F, 19.0F }, { 0.0F, 0.0F, 0.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 200.0F));
+    jelly->get_render_processor()->set_view_transform(Kinesis::look_at_perspective({ 0.0F, 4.0F, 19.0F }, { 0.0F, 0.0F, 0.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 200.0F));
 }
 ```
 
@@ -1129,20 +1425,13 @@ Behind the stones is one plate from Ernst Haeckel's *Kunstformen der Natur* (pub
 ```cpp
 #pragma once
 
-#include "MayaFlux/Buffers/Network/InstanceNetworkBuffer.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
 #include "MayaFlux/Buffers/Textures/LayerTable.hpp"
-#include "MayaFlux/Buffers/Geometry/MeshBuffer.hpp"
 #include "MayaFlux/IO/Detail/IOTransitions.hpp"
-#include "MayaFlux/IO/Image/ImageReader.hpp"
-#include "MayaFlux/Kinesis/GeometryPrimitives.hpp"
-#include "MayaFlux/Kakshya/NDData/MeshAssemblyData.hpp"
 #include "MayaFlux/Kinesis/Radiometry/Prefilter.hpp"
 #include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
-#include "MayaFlux/MayaFlux.hpp"
-#include "MayaFlux/Nexus/Pheme/FieldTargets.hpp"
 #include "MayaFlux/Nexus/Pheme/InfluenceList.hpp"
-#include "MayaFlux/Nodes/Network/InstanceNetwork.hpp"
-#include "MayaFlux/Nodes/Network/Operators/InstanceFieldOperator.hpp"
 
 /** A cabinet of cut stones. Every one is made of something else, and the light and what surrounds them keep changing. */
 
@@ -1150,9 +1439,57 @@ void settings()
 {
 }
 
+// The scene
+
+constexpr float period = 12.0F; ///< the scene repeats every twelve seconds: everything that moves turns a whole number of times in it
+constexpr float beat = glm::two_pi<float>() / period;
+constexpr float frame = 1.0F / 60.0F;
+
+constexpr float camera_distance = 17.0F; ///< also how the placement judges what overlaps on screen
+constexpr float wall_depth = -11.0F;
+constexpr glm::vec2 wall_size { 64.0F, 36.0F };
+
+constexpr int stone_count = 30;
+constexpr int placement_tries = 4000;
+constexpr glm::vec2 cabinet_reach { 12.0F, 6.0F }; ///< how far out the stones are placed, across and up
+constexpr float cabinet_front = 4.5F; ///< the middle of the cabinet comes forward to here
+constexpr float cabinet_depth = 11.0F; ///< and the edges go this far back
+constexpr float edge_bias = 0.55F; ///< below 1, more stones sit toward the edges
+constexpr float stone_scale = 1.15F;
+constexpr glm::vec2 stone_size { 0.9F, 1.4F };
+constexpr float centre_size = 1.3F; ///< stones in the middle are this much bigger
+constexpr float edge_shrink = 0.5F; ///< and shrink by this toward the edges
+constexpr float screen_spacing = 0.8F * 1.1F; ///< how close two stones may sit on screen, as a share of their sizes
+
+// The lamp
+
+constexpr glm::vec3 lamp_path { 11.0F, 4.0F, 6.0F }; ///< how far it swings across, up and toward you
+constexpr float lamp_front = 4.0F;
+const glm::vec3 lamp_colour { 1.0F, 0.95F, 0.85F };
+constexpr float lamp_strength = 1600.0F;
+constexpr float lamp_reach = 70.0F;
+
+// What the program rewrites every frame
+
+constexpr float least_refraction = 1.2F; ///< how strongly the glasses bend light, from this
+constexpr float refraction_swing = 0.6F; ///< up by this much
+constexpr float thinnest_film = 150.0F; ///< the colour film's thickness in nanometres, from this
+constexpr float film_swing = 250.0F; ///< up by this much
+constexpr float film_spread = 400.0F; ///< and its thickest part this much thicker again
+
+/**
+ * Where make_layer_table keeps two numbers of a material, for writing them while the scene runs:
+ * value 16 holds the index of refraction in x, value 21 the film's least and most thickness in y and z.
+ */
+constexpr size_t refraction_value = 16;
+constexpr size_t film_value = 21;
+
+// The shapes
+
 /** Flat triangles with a normal and a tangent each, turned to face away from the middle. */
 Kakshya::MeshData faceted(const std::vector<std::array<glm::vec3, 3>>& triangles)
 {
+    constexpr glm::vec3 tangent_nudge { 1e-4F }; ///< keeps the tangent defined on a face that looks straight up or down
     std::vector<Kakshya::MeshVertex> vertices;
     std::vector<uint32_t> indices;
     for (auto [a, b, c] : triangles) {
@@ -1161,36 +1498,47 @@ Kakshya::MeshData faceted(const std::vector<std::array<glm::vec3, 3>>& triangles
             std::swap(b, c);
             n = -n;
         }
-        const glm::vec4 tangent(glm::normalize(glm::cross(glm::vec3(0.0F, 1.0F, 0.0F), n) + glm::vec3(1e-4F)), 1.0F);
+        const glm::vec4 tangent(glm::normalize(glm::cross(glm::vec3(0.0F, 1.0F, 0.0F), n) + tangent_nudge), 1.0F);
         for (const auto& p : { a, b, c }) {
             Kakshya::MeshVertex v;
             v.position = p;
             v.normal = n;
             v.tangent = tangent;
             v.uv = { 0.5F + 0.5F * p.x, 0.5F + 0.5F * p.z };
-            indices.push_back(static_cast<uint32_t>(vertices.size()));
+            indices.push_back(vertices.size());
             vertices.push_back(v);
         }
     }
     return Kakshya::MeshData::from_vertices(vertices, std::span<const uint32_t>(indices)).value();
 }
 
-/** A point on a circle of the given radius and height, turned a little. */
+/** Corner i of a ring of the given sides, radius and height, turned a little so no facet faces straight ahead. */
 glm::vec3 round_at(int i, int sides, float radius, float y)
 {
-    const float a = 6.28318530718F * static_cast<float>(i % sides) / static_cast<float>(sides) + 0.2F;
+    constexpr float turned = 0.2F;
+    const float a = glm::two_pi<float>() * (i % sides) / sides + turned;
     return { radius * std::cos(a), y, radius * std::sin(a) };
 }
 
 /** A cut stone: a flat table, eight facets of crown and eight of pavilion running down to a point. */
 Kakshya::MeshData gem()
 {
+    constexpr int facets = 8;
+    constexpr float table_height = 0.45F;
+    constexpr float table_radius = 0.55F;
+    constexpr float girdle_radius = 1.0F;
+    const glm::vec3 table_centre { 0.0F, table_height, 0.0F };
+    const glm::vec3 point { 0.0F, -1.0F, 0.0F };
     std::vector<std::array<glm::vec3, 3>> t;
-    for (int i = 0; i < 8; ++i) {
-        t.push_back({ glm::vec3(0.0F, 0.45F, 0.0F), round_at(i, 8, 0.55F, 0.45F), round_at(i + 1, 8, 0.55F, 0.45F) });
-        t.push_back({ round_at(i, 8, 0.55F, 0.45F), round_at(i, 8, 1.0F, 0.0F), round_at(i + 1, 8, 1.0F, 0.0F) });
-        t.push_back({ round_at(i, 8, 0.55F, 0.45F), round_at(i + 1, 8, 1.0F, 0.0F), round_at(i + 1, 8, 0.55F, 0.45F) });
-        t.push_back({ round_at(i, 8, 1.0F, 0.0F), glm::vec3(0.0F, -1.0F, 0.0F), round_at(i + 1, 8, 1.0F, 0.0F) });
+    for (int i = 0; i < facets; ++i) {
+        const glm::vec3 table = round_at(i, facets, table_radius, table_height);
+        const glm::vec3 next_table = round_at(i + 1, facets, table_radius, table_height);
+        const glm::vec3 girdle = round_at(i, facets, girdle_radius, 0.0F);
+        const glm::vec3 next_girdle = round_at(i + 1, facets, girdle_radius, 0.0F);
+        t.push_back({ table_centre, table, next_table });
+        t.push_back({ table, girdle, next_girdle });
+        t.push_back({ table, next_girdle, next_table });
+        t.push_back({ girdle, point, next_girdle });
     }
     return faceted(t);
 }
@@ -1198,12 +1546,22 @@ Kakshya::MeshData gem()
 /** A six sided column of crystal, pointed at both ends. */
 Kakshya::MeshData column()
 {
+    constexpr int sides = 6;
+    constexpr float radius = 0.5F;
+    constexpr float shoulder = 0.6F;
+    constexpr float foot = -0.9F;
+    const glm::vec3 top { 0.0F, 1.3F, 0.0F };
+    const glm::vec3 bottom { 0.0F, -1.5F, 0.0F };
     std::vector<std::array<glm::vec3, 3>> t;
-    for (int i = 0; i < 6; ++i) {
-        t.push_back({ round_at(i, 6, 0.5F, 0.6F), round_at(i, 6, 0.5F, -0.9F), round_at(i + 1, 6, 0.5F, -0.9F) });
-        t.push_back({ round_at(i, 6, 0.5F, 0.6F), round_at(i + 1, 6, 0.5F, -0.9F), round_at(i + 1, 6, 0.5F, 0.6F) });
-        t.push_back({ round_at(i, 6, 0.5F, 0.6F), round_at(i + 1, 6, 0.5F, 0.6F), glm::vec3(0.0F, 1.3F, 0.0F) });
-        t.push_back({ round_at(i, 6, 0.5F, -0.9F), glm::vec3(0.0F, -1.5F, 0.0F), round_at(i + 1, 6, 0.5F, -0.9F) });
+    for (int i = 0; i < sides; ++i) {
+        const glm::vec3 upper = round_at(i, sides, radius, shoulder);
+        const glm::vec3 next_upper = round_at(i + 1, sides, radius, shoulder);
+        const glm::vec3 lower = round_at(i, sides, radius, foot);
+        const glm::vec3 next_lower = round_at(i + 1, sides, radius, foot);
+        t.push_back({ upper, lower, next_lower });
+        t.push_back({ upper, next_lower, next_upper });
+        t.push_back({ upper, next_upper, top });
+        t.push_back({ lower, bottom, next_lower });
     }
     return faceted(t);
 }
@@ -1211,10 +1569,11 @@ Kakshya::MeshData column()
 /** A smooth ball. */
 Kakshya::MeshData marble()
 {
+    constexpr float radius = 0.9F;
     return Kinesis::generate_parametric_surface([](float u, float v) {
         const float theta = u * glm::two_pi<float>();
         const float phi = v * glm::pi<float>();
-        return 0.9F * glm::vec3(std::sin(phi) * std::cos(theta), std::cos(phi), std::sin(phi) * std::sin(theta));
+        return radius * glm::vec3(std::sin(phi) * std::cos(theta), std::cos(phi), std::sin(phi) * std::sin(theta));
     },
         32, 24);
 }
@@ -1222,11 +1581,13 @@ Kakshya::MeshData marble()
 /** A thick ring. */
 Kakshya::MeshData ring()
 {
+    constexpr float radius = 0.75F;
+    constexpr float thickness = 0.3F;
     return Kinesis::generate_parametric_surface([](float u, float v) {
         const float a = u * glm::two_pi<float>();
         const float b = v * glm::two_pi<float>();
-        const float radius = 0.75F + 0.3F * std::cos(b);
-        return glm::vec3(radius * std::cos(a), 0.3F * std::sin(b), radius * std::sin(a));
+        const float r = radius + thickness * std::cos(b);
+        return glm::vec3(r * std::cos(a), thickness * std::sin(b), r * std::sin(a));
     },
         40, 20);
 }
@@ -1234,10 +1595,12 @@ Kakshya::MeshData ring()
 /** A flat lens, thick in the middle and thin at the rim. */
 Kakshya::MeshData lens()
 {
+    constexpr float radius = 1.1F;
+    constexpr float thickness = 0.4F;
     return Kinesis::generate_parametric_surface([](float u, float v) {
         const float theta = u * glm::two_pi<float>();
         const float phi = v * glm::pi<float>();
-        return glm::vec3(1.1F * std::sin(phi) * std::cos(theta), 0.4F * std::cos(phi), 1.1F * std::sin(phi) * std::sin(theta));
+        return glm::vec3(radius * std::sin(phi) * std::cos(theta), thickness * std::cos(phi), radius * std::sin(phi) * std::sin(theta));
     },
         32, 24);
 }
@@ -1245,130 +1608,204 @@ Kakshya::MeshData lens()
 /** A trefoil knot drawn as a thick tube. */
 Kakshya::MeshData knot()
 {
+    constexpr float size = 0.22F;
+    constexpr float tube = 0.16F;
     const auto path = Kinesis::sample_parametric_curve([](float t) {
         const float a = t * glm::two_pi<float>();
-        return 0.22F * glm::vec3(std::sin(a) + 2.0F * std::sin(2.0F * a), std::cos(a) - 2.0F * std::cos(2.0F * a), -std::sin(3.0F * a));
+        return size * glm::vec3(std::sin(a) + 2.0F * std::sin(2.0F * a), std::cos(a) - 2.0F * std::cos(2.0F * a), -std::sin(3.0F * a));
     },
         120);
-    return Kinesis::generate_tube(path, [](float) { return 0.16F; }, 10, true);
+    return Kinesis::generate_tube(path, [](float) { return tube; }, 10, true);
 }
 
-/** What a stone can be made of: each a material with no pictures, only how it treats light. */
-std::vector<Kakshya::MeshAssemblyMaterial> materials()
+// What the stones are made of
+
+/** The twelve materials, by name. A stone names one by number, and these are the numbers. */
+enum Material : uint32_t {
+    ClearGlass,
+    TealGlass,
+    AmberGlass,
+    RoseGlass,
+    FrostedGlass,
+    Gold,
+    Mirror,
+    BrushedMetal,
+    ColourFilm,
+    RedCoat,
+    Velvet,
+    Glow,
+    MaterialCount
+};
+constexpr uint32_t glass_count = FrostedGlass + 1; ///< the glasses come first
+
+/** One material: its colour, and what it does to light. No pictures. */
+Kakshya::MeshAssemblyMaterial material(const glm::vec4& colour, const std::function<void(Kakshya::MeshAssemblySurface&)>& shape)
 {
-    std::vector<Kakshya::MeshAssemblyMaterial> out;
-    const auto add = [&out](const glm::vec4& colour, const std::function<void(Kakshya::MeshAssemblySurface&)>& shape) {
-        Kakshya::MeshAssemblySurface surface;
-        surface.base_color = colour;
-        shape(surface);
-        Kakshya::MeshAssemblyMaterial material { .name = "stone" + std::to_string(out.size()) };
-        material.facets.set(surface);
-        out.push_back(std::move(material));
-    };
-    const glm::vec4 white(1.0F);
-    add(white, [](auto& s) { s.roughness = 0.0F; s.transmission = 1.0F; s.thickness = 0.8F; });
-    add(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.7F; s.attenuation_color = { 0.1F, 0.75F, 0.65F }; });
-    add(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.6F; s.attenuation_color = { 1.0F, 0.5F, 0.08F }; });
-    add(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.5F; s.attenuation_color = { 0.95F, 0.15F, 0.5F }; });
-    add(white, [](auto& s) { s.roughness = 0.45F; s.transmission = 1.0F; s.thickness = 0.5F; });
-    add({ 1.0F, 0.78F, 0.35F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.18F; });
-    add({ 0.95F, 0.95F, 0.97F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.02F; });
-    add({ 0.9F, 0.9F, 0.92F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.4F; s.anisotropy = 0.95F; });
-    add({ 0.02F, 0.02F, 0.02F, 1.0F }, [](auto& s) { s.roughness = 0.25F; s.iridescence = 1.0F; s.iridescence_thickness_min = 200.0F; s.iridescence_thickness_max = 800.0F; });
-    add({ 0.7F, 0.04F, 0.04F, 1.0F }, [](auto& s) { s.roughness = 0.6F; s.clearcoat = 1.0F; s.clearcoat_roughness = 0.04F; });
-    add({ 0.05F, 0.02F, 0.08F, 1.0F }, [](auto& s) { s.roughness = 0.9F; s.sheen_color = { 0.35F, 0.45F, 1.0F }; s.sheen_roughness = 0.4F; });
-    add({ 0.02F, 0.03F, 0.04F, 1.0F }, [](auto& s) { s.roughness = 0.6F; s.emissive = { 0.2F, 0.9F, 1.0F }; });
+    Kakshya::MeshAssemblySurface surface;
+    surface.base_color = colour;
+    shape(surface);
+    Kakshya::MeshAssemblyMaterial out { .name = "stone" };
+    out.facets.set(surface);
     return out;
 }
+
+/** The materials, in the order of the names above. */
+std::vector<Kakshya::MeshAssemblyMaterial> materials()
+{
+    const glm::vec4 white(1.0F);
+    std::vector<Kakshya::MeshAssemblyMaterial> out(MaterialCount);
+    out[ClearGlass] = material(white, [](auto& s) { s.roughness = 0.0F; s.transmission = 1.0F; s.thickness = 0.8F; });
+    out[TealGlass] = material(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.7F; s.attenuation_color = { 0.1F, 0.75F, 0.65F }; });
+    out[AmberGlass] = material(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.6F; s.attenuation_color = { 1.0F, 0.5F, 0.08F }; });
+    out[RoseGlass] = material(white, [](auto& s) { s.roughness = 0.02F; s.transmission = 1.0F; s.thickness = 0.8F; s.attenuation_distance = 0.5F; s.attenuation_color = { 0.95F, 0.15F, 0.5F }; });
+    out[FrostedGlass] = material(white, [](auto& s) { s.roughness = 0.45F; s.transmission = 1.0F; s.thickness = 0.5F; });
+    out[Gold] = material({ 1.0F, 0.78F, 0.35F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.18F; });
+    out[Mirror] = material({ 0.95F, 0.95F, 0.97F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.02F; });
+    out[BrushedMetal] = material({ 0.9F, 0.9F, 0.92F, 1.0F }, [](auto& s) { s.metallic = 1.0F; s.roughness = 0.4F; s.anisotropy = 0.95F; });
+    out[ColourFilm] = material({ 0.02F, 0.02F, 0.02F, 1.0F }, [](auto& s) { s.roughness = 0.25F; s.iridescence = 1.0F; s.iridescence_thickness_min = 200.0F; s.iridescence_thickness_max = 800.0F; });
+    out[RedCoat] = material({ 0.7F, 0.04F, 0.04F, 1.0F }, [](auto& s) { s.roughness = 0.6F; s.clearcoat = 1.0F; s.clearcoat_roughness = 0.04F; });
+    out[Velvet] = material({ 0.05F, 0.02F, 0.08F, 1.0F }, [](auto& s) { s.roughness = 0.9F; s.sheen_color = { 0.35F, 0.45F, 1.0F }; s.sheen_roughness = 0.4F; });
+    out[Glow] = material({ 0.02F, 0.03F, 0.04F, 1.0F }, [](auto& s) { s.roughness = 0.6F; s.emissive = { 0.2F, 0.9F, 1.0F }; });
+    for (uint32_t i = 0; i < MaterialCount; ++i) {
+        out[i].name = "stone" + std::to_string(i);
+    }
+    return out;
+}
+
+// The room the shiny stones reflect
+
+const glm::vec3 room_low { 0.02F, 0.025F, 0.04F };
+const glm::vec3 room_high { 0.06F, 0.07F, 0.1F };
+const glm::vec3 overhead_strip { 6.0F, 5.6F, 5.0F }; ///< brighter than white, so it shows in reflections
+const glm::vec3 cyan_panel { 0.3F, 2.4F, 3.0F };
+const glm::vec3 amber_panel { 3.2F, 1.5F, 0.3F };
 
 /** A dark room with soft boxes: one strip overhead and a cyan and an amber panel at the sides, which are what shiny stones show of their surroundings. */
 Kinesis::SurroundRadiance room()
 {
-    constexpr uint32_t width = 64, height = 32;
+    constexpr uint32_t width = 64;
+    constexpr uint32_t height = 32;
+    constexpr uint32_t blur_size = 128;
     std::vector<float> pixels;
     for (uint32_t y = 0; y < height; ++y) {
         for (uint32_t x = 0; x < width; ++x) {
-            const glm::vec3 d = Kinesis::grid_direction({ (static_cast<float>(x) + 0.5F) / width, (static_cast<float>(y) + 0.5F) / height });
-            glm::vec3 c = glm::mix(glm::vec3(0.02F, 0.025F, 0.04F), glm::vec3(0.06F, 0.07F, 0.1F), 0.5F + 0.5F * d.y);
+            const glm::vec2 cell((x + 0.5F) / width, (y + 0.5F) / height);
+            const glm::vec3 d = Kinesis::grid_direction(cell);
+            glm::vec3 c = glm::mix(room_low, room_high, 0.5F + 0.5F * d.y);
             if (d.y > 0.7F && std::abs(d.x) < 0.5F) {
-                c = glm::vec3(6.0F, 5.6F, 5.0F);
+                c = overhead_strip;
             }
             if (d.x < -0.6F && std::abs(d.y) < 0.4F) {
-                c = glm::vec3(0.3F, 2.4F, 3.0F);
+                c = cyan_panel;
             }
             if (d.x > 0.6F && std::abs(d.y - 0.1F) < 0.3F) {
-                c = glm::vec3(3.2F, 1.5F, 0.3F);
+                c = amber_panel;
             }
             pixels.insert(pixels.end(), { c.x, c.y, c.z });
         }
     }
-    return Kinesis::prefilter_surround({ .pixels = pixels, .width = width, .height = height, .channels = 3 }, 128);
+    return Kinesis::prefilter_surround({ .pixels = pixels, .width = width, .height = height, .channels = 3 }, blur_size);
 }
 
-/** The next value in a fixed sequence, so every run is the same. */
+// Placing the stones
+
+/** The next value in a fixed sequence, so every run is the same. Call it once per statement, so every compiler hands out the values in the same order. */
 float unit(float lo = 0.0F, float hi = 1.0F)
 {
     static uint32_t n = 0;
     return lo + (hi - lo) * Kinesis::Stochastic::hashed_unit(n++);
 }
 
-/** The scene repeats every twelve seconds: everything that moves turns a whole number of times in that period. */
-constexpr float period = 12.0F;
-constexpr float beat = 6.28318530718F / period;
+/** A whole number from lo to hi, by chance. */
+int whole(int lo, int hi)
+{
+    const int step = unit(0.0F, hi - lo + 0.99F);
+    return lo + step;
+}
+
+/** One of count things, by chance. */
+uint32_t pick(uint32_t count)
+{
+    const uint32_t chosen = unit(0.0F, count);
+    return chosen % count;
+}
 
 /** Where a stone lives and how it moves: a home somewhere in a deep room, a drift of its own in all three directions, a size and a spin. */
 struct Stone {
-    glm::vec3 home;
-    glm::vec3 drift;
-    glm::vec3 phase;
-    glm::ivec3 beats;
-    glm::vec3 axis;
-    float size;
-    int turns;
-    uint32_t material;
+    glm::vec3 home { 0.0F };
+    glm::vec3 drift { 0.0F };
+    glm::vec3 phase { 0.0F };
+    glm::ivec3 beats { 1 }; ///< whole turns of the drift in one period, along each axis
+    glm::vec3 axis { 0.0F, 1.0F, 0.0F };
+    float size { 1.0F };
+    int turns { 1 }; ///< whole spins in one period, either way
+    uint32_t material { 0 };
 };
+
+/** How much bigger a stone at this depth looks than one at the wall's plane. */
+float seen_from_camera(float depth)
+{
+    return camera_distance / (camera_distance - depth);
+}
+
+/** Up to stone_count stones, each far enough from the others on screen, each made of one of the table's entries. */
+std::vector<Stone> place_stones(uint32_t entries)
+{
+    std::vector<Stone> placed;
+    for (int tries = 0; placed.size() < stone_count && tries < placement_tries; ++tries) {
+        const float angle = unit(0.0F, glm::two_pi<float>());
+        const float edge = std::pow(unit(), edge_bias);
+        const float size = stone_scale * unit(stone_size.x, stone_size.y) * (centre_size - edge_shrink * edge);
+        const float jiggle = unit(-1.0F, 1.0F);
+        const glm::vec3 home { cabinet_reach.x * edge * std::cos(angle), cabinet_reach.y * edge * std::sin(angle), cabinet_front - cabinet_depth * edge * edge + jiggle };
+        const float seen = seen_from_camera(home.z);
+        bool crowded = false;
+        for (const auto& other : placed) {
+            const float other_seen = seen_from_camera(other.home.z);
+            const float apart = glm::distance(glm::vec2(home) * seen, glm::vec2(other.home) * other_seen);
+            crowded = crowded || apart < screen_spacing * (size * seen + other.size * other_seen);
+        }
+        if (crowded) {
+            continue;
+        }
+        Stone stone { .home = home, .size = size };
+        stone.drift = { unit(0.2F, 0.5F), unit(0.2F, 0.5F), unit(0.8F, 1.6F) };
+        stone.phase = { unit(0.0F, glm::two_pi<float>()), unit(0.0F, glm::two_pi<float>()), unit(0.0F, glm::two_pi<float>()) };
+        stone.beats = { whole(1, 3), whole(1, 3), whole(1, 3) };
+        const float axis_x = unit(-1.0F, 1.0F);
+        const float axis_y = unit(0.2F, 1.0F);
+        const float axis_z = unit(-1.0F, 1.0F);
+        stone.axis = glm::normalize(glm::vec3(axis_x, axis_y, axis_z));
+        const int direction = unit() < 0.5F ? -1 : 1;
+        stone.turns = direction * whole(1, 2);
+        stone.material = pick(entries);
+        placed.push_back(stone);
+    }
+    return placed;
+}
+
+/** Where a stone is at a moment: home plus its drift, spinning about its axis. */
+glm::mat4 stone_at(const Stone& stone, float t)
+{
+    const glm::vec3 wave = glm::sin(beat * glm::vec3(stone.beats) * t + stone.phase);
+    const glm::vec3 at = stone.home + stone.drift * wave;
+    const float spin = beat * stone.turns * t + stone.phase.x;
+    return glm::translate(glm::mat4(1.0F), at) * glm::rotate(glm::mat4(1.0F), spin, stone.axis) * glm::scale(glm::mat4(1.0F), glm::vec3(stone.size));
+}
 
 void compose()
 {
     auto window = create_window({ "Cabinet", 1920, 1080 });
     window->show();
 
-    const auto stuff = materials();
-    const auto table = IO::Detail::make_layer_table(stuff, "stones");
+    const auto table = IO::Detail::make_layer_table(materials(), "stones");
     if (!table) {
         return;
     }
-    const uint32_t kinds = table->entry_count();
 
     const std::array<Kakshya::MeshData, 6> shapes { gem(), column(), marble(), ring(), lens(), knot() };
-
-    std::vector<Stone> placed;
-    for (int tries = 0; placed.size() < 30 && tries < 4000; ++tries) {
-        const float angle = unit(0.0F, 6.28318F);
-        const float edge = std::pow(unit(), 0.55F);
-        const float size = 1.15F * unit(0.9F, 1.4F) * (1.3F - 0.5F * edge);
-        const glm::vec3 home { 12.0F * edge * std::cos(angle), 6.0F * edge * std::sin(angle), 4.5F - 11.0F * edge * edge + unit(-1.0F, 1.0F) };
-        const float seen = 17.0F / (17.0F - home.z);
-        bool crowded = false;
-        for (const auto& other : placed) {
-            const float other_seen = 17.0F / (17.0F - other.home.z);
-            const float apart = glm::distance(glm::vec2(home) * seen, glm::vec2(other.home) * other_seen);
-            crowded = crowded || apart < 0.8F * 1.1F * (size * seen + other.size * other_seen);
-        }
-        if (crowded) {
-            continue;
-        }
-        placed.push_back({
-            .home = home,
-            .drift = { unit(0.2F, 0.5F), unit(0.2F, 0.5F), unit(0.8F, 1.6F) },
-            .phase = { unit(0.0F, 6.28F), unit(0.0F, 6.28F), unit(0.0F, 6.28F) },
-            .beats = { 1 + static_cast<int>(unit(0.0F, 2.99F)), 1 + static_cast<int>(unit(0.0F, 2.99F)), 1 + static_cast<int>(unit(0.0F, 2.99F)) },
-            .axis = glm::normalize(glm::vec3(unit(-1.0F, 1.0F), unit(0.2F, 1.0F), unit(-1.0F, 1.0F))),
-            .size = size,
-            .turns = (unit() < 0.5F ? -1 : 1) * (1 + static_cast<int>(unit(0.0F, 1.99F))),
-            .material = static_cast<uint32_t>(unit(0.0F, static_cast<float>(kinds))) % kinds });
-    }
-    std::array<std::vector<Stone>, 6> stones;
+    const auto placed = place_stones(table->entry_count());
+    std::array<std::vector<Stone>, 6> stones; // the stones of each shape
     for (size_t i = 0; i < placed.size(); ++i) {
         stones[i % shapes.size()].push_back(placed[i]);
     }
@@ -1380,21 +1817,17 @@ void compose()
     std::vector<std::shared_ptr<Buffers::RenderProcessor>> renderers;
 
     for (size_t k = 0; k < shapes.size(); ++k) {
-        auto form = vega.MeshWriterNode() | Graphics;
+        auto form = vega.MeshWriterNode();
         form->set_mesh(shapes[k]);
-        auto group = std::make_shared<Nodes::Network::InstanceNetwork>() | Graphics;
+        auto group = vega.InstanceNetwork() | Graphics;
         auto field = group->create_operator<Nodes::Network::InstanceFieldOperator>();
         for (const auto& stone : stones[k]) {
             const auto index = group->add_slot("stone", form);
             group->get_slot(index).texture = stone.material;
-            field->bind_transform(index, [stone, clock](const glm::mat4&) {
-                const float t = *clock;
-                const glm::vec3 at = stone.home + stone.drift * glm::vec3(std::sin(beat * static_cast<float>(stone.beats.x) * t + stone.phase.x), std::sin(beat * static_cast<float>(stone.beats.y) * t + stone.phase.y), std::sin(beat * static_cast<float>(stone.beats.z) * t + stone.phase.z));
-                return glm::translate(glm::mat4(1.0F), at) * glm::rotate(glm::mat4(1.0F), beat * static_cast<float>(stone.turns) * t + stone.phase.x, stone.axis) * glm::scale(glm::mat4(1.0F), glm::vec3(stone.size));
-            });
+            field->bind_transform(index, [stone, clock](const glm::mat4&) { return stone_at(stone, *clock); });
         }
-        auto buffer = std::make_shared<Buffers::InstanceNetworkBuffer>(group) | Graphics;
-        buffer->set_layer_table(table);
+        auto buffer = vega.InstanceNetworkBuffer(group) | Graphics;
+        buffer->set_layer_table(table); // before setup_rendering, so the stones draw from it
         buffer->setup_rendering({ .target_window = window, .fragment_shader = "instance_lit.frag.spv" });
         auto renderer = buffer->get_render_processor();
         lights->bind(renderer);
@@ -1402,40 +1835,42 @@ void compose()
         renderers.push_back(renderer);
     }
 
-    auto wall = vega.MeshBuffer(Kinesis::generate_parametric_surface(
-                    [](float u, float v) { return glm::vec3(64.0F * (u - 0.5F), 36.0F * (v - 0.5F), -11.0F); }, 2, 2))
-        | Graphics;
-    IO::ImageDecodeOptions options { 4 };
-    options.encoding = IO::ColorEncoding::Srgb;
-    wall->bind_diffuse_texture(IO::ImageReader::load_texture("data/backdrop.jpg", options));
-    wall->setup_rendering({ .target_window = window });
+    IO::ImageDecodeOptions photograph; // four channels by default
+    photograph.encoding = IO::ColorEncoding::Srgb; // how a photograph or a scan is stored
+    auto wall = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_parametric_surface([](float u, float v) { return glm::vec3(wall_size.x * (u - 0.5F), wall_size.y * (v - 0.5F), wall_depth); }, 2, 2),
+        .textures = { IO::ImageReader::load_texture("data/backdrop.jpg", photograph) },
+        .render = { .target_window = window },
+    });
+    renderers.push_back(wall->get_render_processor());
 
-    schedule_metro(1.0 / 60.0, [clock, lamps, table, kinds] {
-        *clock += 1.0F / 60.0F;
+    schedule_metro(frame, [clock, lamps, table] {
+        *clock += frame;
         const float t = *clock;
-        Nexus::InfluenceBlock light;
-        light.position = { 11.0F * std::cos(beat * t), 4.0F * std::sin(2.0F * beat * t), 4.0F + 6.0F * std::sin(beat * t) };
-        light.color = { 1.0F, 0.95F, 0.85F };
-        light.intensity = 1600.0F;
-        light.radius = 70.0F;
-        for (const auto& send : lamps) {
-            send(light);
-        }
-        for (uint32_t entry = 0; entry < 5 && entry < kinds; ++entry) {
-            auto values = table->get_values(entry);
-            values[16].x = 1.2F + 0.6F * (0.5F + 0.5F * std::sin(beat * t + static_cast<float>(entry)));
-            table->set_values(entry, values);
-        }
-        auto film = table->get_values(8);
-        film[21].y = 150.0F + 250.0F * (0.5F + 0.5F * std::sin(2.0F * beat * t));
-        film[21].z = film[21].y + 400.0F;
-        table->set_values(8, film); }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
 
-    const auto view = Kinesis::look_at_perspective({ 0.0F, 0.5F, 17.0F }, { 0.0F, 0.0F, -2.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 150.0F);
+        Nexus::InfluenceBlock lamp;
+        lamp.position = { lamp_path.x * std::cos(beat * t), lamp_path.y * std::sin(2.0F * beat * t), lamp_front + lamp_path.z * std::sin(beat * t) };
+        lamp.color = lamp_colour;
+        lamp.intensity = lamp_strength;
+        lamp.radius = lamp_reach;
+        for (const auto& send : lamps) {
+            send(lamp);
+        }
+
+        for (uint32_t glass = 0; glass < glass_count; ++glass) {
+            auto values = table->get_values(glass);
+            values[refraction_value].x = least_refraction + refraction_swing * (0.5F + 0.5F * std::sin(beat * t + glass));
+            table->set_values(glass, values);
+        }
+        auto film = table->get_values(ColourFilm);
+        film[film_value].y = thinnest_film + film_swing * (0.5F + 0.5F * std::sin(2.0F * beat * t));
+        film[film_value].z = film[film_value].y + film_spread;
+        table->set_values(ColourFilm, film); }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    const auto view = Kinesis::look_at_perspective({ 0.0F, 0.5F, camera_distance }, { 0.0F, 0.0F, -2.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 150.0F);
     for (const auto& renderer : renderers) {
         renderer->set_view_transform(view);
     }
-    wall->get_render_processor()->set_view_transform(view);
 }
 ```
 
