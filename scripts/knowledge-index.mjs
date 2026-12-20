@@ -183,7 +183,7 @@ function studyExample(node, route) {
     title: clean(textOf(heading)),
     programHref: route + '#' + encodeURIComponent(attr(program, 'id')),
     programKind: attr(program, 'data-program-kind'),
-    recordings: elements.filter((element) => element.tagName === 'audio' && attr(element, 'src')).map((audio) => {
+    recordings: elements.filter((element) => (element.tagName === 'audio' || element.tagName === 'video') && attr(element, 'src')).map((audio) => {
       const caption = elements.find((element) => attr(element, 'id') && attr(element, 'id') === attr(audio, 'aria-labelledby'));
       return {
         href: new URL(attr(audio, 'src'), SITE + route).href,

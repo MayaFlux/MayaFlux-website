@@ -40,7 +40,7 @@ markdown.addRule('disclosureSummary', {
     : `\n\n**${content.trim()}**\n\n`,
 });
 markdown.addRule('recordingLink', {
-  filter: (node) => node.nodeName === 'AUDIO' && node.hasAttribute('src'),
+  filter: (node) => (node.nodeName === 'AUDIO' || node.nodeName === 'VIDEO') && node.hasAttribute('src'),
   replacement: (content, node) => `\n\n**Recording** [${content.trim()}](<${node.getAttribute('src')}>)\n\n`,
 });
 markdown.addRule('studyHeading', {
@@ -97,7 +97,7 @@ async function exportArticle(file) {
     }
     const id = attribute(node, 'id');
     if (exampleHeadings.has(id)) setAttribute(node, 'data-study-source', new URL('#' + id, source).href);
-    if (node.tagName === 'audio' && attribute(node, 'src')) {
+    if ((node.tagName === 'audio' || node.tagName === 'video') && attribute(node, 'src')) {
       const caption = byId.get(attribute(node, 'aria-labelledby'));
       const label = attribute(node, 'aria-label') || (caption && textOf(caption).trim()) || 'Listen';
       if (caption?.tagName === 'figcaption' && caption.parentNode === node.parentNode) {

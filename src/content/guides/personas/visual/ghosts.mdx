@@ -76,6 +76,15 @@ study:
           poster: "/images/visual/ghosts-grid-lantern.jpg"
           label: "Four moments of a lantern festival in a grid that folds, swirls and settles into one clear picture, and back"
           caption: "The 1000 Lanterns Festival."
+    readers:
+      title: "A film you walk through"
+      accent: mint
+      media:
+        - kind: loop
+          src: "/video/visual/ghosts-readers.mp4"
+          poster: "/images/visual/ghosts-readers.jpg"
+          label: "A dancer in white on a black stage, then pastel coloured ghosts of her other moments drawn over her where they differ from the film as it plays, with a line along the top marking where each reader is in the film"
+          caption: "Ella Lola, 1898. Five readers of one film. The film plays once, and the readers begin a few seconds in."
 ---
 
 {/* TENTATIVE. Opening part of the first card of the visual artist guide. The variations are not written. Unlisted, not in the hub or in discovery. The programs and shaders below are the files that were run: entries/ghosts.hpp, entries/var_{pollock,absence,bend,grid}.hpp and the matching data/shaders/*.frag in planning/projects/visual_time, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2), with choose_video answered by the film named here. Each recorded for 16 to 22 seconds, frames checked by eye. Not run on Linux or Windows. Status: experimental until the author reviews it. See planning/Visual-Sources.md for the film. */}
@@ -216,7 +225,9 @@ void compose()
 
 <div slot="before-variations">
 
-The same program runs every variation below. Only the shader changes, and a clock is added so it can move. Two of the four move the picture in space as well as time, and the last also chooses how the picture is sampled. Each is shown on the deer film and on a second film, the [1000 Lanterns Festival in Emukae, Japan](https://commons.wikimedia.org/wiki/File:1000_Lanterns_Festival_(Emukae_Sentourou)_(975183).webm), a U.S. Navy video by Petty Officer 2nd Class Grant Gorzocoski, in the public domain.
+The same program runs the first four variations below. Only the shader changes, and a clock is added so it can move. Two of the four move the picture in space as well as time, and the last also chooses how the picture is sampled. Each is shown on the deer film and on a second film, the [1000 Lanterns Festival in Emukae, Japan](https://commons.wikimedia.org/wiki/File:1000_Lanterns_Festival_(Emukae_Sentourou)_(975183).webm), a U.S. Navy video by Petty Officer 2nd Class Grant Gorzocoski, in the public domain.
+
+The fifth is a different program, with no clock and a different way of reading the film. It is shown on one film, [Ella Lola, a la Trilby](https://commons.wikimedia.org/wiki/File:Ella_Lola,_a_la_Trilby.webm), made by Thomas A. Edison, Inc. in 1898 and kept by the Library of Congress, in the public domain by age. The title cards at the start of the copy are cut off.
 
 </div>
 
@@ -829,6 +840,271 @@ void compose()
     builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
         *clock += 1.0 / 60.0;
         set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+    });
+
+    store(builder.start());
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="readers">
+
+The film plays once, straight through, while it is copied onto the graphics card. A few seconds in, five readers begin to walk through what has been copied so far, and when the whole film is there they can reach all of it. One stays with the film as it plays, and once it has ended reads it from the start and round again. One goes back and forth over a short phrase, and each time it has crossed three times it moves to another part of the film. One turns over a single moment at half speed. Two keep a fixed distance behind the phrase, wherever it goes. Each reader is drawn only where it disagrees with the one reading the film straight, in a colour of its own, and along one edge the film is a line with a mark for every reader.
+
+<div slot="observation">
+
+#### What you see
+
+The straight reader is the film as it plays, dimmed. Each of the other four is drawn only where its frame differs from the straight one, in a colour of its own, so where all five agree you see only the film. The line along the top is the film as a place. Its width is as much of the film as has been copied, each reader is a mark on it, and the lit bar is the phrase's range as it wanders.
+
+#### Like an editor
+
+An editor gives each clip an in point, an out point, a speed and a place on a timeline, and you arrange them and render. These readers have the same four things: a range, a speed, an edge that says what happens at the end of the range, and a position. Nothing is rendered. The film is already on the card as a stack of images, a reader is a handful of numbers, and the picture is made from them every frame. It is a timeline you can play while you change it.
+
+#### Steered from anywhere
+
+Because a reader is only a signal, any part of it can be written from the rest of MayaFlux while it runs. Its speed, range, edge, offset and weight, the time it keeps, and which other reader it follows are all controls that any thread may write, so a node, a key or an agent in a scene can steer them. This program only steers the phrase from its own count of crossings. Nothing about the readers needs it to be that way.
+
+#### Held on the card
+
+The collection is filled once and then only read. It is sized to the film, up to a limit of memory, and a film too long for the limit is read as far as the limit reaches. A reader takes its time from a Course, and each frame the program turns that time into a distance behind the newest frame and cuts a layer of the stack to it.
+
+#### Followers
+
+A follower is not a delayed copy. It is a place in the film, a fixed number of seconds behind another reader, so when the phrase turns round they all turn with it.
+
+Save the shader as `data/shaders/place.frag`.
+
+<Disclosure title={"The shader, place.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+const float GROUND_DIM = 0.72;
+const float MOVED_LOW = 0.08;
+const float MOVED_HIGH = 0.28;
+const float GHOST_STRENGTH = 0.85;
+const float STRIP_BOTTOM = 0.06;
+const float TICK_WIDTH = 0.003;
+
+vec3 moment(vec2 uv, uint layer)
+{
+    return texture(textureArray, vec3(uv, float(layer))).rgb;
+}
+
+vec3 decode_srgb(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+vec3 hue(uint reader)
+{
+    if (reader == 1u) return vec3(0.90, 0.72, 0.36);
+    if (reader == 2u) return vec3(0.77, 0.65, 0.91);
+    if (reader == 3u) return vec3(0.55, 0.83, 0.74);
+    return vec3(0.93, 0.62, 0.59);
+}
+
+float differs(vec2 uv, uint layer)
+{
+    float change = dot(abs(moment(uv, layer) - moment(uv, 0u)), vec3(0.3333));
+    return smoothstep(MOVED_LOW, MOVED_HIGH, change);
+}
+
+void main()
+{
+    vec2 uv = fragTexCoord;
+    vec3 colour = decode_srgb(moment(uv, 0u)) * GROUND_DIM;
+
+    for (uint i = 1u; i < pc.layer_count; ++i) {
+        if (layerData[2u * i + 1u].w < 0.5) continue;
+        vec3 ghost = decode_srgb(moment(uv, i));
+        float brightness = dot(ghost, vec3(0.299, 0.587, 0.114));
+        colour = mix(colour, hue(i) * (0.35 + 0.9 * brightness), differs(uv, i) * GHOST_STRENGTH);
+    }
+
+    if (uv.y < STRIP_BOTTOM) {
+        float span = max(layerData[0].y, 1.0);
+        float window_start = layerData[0].z / span;
+        float window_end = window_start + layerData[0].w / span;
+        colour = vec3(0.03);
+        if (uv.x >= window_start && uv.x <= window_end) {
+            colour = vec3(0.25, 0.22, 0.12);
+        }
+        for (uint i = 0u; i < pc.layer_count; ++i) {
+            vec4 timing = layerData[2u * i + 1u];
+            if (timing.w < 0.5) continue;
+            if (abs(uv.x - timing.z / span) < TICK_WIDTH) {
+                colour = i == 0u ? vec3(0.95) : hue(i);
+            }
+        }
+    }
+
+    outColor = vec4(colour, 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/Kriya/Course.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+namespace {
+
+struct Readers {
+    std::shared_ptr<Kriya::Course> ground;
+    std::shared_ptr<Kriya::Course> phrase;
+    std::shared_ptr<Kriya::Course> slow;
+    std::shared_ptr<Kriya::Course> trail_a;
+    std::shared_ptr<Kriya::Course> trail_b;
+    double phrase_in {};
+    uint64_t wanders {};
+};
+
+}
+
+/** @brief A film copied whole onto the graphics card, read by five independent courses and drawn where the readers disagree. */
+void compose()
+{
+    constexpr uint32_t width = 480;
+    constexpr uint32_t height = 270;
+    constexpr double rate = 60.0;
+    constexpr double begin = 4.0;
+    constexpr double phrase_length = 2.5;
+    constexpr double slow_length = 1.0;
+    constexpr double trail_a_behind = -0.4;
+    constexpr double trail_b_behind = -0.8;
+    constexpr double wander_share = 0.17;
+    constexpr uint64_t crossings_per_wander = 3;
+    constexpr uint32_t readers_total = 5;
+    constexpr uint64_t memory_ceiling = 1ULL << 30;
+
+    auto window = create_window({ "A film as a place", 1280, 720 });
+
+    auto io = get_io_manager();
+    auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
+    auto frames = io->hook_video_container_to_buffer(film);
+
+    const double duration = film->get_duration_seconds();
+    const uint64_t layer_bytes = static_cast<uint64_t>(width) * height * 4;
+    const uint64_t wanted = static_cast<uint64_t>(std::ceil((duration + 1.0) * rate)) * layer_bytes;
+    Kakshya::TextureCollectionSpec spec { .width = width, .height = height, .max_bytes = std::min(wanted, memory_ceiling) };
+    auto whole = std::make_shared<Kakshya::TextureCollection>(spec);
+    const double reach = std::min(static_cast<double>(spec.max_bytes / layer_bytes) / rate, duration);
+
+    auto builder = create_chimera(
+        { .width = width, .height = height, .ring_frames = readers_total },
+        { .target_window = window, .fragment_shader = "place.frag" });
+
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, whole));
+
+    builder.layer().from(whole).speed(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
+    for (uint32_t i = 1; i < readers_total; ++i) {
+        builder.layer().from(whole).speed(0.0).enters_after(begin);
+    }
+
+    auto readers = std::make_shared<Readers>();
+    auto clock = std::make_shared<double>(0.0);
+
+    builder.every(1.0 / rate, [=](Kriya::Chimera& set) {
+        *clock += 1.0 / rate;
+        const uint64_t head = whole->get_write_head();
+        const double newest = static_cast<double>(head) / rate;
+        const double span = std::min(newest, reach);
+        const bool whole_film = newest >= reach;
+
+        set.params(0, glm::vec4(static_cast<float>(*clock), static_cast<float>(span * rate),
+                          static_cast<float>(readers->phrase_in * rate),
+                          static_cast<float>(readers->phrase ? phrase_length * rate : 0.0)));
+
+        auto make = [](double in, double out, Kriya::CourseEdge edge, double speed) {
+            return Kriya::Course::create(rate,
+                Kriya::CourseSetting { .speed = speed, .in = in, .out = out, .edge = edge });
+        };
+
+        if (!readers->phrase) {
+            set.cut(0, 0.0);
+            if (span < begin) {
+                return;
+            }
+            readers->phrase_in = 0.25 * span;
+            readers->phrase = make(readers->phrase_in, readers->phrase_in + phrase_length, Kriya::CourseEdge::PingPong, 1.0);
+            readers->slow = make(0.5 * span, 0.5 * span + slow_length, Kriya::CourseEdge::Loop, 0.5);
+            readers->trail_a = make(0.0, span, Kriya::CourseEdge::Loop, 1.0);
+            readers->trail_b = make(0.0, span, Kriya::CourseEdge::Loop, 1.0);
+            readers->trail_a->follow(readers->phrase, trail_a_behind);
+            readers->trail_b->follow(readers->phrase, trail_b_behind);
+            return;
+        }
+
+        if (whole_film && !readers->ground) {
+            readers->ground = make(0.0, span, Kriya::CourseEdge::Loop, 1.0);
+        }
+        readers->trail_a->range(0.0, span);
+        readers->trail_b->range(0.0, span);
+
+        if (readers->ground) {
+            const auto step = readers->ground->advance();
+            if (step) {
+                set.cut(0, std::max(newest - step->time, 2.0 / rate));
+            }
+        } else {
+            set.cut(0, 0.0);
+        }
+
+        const std::array<std::shared_ptr<Kriya::Course>, readers_total - 1> ghosts {
+            readers->phrase, readers->slow, readers->trail_a, readers->trail_b
+        };
+        for (size_t i = 0; i < ghosts.size(); ++i) {
+            const auto step = ghosts[i]->advance();
+            if (step) {
+                set.cut(i + 1, std::max(newest - step->time, 2.0 / rate));
+            }
+        }
+
+        const uint64_t wanders = readers->phrase->crossings() / crossings_per_wander;
+        if (wanders != readers->wanders) {
+            readers->wanders = wanders;
+            const double room = span - phrase_length;
+            readers->phrase_in = std::fmod(0.25 * span + static_cast<double>(wanders) * wander_share * span, room);
+            readers->phrase->range(readers->phrase_in, readers->phrase_in + phrase_length);
+        }
     });
 
     store(builder.start());

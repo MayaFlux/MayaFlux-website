@@ -30,7 +30,7 @@ const poster = (media: (typeof entries)[number][1]['media']) => {
               <span class:list={['study-wall__frame', !image && 'study-wall__frame--plain']}>
                 {image && <img src={url(image)} alt="" loading="lazy" decoding="async" />}
               </span>
-              <span class="study-wall__no" aria-hidden="true">{index + 1}</span>
+              <span class="study-wall__no" aria-hidden="true" data-markdown-exclude="true">{index + 1}</span>
               <span class="study-wall__title">{variation.title}</span>
             </a>
           </li>

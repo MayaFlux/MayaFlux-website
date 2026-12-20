@@ -21,8 +21,8 @@ const position = keys.indexOf(variation) + 1;
 {deck ? (
 <section class="study-window" data-study-accent={branch.accent} data-study-example={id}>
   <div class="study-window__bar">
-    <span class="study-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="study-window__no" aria-hidden="true">{position}/{keys.length}</span>
+    <span class="study-window__dots" aria-hidden="true" data-markdown-exclude="true"><i></i><i></i><i></i></span>
+    <span class="study-window__no" aria-hidden="true" data-markdown-exclude="true">{position}/{keys.length}</span>
     <h3 id={id}>{branch.title}</h3>
   </div>
   <div class="study-window__body" id={`${id}-window`}>

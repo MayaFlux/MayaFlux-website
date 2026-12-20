@@ -110,6 +110,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     origin = "https://mayaflux.org"
     foundations = origin + "/tutorials/sculpting-data/foundations/"
     musician = origin + "/personas/musician_starting/"
+    visual = origin + "/personas/visual_artist_draft/"
     releases = origin + "/releases/"
     archived_article = "/releases/news/the_shape_of_material/"
     home = (DIST / "index.html").read_text(encoding="utf-8")
@@ -142,7 +143,11 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert [url for url in urls if url.startswith(musician)] == [
         url + "index.md" for url in [musician, *study_pages, familiar]
     ], "Missing or misordered musician studies"
-    assert all(url.startswith((releases, foundations, musician)) for url in urls)
+    assert sorted(url for url in urls if url.startswith(visual)) == [
+        visual + "form/index.md", visual + "vision/index.md",
+    ], "Only the Form and Vision cards of the visual artist guide are in discovery"
+    assert not {visual + "ghosts/", visual} & sitemap_urls
+    assert all(url.startswith((releases, foundations, musician, visual)) for url in urls)
 
     for path in (archived_article, "/personas/"):
         directory = DIST / path.strip("/")
@@ -164,7 +169,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         assert 'rel="describedby" href="/llms.txt"' in html, source
         assert ('name="robots" content="noindex"' in html) != publish, source
         assert f"Source: [MayaFlux]({source})" in markdown, url
-        if url.startswith((foundations, musician)):
+        if url.startswith((foundations, musician, visual)):
             assert "Compatibility: MayaFlux 0.6" in markdown, url
         if url.startswith(releases) and source != releases:
             version = re.search(r'data-release-version="([^"]+)"', html)
@@ -193,6 +198,10 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         musician + "grains/#grains-mirror", musician + "grains/#grains-cloud",
         origin + "/audio/musician/grains-mirror.wav", "**program change**",
     ))
+    for name in ("form", "vision"):
+        export = (DIST / "personas/visual_artist_draft" / name / "index.md").read_text(encoding="utf-8")
+        assert "**Recording** [" in export and "/video/visual/" in export, name
+        assert "Open wide view" not in export and "Dock on page" not in export, name
     words = (musician_directory / "words/index.md").read_text(encoding="utf-8")
     drone = words.split("### A drone with nothing struck", 1)[1]
     assert all(value in drone for value in (
