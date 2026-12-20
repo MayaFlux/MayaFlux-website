@@ -1,0 +1,371 @@
+---
+// The "deck" layout of a study's variations: the variations as stacked windows. Without script and on narrow screens every window is open in turn. With script on wide screens one window is in front and the others sit above it as title bars. StudyWall, at the top of the card, is the index.
+import type { Study } from '../data/studies';
+
+interface Props { study: Study; }
+
+const { study } = Astro.props;
+---
+<div class="study-deck" data-study-deck data-deck-id={study.id}><slot /></div>
+
+<script>
+  const wide = window.matchMedia('(min-width: 900px)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const deck of document.querySelectorAll<HTMLElement>('[data-study-deck]')) {
+    const windows = [...deck.querySelectorAll<HTMLElement>(':scope > .study-window')];
+    if (windows.length < 2) continue;
+
+    const deckId = deck.dataset.deckId ?? 'deck';
+    const parts = windows.map((win, index) => {
+      const bar = win.querySelector<HTMLElement>('.study-window__bar')!;
+      const title = bar.querySelector<HTMLElement>('h3')!;
+      const body = win.querySelector<HTMLElement>('.study-window__body')!;
+      win.style.setProperty('--vt', `${deckId}-window-${index}`);
+      return { win, bar, title, body, button: null as HTMLButtonElement | null };
+    });
+    const tiles = [...document.querySelectorAll<HTMLAnchorElement>(`.study-wall[data-deck-for="${deckId}"] a[data-deck-target]`)];
+    let active = 0;
+    let enhanced = false;
+
+    const outlines = new Map<HTMLElement, HTMLElement>();
+
+    const buildOutline = (part: (typeof parts)[number], index: number) => {
+      const media = part.win.querySelector<HTMLElement>('.study-window__media');
+      const heads = [...part.win.querySelectorAll<HTMLElement>('.study-window__text h4')];
+      if (!media || heads.length < 2) return;
+      const nav = document.createElement('nav');
+      nav.className = 'study-window__outline';
+      nav.setAttribute('aria-label', `In ${part.title.textContent?.trim()}`);
+      const list = document.createElement('ul');
+      heads.forEach((head, n) => {
+        if (!head.id) head.id = `${deckId}-${index}-section-${n}`;
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `#${head.id}`;
+        link.textContent = head.textContent;
+        item.append(link);
+        list.append(item);
+      });
+      nav.append(list);
+      media.append(nav);
+      outlines.set(part.win, nav);
+    };
+
+    const follow = () => {
+      const part = parts[active];
+      const nav = outlines.get(part.win);
+      if (!nav) return;
+      const line = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--heading-offset')) || 0;
+      const heads = [...part.win.querySelectorAll<HTMLElement>('.study-window__text h4')];
+      let current = heads[0];
+      for (const head of heads) if (head.getBoundingClientRect().top <= line + 140) current = head;
+      for (const link of nav.querySelectorAll('a')) {
+        if (link.getAttribute('href') === `#${current.id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+    let following = false;
+    const onScroll = () => {
+      if (following || !enhanced) return;
+      following = true;
+      requestAnimationFrame(() => { following = false; follow(); });
+    };
+
+    const paint = () => {
+      parts.forEach((part, index) => {
+        const pos = (index - active + parts.length) % parts.length;
+        part.win.dataset.pos = String(pos);
+        part.win.style.setProperty('--pos', String(pos));
+        part.win.style.order = String(parts.length - pos);
+        part.body.hidden = pos !== 0;
+        part.button?.setAttribute('aria-expanded', String(pos === 0));
+      });
+      tiles.forEach((tile, index) => {
+        if (index === active) tile.setAttribute('aria-current', 'true');
+        else tile.removeAttribute('aria-current');
+      });
+      follow();
+    };
+
+    const go = (index: number, then?: () => void) => {
+      const run = () => { active = index; paint(); then?.(); };
+      if (index === active) { then?.(); return; }
+      if ('startViewTransition' in document && !calm.matches) {
+        (document as Document & { startViewTransition: (cb: () => void) => unknown }).startViewTransition(run);
+      } else run();
+    };
+
+    const reveal = () => {
+      const top = deck.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.5) {
+        deck.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+      }
+    };
+
+    const fromHash = (scrollToTarget: boolean) => {
+      if (!enhanced || !location.hash) return;
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const index = parts.findIndex((part) => part.win.contains(target));
+      if (index < 0) return;
+      go(index, () => { if (scrollToTarget) target?.scrollIntoView({ block: 'start' }); });
+    };
+
+    const enable = () => {
+      if (enhanced) return;
+      enhanced = true;
+      deck.classList.add('is-deck');
+      parts.forEach((part, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'study-window__switch';
+        button.setAttribute('aria-controls', part.body.id);
+        button.append(...part.title.childNodes);
+        part.title.append(button);
+        part.button = button;
+        buildOutline(part, index);
+        const select = () => { go(index, reveal); history.replaceState(null, '', `#${part.title.id}`); };
+        part.bar.addEventListener('click', () => { if (index !== active) select(); });
+        button.addEventListener('keydown', (event) => {
+          const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+          if (!step) return;
+          event.preventDefault();
+          const next = (active + step + parts.length) % parts.length;
+          go(next, () => parts[next].button?.focus());
+        });
+      });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      paint();
+      fromHash(true);
+    };
+
+    const disable = () => {
+      if (!enhanced) return;
+      enhanced = false;
+      deck.classList.remove('is-deck');
+      window.removeEventListener('scroll', onScroll);
+      outlines.forEach((nav) => nav.remove());
+      outlines.clear();
+      parts.forEach((part) => {
+        if (part.button) part.title.replaceChildren(...part.button.childNodes);
+        part.button = null;
+        part.body.hidden = false;
+        part.win.removeAttribute('data-pos');
+        part.win.style.removeProperty('--pos');
+        part.win.style.removeProperty('order');
+      });
+      tiles.forEach((tile) => tile.removeAttribute('aria-current'));
+    };
+
+    tiles.forEach((tile, index) => {
+      tile.addEventListener('click', (event) => {
+        if (!enhanced) return;
+        event.preventDefault();
+        go(index, reveal);
+        history.replaceState(null, '', `#${parts[index].title.id}`);
+      });
+    });
+
+    const sync = () => (wide.matches ? enable() : disable());
+    wide.addEventListener('change', sync);
+    window.addEventListener('hashchange', () => fromHash(true));
+    sync();
+  }
+</script>
+
+<style>
+  .study-deck {
+    margin-block: 2rem 2.65rem;
+    scroll-margin-block-start: calc(var(--heading-offset, 0px) + 1rem);
+  }
+
+  .study-deck.is-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .study-deck :global(.study-window) {
+    container-type: inline-size;
+    min-width: 0;
+    margin-block-end: 2rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 60%, var(--border));
+    border-radius: 6px;
+    background: var(--bg-alt);
+  }
+
+  .study-deck.is-deck :global(.study-window) {
+    margin-block-end: 0;
+    margin-inline: calc(var(--pos, 0) * 0.9rem);
+    view-transition-name: var(--vt);
+  }
+
+  .study-deck :global(.study-window__bar) {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-block-size: 2.7rem;
+    padding: 0.35rem 0.9rem;
+    border-block-end: 1px solid color-mix(in srgb, var(--study-accent) 50%, var(--border));
+    border-radius: 5px 5px 0 0;
+    background: color-mix(in srgb, var(--study-accent) 24%, #151515);
+  }
+
+  .study-deck :global(.study-window__dots) {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .study-deck :global(.study-window__dots i) {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 50%;
+    background: var(--study-accent);
+    opacity: 0.55;
+  }
+
+  .study-deck :global(.study-window__no) {
+    color: var(--study-accent);
+    font: 0.74rem / 1 var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+
+  .study-deck :global(.study-window__bar h3) {
+    margin: 0;
+    color: var(--study-accent);
+    font: 400 clamp(1.15rem, 2vw, 1.5rem) / 1.15 var(--study-serif);
+    letter-spacing: -0.02em;
+  }
+
+  .study-deck :global(.study-window__switch) {
+    all: inherit;
+    display: inline;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .study-deck :global(.study-window__switch:focus-visible) {
+    outline: 2px solid var(--study-accent);
+    outline-offset: 0.25rem;
+  }
+
+  .study-deck.is-deck :global(.study-window:not([data-pos="0"]) .study-window__bar) {
+    border-block-end: 0;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .study-deck.is-deck :global(.study-window:not([data-pos="0"]) .study-window__bar:hover) {
+    background: color-mix(in srgb, var(--study-accent) 38%, #151515);
+  }
+
+  .study-deck :global(.study-window__body) {
+    display: grid;
+    gap: 1.25rem 2rem;
+    padding: 1rem clamp(0.9rem, 2.4vw, 1.5rem) 1.5rem;
+  }
+
+  .study-deck :global(.study-window__body[hidden]) {
+    display: none;
+  }
+
+  .study-deck :global(.study-window__media) {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .study-deck :global(.study-window__text) {
+    min-width: 0;
+  }
+
+  .study-deck :global(.study-window__text > :first-child) {
+    margin-block-start: 0;
+  }
+
+  .study-deck :global(.study-window__text h4) {
+    margin-block: 1.6rem 0.5rem;
+    color: var(--heading-soft);
+    font: 400 clamp(1.3rem, 2.2vw, 1.6rem) / 1.2 var(--study-serif);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .study-deck :global(.study-window__text :is(ul, ol)) {
+    max-inline-size: 67ch;
+    font: 1.19rem / 1.62 var(--study-serif);
+  }
+
+  .study-deck :global(.study-window__outline) {
+    max-block-size: 40vh;
+    overflow: auto;
+    padding-inline-start: 0.9rem;
+    border-inline-start: 1px solid color-mix(in srgb, var(--study-accent) 55%, var(--border));
+  }
+
+  .study-deck :global(.study-window__outline ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .study-deck :global(.study-window__outline a) {
+    display: block;
+    padding-block: 0.22rem;
+    color: var(--text-light);
+    font: 0.78rem / 1.35 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .study-deck :global(.study-window__outline a:hover),
+  .study-deck :global(.study-window__outline a[aria-current]) {
+    color: var(--study-accent);
+  }
+
+  .study-deck :global(.study-window__outline a[aria-current])::before {
+    content: "> ";
+  }
+
+  .study-deck :global(.study-window__text h4) {
+    scroll-margin-block-start: calc(var(--heading-offset, 0px) + 1rem);
+  }
+
+  @container (max-width: 61.99rem) {
+    .study-deck :global(.study-window__outline) {
+      display: none;
+    }
+  }
+
+  @container (min-width: 62rem) {
+    .study-deck :global(.study-window__body:has(.study-window__media)) {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .study-deck :global(.study-window__media) {
+      position: sticky;
+      inset-block-start: calc(var(--heading-offset, 0px) + 1rem);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .study-wall ul {
+      grid-template-columns: 1fr;
+    }
+
+    .study-deck :global(.study-window__dots) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .study-wall__frame img {
+      transition: none;
+    }
+  }
+</style>

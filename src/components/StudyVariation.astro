@@ -14,7 +14,40 @@ const branch = study.variations[variation];
 if (!branch) throw new Error(`Unknown variation ${variation} in study ${study.id}`);
 const id = `${study.id}-${variation}`;
 const media = branch.media ? (Array.isArray(branch.media) ? branch.media : [branch.media]) : [];
+const deck = study.layout === 'deck';
+const keys = Object.keys(study.variations);
+const position = keys.indexOf(variation) + 1;
 ---
+{deck ? (
+<section class="study-window" data-study-accent={branch.accent} data-study-example={id}>
+  <div class="study-window__bar">
+    <span class="study-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="study-window__no" aria-hidden="true">{position}/{keys.length}</span>
+    <h3 id={id}>{branch.title}</h3>
+  </div>
+  <div class="study-window__body" id={`${id}-window`}>
+    {(media.length > 0 || branch.audio) && (
+      <div class="study-window__media">
+        {media.map((item) => (
+          <MediaFrame kind={item.kind} src={'src' in item ? item.src : undefined}
+            poster={'poster' in item ? item.poster : undefined} alt={item.label}
+            caption={item.caption} ratio={item.ratio} />
+        ))}
+        {branch.audio && <audio controls preload="none" aria-label={branch.audio.label} src={branch.audio.src}></audio>}
+      </div>
+    )}
+    <div class="study-window__text">
+      <slot />
+      <slot name="observation" />
+      {Astro.slots.has('program') && (
+        <StudyProgram id={`${id}-program`} title={branch.title} kind={programKind}>
+          <slot name="program" />
+        </StudyProgram>
+      )}
+    </div>
+  </div>
+</section>
+) : (
 <section class="study-variation" data-study-accent={branch.accent} data-study-example={id}>
   <h3 id={id}>{branch.title}</h3>
   <slot />
@@ -35,6 +68,7 @@ const media = branch.media ? (Array.isArray(branch.media) ? branch.media : [bran
     </StudyProgram>
   )}
 </section>
+)}
 
 <style>
   .study-variation__media {

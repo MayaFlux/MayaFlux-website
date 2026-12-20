@@ -119,6 +119,7 @@ const guides = defineCollection({
     study: z.strictObject({
       id: studyKey,
       accent: studyAccent,
+      layout: z.enum(['branches', 'deck']).optional(),
       opening: z.strictObject({
         question: z.string().min(1),
         anchor: studyKey,

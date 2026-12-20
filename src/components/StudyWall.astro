@@ -1,0 +1,128 @@
+---
+// The poster wall of a deck study: one tile per variation, shown at the top of the card. StudyDeck brings the chosen window to the front.
+import type { Study } from '../data/studies';
+
+interface Props { study: Study; }
+
+const { study } = Astro.props;
+const { id, variations } = study;
+const entries = Object.entries(variations);
+const mapId = `${id}-variations`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = (path?: string) => (path && path.startsWith('/') ? `${base}${path}` : path);
+const poster = (media: (typeof entries)[number][1]['media']) => {
+  const first = Array.isArray(media) ? media[0] : media;
+  if (!first) return undefined;
+  if (first.kind === 'loop') return first.poster;
+  if (first.kind === 'still') return first.src;
+  return undefined;
+};
+---
+{entries.length > 0 && (
+  <nav class="study-wall" aria-labelledby={mapId} data-deck-for={id}>
+    <p id={mapId}>Variations</p>
+    <ul>
+      {entries.map(([key, variation], index) => {
+        const image = poster(variation.media);
+        return (
+          <li data-study-accent={variation.accent}>
+            <a href={`#${id}-${key}`} data-deck-target={`${id}-${key}`}>
+              <span class:list={['study-wall__frame', !image && 'study-wall__frame--plain']}>
+                {image && <img src={url(image)} alt="" loading="lazy" decoding="async" />}
+              </span>
+              <span class="study-wall__no" aria-hidden="true">{index + 1}</span>
+              <span class="study-wall__title">{variation.title}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .study-wall {
+    margin-block: 0 clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  :global(.study-reading) .study-wall p {
+    max-inline-size: none;
+    margin-block: 0 0.6rem;
+    color: var(--text-light);
+    font: 0.78rem / 1.5 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .study-wall ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .study-wall li {
+    min-width: 0;
+  }
+
+  .study-wall a {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 45%, var(--border));
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .study-wall a[aria-current="true"] {
+    border-color: var(--study-accent);
+    box-shadow: 0 0 0 1px var(--study-accent);
+  }
+
+  .study-wall__frame {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: #0d0f12;
+  }
+
+  .study-wall__frame--plain {
+    background: color-mix(in srgb, var(--study-accent) 16%, #111);
+  }
+
+  .study-wall__frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: saturate(0.85) brightness(0.8);
+    transition: transform 0.5s, filter 0.3s;
+  }
+
+  .study-wall a:hover img,
+  .study-wall a:focus-visible img {
+    transform: scale(1.04);
+    filter: none;
+  }
+
+  .study-wall__no {
+    position: absolute;
+    inset-block-start: 0.6rem;
+    inset-inline-start: 0.8rem;
+    color: var(--study-accent);
+    font: 0.72rem / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+  }
+
+  .study-wall__title {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2.4rem 0.9rem 0.7rem;
+    background: linear-gradient(transparent, rgb(0 0 0 / 85%));
+    color: var(--study-accent);
+    font: 400 clamp(1.05rem, 1.5vw, 1.3rem) / 1.15 var(--study-serif);
+    letter-spacing: -0.02em;
+  }
+</style>
