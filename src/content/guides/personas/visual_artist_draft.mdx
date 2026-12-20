@@ -10,6 +10,10 @@ lessonSequence:
     title: "Study 1: Ghosts"
     page: personas/visual/ghosts
     summary: "Keep the last few seconds of a film in the picture, each moment in a colour of its own, then paint with the past, show who is no longer there, let it turn the room, and make four moments one."
+  - id: vision
+    title: "Study 2: Vision"
+    page: personas/visual/vision
+    summary: "A person cut out of the room and cut into crystal facets that shatter where they move, made from what the machine finds in the picture."
   - id: form
     title: "Study 3: Form"
     page: personas/visual/form
@@ -115,7 +119,7 @@ So start from what you do. Each study begins with something you already have, a 
 
 </StudyGuideIntro>
 
-<PracticeGrid heading="Start from what you do" id="practices" practices={practices} written={{ 1: 'lesson-ghosts', 3: 'lesson-form' }}>
+<PracticeGrid heading="Start from what you do" id="practices" practices={practices} written={{ 1: 'lesson-ghosts', 2: 'lesson-vision', 3: 'lesson-form' }}>
 
 Visual work is many practices, and each brings its own habits. Find the nearest one. The numbers beside it are the studies it will recognise first, and every study can start from a still, a film, a model or a live camera.
 
@@ -125,11 +129,11 @@ Visual work is many practices, and each brings its own habits. Find the nearest 
 
 <h2 id="visual-studies">Studies</h2>
 
-<p class="study-outline__note">Studies 1 and 3 are written and still in progress, each with a recording of every step to choose from. Studies 2 and 4 to 7 are planned. A page of the familiar things, each in a line or two, is planned beside the studies.</p>
+<p class="study-outline__note">Studies 1, 2 and 3 are written and still in progress, each with a recording of every step to choose from. Studies 4 to 7 are planned. A page of the familiar things, each in a line or two, is planned beside the studies.</p>
 
 <TutorialCard lesson="ghosts" sequence={props.lessonSequence} />
 
-<StudyOutline studies={studies.filter((study) => study.n === 2)} />
+<TutorialCard lesson="vision" sequence={props.lessonSequence} />
 
 <TutorialCard lesson="form" sequence={props.lessonSequence} />
 
