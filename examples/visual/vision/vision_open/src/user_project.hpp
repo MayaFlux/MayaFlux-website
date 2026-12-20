@@ -16,9 +16,18 @@ void compose()
     auto camera = choose_camera();
 
     auto flows = std::make_shared<Kakshya::TextureCollection>(
-        Kakshya::TextureCollectionSpec { .width = 640, .height = 360, .format = Portal::Graphics::ImageFormat::RGBA32F, .ring_layers = 64 });
+        Kakshya::TextureCollectionSpec {
+            .width = 640,
+            .height = 360,
+            .format = Portal::Graphics::ImageFormat::RGBA32F,
+            .ring_layers = 64,
+        });
     auto people = std::make_shared<Kakshya::TextureCollection>(
-        Kakshya::TextureCollectionSpec { .width = 640, .height = 360, .ring_layers = 64 });
+        Kakshya::TextureCollectionSpec {
+            .width = 640,
+            .height = 360,
+            .ring_layers = 64,
+        });
 
     VisionQuery query;
     query.intents = VisionIntent::FindElements | VisionIntent::EstimateMotion;
@@ -79,7 +88,7 @@ void compose()
         }
     });
 
-    static auto chimera = stream.start();
+    store(stream.start());
 
     window->show();
 }
