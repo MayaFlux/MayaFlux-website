@@ -1,0 +1,69 @@
+#version 460
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer CellState {
+    mat4 cell_state[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices {
+    float vertices[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float scale;
+    float point_size;
+    vec4 look;
+} pc;
+
+const vec2 WORLD = vec2(16.0, 9.0);
+const float MAX_SPEED = 4.0;
+
+float hash11(float n)
+{
+    return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+/**
+ * @brief Emit one packed Kakshya::Vertex per cell: the drop as a sprite.
+ *
+ * position is the place in clip space; color holds the fraction of the facet's bonds that hold, how far it has turned
+ * into a drop, how far the cursor or a splash has lit it, and how far the liquid has given way to the crystal; scalar is
+ * the sprite's size in pixels; uv is the facet's home in the held crystal, which is also where its colour comes from;
+ * normal holds its speed, how far it has fused with its neighbours and the palette; tangent holds a seed for its shard shape and, for the drop that stands for a fused group, the number in the group; group holds the number of held moments.
+ */
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height) {
+        return;
+    }
+
+    const mat4 s = cell_state[i];
+    const uint b = i * 18u;
+
+    vertices[b + 0u] = s[0].x / (0.5 * WORLD.x);
+    vertices[b + 1u] = s[0].y / (0.5 * WORLD.y);
+    vertices[b + 2u] = 0.0;
+
+    vertices[b + 3u] = s[3].x;
+    vertices[b + 4u] = s[3].y;
+    vertices[b + 5u] = s[3].z;
+    vertices[b + 6u] = smoothstep(0.0, 0.5, pc.look.x);
+
+    vertices[b + 7u] = s[1].z * pc.scale;
+
+    vertices[b + 8u] = s[2].x;
+    vertices[b + 9u] = s[2].y;
+
+    vertices[b + 10u] = clamp(length(s[0].zw) / MAX_SPEED, 0.0, 1.0);
+    vertices[b + 11u] = s[2].z;
+    vertices[b + 12u] = pc.look.z;
+
+    vertices[b + 13u] = hash11(float(i) * 3.17);
+    vertices[b + 14u] = s[2].w;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 0.0;
+
+    vertices[b + 17u] = uintBitsToFloat(uint(max(pc.look.y, 1.0)));
+}

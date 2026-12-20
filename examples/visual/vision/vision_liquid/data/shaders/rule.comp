@@ -1,0 +1,359 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    mat4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    mat4 state_out[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    vec2 clock;
+    vec4 world;
+    vec4 hand;
+    vec4 touch;
+} pc;
+
+const vec2 VIEW_PIXELS = vec2(1280.0, 720.0);
+const vec2 WORLD = vec2(16.0, 9.0);
+const float PIXEL_WORLD = 0.0125;
+const float SEED_JITTER = 0.85;
+const float TAU = 6.28318530718;
+
+const float SHARD_PER_CELL = 1.4;
+const float SIZE_SPREAD = 0.7;
+const float DROP_PIXELS = 24.0;
+const float DROP_SPREAD = 0.35;
+
+const float PERIOD = 36.0;
+const float RELEASE_SECONDS = 8.0;
+const float RELEASE_NOISE = 0.35;
+const float FREE_SECONDS = 1.6;
+const float MELT_SECONDS = 2.5;
+const float MELT_AMOUNT = 0.9;
+const float REPEL_SECONDS = 2.5;
+const float REPEL_RADIUS = 1.3;
+const float REPEL_GAIN = 2.2;
+const float REPEL_LIMIT = 6.0;
+
+const int SAMPLES = 40;
+const float BOND_REST = 0.82;
+const float BOND_SPRING = 55.0;
+const float BOND_DAMP = 4.0;
+const float BREAK_STRETCH = 3.2;
+const float HEAL_STRETCH = 1.25;
+const float HEAL_RATE = 3.0;
+const float BOND_THRESHOLD = 0.7;
+const float MATURE_SECONDS = 9.0;
+const float UNMATURE_SECONDS = 2.5;
+const float FUSE_STIFF = 1.5;
+const float FUSE_BREAK = 1.2;
+const float FUSE_GROW = 1.0;
+const float MAX_GROWTH = 2.2;
+const float HIDDEN_SIZE = 0.12;
+const float FUSE_LOW = 0.5;
+const float SIZE_FOLLOW = 1.3;
+const float TORN_FLAG = 256.0;
+const float CORE_RADIUS = 0.15;
+const float CORE_GAIN = 2.5;
+const float COHESION_RADIUS = 0.9;
+const float COHESION_GAIN = 2.2;
+const float VISCOSITY = 1.6;
+const float DRIFT_FLOW = 0.1;
+const float FLOW_SPEED = 7.0;
+const float GRAVITY_ACCEL = 5.5;
+const float THERMAL = 3.0;
+const float HOME_SPRING = 7.0;
+const float HOME_DAMP = 3.6;
+const float WALL_X = 8.3;
+const float WALL_Y = 4.6;
+const float WALL_BOUNCE = 0.35;
+const float MAX_SPEED = 7.0;
+
+const float MOUSE_RADIUS = 2.2;
+const float MOUSE_GAIN = 14.0;
+const float MOUSE_SWIRL = 0.7;
+const float PULSE_SECONDS = 3.0;
+const float PULSE_SPEED = 7.0;
+const float PULSE_WIDTH = 0.55;
+const float PULSE_KICK = 5.0;
+
+const ivec2 OFFSETS[8] = ivec2[8](ivec2(-1, -1), ivec2(0, -1), ivec2(1, -1), ivec2(-1, 0), ivec2(1, 0), ivec2(-1, 1), ivec2(0, 1), ivec2(1, 1));
+
+vec2 hash22(vec2 p)
+{
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+}
+
+float hash11(float n)
+{
+    return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+vec2 home_uv_of(uint i, out float cell_pixels)
+{
+    const vec2 cell = vec2(float(i % pc.width), float(i / pc.width));
+    cell_pixels = VIEW_PIXELS.x / float(pc.width);
+    const vec2 seed = (cell + 0.5 + (hash22(cell) - 0.5) * SEED_JITTER) * cell_pixels;
+    return seed / VIEW_PIXELS;
+}
+
+vec2 world_of(vec2 uv)
+{
+    return vec2((uv.x - 0.5) * WORLD.x, (0.5 - uv.y) * WORLD.y);
+}
+
+float shard_size(uint i, float cell_pixels)
+{
+    return cell_pixels * SHARD_PER_CELL * (1.0 - 0.5 * SIZE_SPREAD + SIZE_SPREAD * hash11(float(i) * 1.7 + 11.0));
+}
+
+float drop_size(uint i)
+{
+    return DROP_PIXELS * (1.0 - 0.5 * DROP_SPREAD + DROP_SPREAD * hash11(float(i) * 2.9 + 5.0));
+}
+
+mat4 rest_state(uint i)
+{
+    float cell_pixels;
+    const vec2 home_uv = home_uv_of(i, cell_pixels);
+    const vec2 home = world_of(home_uv);
+    return mat4(
+        vec4(home, 0.0, 0.0),
+        vec4(home, shard_size(i, cell_pixels), 255.0),
+        vec4(home_uv, 0.0, 0.0),
+        vec4(1.0, 0.0, 0.0, pc.world.x));
+}
+
+vec2 current(vec2 p, float t)
+{
+    const float a = 0.45 * p.x + 0.35 * t;
+    const float b = 0.6 * p.y - 0.25 * t;
+    const float c = 0.8 * p.x - 0.5 * p.y + 0.4 * t;
+    const float d = 0.3 * p.x + 0.9 * p.y - 0.3 * t;
+    const float dpsi_dx = 0.45 * cos(a) * cos(b) + 0.6 * (0.8 * cos(c) * cos(d) - 0.3 * sin(c) * sin(d));
+    const float dpsi_dy = -0.6 * sin(a) * sin(b) + 0.6 * (-0.5 * cos(c) * cos(d) - 0.9 * sin(c) * sin(d));
+    return FLOW_SPEED * vec2(dpsi_dy, -dpsi_dx);
+}
+
+float release_time(uint i, vec2 home)
+{
+    const float front = 0.5 + 0.25 * sin(0.9 * home.x + 0.7) + 0.25 * sin(1.7 * home.y - 0.5 * home.x);
+    const float noise = hash11(float(i) * 0.37 + 19.0);
+    return RELEASE_SECONDS * clamp((1.0 - RELEASE_NOISE) * front + RELEASE_NOISE * noise, 0.0, 1.0);
+}
+
+/**
+ * @brief One cell of the liquid: a facet of the held crystal that is bonded to its neighbours in the crystal by springs.
+ *
+ * State, as four columns: place and velocity; home, size and the mask of which of its eight crystal neighbours it is
+ * still bonded to; the colour source (its home in the crystal); the fraction of its bonds that hold, how far it has turned
+ * from shard to drop, how far the cursor or a splash has lit it, and the epoch. A drop whose bonds mostly hold for long enough
+ * matures, its bonds harden, and a group of matured neighbours fuses: the one with the smallest index stays as a larger drop
+ * whose size grows with the group, and the others shrink away into it. When the crystal melts the bonds soften.
+ * They stretch, tear where the stretch is too great and heal when two parted neighbours meet again, so the crystal
+ * flows as a skin that rips into drops. Near drops pull each other together and drag each other along, a drop is
+ * stirred by the cursor, can be made to fall, and at the end of each period the bonds firm and it falls back into the crystal.
+ */
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const uint count = pc.width * pc.height;
+
+    if (pc.clock.x < 0.0) {
+        state_out[i] = rest_state(i);
+        return;
+    }
+    const mat4 s = state_in[i];
+    if (abs(s[3].w - pc.world.x) > 0.5) {
+        state_out[i] = rest_state(i);
+        return;
+    }
+
+    vec2 pos = s[0].xy;
+    vec2 vel = s[0].zw;
+    const vec2 home = s[1].xy;
+    float size = s[1].z;
+    const bool was_torn = s[1].w >= TORN_FLAG;
+    uint mask = uint(s[1].w - (was_torn ? TORN_FLAG : 0.0) + 0.5);
+    bool torn = was_torn;
+    const vec2 source = s[2].xy;
+
+    const float t = pc.clock.x;
+    const float dt = pc.clock.y;
+    const float cycle = mod(t, PERIOD);
+    const float phase = cycle / PERIOD;
+    const uint frame = uint(t * 24.0);
+
+    const float release = release_time(i, home);
+    const float age = cycle - release;
+    if (age < 0.0) {
+        mat4 held_state = rest_state(i);
+        held_state[2] = vec4(source, 0.0, 0.0);
+        state_out[i] = held_state;
+        return;
+    }
+    const float free_ramp = smoothstep(0.0, FREE_SECONDS, age);
+    const float repel = exp(-age / REPEL_SECONDS);
+    const float returning = smoothstep(0.8, 0.92, phase);
+    const float drifting = free_ramp * (1.0 - returning);
+    const float melt = smoothstep(0.0, MELT_SECONDS, age) * (1.0 - returning);
+
+    const float maturity = s[2].z;
+    vec2 bond_force = vec2(0.0);
+    float bonded = 0.0;
+    float fused_neighbours = 0.0;
+    bool smaller_fused = false;
+    float cell_pixels;
+    home_uv_of(i, cell_pixels);
+    const float spacing = cell_pixels * PIXEL_WORLD;
+
+    for (int k = 0; k < 8; ++k) {
+        const int nx = int(ix) + OFFSETS[k].x;
+        const int ny = int(iy) + OFFSETS[k].y;
+        if (nx < 0 || ny < 0 || nx >= int(pc.width) || ny >= int(pc.height)) {
+            continue;
+        }
+        const uint j = uint(ny) * pc.width + uint(nx);
+        const mat4 o = state_in[j];
+        const vec2 d = o[0].xy - pos;
+        const float len = length(d);
+        if (len < 1.0e-5) {
+            continue;
+        }
+        const vec2 dir = d / len;
+        const float rest = spacing * BOND_REST * ((OFFSETS[k].x != 0 && OFFSETS[k].y != 0) ? 1.4142 : 1.0);
+        const float age_j = cycle - release_time(j, o[1].xy);
+        const float melt_j = smoothstep(0.0, MELT_SECONDS, age_j) * (1.0 - returning);
+        const float joined = min(maturity, o[2].z);
+        const float strength = (1.0 - MELT_AMOUNT * melt) * (1.0 - MELT_AMOUNT * melt_j) * pc.world.w * (1.0 + FUSE_STIFF * joined);
+        const uint bit = 1u << uint(k);
+        if ((mask & bit) != 0u) {
+            if (len > rest * BREAK_STRETCH * (1.0 + FUSE_BREAK * joined) && melt > 0.5 && melt_j > 0.5) {
+                mask &= ~bit;
+                torn = true;
+            } else {
+                bond_force += strength * (BOND_SPRING * (len - rest) * dir + BOND_DAMP * dot(o[0].zw - vel, dir) * dir);
+                bonded += 1.0;
+                if (maturity > FUSE_LOW && o[2].z > FUSE_LOW) {
+                    fused_neighbours += 1.0;
+                    if (j < i) {
+                        smaller_fused = true;
+                    }
+                }
+            }
+        } else if (len < rest * HEAL_STRETCH) {
+            const float chance = hash11(float(min(i, j)) * 0.37 + float(max(i, j)) * 0.61 + float(frame) * 0.113);
+            if (chance < HEAL_RATE * dt * (0.4 + returning)) {
+                mask |= bit;
+            }
+        }
+    }
+
+    vec2 repulsion = vec2(0.0);
+    vec2 core = vec2(0.0);
+    vec2 cohesion = vec2(0.0);
+    vec2 mean_vel = vec2(0.0);
+    float near = 0.0;
+    for (int k = 0; k < SAMPLES; ++k) {
+        const uint j = (i * 2654435761u + uint(k) * 40503u + frame * 9973u + 17u) % count;
+        if (j == i) {
+            continue;
+        }
+        const mat4 o = state_in[j];
+        const vec2 d = o[0].xy - pos;
+        const float r = length(d);
+        if (r < 1.0e-4) {
+            continue;
+        }
+        if (r < REPEL_RADIUS) {
+            repulsion -= d / (r * r + 0.05);
+        }
+        if (r < CORE_RADIUS) {
+            core -= d / (r * r + 0.01);
+        } else if (r < COHESION_RADIUS) {
+            cohesion += d / r * (1.0 - r / COHESION_RADIUS);
+            mean_vel += o[0].zw;
+            near += 1.0;
+        }
+    }
+    if (length(repulsion) > REPEL_LIMIT) {
+        repulsion *= REPEL_LIMIT / length(repulsion);
+    }
+
+    vec2 acc = bond_force;
+    acc += REPEL_GAIN * repel * repulsion;
+    acc += CORE_GAIN * core;
+    acc += drifting * COHESION_GAIN * cohesion;
+    if (near > 0.0) {
+        acc += drifting * VISCOSITY * (mean_vel / near - vel);
+    }
+    acc += drifting * DRIFT_FLOW * current(pos, t);
+    acc.y -= GRAVITY_ACCEL * pc.world.z * drifting;
+    acc += drifting * THERMAL * pc.touch.z * (hash22(vec2(float(i), float(frame))) - 0.5);
+    acc += returning * (HOME_SPRING * (home - pos) - HOME_DAMP * vel);
+
+    const vec2 to_mouse = vec2(pc.hand.x * 8.0, -pc.hand.y * 4.5) - pos;
+    const float mouse_distance = length(to_mouse);
+    const float mouse_reach = exp(-0.5 * mouse_distance * mouse_distance / (MOUSE_RADIUS * MOUSE_RADIUS));
+    const vec2 toward = to_mouse / max(mouse_distance, 0.05);
+    const vec2 around = vec2(-toward.y, toward.x);
+    acc += pc.hand.z * MOUSE_GAIN * mouse_reach * (toward + MOUSE_SWIRL * max(pc.hand.z, 0.0) * around) * drifting;
+    float excite = abs(pc.hand.z) * mouse_reach * drifting;
+    if (pc.hand.w >= 0.0 && pc.hand.w < PULSE_SECONDS) {
+        const vec2 from_pulse = pos - vec2(pc.touch.x * 8.0, -pc.touch.y * 4.5);
+        if (abs(length(from_pulse) - pc.hand.w * PULSE_SPEED) < PULSE_WIDTH) {
+            vel += normalize(from_pulse + vec2(1.0e-3)) * PULSE_KICK * drifting;
+            excite = 1.0;
+        }
+    }
+
+    vel += acc * dt;
+    vel *= exp(-0.25 * dt);
+    const float speed = length(vel);
+    if (speed > MAX_SPEED) {
+        vel *= MAX_SPEED / speed;
+    }
+    pos += vel * dt;
+    if (abs(pos.x) > WALL_X) {
+        pos.x = sign(pos.x) * WALL_X;
+        vel.x *= -WALL_BOUNCE;
+    }
+    if (abs(pos.y) > WALL_Y) {
+        pos.y = sign(pos.y) * WALL_Y;
+        vel.y *= -WALL_BOUNCE;
+    }
+
+    const float bond_fraction = bonded / 8.0;
+    const float free_now = free_ramp * (1.0 - returning);
+
+    float matured = maturity;
+    if (torn && free_now > 0.9 && bond_fraction >= BOND_THRESHOLD && returning < 0.5) {
+        matured = min(matured + dt / MATURE_SECONDS, 1.0);
+    } else {
+        matured = max(matured - dt / (returning > 0.5 ? 0.3 : UNMATURE_SECONDS), 0.0);
+    }
+    const float fused_amount = smoothstep(FUSE_LOW, 1.0, matured);
+    const bool leader = matured > FUSE_LOW && !smaller_fused;
+    const float members = 1.0 + fused_neighbours;
+
+    const float drop_base = drop_size(i) * (0.85 + 0.5 * bond_fraction);
+    const float merged = leader ? drop_base * min(sqrt(members) * FUSE_GROW, MAX_GROWTH) : drop_base * HIDDEN_SIZE;
+    const float target_size = mix(shard_size(i, cell_pixels), mix(drop_base, merged, fused_amount), free_now);
+    size = mix(size, target_size, 1.0 - exp(-SIZE_FOLLOW * dt));
+
+    state_out[i] = mat4(
+        vec4(pos, vel),
+        vec4(home, size, float(mask) + (torn ? TORN_FLAG : 0.0)),
+        vec4(source, matured, leader ? members : 0.0),
+        vec4(bond_fraction, free_now, excite, pc.world.x));
+}

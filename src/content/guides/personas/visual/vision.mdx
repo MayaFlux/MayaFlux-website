@@ -28,9 +28,27 @@ study:
         poster: "/images/visual/vision-outline.jpg"
         label: "Two people in front of a camera, drawn only as lines on black: a white outline round them and fine pink, gold and green lines crossing between its points in a web that shifts as they move, with a few long straight white lines across the gaps"
         caption: "Two people, drawn as lines. The outline is a list of points, and the lines are joined between them."
+    fireflies:
+      title: "Lights fall into step"
+      accent: lavender
+      media:
+        kind: loop
+        src: "/video/visual/vision-fireflies.mp4"
+        poster: "/images/visual/vision-fireflies.jpg"
+        label: "A person's shape made of small warm and blue lights on black, coming apart into a crowd of lights that spreads across the whole picture"
+        caption: "One press. The crystal lets go piece by piece, and each piece becomes a light that flashes at its own pace. Nearby lights pull each other's flash into step."
+    liquid:
+      title: "Bonds, torn and healed"
+      accent: coral
+      media:
+        kind: loop
+        src: "/video/visual/vision-liquid.mp4"
+        poster: "/images/visual/vision-liquid.jpg"
+        label: "A person's shape made of small glossy beads in the colours of the person on black, coming apart into a stream of beads pulled across the picture and clumps of beads that gather into drops"
+        caption: "One press. The crystal melts into beads bonded to their neighbours by springs. Where the skin stretches too far it tears into drops, and the cursor pulls the beads about."
 ---
 
-{/* TENTATIVE. The Vision card of the visual artist guide (study 2): an opening and no variations yet. Unlisted, not in the hub or in discovery. The programs and the shader on the card are the files that were run, written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop is a window capture (IOManager::capture_window) of the crystal program with the machine's default camera opened in place of choose_camera, so that no picker was needed, of the author in front of the camera, the model at 336 pixels. The capture was interrupted by the author, who trimmed the first 2 seconds and the last 5.5 seconds, which left 28 seconds. The file holds 1066 frames stamped at 30 a second, but the window rendered at about 50 frames a second at the start and about 32 by the end, so the loop plays about 1.5 times slower than the performance. Scaled from 2560 by 1440 to 1920 by 1080. The person cutout, the motion and the Chimera are the library's; nothing was run on Linux or Windows. The weights are the library's dinov2_vits14 entry (Apache-2.0, 93 MB), listed in the example's assets.json as the library lists it. The first variation (A result is data) is the program in examples/visual/vision/vision_outline, written against the same installed 0.6.0. It was built and run with the machine's default camera opened in place of choose_camera, which needs a picker, in a 1280 by 720 window. The loop is a window capture of two people in front of the camera (the second of two takes), 2560 by 1440 scaled to 1920 by 1080, 22 seconds. The capture was stamped at 60 a second but rendered about 27, so it was retimed by the measured frames over wall time to play at the speed of the performance. Nothing was run on Linux or Windows. Status: experimental until the author reviews it. */}
+{/* TENTATIVE. The Vision card of the visual artist guide (study 2): an opening and no variations yet. Unlisted, not in the hub or in discovery. The programs and the shader on the card are the files that were run, written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop is a window capture (IOManager::capture_window) of the crystal program with the machine's default camera opened in place of choose_camera, so that no picker was needed, of the author in front of the camera, the model at 336 pixels. The capture was interrupted by the author, who trimmed the first 2 seconds and the last 5.5 seconds, which left 28 seconds. The file holds 1066 frames stamped at 30 a second, but the window rendered at about 50 frames a second at the start and about 32 by the end, so the loop plays about 1.5 times slower than the performance. Scaled from 2560 by 1440 to 1920 by 1080. The person cutout, the motion and the Chimera are the library's; nothing was run on Linux or Windows. The weights are the library's dinov2_vits14 entry (Apache-2.0, 93 MB), listed in the example's assets.json as the library lists it. The first variation (A result is data) is the program in examples/visual/vision/vision_outline, written against the same installed 0.6.0. It was built and run with the machine's default camera opened in place of choose_camera, which needs a picker, in a 1280 by 720 window. The loop is a window capture of two people in front of the camera (the second of two takes), 2560 by 1440 scaled to 1920 by 1080, 22 seconds. The capture was stamped at 60 a second but rendered about 27, so it was retimed by the measured frames over wall time to play at the speed of the performance. Nothing was run on Linux or Windows. The second and third variations (Lights fall into step, Bonds, torn and healed) are the programs in examples/visual/vision/vision_fireflies and vision_liquid. They were written and built against the installed 0.6.0 in a Weave project with the machine's default camera, with the shader files renamed for the page and choose_camera in place of the default camera. Neither was run in exactly this form. What they do is read from the rule shaders. The loop of the second is a window capture of the fireflies program with the machine default camera opened in place of choose_camera, in a 1280 by 720 window, 2560 by 1440 scaled to 1920 by 1080, trimmed by 3 seconds at the start and 5 seconds at the end of real time (75 seconds of 84). The machine rendered about 30 frames a second while capturing and the file is stamped at 60, so the swarm plays at the speed it is built for and the author judged the file not to need a retime. The loop of the third is the liquid program captured the same way (128 seconds of real time at about 30 frames a second, trimmed to 120, stamped at 60, not retimed by the author's judgement). Nothing was run on Linux or Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -43,7 +61,7 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <ExampleDownload bundle="visual-vision" />
 
-<p class="study-status">Work in progress. The opening and the first variation are written.</p>
+<p class="study-status">Work in progress. The opening and three variations are written.</p>
 
 </div>
 
@@ -371,7 +389,7 @@ void compose()
 
 The crystal kept every result as an image. A result does not have to be one. What the machine finds can come back as an image, as a list of points, as a box with numbers attached, or as a description of the frame, and each of those can go wherever the same kind of thing already goes in the library, or into any C++ or Vulkan of your own.
 
-A variation here means the same habit given to a different part of the library. The first keeps no image at all. The person's outline comes back as points, and the points go into the network that draws any other set of points.
+A variation here means the same habit given to a different part of the library. The first keeps no image at all. The person's outline comes back as points, and the points go into the network that draws any other set of points. The second and third keep nothing still. What the machine found becomes the seed of a system: a grid of cells that each hold a state, a rule that advances every cell each frame, and a picture drawn from the cells. Neither is a recording and neither is closed. Both start from your frozen crystal, and a different seed would start them from something else.
 
 </div>
 
@@ -664,17 +682,2104 @@ void compose()
 
 </StudyVariation>
 
+<StudyVariation study={frontmatter.study} variation="fireflies">
+
+Press Space and the camera keeps eight moments of you, 0.4 seconds apart, and cuts them into the crystal. A few seconds later the crystal comes apart. Pieces let go one after another in a slow front across your shape, push each other away, and shrink into small lights in the colour of the place they came from. The lights drift on a slow current and wander, and each flashes at its own pace. Close to each other they pull each other's flash into step, so patches of the crowd begin to flash together and the patches merge. Hold the left button and the lights come to the cursor. Press Space again and it starts again from a new you.
+
+<div slot="observation">
+
+#### A system that runs
+
+Nothing here is a picture drawn once. The library's relaxation grid is a block of memory on the graphics card with one cell for each thing in the system, a rule that reads the cells and writes each cell's next state every frame, and an emit step that turns the cells into what is drawn. The state persists. What you see is a view of it, and the next frame starts from where this one ended.
+
+#### Seeded by a frame
+
+The crystal is the seed. The grid has 112 by 63 cells, one for each piece of the picture. A cell's home is its place in the held crystal, and its colour is read from the held moments there. A grid can be seeded from any function of a cell's place, and this one is seeded from where you were. In this program the crystal reaches the cells through where they start and what colour they show. The rule reads cell states and not images.
+
+#### What a cell holds
+
+Four columns of numbers. Where it is and how fast it goes. Where its home is in the crystal and how large it is. Where its colour comes from, and the phase and rate of its flash. How far it has turned from a shard of the crystal into a light.
+
+#### What the rule does
+
+- **It lets go.** Each cell releases at its own moment, in a slow front over about eight seconds with some noise. For the next few seconds it pushes away the cells near it.
+- **It drifts.** A slow current carries it, a wander of its own moves it, and for part of each period it hangs round one of three roaming centres.
+- **It keeps time with its neighbours.** Each cell has a flash phase. A cell looks at the phases of the cells within a fifth of the picture's width and nudges its own phase toward theirs. Nothing in the program tells a patch to flash together.
+- **It returns.** At the end of a 36 second period the cells lose the rhythm and fall back to their homes, and the crystal forms again.
+
+#### Colour as rhythm
+
+Each light's flash is offset by the hue of the place it came from, so places of one hue flash together, and brighter places flash harder. The crystal decides how the system looks as well as where it starts.
+
+#### What you can do
+
+- **The left button, held,** draws the lights to the cursor and lights them.
+- **The right button, held,** parts them.
+- **A left click** sends a ring of flashes out from the click, and the coupling carries them on.
+- **1, 2 and 3** choose the person's own colours, a warm yellow green or a cool blue.
+- **Up and Down** change how strongly the cells pull each other into step.
+- **Left and Right** change the flash rate.
+- **R** lets the same crystal go again, and **Space** gathers a new one.
+
+The mouse and the keys are plain callbacks that write a few numbers the rule reads. They change what the system is told, not what it is made of.
+
+#### Who does what
+
+- **The model** finds where you are. They are the same weights as the opening.
+- **The graphics card** runs the rule on every cell every frame, writes the vertices and draws them.
+- **The program** keeps the eight moments, starts the system, runs the clock and passes in the mouse and the keys. It never reads a cell back. It does not ask where one is.
+
+#### Other homes
+
+- **Other rules.** The grid takes any rule that reads the cells' previous state and writes the next. The next variation is another rule on the same grid.
+- **Other seeds.** Start the grid from any function of a cell's place, or write its first state yourself.
+- **Other views.** The emit step decides what each cell becomes on screen, a point, a size and a colour. The sprite shader decides what that looks like.
+
+#### The shaders
+
+<Disclosure title={"The crystal, crystal.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+const int MOMENTS = 8;
+const float CRYSTAL_FADE_SECONDS = 2.5;
+const int FLOW_FIRST = 0;
+const int FRAME_FIRST = 8;
+
+const float MOTION_LEAST = 0.25;
+const float MOTION_FULL = 1.5;
+const float ENERGY_GAIN = 0.3;
+
+const float COARSE_CELLS_ACROSS = 6.0;
+const float FINE_CELLS_ACROSS = 16.0;
+const float FINEST_CELLS_ACROSS = 42.0;
+const float FINE_ENERGY = 0.3;
+const float FINEST_ENERGY = 0.65;
+
+const float SEED_JITTER = 0.85;
+const float AREA_SPREAD_CELLS = 0.35;
+const float PERSON_LEAST = 0.3;
+const float PERSON_FULL = 0.7;
+const float PLANE_GAIN = 0.45;
+const float SHADE_LEAST = 0.6;
+const float SHADE_MOST = 1.4;
+const float CRACK_PIXELS = 1.3;
+const float CRACK_AMOUNT = 0.7;
+const vec3 CRACK_COLOUR = vec3(0.02, 0.018, 0.015);
+
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+struct Nearest {
+    float first;
+    float second;
+    vec2 seed;
+    float cell_pixels;
+};
+
+vec2 hash22(vec2 p)
+{
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+}
+
+/** @brief The linear value of an sRGB encoded colour, which the window encodes again as it shows it. */
+vec3 decoded(vec3 encoded)
+{
+    return mix(encoded / 12.92, pow((encoded + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), encoded));
+}
+
+/**
+ * @brief How much has moved at a place and round it over the last few moments, from none to one.
+ *
+ * Each moment counts the length of the flow there, between a least and a full motion in pixels, so smooth
+ * skin counts as well as an edge. The densest of three places is taken, so a motion that passes through an
+ * area counts for the whole area.
+ */
+float energy_at(vec2 unit, vec2 spread, int moments)
+{
+    float peak = 0.0;
+    for (int tap = 0; tap < 3; ++tap) {
+        const vec2 at = unit + (tap == 1 ? vec2(spread.x, 0.0) : (tap == 2 ? vec2(0.0, spread.y) : vec2(0.0)));
+        float sum = 0.0;
+        for (int moment = 0; moment < moments; ++moment) {
+            const vec2 flow = texture(textureArray, vec3(clamp(at, vec2(0.0), vec2(1.0)), float(FLOW_FIRST + moment))).xy;
+            sum += smoothstep(MOTION_LEAST, MOTION_FULL, length(flow));
+        }
+        peak = max(peak, sum);
+    }
+    return 1.0 - exp(-peak * ENERGY_GAIN * float(MOMENTS) / float(moments));
+}
+
+/** @brief Offer the seeds of one grid, a finer grid only where enough has moved round the seed. */
+void offer_seeds(inout Nearest found, vec2 pixel, vec2 view_pixels, float cells_across, float least_energy, int gating)
+{
+    const float cell_pixels = view_pixels.x / cells_across;
+    const vec2 base = floor(pixel / cell_pixels);
+    const vec2 spread = vec2(AREA_SPREAD_CELLS * cell_pixels) / view_pixels;
+
+    for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+            const vec2 cell = base + vec2(float(x), float(y));
+            const vec2 seed = (cell + 0.5 + (hash22(cell) - 0.5) * SEED_JITTER) * cell_pixels;
+
+            if (least_energy > 0.0 && energy_at(clamp(seed / view_pixels, vec2(0.0), vec2(1.0)), spread, gating) < least_energy) {
+                continue;
+            }
+
+            const float distance_to_seed = distance(pixel, seed);
+            if (distance_to_seed < found.first) {
+                found.second = found.first;
+                found.first = distance_to_seed;
+                found.seed = seed;
+                found.cell_pixels = cell_pixels;
+            } else if (distance_to_seed < found.second) {
+                found.second = distance_to_seed;
+            }
+        }
+    }
+}
+
+/** @brief The person's colour at a place and moment, and in alpha how much of the place was the person. */
+vec4 frame_colour(vec2 unit, int moment)
+{
+    const vec4 seen = texture(textureArray, vec3(clamp(unit, vec2(0.0), vec2(1.0)), float(FRAME_FIRST + moment)));
+    return vec4(decoded(seen.rgb), seen.a);
+}
+
+/**
+ * @brief The person alone, held still and cut into facets.
+ *
+ * layerData[0] is the time since the key, how many moments are held and the time since the swarm began, negative before it
+ * does. With no moments held the person is shown as cut out. Held, the facets form from the moments held
+ * so far: fine where there was motion, each showing one held moment.
+ */
+void main()
+{
+    const vec4 cue = layerData[0];
+    const int held = clamp(int(cue.y + 0.5), 1, MOMENTS);
+    const float swarm_mix = smoothstep(0.0, CRYSTAL_FADE_SECONDS, cue.z);
+
+    if (swarm_mix >= 0.999) {
+        outColor = vec4(0.0, 0.0, 0.0, 1.0);
+        return;
+    }
+
+    if (cue.y < 0.5) {
+        const vec4 live = frame_colour(fragTexCoord, 0);
+        outColor = vec4(live.rgb / max(live.a, 0.05) * smoothstep(PERSON_LEAST, PERSON_FULL, live.a) * pc.weights.value[0], 1.0);
+        return;
+    }
+
+    const vec2 view_pixels = vec2(1.0) / vec2(abs(dFdx(fragTexCoord.x)), abs(dFdy(fragTexCoord.y)));
+    const vec2 pixel = fragTexCoord * view_pixels;
+    const int gating = min(3, held);
+
+    Nearest found = Nearest(1.0e9, 1.0e9, vec2(0.0), view_pixels.x / COARSE_CELLS_ACROSS);
+    offer_seeds(found, pixel, view_pixels, COARSE_CELLS_ACROSS, 0.0, gating);
+    offer_seeds(found, pixel, view_pixels, FINE_CELLS_ACROSS, FINE_ENERGY, gating);
+    offer_seeds(found, pixel, view_pixels, FINEST_CELLS_ACROSS, FINEST_ENERGY, gating);
+
+    const vec2 seed_unit = clamp(found.seed / view_pixels, vec2(0.0), vec2(1.0));
+    const vec2 spread = vec2(AREA_SPREAD_CELLS * found.cell_pixels) / view_pixels;
+
+    const float energy = energy_at(seed_unit, spread, held);
+    const int moment = clamp(int(floor(hash22(found.seed).x * energy * float(held))), 0, held - 1);
+
+    const vec4 left = frame_colour(seed_unit - vec2(spread.x, 0.0), moment);
+    const vec4 right = frame_colour(seed_unit + vec2(spread.x, 0.0), moment);
+    const vec4 above = frame_colour(seed_unit - vec2(0.0, spread.y), moment);
+    const vec4 below = frame_colour(seed_unit + vec2(0.0, spread.y), moment);
+    const vec4 middle = frame_colour(seed_unit, moment);
+
+    const vec4 averaged = (2.0 * middle + left + right + above + below) / 6.0;
+    const float person = smoothstep(PERSON_LEAST, PERSON_FULL, averaged.a);
+    const vec3 flat_colour = averaged.rgb / max(averaged.a, 0.05);
+    const vec2 slope = vec2(dot(right.rgb - left.rgb, LUMA), dot(below.rgb - above.rgb, LUMA));
+    const vec2 across_facet = (pixel - found.seed) / (0.5 * found.cell_pixels);
+    const float shade = clamp(1.0 + PLANE_GAIN * dot(slope, across_facet) / max(dot(flat_colour, LUMA), 0.05), SHADE_LEAST, SHADE_MOST);
+
+    vec3 colour = flat_colour * shade;
+    const float crack = 1.0 - smoothstep(0.0, CRACK_PIXELS, found.second - found.first);
+    colour = mix(colour, CRACK_COLOUR, crack * CRACK_AMOUNT);
+
+    outColor = vec4(colour * person * (1.0 - swarm_mix) * pc.weights.value[0], 1.0);
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The rule, rule.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    mat4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    mat4 state_out[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    vec2 clock;
+    vec4 world;
+    vec4 hand;
+    vec4 touch;
+} pc;
+
+const vec2 VIEW_PIXELS = vec2(1280.0, 720.0);
+const vec2 WORLD = vec2(16.0, 9.0);
+const float SEED_JITTER = 0.85;
+const float TAU = 6.28318530718;
+
+const float SHARD_PER_CELL = 1.4;
+const float SIZE_SPREAD = 0.7;
+const float FIREFLY_PIXELS = 20.0;
+const float FIREFLY_SPREAD = 0.6;
+
+const float PERIOD = 36.0;
+const float RELEASE_SECONDS = 8.0;
+const float RELEASE_NOISE = 0.35;
+const float FREE_SECONDS = 1.6;
+const float REPEL_SECONDS = 2.5;
+const float REPEL_RADIUS = 1.3;
+const float REPEL_GAIN = 2.2;
+const float REPEL_LIMIT = 6.0;
+
+const int SAMPLES = 48;
+const float SEPARATE_RADIUS = 0.6;
+const float SEPARATE_GAIN = 3.0;
+const float COUPLE_RADIUS = 3.2;
+const float COUPLING = 2.4;
+const float FLOW_SPEED = 7.0;
+const float DRIFT_FLOW = 0.16;
+const float WANDER_SPEED = 0.85;
+const float FOLLOW = 1.6;
+const float GATHER_PULL = 0.55;
+const float GATHER_SPEED = 1.6;
+const float HOME_SPRING = 7.0;
+const float HOME_DAMP = 3.6;
+const float WALL_X = 8.4;
+const float WALL_Y = 4.7;
+const float WALL_GAIN = 5.0;
+const float MAX_SPEED = 4.0;
+
+const float HALF_PI = 1.57079632679;
+const float MOUSE_RADIUS = 2.2;
+const float MOUSE_GAIN = 16.0;
+const float PULSE_SECONDS = 3.0;
+const float PULSE_SPEED = 7.0;
+const float PULSE_WIDTH = 0.55;
+const float PULSE_KICK = 2.5;
+const float OMEGA_LEAST = 2.6;
+const float OMEGA_MOST = 4.4;
+
+vec2 hash22(vec2 p)
+{
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+}
+
+float hash11(float n)
+{
+    return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+/** @brief Where a cell's facet sits in the held crystal: one jittered grid over the whole picture. */
+vec2 home_uv_of(uint i, out float cell_pixels)
+{
+    const vec2 cell = vec2(float(i % pc.width), float(i / pc.width));
+    cell_pixels = VIEW_PIXELS.x / float(pc.width);
+    const vec2 seed = (cell + 0.5 + (hash22(cell) - 0.5) * SEED_JITTER) * cell_pixels;
+    return seed / VIEW_PIXELS;
+}
+
+vec2 world_of(vec2 uv)
+{
+    return vec2((uv.x - 0.5) * WORLD.x, (0.5 - uv.y) * WORLD.y);
+}
+
+float shard_size(uint i, float cell_pixels)
+{
+    return cell_pixels * SHARD_PER_CELL * (1.0 - 0.5 * SIZE_SPREAD + SIZE_SPREAD * hash11(float(i) * 1.7 + 11.0));
+}
+
+float firefly_size(uint i)
+{
+    return FIREFLY_PIXELS * (1.0 - 0.5 * FIREFLY_SPREAD + FIREFLY_SPREAD * hash11(float(i) * 2.9 + 5.0));
+}
+
+mat4 rest_state(uint i)
+{
+    float cell_pixels;
+    const vec2 home_uv = home_uv_of(i, cell_pixels);
+    const vec2 home = world_of(home_uv);
+    const float phase = TAU * hash11(float(i) * 0.73 + 2.0);
+    const float omega = mix(OMEGA_LEAST, OMEGA_MOST, hash11(float(i) * 1.31 + 8.0));
+    return mat4(
+        vec4(home, 0.0, 0.0),
+        vec4(home, shard_size(i, cell_pixels), 0.0),
+        vec4(home_uv, phase, omega),
+        vec4(0.0, 0.0, 0.0, pc.world.x));
+}
+
+vec2 current(vec2 p, float t)
+{
+    const float a = 0.45 * p.x + 0.35 * t;
+    const float b = 0.6 * p.y - 0.25 * t;
+    const float c = 0.8 * p.x - 0.5 * p.y + 0.4 * t;
+    const float d = 0.3 * p.x + 0.9 * p.y - 0.3 * t;
+    const float dpsi_dx = 0.45 * cos(a) * cos(b) + 0.6 * (0.8 * cos(c) * cos(d) - 0.3 * sin(c) * sin(d));
+    const float dpsi_dy = -0.6 * sin(a) * sin(b) + 0.6 * (-0.5 * cos(c) * cos(d) - 0.9 * sin(c) * sin(d));
+    return FLOW_SPEED * vec2(dpsi_dy, -dpsi_dx);
+}
+
+vec2 attractor(int index, float t)
+{
+    const float k = float(index);
+    return vec2(5.2 * sin(0.17 * t + 1.7 * k), 2.8 * sin(0.13 * t + 2.3 * k + 1.0));
+}
+
+float release_time(uint i, vec2 home)
+{
+    const float front = 0.5 + 0.25 * sin(0.9 * home.x + 0.7) + 0.25 * sin(1.7 * home.y - 0.5 * home.x);
+    const float noise = hash11(float(i) * 0.37 + 19.0);
+    return RELEASE_SECONDS * clamp((1.0 - RELEASE_NOISE) * front + RELEASE_NOISE * noise, 0.0, 1.0);
+}
+
+/**
+ * @brief One cell of the swarm as a firefly: a facet of the held crystal that lets go and becomes a light.
+ *
+ * State, as four columns: place and velocity; home, size and level; the colour source (the facet's home in the
+ * crystal), the flash phase and its own rate; how far the cursor or a pulse has lit it, how far it has turned from shard to firefly, and the epoch.
+ * Fireflies drift on a slow current and wander, hang round a few roaming centres, and pull each other's flash into
+ * step: nearby phases are nudged together, so patches of the swarm begin flashing as one and the patches merge. At
+ * the end of each period they lose the rhythm and fall back into the crystal.
+ */
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const uint count = pc.width * pc.height;
+
+    if (pc.clock.x < 0.0) {
+        state_out[i] = rest_state(i);
+        return;
+    }
+    const mat4 s = state_in[i];
+    if (abs(s[3].w - pc.world.x) > 0.5) {
+        state_out[i] = rest_state(i);
+        return;
+    }
+
+    vec2 pos = s[0].xy;
+    vec2 vel = s[0].zw;
+    const vec2 home = s[1].xy;
+    float size = s[1].z;
+    const vec2 source = s[2].xy;
+    float phase_i = s[2].z;
+    const float omega = s[2].w;
+
+    const float t = pc.clock.x;
+    const float dt = pc.clock.y;
+    const float cycle = mod(t, PERIOD);
+    const float phase = cycle / PERIOD;
+    const float luck = hash11(float(i));
+    const float luck2 = hash11(float(i) * 1.7 + 11.0);
+
+    const float release = release_time(i, home);
+    const float age = cycle - release;
+    if (age < 0.0) {
+        mat4 held_state = rest_state(i);
+        held_state[2] = vec4(source, phase_i + omega * dt, omega);
+        state_out[i] = held_state;
+        return;
+    }
+    const float free_ramp = smoothstep(0.0, FREE_SECONDS, age);
+    const float repel = exp(-age / REPEL_SECONDS);
+
+    const float returning = smoothstep(0.8, 0.92, phase);
+    const float drifting = free_ramp * (1.0 - returning);
+    const float gathering = smoothstep(0.4, 0.5, phase) * (1.0 - smoothstep(0.68, 0.76, phase)) * drifting;
+    const float syncing = smoothstep(0.12, 0.42, phase) * (1.0 - smoothstep(0.7, 0.8, phase)) * drifting;
+
+    vec2 separate = vec2(0.0);
+    vec2 repulsion = vec2(0.0);
+    float couple_sum = 0.0;
+    float couple_count = 0.0;
+    const uint frame = uint(t * 24.0);
+
+    for (int k = 0; k < SAMPLES; ++k) {
+        uint j;
+        if (k < 8) {
+            const int dx = (k % 3) - 1 + (k >= 4 && k % 3 == 1 ? 1 : 0);
+            const int dy = (k / 3) - 1;
+            const uint nx = uint(clamp(int(ix) + dx, 0, int(pc.width) - 1));
+            const uint ny = uint(clamp(int(iy) + dy, 0, int(pc.height) - 1));
+            j = ny * pc.width + nx;
+        } else {
+            j = (i * 2654435761u + uint(k) * 40503u + frame * 9973u + 17u) % count;
+        }
+        if (j == i) {
+            continue;
+        }
+        const mat4 o = state_in[j];
+        const vec2 d = o[0].xy - pos;
+        const float r = length(d);
+        if (r < 1.0e-4) {
+            continue;
+        }
+        if (r < SEPARATE_RADIUS) {
+            separate -= d / (r * r + 0.02);
+        }
+        if (r < REPEL_RADIUS) {
+            repulsion -= d / (r * r + 0.05);
+        }
+        if (r < COUPLE_RADIUS && o[3].y > 0.5) {
+            couple_sum += sin(o[2].z - phase_i);
+            couple_count += 1.0;
+        }
+    }
+
+    if (length(repulsion) > REPEL_LIMIT) {
+        repulsion *= REPEL_LIMIT / length(repulsion);
+    }
+
+    const vec2 wander = WANDER_SPEED * vec2(sin(0.71 * t + TAU * luck) + 0.5 * sin(1.9 * t + TAU * luck2), cos(0.53 * t + TAU * luck2) + 0.5 * cos(1.7 * t + TAU * luck));
+    vec2 target = DRIFT_FLOW * current(pos, t) + wander;
+    const int pick = int(floor(luck * 3.0)) % 3;
+    const vec2 to_centre = attractor(pick, t) - pos;
+    target += gathering * clamp(GATHER_PULL * to_centre, vec2(-GATHER_SPEED), vec2(GATHER_SPEED));
+
+    vec2 acc = vec2(0.0);
+    acc += REPEL_GAIN * repel * repulsion;
+    acc += SEPARATE_GAIN * separate * 0.5;
+    acc += drifting * FOLLOW * (target - vel);
+    acc += returning * (HOME_SPRING * (home - pos) - HOME_DAMP * vel);
+    const vec2 to_mouse = vec2(pc.hand.x * 8.0, -pc.hand.y * 4.5) - pos;
+    const float mouse_distance = length(to_mouse);
+    const float mouse_reach = exp(-0.5 * mouse_distance * mouse_distance / (MOUSE_RADIUS * MOUSE_RADIUS));
+    acc += pc.hand.z * MOUSE_GAIN * mouse_reach * to_mouse / max(mouse_distance, 0.05) * drifting;
+    float excite = abs(pc.hand.z) * mouse_reach * drifting;
+    if (pc.hand.w >= 0.0 && pc.hand.w < PULSE_SECONDS) {
+        const vec2 from_pulse = pos - vec2(pc.touch.x * 8.0, -pc.touch.y * 4.5);
+        if (abs(length(from_pulse) - pc.hand.w * PULSE_SPEED) < PULSE_WIDTH) {
+            phase_i = HALF_PI;
+            vel += normalize(from_pulse + vec2(1.0e-3)) * PULSE_KICK * drifting;
+            excite = 1.0;
+        }
+    }
+
+    acc.x -= WALL_GAIN * (max(abs(pos.x) - WALL_X, 0.0)) * sign(pos.x);
+    acc.y -= WALL_GAIN * (max(abs(pos.y) - WALL_Y, 0.0)) * sign(pos.y);
+
+    vel += acc * dt;
+    vel *= exp(-0.4 * dt);
+    const float speed = length(vel);
+    const float limit = mix(MAX_SPEED * 3.0, MAX_SPEED, drifting);
+    if (speed > limit) {
+        vel *= limit / speed;
+    }
+    pos += vel * dt;
+
+    float rate = omega * pc.touch.z;
+    if (couple_count > 0.0) {
+        rate += COUPLING * pc.world.w * syncing * couple_sum / couple_count;
+    }
+    phase_i = mod(phase_i + rate * dt, TAU);
+
+    const float free_now = free_ramp * (1.0 - returning);
+
+    float cell_pixels;
+    home_uv_of(i, cell_pixels);
+    const float target_size = mix(shard_size(i, cell_pixels), firefly_size(i), free_now);
+    size = mix(size, target_size, 1.0 - exp(-6.0 * dt));
+
+    state_out[i] = mat4(
+        vec4(pos, vel),
+        vec4(home, size, 0.0),
+        vec4(source, phase_i, omega),
+        vec4(excite, free_now, 0.0, pc.world.x));
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The emit step, emit.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer CellState {
+    mat4 cell_state[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices {
+    float vertices[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float scale;
+    float point_size;
+    vec4 look;
+} pc;
+
+const vec2 WORLD = vec2(16.0, 9.0);
+const float MAX_SPEED = 4.0;
+
+float hash11(float n)
+{
+    return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+/**
+ * @brief Emit one packed Kakshya::Vertex per cell: the firefly as a sprite.
+ *
+ * position is the place in clip space; color holds how far the cursor or a pulse has lit it, how far the facet has turned into a firefly, and how
+ * far the swarm has given way to the crystal; scalar is the sprite's size in pixels; uv is the facet's home in the
+ * held crystal, which is also where its colour comes from; normal holds its speed, its flash phase and the palette; tangent holds a
+ * seed for its shard shape; group holds the number of held moments.
+ */
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height) {
+        return;
+    }
+
+    const mat4 s = cell_state[i];
+    const uint b = i * 18u;
+
+    vertices[b + 0u] = s[0].x / (0.5 * WORLD.x);
+    vertices[b + 1u] = s[0].y / (0.5 * WORLD.y);
+    vertices[b + 2u] = 0.0;
+
+    vertices[b + 3u] = s[3].x;
+    vertices[b + 4u] = s[3].y;
+    vertices[b + 5u] = 0.0;
+    vertices[b + 6u] = smoothstep(0.0, 0.5, pc.look.x);
+
+    vertices[b + 7u] = s[1].z * pc.scale;
+
+    vertices[b + 8u] = s[2].x;
+    vertices[b + 9u] = s[2].y;
+
+    vertices[b + 10u] = clamp(length(s[0].zw) / MAX_SPEED, 0.0, 1.0);
+    vertices[b + 11u] = s[2].z;
+    vertices[b + 12u] = pc.look.z;
+
+    vertices[b + 13u] = hash11(float(i) * 3.17);
+    vertices[b + 14u] = 0.0;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 0.0;
+
+    vertices[b + 17u] = uintBitsToFloat(uint(max(pc.look.y, 1.0)));
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The vertex shader, point.vert"}>
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 in_position;
+layout(location = 1) in vec4 in_color;
+layout(location = 2) in float in_scalar;
+layout(location = 3) in vec2 in_uv;
+layout(location = 4) in vec3 in_normal;
+layout(location = 5) in vec4 in_tangent;
+layout(location = 6) in uint in_group;
+
+layout(location = 0) out vec4 out_color;
+layout(location = 1) out vec2 out_uv;
+layout(location = 2) out vec3 out_normal;
+layout(location = 3) out vec4 out_tangent;
+layout(location = 4) flat out uint out_held;
+
+const float LARGEST_SPRITE = 512.0;
+
+/** @brief A facet as a point sprite at the place the grid gave it, as big as its size says. */
+void main()
+{
+    gl_Position = vec4(in_position.xy, 0.0, 1.0);
+    gl_PointSize = clamp(in_scalar, 1.0, LARGEST_SPRITE);
+    out_color = in_color;
+    out_uv = in_uv;
+    out_normal = in_normal;
+    out_tangent = in_tangent;
+    out_held = in_group;
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The sprite, point.frag"}>
+
+```glsl
+#version 460
+
+layout(location = 0) in vec4 in_color;
+layout(location = 1) in vec2 in_uv;
+layout(location = 2) in vec3 in_normal;
+layout(location = 3) in vec4 in_tangent;
+layout(location = 4) flat in uint in_held;
+
+layout(location = 0) out vec4 out_colour;
+
+layout(set = 0, binding = 2) uniform sampler2DArray held_layers;
+
+const int MOMENTS = 8;
+const int FLOW_FIRST = 0;
+const int FRAME_FIRST = 8;
+const float MOTION_LEAST = 0.25;
+const float MOTION_FULL = 1.5;
+const float ENERGY_GAIN = 0.3;
+const float AREA_SPREAD_CELLS = 0.35;
+const float PERSON_LEAST = 0.3;
+const float PERSON_FULL = 0.7;
+const float CELLS_ACROSS = 112.0;
+const vec2 VIEW_PIXELS = vec2(1280.0, 720.0);
+
+const float PI = 3.14159265359;
+const float TAU = 6.28318530718;
+const float SHAPE_RADIUS = 0.86;
+const float SHAPE_IRREGULAR = 0.2;
+const float CRACK_START = 0.8;
+const float CRACK_AMOUNT = 0.8;
+const vec3 CRACK_COLOUR = vec3(0.02, 0.018, 0.015);
+const float PLANE_GAIN = 0.45;
+const float SHADE_LEAST = 0.6;
+const float SHADE_MOST = 1.4;
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+const vec3 LIGHT = vec3(-0.35, 0.55, 0.75);
+const float AMBIENT = 0.5;
+const float DIFFUSE = 0.6;
+const float GLINT_SHARPNESS = 26.0;
+const float GLINT_AMOUNT = 0.5;
+const float FLASH_SHARPNESS = 7.0;
+const float HUE_PHASE = 0.6;
+const vec3 WARM_PALETTE = vec3(0.85, 1.0, 0.35);
+const vec3 COOL_PALETTE = vec3(0.35, 0.85, 1.0);
+const float PALETTE_AMOUNT = 0.85;
+const float GLOW_FALLOFF = 5.0;
+const float EMBER = 0.14;
+const float FLASH_GAIN = 2.6;
+const vec3 FIREFLY_WARMTH = vec3(1.0, 0.93, 0.55);
+const float WARMTH = 0.4;
+
+vec2 hash22(vec2 p)
+{
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+}
+
+float hash11(float n)
+{
+    return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+float hue_of(vec3 rgb)
+{
+    const float top = max(rgb.r, max(rgb.g, rgb.b));
+    const float span = max(top - min(rgb.r, min(rgb.g, rgb.b)), 1.0e-5);
+    float hue = 0.0;
+    if (top == rgb.r) {
+        hue = mod((rgb.g - rgb.b) / span, 6.0);
+    } else if (top == rgb.g) {
+        hue = (rgb.b - rgb.r) / span + 2.0;
+    } else {
+        hue = (rgb.r - rgb.g) / span + 4.0;
+    }
+    return hue / 6.0;
+}
+
+vec3 decoded(vec3 encoded)
+{
+    return mix(encoded / 12.92, pow((encoded + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), encoded));
+}
+
+float energy_at(vec2 unit, vec2 spread, int moments)
+{
+    float peak = 0.0;
+    for (int tap = 0; tap < 3; ++tap) {
+        const vec2 at = unit + (tap == 1 ? vec2(spread.x, 0.0) : (tap == 2 ? vec2(0.0, spread.y) : vec2(0.0)));
+        float sum = 0.0;
+        for (int moment = 0; moment < moments; ++moment) {
+            const vec2 flow = texture(held_layers, vec3(clamp(at, vec2(0.0), vec2(1.0)), float(FLOW_FIRST + moment))).xy;
+            sum += smoothstep(MOTION_LEAST, MOTION_FULL, length(flow));
+        }
+        peak = max(peak, sum);
+    }
+    return 1.0 - exp(-peak * ENERGY_GAIN * float(MOMENTS) / float(moments));
+}
+
+vec4 held_at(vec2 uv, float layer)
+{
+    return texture(held_layers, vec3(clamp(uv, vec2(0.0), vec2(1.0)), layer));
+}
+
+/** @brief The radius of an irregular polygon with a few straight sides along an angle: each rest facet is its own shard. */
+float shard_radius(float angle, float seed)
+{
+    const float sides = 5.0 + floor(seed * 4.0);
+    const float sector = TAU / sides;
+    const float whole = floor(angle / sector);
+    const float inside = angle - whole * sector;
+    const float regular = cos(PI / sides) / cos(inside - PI / sides);
+    const float irregular = 1.0 - SHAPE_IRREGULAR * hash11(seed * 91.0 + whole);
+    return regular * irregular * SHAPE_RADIUS;
+}
+
+/**
+ * @brief A facet of the held crystal that is a shard while it sits in the crystal and a firefly once it lets go.
+ *
+ * It exists only where the person was at its home. A shard is shaded as in the crystal. A firefly is a soft light in the
+ * colour of the place it came from, a dim ember between flashes and a bright flash that is added to whatever is behind it.
+ * Its flash is offset by the hue of that place, so places of one hue flash together, and brighter places flash stronger.
+ */
+void main()
+{
+    const float excite = in_color.x;
+    const float free_amount = in_color.y;
+    const float swarm_mix = in_color.w;
+    const float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    if (dither > swarm_mix) {
+        discard;
+    }
+
+    const vec2 p = (gl_PointCoord - 0.5) * 2.0;
+    const float radius = length(p);
+    const float seed = in_tangent.x;
+
+    const vec2 home = in_uv;
+    const int moments = clamp(int(in_held), 1, MOMENTS);
+    const vec2 spread = vec2(AREA_SPREAD_CELLS * VIEW_PIXELS.x / CELLS_ACROSS) / VIEW_PIXELS;
+
+    const float energy = energy_at(home, spread, moments);
+    const int moment = clamp(int(floor(hash22(home * VIEW_PIXELS).x * energy * float(moments))), 0, moments - 1);
+    const float layer = float(FRAME_FIRST + moment);
+    const vec4 middle = held_at(home, layer);
+    if (smoothstep(PERSON_LEAST, PERSON_FULL, middle.a) < 0.5) {
+        discard;
+    }
+    const vec3 flat_colour = decoded(middle.rgb) / max(middle.a, 0.05);
+
+    if (free_amount < 0.5) {
+        const float angle = mod(atan(p.y, p.x) + TAU, TAU);
+        const float edge = radius / shard_radius(angle, seed);
+        if (edge > 1.0) {
+            discard;
+        }
+        vec3 colour = mix(flat_colour, CRACK_COLOUR, smoothstep(CRACK_START, 1.0, edge) * CRACK_AMOUNT);
+        out_colour = vec4(colour, 1.0);
+        return;
+    }
+
+    if (radius > 1.0) {
+        discard;
+    }
+    const float flash = pow(0.5 + 0.5 * sin(in_normal.y + HUE_PHASE * TAU * hue_of(flat_colour)), FLASH_SHARPNESS);
+    const float glow = max(flash, excite);
+    const float brightness = 0.55 + 1.1 * dot(flat_colour, LUMA);
+    const int palette = int(in_normal.z + 0.5);
+    vec3 tint = mix(flat_colour, FIREFLY_WARMTH, WARMTH);
+    if (palette == 1) {
+        tint = mix(flat_colour, WARM_PALETTE, PALETTE_AMOUNT);
+    } else if (palette == 2) {
+        tint = mix(flat_colour, COOL_PALETTE, PALETTE_AMOUNT);
+    }
+    const float falloff = exp(-radius * radius * GLOW_FALLOFF);
+    const vec3 light = tint * (EMBER + FLASH_GAIN * glow * brightness) * falloff;
+    out_colour = vec4(light * free_amount, 0.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#pragma once
+
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings()
+{
+}
+
+namespace swarm {
+
+constexpr uint32_t moments = 8;
+constexpr double gap = 0.4;
+constexpr double settle = 1.0;
+
+/**
+ * What the shaders are told. Every number is a plain value
+ * that a key, the mouse or the clock writes.
+ */
+struct State {
+    float since = 0.0F;
+    float swarm_zero = 1.0e9F;
+    float held = 0.0F;
+    float epoch = 0.0F;
+    glm::vec2 mouse { 0.0F };
+    glm::vec2 pulse { 0.0F };
+    float pull = 0.0F;
+    float pulse_age = -1.0F;
+    float palette = 0.0F;
+    float stiffness = 1.0F;
+    float temperature = 1.0F;
+    float gravity = 0.0F;
+
+    [[nodiscard]] float swarm_time() const { return since - swarm_zero; }
+};
+
+}
+
+/**
+ * A person held still for a few seconds on a key, cut into crystal facets,
+ * and the facets let go as fireflies that fall into step
+ * and answer the mouse and keys.
+ */
+void compose()
+{
+    using namespace Kinesis::Vision;
+    using namespace swarm;
+    using Grid = Buffers::RelaxationGridBuffer;
+    using Packed = Kakshya::GpuValue;
+
+    static auto vision = create_vision_workflow();
+
+    auto window = create_window({ .title = "Swarm", .width = 1280, .height = 720 });
+    auto camera = choose_camera();
+
+    Kakshya::TextureCollectionSpec spec { .width = 640, .height = 360, .ring_layers = 64 };
+    auto people = std::make_shared<Kakshya::TextureCollection>(spec);
+    spec.format = Portal::Graphics::ImageFormat::RGBA32F;
+    auto flows = std::make_shared<Kakshya::TextureCollection>(spec);
+
+    VisionQuery query;
+    query.intents = VisionIntent::FindElements | VisionIntent::EstimateMotion;
+    query.find_elements = FindElementsParams {
+        .components = { .export_label_buffer = true },
+        .contours = { .min_area = 0.002F },
+        .segmentation = {
+            .space = SegmentationSpace::ClassMask,
+            .method = ThresholdParams { .value = 0.5F },
+            .classes = { .vocabulary = LabelVocabulary::Voc2012, .classes = { 15 } },
+        },
+    };
+    query.estimate_motion = EstimateMotionParams { .flow = { .eigen_threshold = 3.0e-4F } };
+
+    auto matrix = Yantra::Vision::VisionMatrix::create(
+        query, Yantra::VisionExtractMode::SelectElement);
+    auto config = matrix->analyzer()->config<Yantra::VisionAnalyzerConfig>();
+    config.model_side = 336;
+    matrix->analyzer()->set_config(config);
+
+    auto stream = vision->process_to_stream({
+        .source = camera,
+        .matrix = matrix,
+        .layers = {
+            .width = spec.width,
+            .height = spec.height,
+            .format = spec.format,
+            .ring_frames = 2 * moments,
+        },
+        .fit = Portal::Graphics::FitMode::STRETCH,
+        .record = {
+            { flows, [](Yantra::Vision::VisionMatrix& m) {
+                 const auto lane = m.result(VisionIntent::EstimateMotion);
+                 return lane ? lane->flow : nullptr;
+             } },
+            { people, [](Yantra::Vision::VisionMatrix& m) -> std::shared_ptr<Core::VKImage> {
+                 const auto& analysis = m.analysis();
+                 auto* executor = m.analyzer()->get_executor();
+                 const auto frame = m.analyzer()->get_frame();
+                 if (!executor || !frame || !analysis.class_map
+                     || vision_boxes(analysis.assembly).empty()) {
+                     return nullptr;
+                 }
+                 const auto map = analysis.class_map->to_image(0);
+                 return m.extractor()->mask(
+                     *executor, frame->to_image(0), analysis, map->get_width(), map->get_height());
+             } },
+        },
+    });
+
+    stream.render({
+                      .target_window = window,
+                      .fragment_shader = "crystal.frag",
+                      .draw_band = Portal::Graphics::DrawBand::BACKDROP,
+                  })
+        .layer_data();
+    for (const auto& source : { flows, people }) {
+        for (uint32_t moment = 0; moment < moments; ++moment) {
+            stream.layer().from(source, 10.0);
+        }
+    }
+    static auto chimera = stream.start();
+
+    auto grid = vega.evolve(
+        Grid::GridConfig {
+            .width = 112,
+            .height = 63,
+            .rule = {
+                .state = Kakshya::GpuDataFormat::MAT4_F32,
+                .shader = "rule.comp.spv",
+                .constants = std::vector<Grid::GridConfig::Constant>(14, 0.0F),
+            },
+            .emit = {
+                .state = Kakshya::GpuDataFormat::MAT4_F32,
+                .shader = "emit.comp.spv",
+                .constants = std::vector<Grid::GridConfig::Constant>(4, 0.0F),
+            },
+        },
+        {
+            .target_window = window,
+            .vertex_shader = "point.vert.spv",
+            .fragment_shader = "point.frag.spv",
+        });
+    if (!grid) {
+        return;
+    }
+
+    auto state = std::make_shared<State>();
+    grid->step_processor()->feed("clock", [state] {
+        return Packed { glm::vec2(state->swarm_time(), 1.0F / 60.0F) };
+    }, 8);
+    grid->step_processor()->feed("world", [state] {
+        return Packed { glm::vec4(state->epoch, state->held, state->gravity, state->stiffness) };
+    }, 16);
+    grid->step_processor()->feed("hand", [state] {
+        return Packed { glm::vec4(state->mouse, state->pull, state->pulse_age) };
+    }, 32);
+    grid->step_processor()->feed("touch", [state] {
+        return Packed { glm::vec4(state->pulse, state->temperature, 0.0F) };
+    }, 48);
+    grid->emit_processor()->feed("scale", [window] {
+        return static_cast<double>(window->get_state().current_width) / 1280.0;
+    }, 8);
+    grid->emit_processor()->feed("look", [state] {
+        return Packed { glm::vec4(state->swarm_time(), state->held, state->palette, 0.0F) };
+    }, 16);
+
+    auto renderer = grid->get_render_processor();
+    Portal::Graphics::BlendAttachmentConfig glow;
+    glow.blend_enable = true;
+    glow.src_color_factor = Portal::Graphics::BlendFactor::ONE;
+    glow.dst_color_factor = Portal::Graphics::BlendFactor::ONE_MINUS_SRC_ALPHA;
+    glow.src_alpha_factor = Portal::Graphics::BlendFactor::ONE;
+    glow.dst_alpha_factor = Portal::Graphics::BlendFactor::ONE_MINUS_SRC_ALPHA;
+    renderer->set_blend_attachment(glow);
+    renderer->add_binding(
+        "held_layers",
+        Buffers::ShaderBinding(0, 2, vk::DescriptorType::eCombinedImageSampler));
+    schedule_sequence({
+        { 0.1, [renderer, held = stream.get_buffer()] {
+             renderer->bind_texture({ .name = "held_layers", .image = held->get_texture() });
+         } },
+    }, "swarm_bind", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    const auto gather = [state] {
+        state->since = 0.0F;
+        state->swarm_zero = 1.0e9F;
+        state->held = 0.0F;
+        state->epoch += 1.0F;
+        for (uint32_t layer = 0; layer < 2 * moments; ++layer) {
+            chimera.cut(layer, 0.25);
+            chimera.speed(layer, 1.0);
+        }
+        std::vector<std::pair<double, std::function<void()>>> timeline;
+        for (uint32_t moment = 0; moment < moments; ++moment) {
+            timeline.push_back({ moment == 0 ? 0.0 : gap, [state, moment] {
+                                    chimera.speed(moment, 0.0);
+                                    chimera.speed(moments + moment, 0.0);
+                                    state->held = static_cast<float>(moment + 1);
+                                } });
+        }
+        timeline.push_back({ settle, [state] { state->swarm_zero = state->since; } });
+        schedule_sequence(std::move(timeline), "swarm_gather", Vruta::ProcessingToken::FRAME_ACCURATE);
+    };
+
+    schedule_metro(1.0 / 60.0, [state] {
+        state->since += 1.0F / 60.0F;
+        if (state->pulse_age >= 0.0F) {
+            state->pulse_age = state->pulse_age < 3.0F ? state->pulse_age + 1.0F / 60.0F : -1.0F;
+        }
+        chimera.params(0, glm::vec4(state->since, state->held, state->swarm_time(), 0.0F));
+    }, "swarm_clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    const auto aim = [state, window](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        state->mouse = { at.x, at.y };
+    };
+    on_mouse_move(window, aim, "swarm_aim");
+    for (const auto& [button, side, sign] : {
+             std::tuple { IO::MouseButtons::Left, "left", 1.0F },
+             std::tuple { IO::MouseButtons::Right, "right", -1.0F },
+         }) {
+        on_mouse_pressed(window, button, [state, aim, sign](double x, double y) {
+            aim(x, y);
+            state->pull += sign;
+            if (sign > 0.0F) {
+                state->pulse = state->mouse;
+                state->pulse_age = 0.0F;
+            }
+        }, std::string("swarm_down_") + side);
+        on_mouse_released(window, button, [state, sign](double, double) {
+            state->pull -= sign;
+        }, std::string("swarm_up_") + side);
+    }
+
+    const auto nudge = [state](float State::*value, float by) {
+        return [state, value, by] {
+            state.get()->*value = std::clamp(state.get()->*value + by, 0.0F, 3.0F);
+        };
+    };
+    const auto choose = [state](float palette) {
+        return [state, palette] { state->palette = palette; };
+    };
+    const std::vector<std::pair<IO::Keys, std::function<void()>>> keys {
+        { IO::Keys::Space, gather },
+        { IO::Keys::N1, choose(0.0F) },
+        { IO::Keys::N2, choose(1.0F) },
+        { IO::Keys::N3, choose(2.0F) },
+        { IO::Keys::Up, nudge(&State::stiffness, 0.25F) },
+        { IO::Keys::Down, nudge(&State::stiffness, -0.25F) },
+        { IO::Keys::Right, nudge(&State::temperature, 0.25F) },
+        { IO::Keys::Left, nudge(&State::temperature, -0.25F) },
+        { IO::Keys::R, [state] {
+             state->epoch += 1.0F;
+             state->swarm_zero = state->since;
+         } },
+    };
+    for (const auto& [key, act] : keys) {
+        on_key_pressed(window, key, act, "swarm_key_" + std::to_string(static_cast<int>(key)));
+    }
+
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="liquid">
+
+The same press and the same crystal, and the pieces do something else. Each piece is held to the eight beside it by springs. When the crystal melts the springs soften and the crystal stretches like a skin. Where it stretches too far a bond tears, and the skin rips into beads. Beads that meet bond again, and drops that stay bonded for long enough fuse into one larger drop. Hold the left button to stir, the right to push, click to splash, and press G to let it fall.
+
+<div slot="observation">
+
+#### Bonds as state
+
+A cell holds a mask of which of its eight neighbours in the crystal it is still bonded to, and whether it has ever torn. A bond is a spring with a rest length a little under the gap between two pieces. It softens while the crystal melts, and it tears when it is stretched past about three times its rest length. Both ends reach the same decision, because each works it out from the same two positions.
+
+#### Healing
+
+Two parted neighbours that come back within a quarter of a rest length beyond it bond again. Each end decides from a hash of the pair and the frame, and the hash is the same for both ends, so they agree without asking each other.
+
+#### Fusing
+
+A bead whose bonds mostly hold and which has torn at least once matures over about nine seconds. Matured beads stiffen their bonds. In a group of matured neighbours the one with the smallest index stays as a larger drop, and the others shrink into it. The drop takes the average colour of the area it covers.
+
+#### Near neighbours
+
+The relaxation grid has no search for the neighbours of a cell. A cell reads its eight bonded neighbours exactly, and forty others chosen at random each frame. From those it takes cohesion toward drops near it, a drag that carries it along with them, and a short range push that keeps two drops from passing through each other.
+
+#### What you can do
+
+- **The left button, held,** stirs the liquid round the cursor, and **the right button, held,** pushes it away.
+- **A left click** splashes.
+- **1, 2 and 3** choose the person's own colours, mercury or water.
+- **Up and Down** change how stiff the bonds are, and **Left and Right** change the temperature, which is how much the drops jitter.
+- **G** lets the liquid fall and pool, **R** melts the same crystal again, and **Space** gathers a new one.
+
+#### Who does what
+
+- **The model** finds where you are, with the same weights as the opening.
+- **The graphics card** runs the rule on every cell every frame, writes the vertices and draws a lit sphere for each.
+- **The program** keeps the eight moments, runs the clock and passes in the mouse and the keys.
+
+#### Other homes
+
+- **Another material.** Every number of the rule is a named constant at the top of the file. Raise the stretch a bond allows before it tears and see how far the skin stretches before it rips.
+- **Two rules in one.** Let a drop flash when it fuses, with the flash of the previous variation.
+- **Another seed.** The cells' homes come from their numbers. A different function puts the system back into a different picture.
+
+#### The shaders
+
+The crystal and the vertex shader are the files of the previous variation.
+
+<Disclosure title={"The rule, rule.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    mat4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    mat4 state_out[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    vec2 clock;
+    vec4 world;
+    vec4 hand;
+    vec4 touch;
+} pc;
+
+const vec2 VIEW_PIXELS = vec2(1280.0, 720.0);
+const vec2 WORLD = vec2(16.0, 9.0);
+const float PIXEL_WORLD = 0.0125;
+const float SEED_JITTER = 0.85;
+const float TAU = 6.28318530718;
+
+const float SHARD_PER_CELL = 1.4;
+const float SIZE_SPREAD = 0.7;
+const float DROP_PIXELS = 24.0;
+const float DROP_SPREAD = 0.35;
+
+const float PERIOD = 36.0;
+const float RELEASE_SECONDS = 8.0;
+const float RELEASE_NOISE = 0.35;
+const float FREE_SECONDS = 1.6;
+const float MELT_SECONDS = 2.5;
+const float MELT_AMOUNT = 0.9;
+const float REPEL_SECONDS = 2.5;
+const float REPEL_RADIUS = 1.3;
+const float REPEL_GAIN = 2.2;
+const float REPEL_LIMIT = 6.0;
+
+const int SAMPLES = 40;
+const float BOND_REST = 0.82;
+const float BOND_SPRING = 55.0;
+const float BOND_DAMP = 4.0;
+const float BREAK_STRETCH = 3.2;
+const float HEAL_STRETCH = 1.25;
+const float HEAL_RATE = 3.0;
+const float BOND_THRESHOLD = 0.7;
+const float MATURE_SECONDS = 9.0;
+const float UNMATURE_SECONDS = 2.5;
+const float FUSE_STIFF = 1.5;
+const float FUSE_BREAK = 1.2;
+const float FUSE_GROW = 1.0;
+const float MAX_GROWTH = 2.2;
+const float HIDDEN_SIZE = 0.12;
+const float FUSE_LOW = 0.5;
+const float SIZE_FOLLOW = 1.3;
+const float TORN_FLAG = 256.0;
+const float CORE_RADIUS = 0.15;
+const float CORE_GAIN = 2.5;
+const float COHESION_RADIUS = 0.9;
+const float COHESION_GAIN = 2.2;
+const float VISCOSITY = 1.6;
+const float DRIFT_FLOW = 0.1;
+const float FLOW_SPEED = 7.0;
+const float GRAVITY_ACCEL = 5.5;
+const float THERMAL = 3.0;
+const float HOME_SPRING = 7.0;
+const float HOME_DAMP = 3.6;
+const float WALL_X = 8.3;
+const float WALL_Y = 4.6;
+const float WALL_BOUNCE = 0.35;
+const float MAX_SPEED = 7.0;
+
+const float MOUSE_RADIUS = 2.2;
+const float MOUSE_GAIN = 14.0;
+const float MOUSE_SWIRL = 0.7;
+const float PULSE_SECONDS = 3.0;
+const float PULSE_SPEED = 7.0;
+const float PULSE_WIDTH = 0.55;
+const float PULSE_KICK = 5.0;
+
+const ivec2 OFFSETS[8] = ivec2[8](ivec2(-1, -1), ivec2(0, -1), ivec2(1, -1), ivec2(-1, 0), ivec2(1, 0), ivec2(-1, 1), ivec2(0, 1), ivec2(1, 1));
+
+vec2 hash22(vec2 p)
+{
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+}
+
+float hash11(float n)
+{
+    return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+vec2 home_uv_of(uint i, out float cell_pixels)
+{
+    const vec2 cell = vec2(float(i % pc.width), float(i / pc.width));
+    cell_pixels = VIEW_PIXELS.x / float(pc.width);
+    const vec2 seed = (cell + 0.5 + (hash22(cell) - 0.5) * SEED_JITTER) * cell_pixels;
+    return seed / VIEW_PIXELS;
+}
+
+vec2 world_of(vec2 uv)
+{
+    return vec2((uv.x - 0.5) * WORLD.x, (0.5 - uv.y) * WORLD.y);
+}
+
+float shard_size(uint i, float cell_pixels)
+{
+    return cell_pixels * SHARD_PER_CELL * (1.0 - 0.5 * SIZE_SPREAD + SIZE_SPREAD * hash11(float(i) * 1.7 + 11.0));
+}
+
+float drop_size(uint i)
+{
+    return DROP_PIXELS * (1.0 - 0.5 * DROP_SPREAD + DROP_SPREAD * hash11(float(i) * 2.9 + 5.0));
+}
+
+mat4 rest_state(uint i)
+{
+    float cell_pixels;
+    const vec2 home_uv = home_uv_of(i, cell_pixels);
+    const vec2 home = world_of(home_uv);
+    return mat4(
+        vec4(home, 0.0, 0.0),
+        vec4(home, shard_size(i, cell_pixels), 255.0),
+        vec4(home_uv, 0.0, 0.0),
+        vec4(1.0, 0.0, 0.0, pc.world.x));
+}
+
+vec2 current(vec2 p, float t)
+{
+    const float a = 0.45 * p.x + 0.35 * t;
+    const float b = 0.6 * p.y - 0.25 * t;
+    const float c = 0.8 * p.x - 0.5 * p.y + 0.4 * t;
+    const float d = 0.3 * p.x + 0.9 * p.y - 0.3 * t;
+    const float dpsi_dx = 0.45 * cos(a) * cos(b) + 0.6 * (0.8 * cos(c) * cos(d) - 0.3 * sin(c) * sin(d));
+    const float dpsi_dy = -0.6 * sin(a) * sin(b) + 0.6 * (-0.5 * cos(c) * cos(d) - 0.9 * sin(c) * sin(d));
+    return FLOW_SPEED * vec2(dpsi_dy, -dpsi_dx);
+}
+
+float release_time(uint i, vec2 home)
+{
+    const float front = 0.5 + 0.25 * sin(0.9 * home.x + 0.7) + 0.25 * sin(1.7 * home.y - 0.5 * home.x);
+    const float noise = hash11(float(i) * 0.37 + 19.0);
+    return RELEASE_SECONDS * clamp((1.0 - RELEASE_NOISE) * front + RELEASE_NOISE * noise, 0.0, 1.0);
+}
+
+/**
+ * @brief One cell of the liquid: a facet of the held crystal that is bonded to its neighbours in the crystal by springs.
+ *
+ * State, as four columns: place and velocity; home, size and the mask of which of its eight crystal neighbours it is
+ * still bonded to; the colour source (its home in the crystal); the fraction of its bonds that hold, how far it has turned
+ * from shard to drop, how far the cursor or a splash has lit it, and the epoch. A drop whose bonds mostly hold for long enough
+ * matures, its bonds harden, and a group of matured neighbours fuses: the one with the smallest index stays as a larger drop
+ * whose size grows with the group, and the others shrink away into it. When the crystal melts the bonds soften.
+ * They stretch, tear where the stretch is too great and heal when two parted neighbours meet again, so the crystal
+ * flows as a skin that rips into drops. Near drops pull each other together and drag each other along, a drop is
+ * stirred by the cursor, can be made to fall, and at the end of each period the bonds firm and it falls back into the crystal.
+ */
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const uint count = pc.width * pc.height;
+
+    if (pc.clock.x < 0.0) {
+        state_out[i] = rest_state(i);
+        return;
+    }
+    const mat4 s = state_in[i];
+    if (abs(s[3].w - pc.world.x) > 0.5) {
+        state_out[i] = rest_state(i);
+        return;
+    }
+
+    vec2 pos = s[0].xy;
+    vec2 vel = s[0].zw;
+    const vec2 home = s[1].xy;
+    float size = s[1].z;
+    const bool was_torn = s[1].w >= TORN_FLAG;
+    uint mask = uint(s[1].w - (was_torn ? TORN_FLAG : 0.0) + 0.5);
+    bool torn = was_torn;
+    const vec2 source = s[2].xy;
+
+    const float t = pc.clock.x;
+    const float dt = pc.clock.y;
+    const float cycle = mod(t, PERIOD);
+    const float phase = cycle / PERIOD;
+    const uint frame = uint(t * 24.0);
+
+    const float release = release_time(i, home);
+    const float age = cycle - release;
+    if (age < 0.0) {
+        mat4 held_state = rest_state(i);
+        held_state[2] = vec4(source, 0.0, 0.0);
+        state_out[i] = held_state;
+        return;
+    }
+    const float free_ramp = smoothstep(0.0, FREE_SECONDS, age);
+    const float repel = exp(-age / REPEL_SECONDS);
+    const float returning = smoothstep(0.8, 0.92, phase);
+    const float drifting = free_ramp * (1.0 - returning);
+    const float melt = smoothstep(0.0, MELT_SECONDS, age) * (1.0 - returning);
+
+    const float maturity = s[2].z;
+    vec2 bond_force = vec2(0.0);
+    float bonded = 0.0;
+    float fused_neighbours = 0.0;
+    bool smaller_fused = false;
+    float cell_pixels;
+    home_uv_of(i, cell_pixels);
+    const float spacing = cell_pixels * PIXEL_WORLD;
+
+    for (int k = 0; k < 8; ++k) {
+        const int nx = int(ix) + OFFSETS[k].x;
+        const int ny = int(iy) + OFFSETS[k].y;
+        if (nx < 0 || ny < 0 || nx >= int(pc.width) || ny >= int(pc.height)) {
+            continue;
+        }
+        const uint j = uint(ny) * pc.width + uint(nx);
+        const mat4 o = state_in[j];
+        const vec2 d = o[0].xy - pos;
+        const float len = length(d);
+        if (len < 1.0e-5) {
+            continue;
+        }
+        const vec2 dir = d / len;
+        const float rest = spacing * BOND_REST * ((OFFSETS[k].x != 0 && OFFSETS[k].y != 0) ? 1.4142 : 1.0);
+        const float age_j = cycle - release_time(j, o[1].xy);
+        const float melt_j = smoothstep(0.0, MELT_SECONDS, age_j) * (1.0 - returning);
+        const float joined = min(maturity, o[2].z);
+        const float strength = (1.0 - MELT_AMOUNT * melt) * (1.0 - MELT_AMOUNT * melt_j) * pc.world.w * (1.0 + FUSE_STIFF * joined);
+        const uint bit = 1u << uint(k);
+        if ((mask & bit) != 0u) {
+            if (len > rest * BREAK_STRETCH * (1.0 + FUSE_BREAK * joined) && melt > 0.5 && melt_j > 0.5) {
+                mask &= ~bit;
+                torn = true;
+            } else {
+                bond_force += strength * (BOND_SPRING * (len - rest) * dir + BOND_DAMP * dot(o[0].zw - vel, dir) * dir);
+                bonded += 1.0;
+                if (maturity > FUSE_LOW && o[2].z > FUSE_LOW) {
+                    fused_neighbours += 1.0;
+                    if (j < i) {
+                        smaller_fused = true;
+                    }
+                }
+            }
+        } else if (len < rest * HEAL_STRETCH) {
+            const float chance = hash11(float(min(i, j)) * 0.37 + float(max(i, j)) * 0.61 + float(frame) * 0.113);
+            if (chance < HEAL_RATE * dt * (0.4 + returning)) {
+                mask |= bit;
+            }
+        }
+    }
+
+    vec2 repulsion = vec2(0.0);
+    vec2 core = vec2(0.0);
+    vec2 cohesion = vec2(0.0);
+    vec2 mean_vel = vec2(0.0);
+    float near = 0.0;
+    for (int k = 0; k < SAMPLES; ++k) {
+        const uint j = (i * 2654435761u + uint(k) * 40503u + frame * 9973u + 17u) % count;
+        if (j == i) {
+            continue;
+        }
+        const mat4 o = state_in[j];
+        const vec2 d = o[0].xy - pos;
+        const float r = length(d);
+        if (r < 1.0e-4) {
+            continue;
+        }
+        if (r < REPEL_RADIUS) {
+            repulsion -= d / (r * r + 0.05);
+        }
+        if (r < CORE_RADIUS) {
+            core -= d / (r * r + 0.01);
+        } else if (r < COHESION_RADIUS) {
+            cohesion += d / r * (1.0 - r / COHESION_RADIUS);
+            mean_vel += o[0].zw;
+            near += 1.0;
+        }
+    }
+    if (length(repulsion) > REPEL_LIMIT) {
+        repulsion *= REPEL_LIMIT / length(repulsion);
+    }
+
+    vec2 acc = bond_force;
+    acc += REPEL_GAIN * repel * repulsion;
+    acc += CORE_GAIN * core;
+    acc += drifting * COHESION_GAIN * cohesion;
+    if (near > 0.0) {
+        acc += drifting * VISCOSITY * (mean_vel / near - vel);
+    }
+    acc += drifting * DRIFT_FLOW * current(pos, t);
+    acc.y -= GRAVITY_ACCEL * pc.world.z * drifting;
+    acc += drifting * THERMAL * pc.touch.z * (hash22(vec2(float(i), float(frame))) - 0.5);
+    acc += returning * (HOME_SPRING * (home - pos) - HOME_DAMP * vel);
+
+    const vec2 to_mouse = vec2(pc.hand.x * 8.0, -pc.hand.y * 4.5) - pos;
+    const float mouse_distance = length(to_mouse);
+    const float mouse_reach = exp(-0.5 * mouse_distance * mouse_distance / (MOUSE_RADIUS * MOUSE_RADIUS));
+    const vec2 toward = to_mouse / max(mouse_distance, 0.05);
+    const vec2 around = vec2(-toward.y, toward.x);
+    acc += pc.hand.z * MOUSE_GAIN * mouse_reach * (toward + MOUSE_SWIRL * max(pc.hand.z, 0.0) * around) * drifting;
+    float excite = abs(pc.hand.z) * mouse_reach * drifting;
+    if (pc.hand.w >= 0.0 && pc.hand.w < PULSE_SECONDS) {
+        const vec2 from_pulse = pos - vec2(pc.touch.x * 8.0, -pc.touch.y * 4.5);
+        if (abs(length(from_pulse) - pc.hand.w * PULSE_SPEED) < PULSE_WIDTH) {
+            vel += normalize(from_pulse + vec2(1.0e-3)) * PULSE_KICK * drifting;
+            excite = 1.0;
+        }
+    }
+
+    vel += acc * dt;
+    vel *= exp(-0.25 * dt);
+    const float speed = length(vel);
+    if (speed > MAX_SPEED) {
+        vel *= MAX_SPEED / speed;
+    }
+    pos += vel * dt;
+    if (abs(pos.x) > WALL_X) {
+        pos.x = sign(pos.x) * WALL_X;
+        vel.x *= -WALL_BOUNCE;
+    }
+    if (abs(pos.y) > WALL_Y) {
+        pos.y = sign(pos.y) * WALL_Y;
+        vel.y *= -WALL_BOUNCE;
+    }
+
+    const float bond_fraction = bonded / 8.0;
+    const float free_now = free_ramp * (1.0 - returning);
+
+    float matured = maturity;
+    if (torn && free_now > 0.9 && bond_fraction >= BOND_THRESHOLD && returning < 0.5) {
+        matured = min(matured + dt / MATURE_SECONDS, 1.0);
+    } else {
+        matured = max(matured - dt / (returning > 0.5 ? 0.3 : UNMATURE_SECONDS), 0.0);
+    }
+    const float fused_amount = smoothstep(FUSE_LOW, 1.0, matured);
+    const bool leader = matured > FUSE_LOW && !smaller_fused;
+    const float members = 1.0 + fused_neighbours;
+
+    const float drop_base = drop_size(i) * (0.85 + 0.5 * bond_fraction);
+    const float merged = leader ? drop_base * min(sqrt(members) * FUSE_GROW, MAX_GROWTH) : drop_base * HIDDEN_SIZE;
+    const float target_size = mix(shard_size(i, cell_pixels), mix(drop_base, merged, fused_amount), free_now);
+    size = mix(size, target_size, 1.0 - exp(-SIZE_FOLLOW * dt));
+
+    state_out[i] = mat4(
+        vec4(pos, vel),
+        vec4(home, size, float(mask) + (torn ? TORN_FLAG : 0.0)),
+        vec4(source, matured, leader ? members : 0.0),
+        vec4(bond_fraction, free_now, excite, pc.world.x));
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The emit step, emit.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer CellState {
+    mat4 cell_state[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices {
+    float vertices[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float scale;
+    float point_size;
+    vec4 look;
+} pc;
+
+const vec2 WORLD = vec2(16.0, 9.0);
+const float MAX_SPEED = 4.0;
+
+float hash11(float n)
+{
+    return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+/**
+ * @brief Emit one packed Kakshya::Vertex per cell: the drop as a sprite.
+ *
+ * position is the place in clip space; color holds the fraction of the facet's bonds that hold, how far it has turned
+ * into a drop, how far the cursor or a splash has lit it, and how far the liquid has given way to the crystal; scalar is
+ * the sprite's size in pixels; uv is the facet's home in the held crystal, which is also where its colour comes from;
+ * normal holds its speed, how far it has fused with its neighbours and the palette; tangent holds a seed for its shard shape and, for the drop that stands for a fused group, the number in the group; group holds the number of held moments.
+ */
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height) {
+        return;
+    }
+
+    const mat4 s = cell_state[i];
+    const uint b = i * 18u;
+
+    vertices[b + 0u] = s[0].x / (0.5 * WORLD.x);
+    vertices[b + 1u] = s[0].y / (0.5 * WORLD.y);
+    vertices[b + 2u] = 0.0;
+
+    vertices[b + 3u] = s[3].x;
+    vertices[b + 4u] = s[3].y;
+    vertices[b + 5u] = s[3].z;
+    vertices[b + 6u] = smoothstep(0.0, 0.5, pc.look.x);
+
+    vertices[b + 7u] = s[1].z * pc.scale;
+
+    vertices[b + 8u] = s[2].x;
+    vertices[b + 9u] = s[2].y;
+
+    vertices[b + 10u] = clamp(length(s[0].zw) / MAX_SPEED, 0.0, 1.0);
+    vertices[b + 11u] = s[2].z;
+    vertices[b + 12u] = pc.look.z;
+
+    vertices[b + 13u] = hash11(float(i) * 3.17);
+    vertices[b + 14u] = s[2].w;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 0.0;
+
+    vertices[b + 17u] = uintBitsToFloat(uint(max(pc.look.y, 1.0)));
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The sprite, point.frag"}>
+
+```glsl
+#version 460
+
+layout(location = 0) in vec4 in_color;
+layout(location = 1) in vec2 in_uv;
+layout(location = 2) in vec3 in_normal;
+layout(location = 3) in vec4 in_tangent;
+layout(location = 4) flat in uint in_held;
+
+layout(location = 0) out vec4 out_colour;
+
+layout(set = 0, binding = 2) uniform sampler2DArray held_layers;
+
+const int MOMENTS = 8;
+const int FLOW_FIRST = 0;
+const int FRAME_FIRST = 8;
+const float MOTION_LEAST = 0.25;
+const float MOTION_FULL = 1.5;
+const float ENERGY_GAIN = 0.3;
+const float AREA_SPREAD_CELLS = 0.35;
+const float PERSON_LEAST = 0.3;
+const float PERSON_FULL = 0.7;
+const float CELLS_ACROSS = 112.0;
+const vec2 VIEW_PIXELS = vec2(1280.0, 720.0);
+
+const float PI = 3.14159265359;
+const float TAU = 6.28318530718;
+const float SHAPE_RADIUS = 0.86;
+const float SHAPE_IRREGULAR = 0.2;
+const float CRACK_START = 0.8;
+const float CRACK_AMOUNT = 0.8;
+const vec3 CRACK_COLOUR = vec3(0.02, 0.018, 0.015);
+const float PLANE_GAIN = 0.45;
+const float SHADE_LEAST = 0.6;
+const float SHADE_MOST = 1.4;
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+const vec3 LIGHT = vec3(-0.35, 0.55, 0.75);
+const float AMBIENT = 0.5;
+const float DIFFUSE = 0.6;
+const float GLINT_SHARPNESS = 26.0;
+const float GLINT_AMOUNT = 0.5;
+const vec3 MERCURY = vec3(0.78, 0.82, 0.9);
+const vec3 WATER = vec3(0.25, 0.62, 0.95);
+const float PALETTE_AMOUNT = 0.8;
+const float SPECULAR_SHARPNESS = 48.0;
+const float SPECULAR_AMOUNT = 0.9;
+const float RIM_AMOUNT = 0.45;
+const float BLOB_BLUR_UV = 0.011;
+const float SPHERE_AMBIENT = 0.3;
+const float SPHERE_DIFFUSE = 0.85;
+const float GLOW_FALLOFF = 5.0;
+const float EMBER = 0.14;
+const float FLASH_GAIN = 2.6;
+const vec3 FIREFLY_WARMTH = vec3(1.0, 0.93, 0.55);
+const float WARMTH = 0.4;
+
+vec2 hash22(vec2 p)
+{
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+}
+
+float hash11(float n)
+{
+    return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+float hue_of(vec3 rgb)
+{
+    const float top = max(rgb.r, max(rgb.g, rgb.b));
+    const float span = max(top - min(rgb.r, min(rgb.g, rgb.b)), 1.0e-5);
+    float hue = 0.0;
+    if (top == rgb.r) {
+        hue = mod((rgb.g - rgb.b) / span, 6.0);
+    } else if (top == rgb.g) {
+        hue = (rgb.b - rgb.r) / span + 2.0;
+    } else {
+        hue = (rgb.r - rgb.g) / span + 4.0;
+    }
+    return hue / 6.0;
+}
+
+vec3 decoded(vec3 encoded)
+{
+    return mix(encoded / 12.92, pow((encoded + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), encoded));
+}
+
+float energy_at(vec2 unit, vec2 spread, int moments)
+{
+    float peak = 0.0;
+    for (int tap = 0; tap < 3; ++tap) {
+        const vec2 at = unit + (tap == 1 ? vec2(spread.x, 0.0) : (tap == 2 ? vec2(0.0, spread.y) : vec2(0.0)));
+        float sum = 0.0;
+        for (int moment = 0; moment < moments; ++moment) {
+            const vec2 flow = texture(held_layers, vec3(clamp(at, vec2(0.0), vec2(1.0)), float(FLOW_FIRST + moment))).xy;
+            sum += smoothstep(MOTION_LEAST, MOTION_FULL, length(flow));
+        }
+        peak = max(peak, sum);
+    }
+    return 1.0 - exp(-peak * ENERGY_GAIN * float(MOMENTS) / float(moments));
+}
+
+vec4 held_at(vec2 uv, float layer)
+{
+    return texture(held_layers, vec3(clamp(uv, vec2(0.0), vec2(1.0)), layer));
+}
+
+/** @brief The radius of an irregular polygon with a few straight sides along an angle: each rest facet is its own shard. */
+float shard_radius(float angle, float seed)
+{
+    const float sides = 5.0 + floor(seed * 4.0);
+    const float sector = TAU / sides;
+    const float whole = floor(angle / sector);
+    const float inside = angle - whole * sector;
+    const float regular = cos(PI / sides) / cos(inside - PI / sides);
+    const float irregular = 1.0 - SHAPE_IRREGULAR * hash11(seed * 91.0 + whole);
+    return regular * irregular * SHAPE_RADIUS;
+}
+
+/**
+ * @brief A facet of the held crystal that is a shard while it sits in the crystal and a bead of liquid once it melts.
+ *
+ * It exists only where the person was at its home. A shard is shaded as in the crystal. A drop is a lit sphere in the
+ * colour of the place it came from, or silvered or watery by the palette, brighter where the cursor or a splash has
+ * touched it and where its bonds hold, so a skin of bonded drops reads as one body and a torn one as separate drops.
+ */
+void main()
+{
+    const float bond_fraction = in_color.x;
+    const float free_amount = in_color.y;
+    const float excite = in_color.z;
+    const float swarm_mix = in_color.w;
+    const float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    if (dither > swarm_mix) {
+        discard;
+    }
+
+    const vec2 p = (gl_PointCoord - 0.5) * 2.0;
+    const float radius = length(p);
+    const float seed = in_tangent.x;
+
+    const vec2 home = in_uv;
+    const int moments = clamp(int(in_held), 1, MOMENTS);
+    const vec2 spread = vec2(AREA_SPREAD_CELLS * VIEW_PIXELS.x / CELLS_ACROSS) / VIEW_PIXELS;
+
+    const float energy = energy_at(home, spread, moments);
+    const int moment = clamp(int(floor(hash22(home * VIEW_PIXELS).x * energy * float(moments))), 0, moments - 1);
+    const vec4 middle = held_at(home, float(FRAME_FIRST + moment));
+    if (smoothstep(PERSON_LEAST, PERSON_FULL, middle.a) < 0.5) {
+        discard;
+    }
+    const vec3 own_colour = decoded(middle.rgb) / max(middle.a, 0.05);
+    const float fused = in_normal.y;
+    const float members = in_tangent.y;
+    if (free_amount > 0.5 && fused > 0.92 && members < 0.5) {
+        discard;
+    }
+
+    vec3 flat_colour = own_colour;
+    const float fused_amount = smoothstep(0.5, 1.0, fused);
+    if (fused_amount > 0.0) {
+        const vec2 blur = vec2(1.0, VIEW_PIXELS.x / VIEW_PIXELS.y) * BLOB_BLUR_UV * sqrt(max(members, 1.0));
+        vec3 total = vec3(0.0);
+        float weight = 0.0;
+        for (int tap = 0; tap < 8; ++tap) {
+            const float angle = TAU * float(tap) / 8.0;
+            const vec4 around = held_at(home + blur * vec2(cos(angle), sin(angle)), float(FRAME_FIRST + moment));
+            total += around.rgb;
+            weight += around.a;
+        }
+        const vec3 blob = decoded(total / 8.0) / max(weight / 8.0, 0.05);
+        flat_colour = mix(own_colour, blob, fused_amount);
+    }
+
+    if (free_amount < 0.5) {
+        const float angle = mod(atan(p.y, p.x) + TAU, TAU);
+        const float edge = radius / shard_radius(angle, seed);
+        if (edge > 1.0) {
+            discard;
+        }
+        out_colour = vec4(mix(flat_colour, CRACK_COLOUR, smoothstep(CRACK_START, 1.0, edge) * CRACK_AMOUNT), 1.0);
+        return;
+    }
+
+    if (radius > 1.0) {
+        discard;
+    }
+    const vec3 normal = vec3(p.x, -p.y, sqrt(max(1.0 - radius * radius, 0.0)));
+    const vec3 light = normalize(LIGHT);
+    const int palette = int(in_normal.z + 0.5);
+    vec3 base = flat_colour;
+    if (palette == 1) {
+        base = mix(flat_colour, MERCURY, PALETTE_AMOUNT) * (0.55 + 0.6 * (0.5 + 0.5 * normal.y));
+    } else if (palette == 2) {
+        base = mix(flat_colour, WATER, PALETTE_AMOUNT);
+    }
+    const float diffuse = SPHERE_AMBIENT + SPHERE_DIFFUSE * max(dot(normal, light), 0.0);
+    const float specular = SPECULAR_AMOUNT * (1.0 + 0.4 * fused_amount) * pow(max(dot(reflect(-light, normal), vec3(0.0, 0.0, 1.0)), 0.0), mix(SPECULAR_SHARPNESS, 22.0, fused_amount));
+    const float rim = RIM_AMOUNT * pow(1.0 - normal.z, 3.0);
+    vec3 colour = base * diffuse * (0.8 + 0.35 * bond_fraction + 0.2 * fused_amount * normal.z) + vec3(specular) + base * rim * (1.0 + fused_amount);
+    colour += excite * (0.35 * base + vec3(0.25));
+    out_colour = vec4(colour * free_amount + flat_colour * (1.0 - free_amount), 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#pragma once
+
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings()
+{
+}
+
+namespace swarm {
+
+constexpr uint32_t moments = 8;
+constexpr double gap = 0.4;
+constexpr double settle = 1.0;
+
+/**
+ * What the shaders are told. Every number is a plain value
+ * that a key, the mouse or the clock writes.
+ */
+struct State {
+    float since = 0.0F;
+    float swarm_zero = 1.0e9F;
+    float held = 0.0F;
+    float epoch = 0.0F;
+    glm::vec2 mouse { 0.0F };
+    glm::vec2 pulse { 0.0F };
+    float pull = 0.0F;
+    float pulse_age = -1.0F;
+    float palette = 0.0F;
+    float stiffness = 1.0F;
+    float temperature = 1.0F;
+    float gravity = 0.0F;
+
+    [[nodiscard]] float swarm_time() const { return since - swarm_zero; }
+};
+
+}
+
+/**
+ * A person held still for a few seconds on a key, cut into crystal facets,
+ * and the facets melt into a liquid whose bonds stretch, tear and heal,
+ * and that answers the mouse and keys.
+ */
+void compose()
+{
+    using namespace Kinesis::Vision;
+    using namespace swarm;
+    using Grid = Buffers::RelaxationGridBuffer;
+    using Packed = Kakshya::GpuValue;
+
+    static auto vision = create_vision_workflow();
+
+    auto window = create_window({ .title = "Swarm", .width = 1280, .height = 720 });
+    auto camera = choose_camera();
+
+    Kakshya::TextureCollectionSpec spec { .width = 640, .height = 360, .ring_layers = 64 };
+    auto people = std::make_shared<Kakshya::TextureCollection>(spec);
+    spec.format = Portal::Graphics::ImageFormat::RGBA32F;
+    auto flows = std::make_shared<Kakshya::TextureCollection>(spec);
+
+    VisionQuery query;
+    query.intents = VisionIntent::FindElements | VisionIntent::EstimateMotion;
+    query.find_elements = FindElementsParams {
+        .components = { .export_label_buffer = true },
+        .contours = { .min_area = 0.002F },
+        .segmentation = {
+            .space = SegmentationSpace::ClassMask,
+            .method = ThresholdParams { .value = 0.5F },
+            .classes = { .vocabulary = LabelVocabulary::Voc2012, .classes = { 15 } },
+        },
+    };
+    query.estimate_motion = EstimateMotionParams { .flow = { .eigen_threshold = 3.0e-4F } };
+
+    auto matrix = Yantra::Vision::VisionMatrix::create(
+        query, Yantra::VisionExtractMode::SelectElement);
+    auto config = matrix->analyzer()->config<Yantra::VisionAnalyzerConfig>();
+    config.model_side = 336;
+    matrix->analyzer()->set_config(config);
+
+    auto stream = vision->process_to_stream({
+        .source = camera,
+        .matrix = matrix,
+        .layers = {
+            .width = spec.width,
+            .height = spec.height,
+            .format = spec.format,
+            .ring_frames = 2 * moments,
+        },
+        .fit = Portal::Graphics::FitMode::STRETCH,
+        .record = {
+            { flows, [](Yantra::Vision::VisionMatrix& m) {
+                 const auto lane = m.result(VisionIntent::EstimateMotion);
+                 return lane ? lane->flow : nullptr;
+             } },
+            { people, [](Yantra::Vision::VisionMatrix& m) -> std::shared_ptr<Core::VKImage> {
+                 const auto& analysis = m.analysis();
+                 auto* executor = m.analyzer()->get_executor();
+                 const auto frame = m.analyzer()->get_frame();
+                 if (!executor || !frame || !analysis.class_map
+                     || vision_boxes(analysis.assembly).empty()) {
+                     return nullptr;
+                 }
+                 const auto map = analysis.class_map->to_image(0);
+                 return m.extractor()->mask(
+                     *executor, frame->to_image(0), analysis, map->get_width(), map->get_height());
+             } },
+        },
+    });
+
+    stream.render({
+                      .target_window = window,
+                      .fragment_shader = "crystal.frag",
+                      .draw_band = Portal::Graphics::DrawBand::BACKDROP,
+                  })
+        .layer_data();
+    for (const auto& source : { flows, people }) {
+        for (uint32_t moment = 0; moment < moments; ++moment) {
+            stream.layer().from(source, 10.0);
+        }
+    }
+    static auto chimera = stream.start();
+
+    auto grid = vega.evolve(
+        Grid::GridConfig {
+            .width = 112,
+            .height = 63,
+            .rule = {
+                .state = Kakshya::GpuDataFormat::MAT4_F32,
+                .shader = "rule.comp.spv",
+                .constants = std::vector<Grid::GridConfig::Constant>(14, 0.0F),
+            },
+            .emit = {
+                .state = Kakshya::GpuDataFormat::MAT4_F32,
+                .shader = "emit.comp.spv",
+                .constants = std::vector<Grid::GridConfig::Constant>(4, 0.0F),
+            },
+        },
+        {
+            .target_window = window,
+            .vertex_shader = "point.vert.spv",
+            .fragment_shader = "point.frag.spv",
+        });
+    if (!grid) {
+        return;
+    }
+
+    auto state = std::make_shared<State>();
+    grid->step_processor()->feed("clock", [state] {
+        return Packed { glm::vec2(state->swarm_time(), 1.0F / 60.0F) };
+    }, 8);
+    grid->step_processor()->feed("world", [state] {
+        return Packed { glm::vec4(state->epoch, state->held, state->gravity, state->stiffness) };
+    }, 16);
+    grid->step_processor()->feed("hand", [state] {
+        return Packed { glm::vec4(state->mouse, state->pull, state->pulse_age) };
+    }, 32);
+    grid->step_processor()->feed("touch", [state] {
+        return Packed { glm::vec4(state->pulse, state->temperature, 0.0F) };
+    }, 48);
+    grid->emit_processor()->feed("scale", [window] {
+        return static_cast<double>(window->get_state().current_width) / 1280.0;
+    }, 8);
+    grid->emit_processor()->feed("look", [state] {
+        return Packed { glm::vec4(state->swarm_time(), state->held, state->palette, 0.0F) };
+    }, 16);
+
+    auto renderer = grid->get_render_processor();
+    renderer->add_binding(
+        "held_layers",
+        Buffers::ShaderBinding(0, 2, vk::DescriptorType::eCombinedImageSampler));
+    schedule_sequence({
+        { 0.1, [renderer, held = stream.get_buffer()] {
+             renderer->bind_texture({ .name = "held_layers", .image = held->get_texture() });
+         } },
+    }, "swarm_bind", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    const auto gather = [state] {
+        state->since = 0.0F;
+        state->swarm_zero = 1.0e9F;
+        state->held = 0.0F;
+        state->epoch += 1.0F;
+        for (uint32_t layer = 0; layer < 2 * moments; ++layer) {
+            chimera.cut(layer, 0.25);
+            chimera.speed(layer, 1.0);
+        }
+        std::vector<std::pair<double, std::function<void()>>> timeline;
+        for (uint32_t moment = 0; moment < moments; ++moment) {
+            timeline.push_back({ moment == 0 ? 0.0 : gap, [state, moment] {
+                                    chimera.speed(moment, 0.0);
+                                    chimera.speed(moments + moment, 0.0);
+                                    state->held = static_cast<float>(moment + 1);
+                                } });
+        }
+        timeline.push_back({ settle, [state] { state->swarm_zero = state->since; } });
+        schedule_sequence(std::move(timeline), "swarm_gather", Vruta::ProcessingToken::FRAME_ACCURATE);
+    };
+
+    schedule_metro(1.0 / 60.0, [state] {
+        state->since += 1.0F / 60.0F;
+        if (state->pulse_age >= 0.0F) {
+            state->pulse_age = state->pulse_age < 3.0F ? state->pulse_age + 1.0F / 60.0F : -1.0F;
+        }
+        chimera.params(0, glm::vec4(state->since, state->held, state->swarm_time(), 0.0F));
+    }, "swarm_clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    const auto aim = [state, window](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        state->mouse = { at.x, at.y };
+    };
+    on_mouse_move(window, aim, "swarm_aim");
+    for (const auto& [button, side, sign] : {
+             std::tuple { IO::MouseButtons::Left, "left", 1.0F },
+             std::tuple { IO::MouseButtons::Right, "right", -1.0F },
+         }) {
+        on_mouse_pressed(window, button, [state, aim, sign](double x, double y) {
+            aim(x, y);
+            state->pull += sign;
+            if (sign > 0.0F) {
+                state->pulse = state->mouse;
+                state->pulse_age = 0.0F;
+            }
+        }, std::string("swarm_down_") + side);
+        on_mouse_released(window, button, [state, sign](double, double) {
+            state->pull -= sign;
+        }, std::string("swarm_up_") + side);
+    }
+
+    const auto nudge = [state](float State::*value, float by) {
+        return [state, value, by] {
+            state.get()->*value = std::clamp(state.get()->*value + by, 0.0F, 3.0F);
+        };
+    };
+    const auto choose = [state](float palette) {
+        return [state, palette] { state->palette = palette; };
+    };
+    const std::vector<std::pair<IO::Keys, std::function<void()>>> keys {
+        { IO::Keys::Space, gather },
+        { IO::Keys::N1, choose(0.0F) },
+        { IO::Keys::N2, choose(1.0F) },
+        { IO::Keys::N3, choose(2.0F) },
+        { IO::Keys::Up, nudge(&State::stiffness, 0.25F) },
+        { IO::Keys::Down, nudge(&State::stiffness, -0.25F) },
+        { IO::Keys::Right, nudge(&State::temperature, 0.25F) },
+        { IO::Keys::Left, nudge(&State::temperature, -0.25F) },
+        { IO::Keys::G, [state] { state->gravity = 1.0F - state->gravity; } },
+        { IO::Keys::R, [state] {
+             state->epoch += 1.0F;
+             state->swarm_zero = state->since;
+         } },
+    };
+    for (const auto& [key, act] : keys) {
+        on_key_pressed(window, key, act, "swarm_key_" + std::to_string(static_cast<int>(key)));
+    }
+
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
 <div slot="after-variations">
 
 ### The whole machine
 
-A frame is a river of what the machine finds in it. Some of it joins as images that stay on the graphics card for a few seconds, and a shader can look at any of them, at any place, sixty times a second. Some of it comes up as lists that you own, and goes down again as points to draw. That is the whole machine, and the two pieces on this card are two uses of it.
+A frame is a river of what the machine finds in it. Some of it joins as images that stay on the graphics card for a few seconds, and a shader can look at any of them, at any place, sixty times a second. Some of it comes up as lists that you own, and goes down again as points to draw. Some of it can be a seed: a system of cells that starts from the frame and then runs on its own rule. That is the whole machine, and the four pieces on this card are four uses of it.
 
 ### Material, not results
 
-The crystal is about two images and a clock. The outline is about a list of points and a network. Neither knows it is about a person or about motion. A map of where someone is, a map of how things moved, a map of how far away they are, the outline of a figure as a list: none of them is a result you read off and throw away. Each is material, as colour is, and the work is in what you do with it. Colour, line and light were always there to work with. A frame's motion, its figure, its distance and its outline are there now in the same form.
+The crystal is about two images and a clock. The outline is about a list of points and a network. The last two are about a grid of cells and a rule. None of them knows it is about a person or about motion. A map of where someone is, a map of how things moved, a map of how far away they are, the outline of a figure as a list: none of them is a result you read off and throw away. Each is material, as colour is, and the work is in what you do with it. Colour, line and light were always there to work with. A frame's motion, its figure, its distance and its outline are there now in the same form.
 
-The maps do not have to come from a camera. A film works as well, and neither piece has to take its colour from the camera.
+None of them is finished when the analysis is. A grid is seeded once and then lives on its own rule, you can touch it, and it can be given a different rule or a different seed without anything else changing.
+
+The maps do not have to come from a camera. A film works as well.
 
 ### Next experiments
 
@@ -698,6 +2803,13 @@ The maps do not have to come from a camera. A film works as well, and neither pi
 - Change the 15 in the outline program to another class and draw something else as lines.
 - Join the outline's points by the nearest few, or by any within a distance, in place of the Gabriel rule, and see what becomes of the long white lines across the gaps.
 - Send the centre of the outline to the field as a number and turn every line about it.
+
+#### Other systems
+
+- Change the 15 in a program of the second or third variation to another of the model's twenty one classes, and the system grows from something else.
+- Lengthen the eight seconds of release in the rule, and the crystal erodes more slowly.
+- Give the cells another home. Homes come from the cell's number, so another function puts the system back into another picture.
+- Take the flash of the second variation and the bonds of the third, and let a drop flash as it fuses.
 
 #### Other timing
 
