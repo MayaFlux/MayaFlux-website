@@ -1,0 +1,130 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    mat4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    mat4 state_out[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    vec2 clock;
+    vec4 hand_a;
+    vec4 hand_b;
+    vec4 fire;
+    vec4 hold;
+    vec4 vel;
+} pc;
+
+const uint TRAIL_SLOTS = 90u;
+const uint TRAIL_CELLS = 180u;
+const uint RING_CELLS = 2u;
+const float TRAIL_FRAMES = 90.0;
+
+const float FLICK_RATE = 0.15;
+const float FAST_RATE = 0.004;
+const float HOLD_RATE = 0.0015;
+const float FLICK_SPEED = 0.025;
+const float FAST_FOLLOW = 0.5;
+const float FAST_SCATTER = 0.006;
+const float HOLD_RISE = 0.0016;
+const float HOLD_SCATTER = 0.002;
+const float FLICK_FRAMES = 70.0;
+const float FAST_FRAMES = 60.0;
+const float HOLD_FRAMES = 150.0;
+const float DRAG = 0.97;
+const float SPAWN_JITTER = 0.015;
+
+float hash(uint i, uint frame, float salt)
+{
+    return fract(sin(float(i) * 12.9898 + float(frame) * 78.233 + salt * 37.719) * 43758.5453);
+}
+
+/**
+ * @brief One cell of a pool of marks that follow the two wrists: a trail, sparks, and, in the last two cells, the wrists.
+ *
+ * State, as two columns: place and velocity in clip space; how many frames the mark has lived, how many it lives, what
+ * kind it is (zero for a trail point, one for a spark of fast motion, two for a flick, three for a long hold) and which
+ * hand made it. A mark with no life left is dead. The first cells are two rings of stationary trail points, one per hand, and
+ * each point is rewritten with the wrist's place once every ninety frames, so the ring of points is a recent history of the
+ * wrist. The rest are sparks: a dead spark is born at a wrist with a chance set by that hand's movement, a flick throwing a
+ * burst outward, fast motion shedding a trickle that follows the hand and a long hold lifting slow motes.
+ */
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const uint total = pc.width * pc.height;
+    if (i + RING_CELLS >= total) {
+        state_out[i] = state_in[i];
+        return;
+    }
+
+    const mat4 s = state_in[i];
+    vec2 pos = s[0].xy;
+    vec2 vel = s[0].zw;
+    float age = s[1].x;
+    float life = s[1].y;
+    float kind = s[1].z;
+    float owner = s[1].w;
+    const bool alive = life > 0.0 && age < life;
+    const uint frame = uint(pc.clock.y);
+
+    if (i < TRAIL_CELLS) {
+        const uint who = i / TRAIL_SLOTS;
+        const vec4 hand = who == 0u ? pc.hand_a : pc.hand_b;
+        if (frame % TRAIL_SLOTS == i % TRAIL_SLOTS && hand.w > 0.5) {
+            pos = vec2(hand.x, -hand.y);
+            vel = vec2(0.0);
+            age = 0.0;
+            life = TRAIL_FRAMES;
+            kind = 0.0;
+            owner = float(who);
+        } else if (alive) {
+            age += 1.0;
+        }
+    } else {
+        const uint who = i % 2u;
+        const vec4 hand = who == 0u ? pc.hand_a : pc.hand_b;
+        const float flick = who == 0u ? pc.fire.x : pc.fire.y;
+        const float fast = who == 0u ? pc.fire.z : pc.fire.w;
+        const float hold = who == 0u ? pc.hold.x : pc.hold.y;
+        const vec2 moving = who == 0u ? pc.vel.xy : pc.vel.zw;
+        const float chance = FLICK_RATE * flick + FAST_RATE * fast + HOLD_RATE * hold;
+        if (!alive && hand.w > 0.5 && hash(i, frame, 0.0) < chance) {
+            const float angle = 6.28318530718 * hash(i, frame, 1.0);
+            const vec2 round = vec2(cos(angle), sin(angle));
+            const float roll = hash(i, frame, 2.0);
+            pos = vec2(hand.x, -hand.y) + round * SPAWN_JITTER * roll;
+            owner = float(who);
+            age = 0.0;
+            const float total_chance = max(chance, 1.0e-6);
+            if (FLICK_RATE * flick / total_chance > 0.5) {
+                kind = 2.0;
+                life = FLICK_FRAMES;
+                vel = round * FLICK_SPEED * (0.4 + 0.6 * roll);
+            } else if (FAST_RATE * fast / total_chance > HOLD_RATE * hold / total_chance) {
+                kind = 1.0;
+                life = FAST_FRAMES;
+                vel = vec2(moving.x, -moving.y) / 60.0 * FAST_FOLLOW + round * FAST_SCATTER * roll;
+            } else {
+                kind = 3.0;
+                life = HOLD_FRAMES;
+                vel = vec2(0.0, HOLD_RISE) + round * HOLD_SCATTER * roll;
+            }
+        } else if (alive) {
+            pos += vel;
+            vel *= DRAG;
+            age += 1.0;
+        }
+    }
+
+    state_out[i] = mat4(vec4(pos, vel), vec4(age, life, kind, owner), vec4(0.0), vec4(0.0));
+}

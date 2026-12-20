@@ -1,0 +1,79 @@
+#version 460
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer CellState {
+    vec4 cell_state[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices {
+    float vertices[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float extent;
+    float point_size;
+} pc;
+
+const float VIEW_POINTS = 1280.0;
+const float COVER = 2.2;
+
+float height_at(int x, int y)
+{
+    x = clamp(x, 0, int(pc.width) - 1);
+    y = clamp(y, 0, int(pc.height) - 1);
+    return cell_state[uint(y) * pc.width + uint(x)].x;
+}
+
+/**
+ * @brief Emit one packed Kakshya::Vertex per cell: a square patch of the picture that carries the field's height and slope.
+ *
+ * position is the cell's own place, which never moves; color holds the height, the slope along x and along y, and the stain; scalar
+ * is the sprite's size in pixels. The window reports its size in points, and on a screen with twice the pixels a cell is twice
+ * as wide as that, so a sprite more than twice a cell in points covers its cell and its neighbours' edges on any screen and
+ * the picture has no gaps; uv is where the cell sits in the film.
+ */
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height) {
+        return;
+    }
+    const int x = int(i % pc.width);
+    const int y = int(i / pc.width);
+    const uint b = i * 18u;
+
+    const float h = cell_state[i].x;
+    const float stain = cell_state[i].w;
+    const vec2 slope = 0.5 * vec2(height_at(x + 1, y) - height_at(x - 1, y), height_at(x, y + 1) - height_at(x, y - 1));
+    const vec2 uv = (vec2(float(x), float(y)) + 0.5) / vec2(float(pc.width), float(pc.height));
+
+    const vec2 clip = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+    const float size = VIEW_POINTS / float(pc.width) * COVER;
+    const vec4 colour = vec4(h, slope, stain);
+
+    vertices[b + 0u] = clip.x;
+    vertices[b + 1u] = clip.y;
+    vertices[b + 2u] = 0.0;
+
+    vertices[b + 3u] = colour.x;
+    vertices[b + 4u] = colour.y;
+    vertices[b + 5u] = colour.z;
+    vertices[b + 6u] = colour.w;
+
+    vertices[b + 7u] = size;
+
+    vertices[b + 8u] = uv.x;
+    vertices[b + 9u] = uv.y;
+
+    vertices[b + 10u] = 0.0;
+    vertices[b + 11u] = 0.0;
+    vertices[b + 12u] = 0.0;
+
+    vertices[b + 13u] = 0.0;
+    vertices[b + 14u] = 0.0;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 0.0;
+
+    vertices[b + 17u] = 0.0;
+}

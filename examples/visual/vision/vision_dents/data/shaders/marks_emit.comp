@@ -1,0 +1,99 @@
+#version 460
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer CellState {
+    mat4 cell_state[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices {
+    float vertices[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float extent;
+    float point_size;
+    vec4 hand_a;
+    vec4 hand_b;
+} pc;
+
+const vec3 AMBER = vec3(1.0, 0.62, 0.25);
+const vec3 BLUE = vec3(0.3, 0.7, 1.0);
+const float RING_PIXELS = 80.0;
+const float TRAIL_LARGEST = 10.0;
+const float TRAIL_LEAST = 3.0;
+const float TRAIL_DIM = 0.55;
+const float SPARK_LARGEST = 9.0;
+const float SPARK_LEAST = 2.0;
+const float SPARK_DIM = 0.9;
+const uint RING_CELLS = 2u;
+
+/**
+ * @brief Emit one packed Kakshya::Vertex per cell of the pool of marks: a trail point, a spark, a wrist ring, or nothing.
+ *
+ * position is the mark's place in clip space, or far off the screen for a dead one; color is its colour with one for alpha,
+ * dimmer and smaller as it ages; scalar is its size in pixels; uv.x is one for a ring and zero for a dot. The last two cells
+ * are the wrists, drawn last so nothing paints over them: hand_a and hand_b hold each wrist's place in window coordinates
+ * running down, and whether it is seen.
+ */
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    const uint total = pc.width * pc.height;
+    if (i >= total) {
+        return;
+    }
+    const uint b = i * 18u;
+
+    vec2 clip = vec2(3.0, 3.0);
+    float size = 1.0;
+    vec3 colour = vec3(0.0);
+    float ring = 0.0;
+
+    if (i + RING_CELLS >= total) {
+        const bool left = i + RING_CELLS == total;
+        const vec4 hand = left ? pc.hand_a : pc.hand_b;
+        if (hand.w > 0.5) {
+            clip = vec2(hand.x, -hand.y);
+            size = RING_PIXELS;
+            colour = left ? AMBER : BLUE;
+            ring = 1.0;
+        }
+    } else {
+        const mat4 s = cell_state[i];
+        const float life = s[1].y;
+        const float age = s[1].x;
+        if (life > 0.0 && age < life) {
+            const float fresh = 1.0 - age / life;
+            const bool trail = s[1].z < 0.5;
+            clip = s[0].xy;
+            size = trail ? mix(TRAIL_LEAST, TRAIL_LARGEST, fresh) : mix(SPARK_LEAST, SPARK_LARGEST, fresh);
+            colour = (s[1].w < 0.5 ? AMBER : BLUE) * (trail ? TRAIL_DIM * (0.4 + 0.6 * fresh) : SPARK_DIM * (0.5 + 0.5 * fresh));
+        }
+    }
+
+    vertices[b + 0u] = clip.x;
+    vertices[b + 1u] = clip.y;
+    vertices[b + 2u] = 0.0;
+
+    vertices[b + 3u] = colour.r;
+    vertices[b + 4u] = colour.g;
+    vertices[b + 5u] = colour.b;
+    vertices[b + 6u] = 1.0;
+
+    vertices[b + 7u] = size;
+
+    vertices[b + 8u] = ring;
+    vertices[b + 9u] = 0.0;
+
+    vertices[b + 10u] = 0.0;
+    vertices[b + 11u] = 0.0;
+    vertices[b + 12u] = 0.0;
+
+    vertices[b + 13u] = 0.0;
+    vertices[b + 14u] = 0.0;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 0.0;
+
+    vertices[b + 17u] = 0.0;
+}

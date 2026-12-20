@@ -1,0 +1,142 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    vec4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    vec4 state_out[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    vec2 clock;
+    vec4 hand_a;
+    vec4 hand_b;
+    vec4 kick;
+    vec4 feel_a;
+    vec4 feel_b;
+} pc;
+
+const float WAVE = 0.4;
+const float DAMP = 0.988;
+const float HEAL = 0.004;
+const float SCAR_LEARN = 0.012;
+const float SCAR_FADE = 0.9996;
+
+const float WELL = -1.0;
+const float HILL = 1.0;
+const float REACH_LEAST = 22.0;
+const float REACH_BY_MASS = 22.0;
+const float GRIP = 0.75;
+const float GRIP_LEAST = 0.2;
+const float HOLD_STILL = 0.3;
+const float KICK_REACH = 26.0;
+const float KICK = 0.16;
+const float TAU = 6.28318530718;
+const float ROUGH = 0.12;
+const float BREATH = 0.5;
+const float STAIN_MASS = 0.7;
+const float STAIN_RATE = 0.018;
+const float STAIN_FADE = 0.9999;
+const float WIPE = 0.5;
+const float WIPE_REACH = 40.0;
+
+float hash12(vec2 p)
+{
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+vec4 cell(int x, int y)
+{
+    x = clamp(x, 0, int(pc.width) - 1);
+    y = clamp(y, 0, int(pc.height) - 1);
+    return state_in[uint(y) * pc.width + uint(x)];
+}
+
+/**
+ * @brief One hand's hold on the field: it pulls the height at its place toward a depth set by its mass.
+ *
+ * hand holds the place in window coordinates running down, the mass of the dent and whether the hand is seen. polarity is
+ * the side of the field the dent is on, a well or a hill. A heavier dent is wider, deeper and held harder, and the field
+ * under a hold barely rings, so what the hand holds is a dent and not a wave. feel holds how rough the hand's motion has been,
+ * which roughens the surface under the hold, and the period and strength of a rhythm in it, which makes the dent's mass breathe
+ * at that period. Once a dent is heavy enough, which only a long
+ * hold gets it to, it also stains the field: a well stains it with a negative amount and a hill with a positive one.
+ */
+void hold(inout float h, inout float v, inout float stain, vec2 at, vec4 hand, vec4 feel, float polarity)
+{
+    const vec2 centre = (hand.xy * 0.5 + 0.5) * vec2(float(pc.width), float(pc.height));
+    const float breath = 1.0 + BREATH * feel.z * sin(TAU * pc.clock.x / max(feel.y, 0.5));
+    const float mass = clamp(hand.z * breath, 0.0, 1.0);
+    const float reach = REACH_LEAST + REACH_BY_MASS * mass;
+    const vec2 off = at - centre;
+    const float g = exp(-0.5 * dot(off, off) / (reach * reach)) * hand.w;
+    h = mix(h, polarity * mass, clamp(g * GRIP * (GRIP_LEAST + (1.0 - GRIP_LEAST) * mass), 0.0, 1.0));
+    v *= 1.0 - HOLD_STILL * g;
+    v += (hash12(at + pc.clock.x * 60.0) - 0.5) * ROUGH * feel.x * g;
+    stain += polarity * g * STAIN_RATE * clamp((hand.z - STAIN_MASS) / (1.0 - STAIN_MASS), 0.0, 1.0);
+}
+
+/**
+ * @brief A released dent: a push on the field's velocity that springs back as rings, in the sign opposite to the hold.
+ *
+ * The same release is what wipes the stain, over a wider reach than the rings, so a stain stays until the hand that made it
+ * lets go with a flick.
+ */
+void release(inout float v, inout float stain, vec2 at, vec4 hand, float flick, float polarity)
+{
+    const vec2 centre = (hand.xy * 0.5 + 0.5) * vec2(float(pc.width), float(pc.height));
+    const vec2 off = at - centre;
+    v -= polarity * KICK * flick * exp(-0.5 * dot(off, off) / (KICK_REACH * KICK_REACH));
+    stain -= stain * clamp(WIPE * flick * exp(-0.5 * dot(off, off) / (WIPE_REACH * WIPE_REACH)), 0.0, 1.0);
+}
+
+/**
+ * @brief One cell of a field that warps how the film's colour is read.
+ *
+ * State is (height, velocity, scar, stain). The height relaxes like a stretched membrane: it spreads to its neighbours as a damped
+ * wave, so a dent held at two places settles to a smooth ramp between them and a released dent travels away as rings. The
+ * scar slowly learns the height and pulls it back, so where dents have been leaves a trace that fades over about half a
+ * minute. A dent held long enough leaves a stain, amber from the left hand and blue from the right, that only a flick clears
+ * (and that fades over about three minutes if nothing does). The left hand holds a well and the right a hill. Nothing moves
+ * across the grid: only the field does.
+ */
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const int x = int(ix);
+    const int y = int(iy);
+
+    const vec4 s = state_in[i];
+    float h = s.x;
+    float v = s.y;
+    float scar = s.z;
+    float stain = s.w;
+    if (isnan(h) || isinf(h) || isnan(v) || isinf(v) || isnan(scar) || isinf(scar) || isnan(stain) || isinf(stain)) {
+        state_out[i] = vec4(0.0);
+        return;
+    }
+
+    const float lap = cell(x - 1, y).x + cell(x + 1, y).x + cell(x, y - 1).x + cell(x, y + 1).x - 4.0 * h;
+    v = (v + WAVE * lap) * DAMP;
+    h += v;
+    h += (scar - h) * HEAL;
+    scar += (h - scar) * SCAR_LEARN;
+    scar *= SCAR_FADE;
+    stain *= STAIN_FADE;
+
+    const vec2 at = vec2(float(ix) + 0.5, float(iy) + 0.5);
+    release(v, stain, at, pc.hand_a, pc.kick.x, WELL);
+    release(v, stain, at, pc.hand_b, pc.kick.y, HILL);
+    hold(h, v, stain, at, pc.hand_a, pc.feel_a, WELL);
+    hold(h, v, stain, at, pc.hand_b, pc.feel_b, HILL);
+
+    state_out[i] = vec4(clamp(h, -2.0, 2.0), clamp(v, -1.0, 1.0), clamp(scar, -2.0, 2.0), clamp(stain, -1.0, 1.0));
+}
