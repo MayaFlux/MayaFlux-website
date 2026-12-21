@@ -95,6 +95,16 @@ study:
           sound: true
           label: "A dancer in white on a black stage, with coloured ghosts of her other moments drawn where they differ from the film, each ghost turning round in a window of its own, brightening and fading as a drone sounds, and a line along the top with a mark for each ghost"
           caption: "Ella Lola, 1898. Eight readers of one film, each with a window of its own. A word lights them, and each strikes the plate when it turns round. The player starts with the sound on."
+    voice:
+      title: "Cut by a voice"
+      accent: amber
+      media:
+        - kind: loop
+          src: "/video/visual/ghosts-voice.mp4"
+          poster: "/images/visual/ghosts-voice.jpg"
+          sound: true
+          label: "Costumed dancers on a pale lawn, shown only inside the shapes of sea creatures from a plate, in front of a ring of dancers in a village square, the windows opening and closing as a poem is told, with a line along the top marking where each film is read"
+          caption: "The festival dancers and a ring of dancers from Nagaland, cut by a poem told along its path of likeness and back. The player starts with the sound on."
 ---
 
 {/* TENTATIVE. Opening part of the first card of the visual artist guide. The variations are not written. Unlisted, not in the hub or in discovery. The programs and shaders below are the files that were run: entries/ghosts.hpp, entries/var_{pollock,absence,bend,grid}.hpp and the matching data/shaders/*.frag in planning/projects/visual_time, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2), with choose_video answered by the film named here. Each recorded for 16 to 22 seconds, frames checked by eye. Not run on Linux or Windows. Status: experimental until the author reviews it. See planning/Visual-Sources.md for the film. */}
@@ -239,6 +249,8 @@ The same program runs the first four variations below. Only the shader changes, 
 The fifth is a different program, with no clock and a different way of reading the film. It is shown on one film, [Ella Lola, a la Trilby](https://commons.wikimedia.org/wiki/File:Ella_Lola,_a_la_Trilby.webm), made by Thomas A. Edison, Inc. in 1898 and kept by the Library of Congress, in the public domain by age. The title cards at the start of the copy are cut off.
 
 The sixth reads that film with readers of its own, and it makes a sound. A word grown by a rule written for a drone lights the readers, and the readers strike the drone back, so its loop carries the sound on its track.
+
+The seventh has two other dances and a poem. It reads the festival dancers of the opening in front of a ring of dancers from Nagaland, [Patsho Khiamniungan folk dance (Ahang)](https://commons.wikimedia.org/wiki/File:Patsho_Khiamniungan_folk_dance_(Ahang).webm) by ExfactoLexander, released under CC0, and it cuts windows with a plate from Ernst Haeckel's *Kunstformen der Natur* (public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Kunstformen_der_Natur)). The poem is the reading of *Jabberwocky* from the [grains card](/personas/musician_starting/grains/).
 
 </div>
 
@@ -1568,6 +1580,306 @@ void compose()
     const auto readers = make_readers(video->get_duration_seconds());
     play_drone(readers);
     show_film(window, video, readers);
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="voice">
+
+Two dances play at once, and a poem decides what you see of each. The festival dancers stand in front, with the green of their lawn pulled back, and appear only inside windows in the shapes of the sea creatures of a plate. Behind them a ring of dancers goes round a village square. The poem is the one in [Take a recording to pieces](/personas/musician_starting/grains/), cut at its onsets, laid in order of likeness and told forward along that path and then back. Each time a new piece of it begins, both films are cut to somewhere else, and the windows open or close a little.
+
+<div slot="observation">
+
+#### What you see
+
+Both films play in their own colours. The dancers in front have the green of their lawn pulled back, so the grass goes pale and they stand out, and they show only where the plate is bright. Where it is dark, the ring shows. The plate is drawn in its own colours along the edge of every window, so the creatures outline themselves. As the poem walks out along its path the windows close in on the brightest part of each creature, and at the turn the dancers are gone and the ring is bright alone. As it walks back they return. Along the top each film is a line with a mark for where its reader is.
+
+#### Two places
+
+A piece of the poem has a place in two orders. It lay somewhere in the reading, and it lies somewhere on the path of likeness. The dancers are cut to the moment of their film that is as far through it as the piece was through the poem. The ring is cut to the moment as far through it as the piece is along the path. One piece names two moments, so the two dances answer to the same voice in two different ways.
+
+#### Numbers, not dials
+
+A piece is three numbers: the frame where it sounds, how far through the poem it lay, and how far along the path it lies. Nothing else passes from the sound to the picture. The numbers seek one reader and fade the weights of two, and a weight is how much of its film is allowed to show. None of them is a dial. A step on the sound side watches where the poem is playing and writes them to readers that the picture side reads, and the readers are the kind the last two variations used. What steers them here is the analysis of a recording.
+
+#### Held on the card
+
+Both films are copied onto the graphics card as they play, so for the first twenty seconds the cuts land in what has arrived and after that anywhere in either film. The plate is read as a map. Its brightness, blurred a little, decides which places open first.
+
+#### Beyond the poem
+
+Anything that can say, a few times a second, where it is and how far along it is can cut these films: a score, a sensor, a model reading another film, a person at a keyboard. The plate can be any picture with a dark ground and bright shapes, and the films any two that can be told apart. Which number goes to which place, and which way the windows move, is the composing.
+
+Save the shader as `data/shaders/plate.frag`, and a picture as `data/backdrop.jpg`.
+
+<Disclosure title={"The shader, plate.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+const vec3 GREY = vec3(0.299, 0.587, 0.114);
+const float ZOOM = 1.5;
+const vec2 CENTRE = vec2(0.5, 0.6);
+const float PLATE_LOW = 0.06;
+const float PLATE_HIGH = 0.72;
+const float EDGE = 0.02;
+const float SEAM = 0.05;
+const float STRIP_BOTTOM = 0.06;
+const float TICK_WIDTH = 0.004;
+
+vec3 decode_srgb(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+vec3 film_colour(uint film, vec2 uv)
+{
+    return decode_srgb(texture(textureArray, vec3(uv, float(film))).rgb);
+}
+
+float plate_height(vec2 uv)
+{
+    vec2 texel = 1.0 / vec2(textureSize(textureArray, 0).xy);
+    float sum = 0.0;
+    for (int i = -1; i <= 1; ++i) {
+        for (int j = -1; j <= 1; ++j) {
+            sum += dot(texture(textureArray, vec3(uv + vec2(i, j) * texel, 2.0)).rgb, GREY);
+        }
+    }
+    return smoothstep(PLATE_LOW, PLATE_HIGH, sum / 9.0);
+}
+
+void main()
+{
+    vec2 uv = fragTexCoord;
+    float dancers = pc.weights.value[0];
+    float ring = pc.weights.value[1];
+    float height = plate_height(uv);
+    float reach = 1.0 - dancers;
+
+    vec3 world = film_colour(1u, uv) * mix(0.55, 1.0, ring);
+
+    vec2 near = (uv - 0.5) / ZOOM + CENTRE;
+    vec3 shot = texture(textureArray, vec3(near, 0.0)).rgb;
+    float figure = 1.0 - smoothstep(0.02, 0.10, shot.g - max(shot.r, shot.b));
+    float window = smoothstep(reach - EDGE, reach + EDGE, height) * smoothstep(0.0, 0.05, dancers);
+    vec3 colour = mix(world, decode_srgb(shot), figure * window);
+
+    float outline = (1.0 - smoothstep(0.0, SEAM, abs(height - reach))) * smoothstep(0.0, 0.05, dancers);
+    colour = mix(colour, film_colour(2u, uv) * 1.4, 0.9 * outline);
+
+    if (uv.y < STRIP_BOTTOM) {
+        colour = vec3(0.03);
+        for (uint film = 0u; film < 2u; ++film) {
+            float span = max(layerData[2u * film].x, 1.0);
+            float tall = STRIP_BOTTOM * (0.25 + 0.75 * pc.weights.value[film]);
+            if (abs(uv.x - layerData[2u * film + 1u].z / span) < TICK_WIDTH && uv.y < tall) {
+                colour = film == 0u ? vec3(0.93, 0.62, 0.59) : vec3(0.47, 0.72, 0.90);
+            }
+        }
+    }
+
+    outColor = vec4(colour, 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/Kriya/Course.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings()
+{
+}
+
+namespace {
+
+constexpr uint32_t width = 512;
+constexpr uint32_t height = 288;
+constexpr double frame_rate = 60.0;
+constexpr double longest = 20.0; ///< seconds of a film that are kept
+constexpr double blend_seconds = 0.35; ///< how long the two films take to change places
+
+/** @brief One film held whole on the graphics card, and the reader that walks through it. */
+struct Film {
+    std::shared_ptr<Kakshya::TextureCollection> held;
+    std::shared_ptr<Kriya::Course> reader;
+};
+
+/**
+ * @brief A piece of the poem.
+ *
+ * Where it starts in the sound that is made, where it lay in the poem, and where it lies on the path.
+ */
+struct Piece {
+    uint64_t begins;
+    double poem;
+    double along;
+};
+
+/** @brief Copy a film onto the card as it plays, give the stack a layer that reads it, and make its reader. */
+Film add_film(auto& builder, const auto& video, double weight)
+{
+    auto frames = get_associated_buffer(video | Graphics);
+    const uint64_t layers = longest * frame_rate;
+    Kakshya::TextureCollectionSpec spec {
+        .width = width,
+        .height = height,
+        .max_bytes = 4ULL * width * height * layers,
+    };
+    auto held = std::make_shared<Kakshya::TextureCollection>(spec);
+
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, held));
+    builder.layer().from(held).speed(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
+
+    auto reader = Kriya::Course::create(frame_rate, { .in = 0.0, .out = longest, .edge = Kriya::CourseEdge::Loop });
+    reader->weight(weight);
+    return { held, reader };
+}
+
+/** @brief The pieces of a path of grains in the order they sound, each with its two places. */
+std::vector<Piece> read_path(const Yantra::Datum<Kakshya::RegionGroup>& path)
+{
+    const auto& grains = path.data.regions;
+
+    uint64_t poem_end = 1;
+    for (const auto& grain : grains) {
+        poem_end = std::max(poem_end, grain.end_coordinates[0] + 1);
+    }
+    const double poem_frames = poem_end;
+    const double steps = std::max(grains.size() - 1.0, 1.0);
+
+    std::vector<Piece> pieces;
+    uint64_t begins = 0;
+    for (size_t i = 0; i < grains.size(); ++i) {
+        const double along = 1.0 - std::abs(2.0 * i / steps - 1.0);
+        pieces.push_back({ begins, grains[i].start_coordinates[0] / poem_frames, along });
+        begins += grains[i].end_coordinates[0] + 1 - grains[i].start_coordinates[0];
+    }
+    return pieces;
+}
+
+/** @brief The poem told along its path of likeness and back, cutting both films each time a new piece begins. */
+void tell_poem(const std::array<Film, 2>& films)
+{
+    using namespace MayaFlux::Yantra;
+
+    const auto sound = choose_audio_bounded(30 * Config::get_sample_rate(), true);
+    if (!sound) {
+        return;
+    }
+
+    FeatureExtractorConfig onsets;
+    onsets.method = ExtractionMethod::ONSET_PIECES;
+
+    Granular::GrainSorterConfig alike;
+    alike.method = Granular::GrainOrder::LIKENESS;
+    alike.measures = {
+        { .by = MeasuredBy::ENERGY, .energy = EnergyMethod::SPECTRAL },
+        { .by = MeasuredBy::ENERGY, .energy = EnergyMethod::ZERO_CROSSING },
+    };
+
+    Granular::GrainSorterConfig back;
+    back.method = Granular::GrainOrder::MIRROR;
+
+    auto path = Granular::Grains(sound);
+    path.cut(onsets).order(alike).order(back).joined();
+    const auto pieces = read_path(path.found());
+
+    auto& voice = make_persistent(create_tap_set_from_stream(path.to_stream()).tap().on_channels({ 0, 1 }).start());
+
+    auto cues = vega.RelationNetwork() | Audio[0];
+    cues->add<StepOperator>([&voice, films, pieces, last = pieces.size()](
+                                const std::shared_ptr<StepOperator>&, std::span<RelationSlot>, uint32_t) mutable {
+        const auto here = voice.position(0);
+        if (!here) {
+            return;
+        }
+
+        size_t now = 0;
+        while (now + 1 < pieces.size() && pieces[now + 1].begins <= *here) {
+            ++now;
+        }
+        if (now == last) {
+            return;
+        }
+        last = now;
+
+        films[0].reader->seek_normalized(pieces[now].poem);
+        films[0].reader->fade_weight(1.0 - pieces[now].along, blend_seconds);
+        films[1].reader->seek_normalized(pieces[now].along);
+        films[1].reader->fade_weight(pieces[now].along, blend_seconds);
+    });
+}
+
+}
+
+/** @brief Two dances at once: one in windows cut by a plate, both cut by the likeness path of a poem as it is told. */
+void compose()
+{
+    auto window = create_window({ "Two dances at once", 1280, 720 });
+
+    const IO::VideoLoadConfig size { .target_width = width, .target_height = height };
+    const auto dancers = choose_video(size).first;
+    const auto ring = choose_video(size).first;
+    if (!dancers || !ring) {
+        return;
+    }
+
+    auto builder = create_chimera(
+        { .width = width, .height = height, .ring_frames = 3 },
+        { .target_window = window, .fragment_shader = "plate.frag" });
+
+    const std::array<Film, 2> films { add_film(builder, dancers, 1.0), add_film(builder, ring, 0.0) };
+    builder.layer().from("data/textures/backdrop.jpg").fit(Portal::Graphics::FitMode::COVER);
+
+    builder.every(1.0 / frame_rate, [films](auto& set) {
+        for (size_t i = 0; i < films.size(); ++i) {
+            const double newest = films[i].held->get_write_head() / frame_rate;
+            films[i].reader->range(0.0, newest);
+            if (const auto step = films[i].reader->advance()) {
+                set.cut(i, std::max(newest - step->time, 2.0 / frame_rate));
+            }
+            set.level(i, films[i].reader->weight());
+            set.params(i, glm::vec4(newest * frame_rate, 0.0, 0.0, 0.0));
+        }
+    });
+
+    tell_poem(films);
+    store(builder.start());
     window->show();
 }
 ```
