@@ -1,0 +1,555 @@
+---
+title: "Influence"
+url: "/personas/visual_artist_draft/influence/"
+description: "A function that moves across a picture, and what the picture decides to do with its numbers."
+navigation:
+  parent: "/personas/visual_artist_draft/"
+  unlisted: true
+compatibility: "0.6"
+study:
+  id: influence
+  accent: lavender
+  layout: deck
+  opening:
+    question: "Can a function do more than light?"
+    anchor: can-a-function-do-more-than-light
+    media:
+      kind: loop
+      src: "/video/visual/influence-open.mp4"
+      poster: "/images/visual/influence-open.jpg"
+      label: "A photograph of masked dancers on a lawn with a warm patch of colour sliding over it. The same patch then shades the grain of the picture, bulges the picture toward it and slides bright parts over dark ones, and a plate of sea creatures and a black and white film still are treated the same way"
+      caption: "One function moving over three pictures. The reads are switched on one at a time, then the function follows a pointer."
+  variations:
+    lattice:
+      title: "The picture rises"
+      accent: mint
+      media:
+        kind: loop
+        src: "/video/visual/influence-lattice.mp4"
+        poster: "/images/visual/influence-lattice.jpg"
+        label: "A plate of sea creatures fills the window, seen flat from above. It tilts as it rises into a landscape of hills, each lit in the colour of one of five moving functions, while the camera sways over it"
+        caption: "Five functions on one picture. They sense each other, and the picture rises under them. The camera path was scripted for this recording. In the program you fly it yourself."
+---
+
+{/* TENTATIVE. The Influence card of the visual artist guide (study 4): an opening and no variations yet. Unlisted, not linked from the landing page and deliberately not in discovery (no automatedDiscovery) until its variations are written. The program and the shader are the files in examples/visual/influence, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) in the Weave project visual_influence. The loop is a window capture of the same program with its pictures read from fixed paths in place of choose_image and its keys and mouse driven by a script on a timetable (reads on at 6, 14 and 22 seconds, Tab at 30 and 50, the tint off and on at 38 and 42, the pointer followed from 44). The window ran at 960 by 540 and was captured at 1920 by 1080. The capture dropped frames, so it was retimed to real speed with ffmpeg, which leaves its motion a little choppy, then cut to 57 seconds and re-encoded to 18 MB. Not run on Linux or Windows. The pictures are the three credited in the introduction. */}
+
+import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
+import StudyVariation from '../../../../components/StudyVariation.astro';
+
+<StudyReading study={frontmatter.study}>
+
+<div slot="status">
+
+<ExampleDownload bundle="visual-influence" />
+
+<p class="study-status">Work in progress. The opening and one variation are written.</p>
+
+</div>
+
+<div slot="introduction">
+
+Yes. A function takes a place and the time and gives back a few numbers: a colour, a strength, a reach. That is all this one is. It moves across a picture, and the picture reads what it gives.
+
+### What it is
+
+One function, written once a frame: a place that wanders, a colour, a strength, a reach, a size and one more measure. Nothing in it knows about pictures, or about light. Colour that meets a surface with a facing is what you call light, and illuminating is one of the things a function can do.
+
+### Who does what
+
+- **The program** keeps the three pictures, moves the function a little every frame and sends its numbers.
+- **The graphics card** reads them for every pixel of the picture, every frame, and decides what they mean.
+
+### The pictures
+
+Choose three pictures when it asks. The recording uses a frame of a deer dance filmed in Cobán by Rtgarcia and released under CC0 ([the film](https://commons.wikimedia.org/wiki/File:Performance_of_Mayan_Deer_Dance_in_Coban,_Guatemala.webm)), a plate from Ernst Haeckel's *Kunstformen der Natur* (public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Kunstformen_der_Natur)), and a frame of [Ella Lola, a la Trilby](https://commons.wikimedia.org/wiki/File:Ella_Lola,_a_la_Trilby.webm), made by Thomas A. Edison, Inc. in 1898 and kept by the Library of Congress, in the public domain by age. Any three will do. Wide ones fit the window best.
+
+</div>
+
+<div slot="opening-observation">
+
+### What you see
+
+At first the function is only a colour. It lands where it is, and nothing is shaded, because a flat picture has no side for it to land on. Give the picture a surface taken from its own brightness, and the same numbers shade the grain and catch the edges. You would call that light. Give the picture a pull instead, and it bulges toward the function. Give it a depth, and bright parts slide over dark ones as the function moves.
+
+The function never changed. The picture decided what it was.
+
+### Four reads
+
+The picture takes up each read separately, and you switch them yourself.
+
+- **1** shades the picture from its own brightness, as light would.
+- **2** lets the colour land on the picture near the function and nothing else.
+- **3** bulges the picture toward the function. The function's size says how far.
+- **4** slides bright parts over dark ones. The function's other measure says how much.
+- **Tab** shows the next picture.
+- **Space** makes the function follow the pointer.
+
+<Disclosure title={"The shader, influence.frag"}>
+
+```glsl
+#version 460
+
+#include "include/lighting_influence.glsl"
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 1) in vec3 in_placed_pos;
+layout(location = 8) flat in vec4 in_eye;
+
+layout(set = 0, binding = 1) uniform sampler2D picture;
+
+layout(location = 0) out vec4 out_color;
+
+const float RELIEF = 3.0;
+const float BULGE = 0.25;
+const float DEPTH = 0.04;
+
+vec3 colour_at(vec2 uv)
+{
+    return surface_texture_color(texture(picture, 1.0 - abs(1.0 - mod(uv, 2.0))).rgb);
+}
+
+float height_at(vec2 uv)
+{
+    return dot(colour_at(uv), vec3(0.299, 0.587, 0.114));
+}
+
+void main()
+{
+    vec2 toward = position.xy - in_placed_pos.xy;
+    float near = pow(clamp(1.0 - length(toward) / radius, 0.0, 1.0), 2.0);
+
+    vec2 uv = fragTexCoord + vec2(toward.x, -toward.y) * near * size * BULGE;
+    uv -= vec2(position.x, -position.y) * height_at(uv) * extent.x * DEPTH;
+
+    vec2 texel = 1.0 / vec2(textureSize(picture, 0));
+    vec2 slope = vec2(
+        height_at(uv + vec2(texel.x, 0.0)) - height_at(uv - vec2(texel.x, 0.0)),
+        height_at(uv + vec2(0.0, texel.y)) - height_at(uv - vec2(0.0, texel.y)));
+    vec3 normal = normalize(vec3(-slope.x * RELIEF, slope.y * RELIEF, 1.0));
+
+    vec3 tint = mix(vec3(1.0), color / max(max(color.r, color.g), color.b), near);
+    vec3 base = colour_at(uv) * tint;
+
+    vec3 shown = intensity > 0.0
+        ? influence_shade(base, in_placed_pos, normal, in_eye)
+        : surface_lit_color(base);
+    out_color = vec4(shown, 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="opening-program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/Nexus/Pheme/FieldTargets.hpp"
+
+void settings()
+{
+}
+
+/** Where the function is at a moment: a loop that sways and rises and falls. */
+glm::vec3 wander(float t)
+{
+    return { 0.8F * std::cos(t), 0.5F * std::sin(1.7F * t), 0.55F + 0.25F * std::sin(0.6F * t) };
+}
+
+/** Takes the numbers of the function and hands them to one picture. */
+using Picture = std::shared_ptr<Buffers::TextureBuffer>;
+using Reader = std::function<void(const Nexus::InfluenceBlock&)>;
+
+/** How much of each read the picture takes up. */
+struct Reads {
+    float shade = 0.0F;
+    float tint = 1.0F;
+    float bulge = 0.0F;
+    float depth = 0.0F;
+};
+
+void compose()
+{
+    constexpr uint32_t width = 960;
+    constexpr uint32_t height = 540;
+    constexpr float strength = 8.0F;
+    constexpr float reach = 1.3F;
+    constexpr float speed = 0.02F;
+    constexpr float hover = 0.55F;
+
+    auto window = create_window({ "Influence", width, height });
+
+    auto& pictures = make_persistent(std::vector<Picture> {});
+    auto& readers = make_persistent(std::vector<Reader> {});
+    for (int i = 0; i < 3; ++i) {
+        auto picture = choose_image() | Graphics;
+        picture->setup_rendering({
+            .target_window = window,
+            .fragment_shader = "influence.frag.spv",
+        });
+        auto renderer = picture->get_render_processor();
+        renderer->set_visible(pictures.empty(), picture);
+        readers.push_back(Nexus::bind_influence_block(renderer));
+        pictures.push_back(picture);
+    }
+
+    auto& shown = make_persistent(0U);
+    on_key_pressed(window, IO::Keys::Tab, [&] {
+        pictures[shown]->get_render_processor()->set_visible(false, pictures[shown]);
+        shown = (shown + 1) % pictures.size();
+        pictures[shown]->get_render_processor()->set_visible(true, pictures[shown]);
+    });
+
+    auto& mouse = make_persistent(glm::vec2(0.0F));
+    auto& follow = make_persistent(false);
+    on_mouse_move(window, [&](double x, double y) {
+        mouse = glm::vec2(2 * x / width - 1, 1 - 2 * y / height);
+    });
+    on_key_pressed(window, IO::Keys::Space, [&] { follow = !follow; });
+
+    auto& reads = make_persistent(Reads {});
+    on_key_pressed(window, IO::Keys::N1, [&] { reads.shade = 1.0F - reads.shade; });
+    on_key_pressed(window, IO::Keys::N2, [&] { reads.tint = 1.0F - reads.tint; });
+    on_key_pressed(window, IO::Keys::N3, [&] { reads.bulge = 1.0F - reads.bulge; });
+    on_key_pressed(window, IO::Keys::N4, [&] { reads.depth = 1.0F - reads.depth; });
+
+    auto& turn = make_persistent(0.0F);
+    schedule_metro(1.0 / 60.0, [&] {
+        turn += speed;
+        const glm::vec3 warm { 1.0F, 0.55F, 0.3F };
+        const auto influence = Nexus::InfluenceBlock::from({
+            .position = follow ? glm::vec3(mouse, hover) : wander(turn),
+            .intensity = strength * reads.shade,
+            .radius = reach,
+            .color = glm::mix(glm::vec3(1.0F), warm, reads.tint),
+            .size = reads.bulge,
+            .extent = glm::vec2(reads.depth, 0.0F),
+        });
+        for (const auto& read : readers) {
+            read(influence);
+        }
+    },
+        "influence", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    window->show();
+}
+```
+
+</div>
+
+<div slot="before-variations">
+
+The opening gave one function to a flat picture and let it read the numbers four ways. A variation here means the same function given to another part of the library. The first has several functions that sense each other, and the picture becomes a surface they raise.
+
+</div>
+
+<StudyVariation study={frontmatter.study} variation="lattice">
+
+Five functions move over the picture, and the picture rises under them. Where they come close, their colours blend, they give way to each other and the ground under them swells. It starts flat and seen from above, and ends as hills you can fly over.
+
+<div slot="observation">
+
+#### What you see
+
+At first the plate fills the window, flat. Over about twenty four seconds it rises. Bright parts stand higher than dark ones, and the rise is greatest where a function is near. Each function has a colour, and the hills round it take it. In the recording the camera tilts down as the picture lifts. In the program it waits where it starts, and you fly it.
+
+#### Smaller than it looks
+
+Beside the other cards this is a short program. It has no film, no model file and no physics: a flat grid, a picture and five functions. It looks like less, and what it shows does not need more. The functions are the same few numbers as in the opening, and nothing in the program is a light or a material. One more reader was added, and that is all.
+
+#### Who reads it
+
+- **The pixels** read a function for colour and shading, as in the opening.
+- **The vertices** read the same numbers as a height. Where a function is near, the grid lifts by its size and by the picture's brightness.
+- **The other functions** read it as company. Each one senses those within sight, and what it finds changes its own colour, strength and reach.
+
+The camera is yours. Fly with **W A S D** and **Q E**, and turn with the right button.
+
+#### What opens up
+
+Light is often treated as one question: are its rays followed, or are they imitated. Both answers keep light as something that travels from a source to a surface and stops. Here a function is numbers with a place, and the place can be anywhere the program puts it. Several things that are usually fixed are free.
+
+- **It can change what it lights.** The numbers that shade the surface also lift it. The function raises the ground it falls on, and the shading follows the new shape.
+- **It can change another function.** Near ones blend colours, so one function's colour is partly its neighbours'. It takes a single line.
+- **It can feel the crowd.** A function with company is stronger and reaches further. Its numbers are not set, they are answers.
+- **It can be anywhere.** These five hover just above the picture. A function could sit under it, inside the hills, or far outside. A place is a number, and there is no scene to stay inside.
+- **Its reach and its falloff are yours.** The reach is a number, and the way a function fades is one line of the shader. It can cover the whole picture, a few pixels, or fade by any curve you write.
+- **Anything can read it.** Height, tint, shading and the other functions are four readers here. A fifth could play a sound, move points or choose a frame of a film.
+
+#### From within and from outside
+
+Every control of a function is a number that can change from two places. From within, the function's own sensing writes it, as it does here. From outside, anything else can write it: a key, a clock, the loudness of a sound, the brightness of a film. A function is set with one call from any thread, and the writer does not need to know what the picture will do with it.
+
+#### Who does what
+
+- **The program** moves five functions, lets each sense its neighbours and writes their numbers.
+- **The graphics card** reads them for every vertex and every pixel, lifts the grid and shades it.
+
+<Disclosure title={"The shader, lattice.vert"}>
+
+```glsl
+#version 460
+
+#include "include/lighting_influence.glsl"
+#include "include/view_eye.glsl"
+#include "rise.glsl"
+
+layout(location = 0) in vec3 in_position;
+layout(location = 3) in vec2 in_uv;
+
+layout(set = 0, binding = 0) uniform RenderTransformBlock {
+    mat4 view;
+    mat4 projection;
+    mat4 geometry;
+} transform;
+
+layout(set = 0, binding = 1) uniform sampler2D diffuseTex;
+
+layout(location = 2) out vec3 out_placed_pos;
+layout(location = 8) flat out vec4 out_eye;
+
+void main()
+{
+    vec4 placed = transform.geometry * vec4(in_position, 1.0);
+    placed.y += rise(diffuseTex, placed.xz);
+    gl_Position = transform.projection * transform.view * placed;
+    out_placed_pos = placed.xyz;
+    out_eye = view_eye(transform.view, transform.projection);
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The shader, lattice.frag"}>
+
+```glsl
+#version 460
+
+#include "include/lighting_influence.glsl"
+#include "rise.glsl"
+
+layout(location = 2) in vec3 in_placed_pos;
+layout(location = 8) flat in vec4 in_eye;
+
+layout(set = 0, binding = 1) uniform sampler2D diffuseTex;
+
+layout(location = 0) out vec4 out_color;
+
+const float STEP = 0.004;
+
+void main()
+{
+    vec2 xz = in_placed_pos.xz;
+    float along = rise(diffuseTex, xz + vec2(STEP, 0.0)) - rise(diffuseTex, xz - vec2(STEP, 0.0));
+    float across = rise(diffuseTex, xz + vec2(0.0, STEP)) - rise(diffuseTex, xz - vec2(0.0, STEP));
+    vec3 normal = normalize(vec3(-along, 2.0 * STEP, -across));
+
+    vec3 stain = vec3(0.0);
+    float weight = 0.0;
+    if (any(notEqual(influence_list_address, uvec2(0u)))) {
+        InfluenceListRef list = InfluenceListRef(influence_list_address);
+        for (uint i = 0u; i < list.count; ++i) {
+            InfluenceRecord r = list.records[i];
+            float near = pow(clamp(1.0 - length(r.position.xz - xz) / max(r.radius, 1e-4), 0.0, 1.0), 2.0);
+            stain += r.color / max(max(r.color.r, max(r.color.g, r.color.b)), 1e-4) * near;
+            weight += near;
+        }
+    }
+
+    vec3 base = texture(diffuseTex, clamp(uv_of(xz), 0.0, 1.0)).rgb;
+    vec3 tint = mix(vec3(1.0), stain / max(weight, 1e-4), clamp(weight, 0.0, 1.0));
+    out_color = vec4(influence_shade(base * tint, in_placed_pos, normal, in_eye), 1.0);
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The shared height, rise.glsl"}>
+
+```glsl
+#ifndef RISE_GLSL
+#define RISE_GLSL
+
+const vec2 EXTENT = vec2(2.0, 1.125);
+const float BRIGHT = 0.35;
+const float SWELL = 0.1;
+
+vec2 uv_of(vec2 xz)
+{
+    return xz / EXTENT + 0.5;
+}
+
+float luma_of(sampler2D picture, vec2 uv)
+{
+    return dot(textureLod(picture, clamp(uv, 0.0, 1.0), 0.0).rgb, vec3(0.299, 0.587, 0.114));
+}
+
+float rise(sampler2D picture, vec2 xz)
+{
+    float height = 0.0;
+    if (any(notEqual(influence_list_address, uvec2(0u)))) {
+        InfluenceListRef list = InfluenceListRef(influence_list_address);
+        float bright = luma_of(picture, uv_of(xz));
+        for (uint i = 0u; i < list.count; ++i) {
+            InfluenceRecord r = list.records[i];
+            float near = pow(clamp(1.0 - length(r.position.xz - xz) / max(r.radius, 1e-4), 0.0, 1.0), 2.0);
+            height += near * r.size * (BRIGHT * bright + SWELL);
+        }
+    }
+    return height;
+}
+
+#endif
+```
+
+</Disclosure>
+
+#### The picture
+
+The recording uses a plate from Ernst Haeckel's *Kunstformen der Natur* (public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Kunstformen_der_Natur)). Save any wide picture as `data/picture.jpg` in the project. It reads as sRGB colour, which is how a photograph or a scan is stored.
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/Nexus/Pheme/InfluenceList.hpp"
+
+void settings()
+{
+}
+
+constexpr float hover = 0.35F;
+constexpr float sight = 0.8F;
+constexpr float personal = 0.3F;
+constexpr float lift_time = 24.0F;
+constexpr float frame = 0.02F;
+constexpr glm::vec2 field { 0.85F, 0.5F };
+
+/** One function's moment: it drifts, gives way to near ones, borrows colour and feels the crowd. */
+void sense(Nexus::Agent& self, const std::vector<std::shared_ptr<Nexus::Agent>>& agents,
+    const Nexus::PerceptionContext& ctx, glm::vec2& velocity, const glm::vec3& home, float clock)
+{
+    const glm::vec2 here(ctx.position.x, ctx.position.z);
+    glm::vec2 push = 0.004F * glm::vec2(std::sin(clock + 2.1F * self.id()), std::cos(0.7F * clock));
+    glm::vec3 colour = *self.color();
+    float crowd = 0.0F;
+
+    for (const auto& hit : ctx.spatial_results) {
+        for (const auto& other : agents) {
+            if (other->id() != hit.id || hit.id == self.id()) {
+                continue;
+            }
+            const glm::vec3 there = *other->position();
+            const float distance = std::sqrt(hit.distance_sq);
+            const float close = 1.0F - distance / sight;
+            const float gap = distance < personal ? 0.006F * (personal - distance) : -0.0006F;
+            push += gap * glm::normalize(here - glm::vec2(there.x, there.z));
+            colour = glm::mix(colour, *other->color(), 0.03F * close);
+            crowd += close;
+        }
+    }
+
+    velocity = 0.97F * velocity + push;
+    glm::vec2 at = here + velocity;
+    for (int axis = 0; axis < 2; ++axis) {
+        if (std::abs(at[axis]) > field[axis]) {
+            velocity[axis] = -velocity[axis];
+            at[axis] = std::clamp(at[axis], -field[axis], field[axis]);
+        }
+    }
+
+    self.set(Nexus::PlacementControls { .position = glm::vec3(at.x, hover, at.y) });
+    self.set(Nexus::AgentControls {
+        .intensity = 0.5F + 0.4F * crowd,
+        .radius = 0.8F + 0.3F * crowd,
+        .color = glm::mix(colour, home, 0.015F),
+        .size = std::min(clock / lift_time, 1.0F),
+    });
+}
+
+void compose()
+{
+    auto window = create_window({ "Influence", 960, 540 });
+
+    IO::ImageDecodeOptions photograph;
+    photograph.encoding = IO::ColorEncoding::Srgb;
+    auto lattice = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.125F, 2.0F, 135, 240),
+        .textures = { IO::ImageReader::load_texture("data/picture.jpg", photograph) },
+        .render = {
+            .target_window = window,
+            .vertex_shader = "lattice.vert.spv",
+            .fragment_shader = "lattice.frag.spv",
+        },
+    });
+    auto renderer = lattice->get_render_processor();
+
+    auto& lights = make_persistent(Nexus::InfluenceList(8));
+    lights.bind(renderer);
+
+    bind_fly_preset(window, {
+        .initial_eye = glm::vec3(0.0F, 0.7F, 0.9F),
+        .initial_target = glm::vec3(0.0F, 0.0F, 0.2F),
+        .move_speed = 0.6F,
+    });
+    renderer->set_cull_mode(Portal::Graphics::CullMode::NONE);
+
+    auto& colours = make_persistent(std::vector<glm::vec3> {
+        { 1.0F, 0.5F, 0.25F }, { 0.3F, 0.8F, 1.0F }, { 1.0F, 0.3F, 0.6F },
+        { 0.5F, 1.0F, 0.4F }, { 1.0F, 0.85F, 0.3F } });
+    auto& agents = make_persistent(std::vector<std::shared_ptr<Nexus::Agent>> {});
+    auto& velocities = make_persistent(std::vector<glm::vec2>(colours.size()));
+    auto& clock = make_persistent(0.0F);
+    auto fabric = store(create_fabric("influence"));
+
+    for (size_t i = 0; i < colours.size(); ++i) {
+        auto agent = make_persistent_shared<Nexus::Agent>(
+            sight,
+            [&, i](const Nexus::PerceptionContext& ctx) {
+                clock += i == 0 ? frame : 0.0F;
+                sense(*agents[i], agents, ctx, velocities[i], colours[i], clock);
+            },
+            [](const Nexus::InfluenceContext&) { });
+
+        const float angle = glm::two_pi<float>() * i / colours.size();
+        agent->set(Nexus::PlacementControls {
+            .position = glm::vec3(0.6F * std::cos(angle), hover, 0.35F * std::sin(angle)) });
+        agent->set(Nexus::AgentControls { .color = colours[i] });
+        agent->add_influence<Nexus::InfluenceBlock>(Nexus::InfluenceBlock::from)
+            ->add_target(lights.target());
+        agents.push_back(agent);
+        fabric->wire(agent).finalise();
+    }
+    fabric->commit_every(1.0 / 60.0, Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<div slot="after-variations">
+
+A function that gives a place and a few numbers can be read by anything. In the opening a picture read it four ways. In the variation the same kind of function lifted the picture and sensed its neighbours, and there is no reason to stop there. What the numbers mean is decided where they are read, and the reader can be anything that has a place.
+
+Some places to go next:
+
+- Change `wander` so the function moves in a way of your own: a slow circle, a figure of eight, a drift that keeps to the edges.
+- Let the strength come from something other than a key: the position of the pointer, or a number that grows with time.
+- Take the surface from one colour of the picture, or from another picture, in place of its brightness. The height is one line in the shader.
+- Change `RELIEF`, `BULGE` and `DEPTH` at the top of the shader and see which read each picture takes best.
+- Raise the reach until the function covers the whole picture, or lower it until it is a few pixels.
+- Make the grid larger than the picture and choose what its margin shows: the edge pixels continued, the picture mirrored, repeated, or a flat colour. A sampler decides, and it takes one line.
+- Give a function a shape and a size in its controls, and see how the shading reads them.
+- Write a function's strength from something outside the program, such as the loudness of a sound.
+
+</div>
+
+</StudyReading>

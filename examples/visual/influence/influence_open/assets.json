@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "antique_camera_maps",
+      "description": "Colour maps of the glTF sample model AntiqueCamera, CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+      },
+      "files": [
+        {
+          "from": "Models/AntiqueCamera/glTF/camera_camera_BaseColor.png",
+          "to": "textures/AntiqueCamera_camera_camera_BaseColor.png",
+          "sha256": "06def92ef51ce4034906f32a6d2e994423a775b4b310e2f6751c699d214154b8",
+          "size_bytes": 1551223
+        },
+        {
+          "from": "Models/AntiqueCamera/glTF/camera_tripod_BaseColor.png",
+          "to": "textures/AntiqueCamera_camera_tripod_BaseColor.png",
+          "sha256": "3b7027564cf5bd231a09ec07cd9e5c09e1af8ede062c6c6236bba4234dd55b95",
+          "size_bytes": 4427688
+        },
+        {
+          "from": "Models/AntiqueCamera/LICENSE.md",
+          "to": "licenses/AntiqueCamera/LICENSE.md"
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/AntiqueCamera/LICENSE.md"
+      }
+    }
+  ]
+}

@@ -30,13 +30,23 @@
       "from_library": []
     },
     {
+      "id": "visual-influence",
+      "title": "Influence",
+      "folder": "visual/influence",
+      "cards": [
+        "src/content/guides/personas/visual/influence.mdx"
+      ],
+      "from_library": []
+    },
+    {
       "id": "visual-artist",
       "title": "Starting as a visual artist",
       "folder": "visual",
       "cards": [
         "src/content/guides/personas/visual/ghosts.mdx",
         "src/content/guides/personas/visual/vision.mdx",
-        "src/content/guides/personas/visual/form.mdx"
+        "src/content/guides/personas/visual/form.mdx",
+        "src/content/guides/personas/visual/influence.mdx"
       ],
       "from_library": [
         "form/form_light/data/shaders/instance_lit.frag"
