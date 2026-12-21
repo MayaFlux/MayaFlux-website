@@ -9,18 +9,18 @@ lessonSequence:
   - id: ghosts
     title: "Study 1: Ghosts"
     page: personas/visual/ghosts
-    summary: "Keep the last few seconds of a film in the picture, each moment in a colour of its own, then paint with the past, show who is no longer there, let it turn the room, and make four moments one."
+    summary: "Keep the last few seconds of a film in the picture, each moment in a colour of its own, then paint with the past and make four moments one, walk a whole film as a place, let a word and a drone steer it both ways, and cut two dances with a poem."
   - id: vision
     title: "Study 2: Vision"
     page: personas/visual/vision
-    summary: "A person cut out of the room and cut into crystal facets that shatter where they move, made from what the machine finds in the picture."
+    summary: "A person cut out of the room and cut into crystal facets that shatter where they move, made from what the machine finds in the frame, then a result as data, lights that fall into step, bonds torn and healed, and hands that leave dents."
   - id: form
     title: "Study 3: Form"
     page: personas/visual/form
     summary: "A form that comes from a rule: a garden of functions, points that catch each other, a wall of cards that are all different, jelly that joins and parts, and stones made of light."
 ---
 
-{/* TENTATIVE AND EXPERIMENTAL. Direction only; nothing here is settled. Not linked from the /personas/ hub and not in discovery. It publishes at its URL if committed. See planning/Visual-Artist-Guide-Rewrite.md, "Start here". */}
+{/* TENTATIVE AND EXPERIMENTAL. Direction only; nothing here is settled. Not linked from the /personas/ hub and not in discovery, though the three study cards it lists are in discovery. It publishes at its URL if committed. See planning/Visual-Artist-Guide-Rewrite.md, "Start here". */}
 
 import StudyGuideIntro from '../../../components/StudyGuideIntro.astro';
 import TutorialCard from '../../../components/TutorialCard.astro';
@@ -59,15 +59,15 @@ export const practices = [
 ];
 
 export const decisions = [
+  { title: 'When it is read', accent: '#c4a7e7',
+    text: 'Each part of a picture can show a different moment. A whole film can be held at once and walked through like a place, and what steers the walk can be a rule, a word or a voice.',
+    media: { kind: 'loop', src: '/video/visual/ghosts-open.mp4', poster: '/images/visual/ghosts-open.jpg', alt: 'Dancers in costume spread across a lawn, painted again at every place they were in the last five seconds, each moment in its own colour, on a dark ground', caption: 'Thirty two moments of one film, back to five seconds, each in a colour of its own.' } },
   { title: 'What is seen', accent: '#e5b96e',
     text: 'The same film can show its colour, its edges, its motion or the outline of a body. Each is an image, and can be layered, delayed and kept.',
-    media: { kind: 'planned', caption: 'A film shown as its colour, its edges and its motion, side by side.' } },
-  { title: 'Where it is seen', accent: '#8bbfe8',
-    text: 'The same form can be lit another way, copied by a rule, or shown in a second window from another side. A touch or a camera can choose what answers.',
-    media: { kind: 'planned', caption: 'One form under two lights, in two windows.' } },
-  { title: 'When it is read', accent: '#c4a7e7',
-    text: 'Each part of a picture can show a different moment, and a change can be kept and played back from anywhere in its history.',
-    media: { kind: 'planned', caption: 'A still read with a different moment in each place.' } },
+    media: { kind: 'loop', src: '/video/visual/vision-outline.mp4', poster: '/images/visual/vision-outline.jpg', alt: 'Two people in front of a camera, drawn only as lines on black: a white outline round them and fine pink, gold and green lines crossing between its points in a web that shifts as they move, with a few long straight white lines across the gaps', caption: 'Two people, drawn as lines. The outline is a list of points, and the lines are joined between them.' } },
+  { title: 'What it is made of', accent: '#8bbfe8',
+    text: 'A form can come from a rule instead of a file: a leaf is a function, a plant is a rule that calls itself, a garden is a list of places. Bodies can catch each other, every copy can differ, and light is numbers like any other.',
+    media: { kind: 'loop', src: '/video/visual/form-open.mp4', poster: '/images/visual/form-open.jpg', alt: 'A round patch of grass with twenty plants in five clusters, pink, gold and green leaves, thin glass ferns and violet glass umbrellas, all swaying', caption: 'Twenty plants in five clusters, each plant one rule repeated. The camera was held still.' } },
 ];
 
 export const pieces = [
@@ -78,9 +78,6 @@ export const pieces = [
 ];
 
 export const studies = [
-  { n: 2, media: 'A camera beside its edges and its motion.', accent: 'amber', question: 'Can what the machine sees become the work?',
-    leap: 'Edges, motion and the outline of a body are images. Delay them, layer them over the picture’s own past, and keep them.',
-    doors: 'a still, a film, a live camera', practices: 'photographer, filmmaker, installation' },
   { n: 4, media: 'One model, one light moving across it.', accent: 'lavender', question: 'Can I light what I made?',
     leap: 'Move a light and the form becomes another form. Then material, shadow and glass over what is behind it.',
     doors: 'a model, the surface of a field, a volume', practices: 'sculptor, light, photographer' },
@@ -95,13 +92,15 @@ export const studies = [
     doors: 'a picture, a model, a room', practices: 'installation, printmaker, performer' },
 ];
 
+
+
 <StudyGuideIntro studiesId="visual-studies">
 
 <div slot="lead">
 
-<DraftMark>A draft for direction. The framing, the practices and the questions can all change. Studies 1 and 3 are written and still in progress. The others are planned.</DraftMark>
+<DraftMark>A draft for direction. The framing, the practices and the questions can all change. Studies 1, 2 and 3 are written and still in progress. The others are planned.</DraftMark>
 
-A picture is usually one thing, seen once: a frame. Here, what is seen, where it is seen and when it is read are three separate decisions, and each can differ for every part of the work.
+A picture is usually one thing, seen once: a frame. Here, when it is read, what is seen and what it is made of are three separate decisions, and each can differ for every part of the work.
 
 </div>
 
@@ -113,7 +112,7 @@ A photograph, a shot, a model and a cut of film all hold more than they show. In
 
 <div slot="closing">
 
-So start from what you do. Each study begins with something you already have, a still, a film, a model or a camera, and shows what it can become.
+So start from what you do. The first three studies each begin from one thing, a film, a camera or a rule written as a few functions, and show what it can become. Sound is material too: two variations of the first study play a drone and a poem from the [musician guide](/personas/musician_starting/), and the picture steers them as much as they steer the picture.
 
 </div>
 
@@ -121,7 +120,7 @@ So start from what you do. Each study begins with something you already have, a 
 
 <PracticeGrid heading="Start from what you do" id="practices" practices={practices} written={{ 1: 'lesson-ghosts', 2: 'lesson-vision', 3: 'lesson-form' }}>
 
-Visual work is many practices, and each brings its own habits. Find the nearest one. The numbers beside it are the studies it will recognise first, and every study can start from a still, a film, a model or a live camera.
+Visual work is many practices, and each brings its own habits. Find the nearest one. The numbers beside it are the studies it will recognise first, and the studies start from different things: a film, a camera, a rule, and later a model, a volume or a picture.
 
 </PracticeGrid>
 
