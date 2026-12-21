@@ -6,6 +6,7 @@ navigation:
   parent: "/personas/visual_artist_draft/"
   unlisted: true
 compatibility: "0.6"
+automatedDiscovery: true
 study:
   id: ghosts
   accent: amber
@@ -33,34 +34,6 @@ study:
           src: "/video/visual/ghosts-paint-lantern.mp4"
           poster: "/images/visual/ghosts-paint-lantern.jpg"
           label: "A lantern pyramid and a steel lattice drawn in black ink lines on raw canvas, then a wall of lanterns as scribble"
-          caption: "The 1000 Lanterns Festival."
-    absence:
-      title: "Figures that are no longer there"
-      accent: lavender
-      media:
-        - kind: loop
-          src: "/video/visual/ghosts-absence-deer.mp4"
-          poster: "/images/visual/ghosts-absence-deer.jpg"
-          label: "A dark flat lawn with the dancers of the last few seconds showing through as flickering red negatives"
-          caption: "The deer dance."
-        - kind: loop
-          src: "/video/visual/ghosts-absence-lantern.mp4"
-          poster: "/images/visual/ghosts-absence-lantern.jpg"
-          label: "A dark lantern festival with figures and lights of the past showing through as flickering red negatives"
-          caption: "The 1000 Lanterns Festival."
-    bend:
-      title: "The past turns the room"
-      accent: mint
-      media:
-        - kind: loop
-          src: "/video/visual/ghosts-bend-deer.mp4"
-          poster: "/images/visual/ghosts-bend-deer.jpg"
-          label: "A lawn twisted into a vortex with the dancers smeared into painterly versions of themselves"
-          caption: "The deer dance."
-        - kind: loop
-          src: "/video/visual/ghosts-bend-lantern.mp4"
-          poster: "/images/visual/ghosts-bend-lantern.jpg"
-          label: "A lantern pyramid twisted like a ribbon, a steel lattice swirling into a whirlpool and a wall of lanterns turned into a marbled eye"
           caption: "The 1000 Lanterns Festival."
     grid:
       title: "Four become one"
@@ -107,12 +80,13 @@ study:
           caption: "The festival dancers and a ring of dancers from Nagaland, cut by a poem told along its path of likeness and back. The player starts with the sound on."
 ---
 
-{/* TENTATIVE. Opening part of the first card of the visual artist guide. The variations are not written. Unlisted, not in the hub or in discovery. The programs and shaders below are the files that were run: entries/ghosts.hpp, entries/var_{pollock,absence,bend,grid}.hpp and the matching data/shaders/*.frag in planning/projects/visual_time, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2), with choose_video answered by the film named here. Each recorded for 16 to 22 seconds, frames checked by eye. Not run on Linux or Windows. Status: experimental until the author reviews it. See planning/Visual-Sources.md for the film. */}
+{/* TENTATIVE. The Ghosts card of the visual artist guide: an opening and five variations, the first two with a shorter alternative folded in. Unlisted and not in the hub, but in discovery. Every program and shader on the card is the file that was run, with these differences: the prototypes opened their films, picture and poem from fixed paths and a window of 960 by 540, and the card forms call choose_video and choose_audio_bounded and open a window of 1280 by 720, so the card forms were compiled and not run as written. The two shorter alternatives are snippets, compiled merged into the shader they replace and not checked against a file. All were written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) and recorded by a window capture, retimed to wall time. The loops of the fourth and fifth variations carry the sound captured from the engine's output. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
 import ExampleDownload from '../../../../components/ExampleDownload.astro';
 import StudyVariation from '../../../../components/StudyVariation.astro';
+import MediaFrame from '../../../../components/MediaFrame.astro';
 
 <StudyReading study={frontmatter.study}>
 
@@ -120,7 +94,7 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <ExampleDownload bundle="visual-ghosts" />
 
-<p class="study-status">Work in progress. The opening is written. The variations are not.</p>
+<p class="study-status">Work in progress. The opening and five variations are written.</p>
 
 </div>
 
@@ -244,13 +218,13 @@ void compose()
 
 <div slot="before-variations">
 
-The same program runs the first four variations below. Only the shader changes, and a clock is added so it can move. Two of the four move the picture in space as well as time, and the last also chooses how the picture is sampled. Each is shown on the deer film and on a second film, the [1000 Lanterns Festival in Emukae, Japan](https://commons.wikimedia.org/wiki/File:1000_Lanterns_Festival_(Emukae_Sentourou)_(975183).webm), a U.S. Navy video by Petty Officer 2nd Class Grant Gorzocoski, in the public domain.
+The same program runs the first two variations below, and the shorter ones inside them. Only the shader changes, and a clock is added so it can move. The first marks where things moved. The second moves the picture in space as well as time, and chooses how the picture is sampled. Each, and each shorter one, is shown on the deer film and on a second film, the [1000 Lanterns Festival in Emukae, Japan](https://commons.wikimedia.org/wiki/File:1000_Lanterns_Festival_(Emukae_Sentourou)_(975183).webm), a U.S. Navy video by Petty Officer 2nd Class Grant Gorzocoski, in the public domain.
 
-The fifth is a different program, with no clock and a different way of reading the film. It is shown on one film, [Ella Lola, a la Trilby](https://commons.wikimedia.org/wiki/File:Ella_Lola,_a_la_Trilby.webm), made by Thomas A. Edison, Inc. in 1898 and kept by the Library of Congress, in the public domain by age. The title cards at the start of the copy are cut off.
+The third is a different program, with no clock and a different way of reading the film. It is shown on one film, [Ella Lola, a la Trilby](https://commons.wikimedia.org/wiki/File:Ella_Lola,_a_la_Trilby.webm), made by Thomas A. Edison, Inc. in 1898 and kept by the Library of Congress, in the public domain by age. The title cards at the start of the copy are cut off.
 
-The sixth reads that film with readers of its own, and it makes a sound. A word grown by a rule written for a drone lights the readers, and the readers strike the drone back, so its loop carries the sound on its track.
+The fourth reads that film with readers of its own, and it makes a sound. A word grown by a rule written for a drone lights the readers, and the readers strike the drone back, so its loop carries the sound on its track.
 
-The seventh has two other dances and a poem. It reads the festival dancers of the opening in front of a ring of dancers from Nagaland, [Patsho Khiamniungan folk dance (Ahang)](https://commons.wikimedia.org/wiki/File:Patsho_Khiamniungan_folk_dance_(Ahang).webm) by ExfactoLexander, released under CC0, and it cuts windows with a plate from Ernst Haeckel's *Kunstformen der Natur* (public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Kunstformen_der_Natur)). The poem is the reading of *Jabberwocky* from the [grains card](/personas/musician_starting/grains/).
+The fifth has two other dances and a poem. It reads the festival dancers of the opening in front of a ring of dancers from Nagaland, [Patsho Khiamniungan folk dance (Ahang)](https://commons.wikimedia.org/wiki/File:Patsho_Khiamniungan_folk_dance_(Ahang).webm) by ExfactoLexander, released under CC0, and it cuts windows with a plate from Ernst Haeckel's *Kunstformen der Natur* (public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Kunstformen_der_Natur)). The poem is the reading of *Jabberwocky* from the [grains card](/personas/musician_starting/grains/).
 
 </div>
 
@@ -259,6 +233,8 @@ The seventh has two other dances and a poem. It reads the festival dancers of th
 Stop painting the dancers. Paint only the edge of where they moved, one colour for each moment, on bare canvas, and never wipe it. The lawn is left alone and the dancers become a record of everything they did.
 
 <div slot="observation">
+
+#### The enamel
 
 Each moment keeps one enamel colour for as long as it lasts, chosen once from a list of shares. Change the shares in `enamel` and you change who is painting. Save the shader as `data/shaders/pollock.frag`.
 
@@ -352,6 +328,47 @@ void main()
 
 </Disclosure>
 
+#### Absence instead
+
+Keep the present dark and plain, and let the places where people were, and are not now, show through in red. Nothing in the film is red. The figures come from comparing now with a moment between a fifth of a second and five seconds ago, and they flicker. Swap this `main` into `pollock.frag` and leave the rest of the shader and the program as they are.
+
+<Disclosure title={"The new main"}>
+
+```glsl snippet
+void main()
+{
+    vec2 uv = fragTexCoord;
+    float clock = layerData[0].x;
+
+    vec3 now = moment(uv, 0u);
+    vec2 centre = uv - 0.5;
+    vec3 room = vec3(light(now)) * vec3(1.0, 0.82, 0.74) * 0.55;
+    room *= 1.0 - 1.6 * dot(centre, centre);
+
+    vec3 apparition = vec3(0.0);
+    for (uint i = 10u; i < pc.layer_count; i += 3u) {
+        vec3 old = moment(uv, i);
+        float there = smoothstep(0.10, 0.36, dot(abs(old - now), vec3(0.3333)));
+        float flicker = step(0.42, hash(vec2(float(i), floor(clock * 7.0))));
+        float breath = 0.5 + 0.5 * sin(clock * 0.6 + float(i));
+        float negative = 1.0 - light(old);
+        apparition = max(apparition, vec3(1.0, 0.10, 0.06) * negative * there * flicker * breath);
+    }
+
+    outColor = vec4(decode_srgb(clamp(room + apparition, 0.0, 1.0)), 1.0);
+}
+```
+
+</Disclosure>
+
+<div style="display: grid; gap: 0.75rem;">
+
+<MediaFrame kind="loop" src="/video/visual/ghosts-absence-deer.mp4" poster="/images/visual/ghosts-absence-deer.jpg" alt="A dark flat lawn with the dancers of the last few seconds showing through as flickering red negatives" caption="The deer dance." />
+
+<MediaFrame kind="loop" src="/video/visual/ghosts-absence-lantern.mp4" poster="/images/visual/ghosts-absence-lantern.jpg" alt="A dark lantern festival with figures and lights of the past showing through as flickering red negatives" caption="The 1000 Lanterns Festival." />
+
+</div>
+
 </div>
 
 <div slot="program">
@@ -405,306 +422,13 @@ void compose()
 
 </StudyVariation>
 
-<StudyVariation study={frontmatter.study} variation="absence">
-
-Keep the present dark and plain, and let the places where people were, and are not now, show through in red. Nothing in the film is red. The figures come from comparing now with a moment between a fifth of a second and five seconds ago, and they flicker.
-
-<div slot="observation">
-
-Only the present is in the room, and the red is where it disagrees with the past. The `7.0` is how many times a second the flicker changes. Save the shader as `data/shaders/absence.frag`.
-
-<Disclosure title={"The shader, absence.frag"}>
-
-```glsl
-#version 460
-#extension GL_EXT_buffer_reference : require
-
-layout(location = 0) in vec2 fragTexCoord;
-layout(location = 0) out vec4 outColor;
-
-layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
-
-layout(set = 1, binding = 0) readonly buffer LayerData {
-    vec4 layerData[];
-};
-
-layout(buffer_reference, std430) readonly buffer LayerWeights {
-    float value[];
-};
-
-layout(push_constant) uniform PC {
-    LayerWeights weights;
-    uint layer_count;
-    uint mode;
-} pc;
-
-vec3 moment(vec2 uv, uint layer)
-{
-    return texture(textureArray, vec3(uv, float(layer))).rgb;
-}
-
-float light(vec3 c)
-{
-    return dot(c, vec3(0.299, 0.587, 0.114));
-}
-
-float hash(vec2 p)
-{
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-}
-
-vec3 decode_srgb(vec3 encoded)
-{
-    vec3 low = encoded / 12.92;
-    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
-    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
-}
-
-void main()
-{
-    vec2 uv = fragTexCoord;
-    float clock = layerData[0].x;
-
-    vec3 now = moment(uv, 0u);
-    vec2 centre = uv - 0.5;
-    vec3 room = vec3(light(now)) * vec3(1.0, 0.82, 0.74) * 0.55;
-    room *= 1.0 - 1.6 * dot(centre, centre);
-
-    vec3 apparition = vec3(0.0);
-    for (uint i = 10u; i < pc.layer_count; i += 3u) {
-        vec3 old = moment(uv, i);
-        float there = smoothstep(0.10, 0.36, dot(abs(old - now), vec3(0.3333)));
-        float flicker = step(0.42, hash(vec2(float(i), floor(clock * 7.0))));
-        float breath = 0.5 + 0.5 * sin(clock * 0.6 + float(i));
-        float negative = 1.0 - light(old);
-        apparition = max(apparition, vec3(1.0, 0.10, 0.06) * negative * there * flicker * breath);
-    }
-
-    outColor = vec4(decode_srgb(clamp(room + apparition, 0.0, 1.0)), 1.0);
-}
-```
-
-</Disclosure>
-
-</div>
-
-<div slot="program">
-
-```cpp
-#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
-#include "MayaFlux/MayaFlux.hpp"
-
-void settings()
-{
-}
-
-void compose()
-{
-    constexpr uint32_t width = 640;
-    constexpr uint32_t height = 360;
-    constexpr uint32_t moments = 32;
-
-    auto window = create_window({ "Ghosts", 960, 540 });
-
-    auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
-    film->set_looping(true);
-    auto frames = get_associated_buffer(film | Graphics);
-
-    auto past = std::make_shared<Kakshya::TextureCollection>(
-        Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
-
-    auto builder = create_chimera(
-        { .width = width, .height = height, .ring_frames = moments },
-        { .target_window = window, .fragment_shader = "absence.frag" });
-
-    builder.record(Kriya::BufferOperation::capture_to_collection(frames, past));
-
-    builder.layer().from(past).lag(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
-    for (uint32_t i = 1; i < moments; ++i) {
-        builder.layer().from(past).lag(0.04 * std::pow(1.17, i));
-    }
-
-    auto clock = std::make_shared<double>(0.0);
-    builder.every(1.0 / 60.0, [clock](auto& set) {
-        *clock += 1.0 / 60.0;
-        set.params(0, glm::vec4(*clock, 0.0F, 0.0F, 0.0F));
-    });
-
-    store(builder.start());
-    window->show();
-}
-```
-
-</div>
-
-</StudyVariation>
-
-<StudyVariation study={frontmatter.study} variation="bend">
-
-Now move the picture itself. Older images decide how far each part of the picture is turned, and the frame is slid along the motion between two moments, so shapes flow into their own past instead of fading to it. The colour is the film's, with red, green and blue pulled by different amounts. It is space that moves.
-
-<div slot="observation">
-
-The turn comes from `twirl` and is strongest in the middle of the frame. The slide comes from `flow`, a guess at which way each place moved between two moments. Save the shader as `data/shaders/bend.frag`.
-
-<Disclosure title={"The shader, bend.frag"}>
-
-```glsl
-#version 460
-#extension GL_EXT_buffer_reference : require
-
-layout(location = 0) in vec2 fragTexCoord;
-layout(location = 0) out vec4 outColor;
-
-layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
-
-layout(set = 1, binding = 0) readonly buffer LayerData {
-    vec4 layerData[];
-};
-
-layout(buffer_reference, std430) readonly buffer LayerWeights {
-    float value[];
-};
-
-layout(push_constant) uniform PC {
-    LayerWeights weights;
-    uint layer_count;
-    uint mode;
-} pc;
-
-vec3 moment(vec2 uv, uint layer)
-{
-    return texture(textureArray, vec3(uv, float(layer))).rgb;
-}
-
-float light(vec3 c)
-{
-    return dot(c, vec3(0.299, 0.587, 0.114));
-}
-
-float hash(vec2 p)
-{
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-}
-
-vec3 decode_srgb(vec3 encoded)
-{
-    vec3 low = encoded / 12.92;
-    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
-    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
-}
-
-
-vec2 twirl(vec2 uv, float angle)
-{
-    vec2 p = uv - 0.5;
-    float falloff = 1.0 - smoothstep(0.0, 0.85, length(p));
-    float a = angle * falloff;
-    float c = cos(a);
-    float s = sin(a);
-    return vec2(c * p.x - s * p.y, s * p.x + c * p.y) + 0.5;
-}
-
-vec2 flow(vec2 uv, vec2 texel, uint newer, uint older)
-{
-    float here = light(moment(uv, newer));
-    vec2 g = vec2(
-        light(moment(uv + vec2(texel.x, 0.0), newer)) - here,
-        light(moment(uv + vec2(0.0, texel.y), newer)) - here);
-    float change = light(moment(uv, older)) - here;
-    vec2 v = -change * g / (dot(g, g) + 0.002);
-    return clamp(v, vec2(-22.0), vec2(22.0)) * texel;
-}
-
-void main()
-{
-    vec2 uv = fragTexCoord;
-    vec2 texel = 1.0 / vec2(textureSize(textureArray, 0).xy);
-    float clock = layerData[0].x;
-
-    float lean = (light(moment(uv, 9u)) - 0.5) * 3.2 + 1.1 * sin(clock * 0.31);
-    vec2 turned = twirl(uv, lean);
-
-    vec2 toward = flow(turned, texel, 3u, 13u) * 5.0;
-    float between = 0.5 + 0.5 * sin(clock * 0.4 + 6.0 * light(moment(uv, 21u)));
-
-    vec3 forward = vec3(
-        moment(turned + toward, 3u).r,
-        moment(turned + toward * 0.75, 3u).g,
-        moment(turned + toward * 0.5, 3u).b);
-    vec3 backward = vec3(
-        moment(turned - toward * 0.5, 13u).r,
-        moment(turned - toward * 0.75, 13u).g,
-        moment(turned - toward, 13u).b);
-
-    outColor = vec4(decode_srgb(mix(forward, backward, between)), 1.0);
-}
-```
-
-</Disclosure>
-
-</div>
-
-<div slot="program">
-
-```cpp
-#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
-#include "MayaFlux/MayaFlux.hpp"
-
-void settings()
-{
-}
-
-void compose()
-{
-    constexpr uint32_t width = 640;
-    constexpr uint32_t height = 360;
-    constexpr uint32_t moments = 32;
-
-    auto window = create_window({ "Ghosts", 960, 540 });
-
-    auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
-    film->set_looping(true);
-    auto frames = get_associated_buffer(film | Graphics);
-
-    auto past = std::make_shared<Kakshya::TextureCollection>(
-        Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
-
-    auto builder = create_chimera(
-        { .width = width, .height = height, .ring_frames = moments },
-        { .target_window = window, .fragment_shader = "bend.frag" });
-
-    builder.record(Kriya::BufferOperation::capture_to_collection(frames, past));
-
-    builder.layer().from(past).lag(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
-    for (uint32_t i = 1; i < moments; ++i) {
-        builder.layer().from(past).lag(0.04 * std::pow(1.17, i));
-    }
-
-    auto clock = std::make_shared<double>(0.0);
-    builder.every(1.0 / 60.0, [clock](auto& set) {
-        *clock += 1.0 / 60.0;
-        set.params(0, glm::vec4(*clock, 0.0F, 0.0F, 0.0F));
-    });
-
-    store(builder.start());
-    window->show();
-}
-```
-
-</div>
-
-</StudyVariation>
-
 <StudyVariation study={frontmatter.study} variation="grid">
 
 Four moments of the film sit in a grid, side by side. Then each cell's axes begin to turn, shear and swap, and the whole picture twists, until the four have folded into one.
 
 <div slot="observation">
+
+#### The sampler
 
 The sampler decides what happens when a cell is pushed past its edge. Here it is `mirrored()`, so the picture folds back on itself. Change it to `repeating()` and the same push wraps around instead. Save the shader as `data/shaders/grid.frag`.
 
@@ -815,6 +539,69 @@ void main()
 ```
 
 </Disclosure>
+
+#### Bend instead
+
+Move the picture itself. Older images decide how far each part of the picture is turned, and the frame is slid along the motion between two moments, so shapes flow into their own past instead of fading to it. The colour is the film's, with red, green and blue pulled by different amounts. It is space that moves. The turn comes from `twirl` and is strongest in the middle of the frame. The slide comes from `flow`, a guess at which way each place moved between two moments. Add both to `grid.frag` and swap in this `main`. It was recorded with the program's default sampler, so leave `.default_sampler` out of the program.
+
+<Disclosure title={"The new main, with twirl and flow"}>
+
+```glsl snippet
+vec2 twirl(vec2 uv, float angle)
+{
+    vec2 p = uv - 0.5;
+    float falloff = 1.0 - smoothstep(0.0, 0.85, length(p));
+    float a = angle * falloff;
+    float c = cos(a);
+    float s = sin(a);
+    return vec2(c * p.x - s * p.y, s * p.x + c * p.y) + 0.5;
+}
+
+vec2 flow(vec2 uv, vec2 texel, uint newer, uint older)
+{
+    float here = light(moment(uv, newer));
+    vec2 g = vec2(
+        light(moment(uv + vec2(texel.x, 0.0), newer)) - here,
+        light(moment(uv + vec2(0.0, texel.y), newer)) - here);
+    float change = light(moment(uv, older)) - here;
+    vec2 v = -change * g / (dot(g, g) + 0.002);
+    return clamp(v, vec2(-22.0), vec2(22.0)) * texel;
+}
+
+void main()
+{
+    vec2 uv = fragTexCoord;
+    vec2 texel = 1.0 / vec2(textureSize(textureArray, 0).xy);
+    float clock = layerData[0].x;
+
+    float lean = (light(moment(uv, 9u)) - 0.5) * 3.2 + 1.1 * sin(clock * 0.31);
+    vec2 turned = twirl(uv, lean);
+
+    vec2 toward = flow(turned, texel, 3u, 13u) * 5.0;
+    float between = 0.5 + 0.5 * sin(clock * 0.4 + 6.0 * light(moment(uv, 21u)));
+
+    vec3 forward = vec3(
+        moment(turned + toward, 3u).r,
+        moment(turned + toward * 0.75, 3u).g,
+        moment(turned + toward * 0.5, 3u).b);
+    vec3 backward = vec3(
+        moment(turned - toward * 0.5, 13u).r,
+        moment(turned - toward * 0.75, 13u).g,
+        moment(turned - toward, 13u).b);
+
+    outColor = vec4(decode_srgb(mix(forward, backward, between)), 1.0);
+}
+```
+
+</Disclosure>
+
+<div style="display: grid; gap: 0.75rem;">
+
+<MediaFrame kind="loop" src="/video/visual/ghosts-bend-deer.mp4" poster="/images/visual/ghosts-bend-deer.jpg" alt="A lawn twisted into a vortex with the dancers smeared into painterly versions of themselves" caption="The deer dance." />
+
+<MediaFrame kind="loop" src="/video/visual/ghosts-bend-lantern.mp4" poster="/images/visual/ghosts-bend-lantern.jpg" alt="A lantern pyramid twisted like a ribbon, a steel lattice swirling into a whirlpool and a wall of lanterns turned into a marbled eye" caption="The 1000 Lanterns Festival." />
+
+</div>
 
 </div>
 
