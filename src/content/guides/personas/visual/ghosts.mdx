@@ -85,6 +85,16 @@ study:
           poster: "/images/visual/ghosts-readers.jpg"
           label: "A dancer in white on a black stage, then pastel coloured ghosts of her other moments drawn over her where they differ from the film as it plays, with a line along the top marking where each reader is in the film"
           caption: "Ella Lola, 1898. Five readers of one film. The film plays once, and the readers begin a few seconds in."
+    drone:
+      title: "Two ways at once"
+      accent: blue
+      media:
+        - kind: loop
+          src: "/video/visual/ghosts-drone.mp4"
+          poster: "/images/visual/ghosts-drone.jpg"
+          sound: true
+          label: "A dancer in white on a black stage, with coloured ghosts of her other moments drawn where they differ from the film, each ghost turning round in a window of its own, brightening and fading as a drone sounds, and a line along the top with a mark for each ghost"
+          caption: "Ella Lola, 1898. Eight readers of one film, each with a window of its own. A word lights them, and each strikes the plate when it turns round. The player starts with the sound on."
 ---
 
 {/* TENTATIVE. Opening part of the first card of the visual artist guide. The variations are not written. Unlisted, not in the hub or in discovery. The programs and shaders below are the files that were run: entries/ghosts.hpp, entries/var_{pollock,absence,bend,grid}.hpp and the matching data/shaders/*.frag in planning/projects/visual_time, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2), with choose_video answered by the film named here. Each recorded for 16 to 22 seconds, frames checked by eye. Not run on Linux or Windows. Status: experimental until the author reviews it. See planning/Visual-Sources.md for the film. */}
@@ -197,10 +207,9 @@ void compose()
 
     auto window = create_window({ "Ghosts", 960, 540 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
     film->set_looping(true);
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     auto past = std::make_shared<Kakshya::TextureCollection>(
         Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
@@ -228,6 +237,8 @@ void compose()
 The same program runs the first four variations below. Only the shader changes, and a clock is added so it can move. Two of the four move the picture in space as well as time, and the last also chooses how the picture is sampled. Each is shown on the deer film and on a second film, the [1000 Lanterns Festival in Emukae, Japan](https://commons.wikimedia.org/wiki/File:1000_Lanterns_Festival_(Emukae_Sentourou)_(975183).webm), a U.S. Navy video by Petty Officer 2nd Class Grant Gorzocoski, in the public domain.
 
 The fifth is a different program, with no clock and a different way of reading the film. It is shown on one film, [Ella Lola, a la Trilby](https://commons.wikimedia.org/wiki/File:Ella_Lola,_a_la_Trilby.webm), made by Thomas A. Edison, Inc. in 1898 and kept by the Library of Congress, in the public domain by age. The title cards at the start of the copy are cut off.
+
+The sixth reads that film with readers of its own, and it makes a sound. A word grown by a rule written for a drone lights the readers, and the readers strike the drone back, so its loop carries the sound on its track.
 
 </div>
 
@@ -349,10 +360,9 @@ void compose()
 
     auto window = create_window({ "Ghosts", 960, 540 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
     film->set_looping(true);
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     auto past = std::make_shared<Kakshya::TextureCollection>(
         Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
@@ -369,9 +379,9 @@ void compose()
     }
 
     auto clock = std::make_shared<double>(0.0);
-    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+    builder.every(1.0 / 60.0, [clock](auto& set) {
         *clock += 1.0 / 60.0;
-        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+        set.params(0, glm::vec4(*clock, 0.0F, 0.0F, 0.0F));
     });
 
     store(builder.start());
@@ -486,10 +496,9 @@ void compose()
 
     auto window = create_window({ "Ghosts", 960, 540 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
     film->set_looping(true);
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     auto past = std::make_shared<Kakshya::TextureCollection>(
         Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
@@ -506,9 +515,9 @@ void compose()
     }
 
     auto clock = std::make_shared<double>(0.0);
-    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+    builder.every(1.0 / 60.0, [clock](auto& set) {
         *clock += 1.0 / 60.0;
-        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+        set.params(0, glm::vec4(*clock, 0.0F, 0.0F, 0.0F));
     });
 
     store(builder.start());
@@ -646,10 +655,9 @@ void compose()
 
     auto window = create_window({ "Ghosts", 960, 540 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
     film->set_looping(true);
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     auto past = std::make_shared<Kakshya::TextureCollection>(
         Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
@@ -666,9 +674,9 @@ void compose()
     }
 
     auto clock = std::make_shared<double>(0.0);
-    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+    builder.every(1.0 / 60.0, [clock](auto& set) {
         *clock += 1.0 / 60.0;
-        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+        set.params(0, glm::vec4(*clock, 0.0F, 0.0F, 0.0F));
     });
 
     store(builder.start());
@@ -817,10 +825,9 @@ void compose()
 
     auto window = create_window({ "Ghosts", 960, 540 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
     film->set_looping(true);
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     auto past = std::make_shared<Kakshya::TextureCollection>(
         Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
@@ -837,9 +844,9 @@ void compose()
     }
 
     auto clock = std::make_shared<double>(0.0);
-    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+    builder.every(1.0 / 60.0, [clock](auto& set) {
         *clock += 1.0 / 60.0;
-        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+        set.params(0, glm::vec4(*clock, 0.0F, 0.0F, 0.0F));
     });
 
     store(builder.start());
@@ -1017,16 +1024,20 @@ void compose()
 
     auto window = create_window({ "A film as a place", 1280, 720 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     const double duration = film->get_duration_seconds();
-    const uint64_t layer_bytes = static_cast<uint64_t>(width) * height * 4;
-    const uint64_t wanted = static_cast<uint64_t>(std::ceil((duration + 1.0) * rate)) * layer_bytes;
-    Kakshya::TextureCollectionSpec spec { .width = width, .height = height, .max_bytes = std::min(wanted, memory_ceiling) };
+    const uint64_t layer_bytes = 4ULL * width * height;
+    const uint64_t layers = std::ceil((duration + 1.0) * rate);
+    Kakshya::TextureCollectionSpec spec {
+        .width = width,
+        .height = height,
+        .max_bytes = std::min(layers * layer_bytes, memory_ceiling),
+    };
     auto whole = std::make_shared<Kakshya::TextureCollection>(spec);
-    const double reach = std::min(static_cast<double>(spec.max_bytes / layer_bytes) / rate, duration);
+    const double layers_held = spec.max_bytes / layer_bytes;
+    const double reach = std::min(layers_held / rate, duration);
 
     auto builder = create_chimera(
         { .width = width, .height = height, .ring_frames = readers_total },
@@ -1042,18 +1053,17 @@ void compose()
     auto readers = std::make_shared<Readers>();
     auto clock = std::make_shared<double>(0.0);
 
-    builder.every(1.0 / rate, [=](Kriya::Chimera& set) {
+    builder.every(1.0 / rate, [=](auto& set) {
         *clock += 1.0 / rate;
         const uint64_t head = whole->get_write_head();
-        const double newest = static_cast<double>(head) / rate;
+        const double newest = head / rate;
         const double span = std::min(newest, reach);
         const bool whole_film = newest >= reach;
 
-        set.params(0, glm::vec4(static_cast<float>(*clock), static_cast<float>(span * rate),
-                          static_cast<float>(readers->phrase_in * rate),
-                          static_cast<float>(readers->phrase ? phrase_length * rate : 0.0)));
+        const double phrase_range = readers->phrase ? phrase_length * rate : 0.0;
+        set.params(0, glm::vec4(*clock, span * rate, readers->phrase_in * rate, phrase_range));
 
-        auto make = [](double in, double out, Kriya::CourseEdge edge, double speed) {
+        auto make = [=](double in, double out, Kriya::CourseEdge edge, double speed) {
             return Kriya::Course::create(rate,
                 Kriya::CourseSetting { .speed = speed, .in = in, .out = out, .edge = edge });
         };
@@ -1102,12 +1112,462 @@ void compose()
         if (wanders != readers->wanders) {
             readers->wanders = wanders;
             const double room = span - phrase_length;
-            readers->phrase_in = std::fmod(0.25 * span + static_cast<double>(wanders) * wander_share * span, room);
+            readers->phrase_in = std::fmod(0.25 * span + wanders * wander_share * span, room);
             readers->phrase->range(readers->phrase_in, readers->phrase_in + phrase_length);
         }
     });
 
     store(builder.start());
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="drone">
+
+A drone sounds, and eight ghosts of the dancer brighten and fade with it, each turning round in a window of its own. The drone is a plate struck once and left to ring, and what moves it is a word: a line of states, grown once by a rule and read round and round. It is the drone that closes [Who decides what comes next](/personas/musician_starting/words/). Each state is a row of numbers. It says how long to hold, which of the plate's eight modes to light, how widely, and where the root is. The same row lights the readers and sets the pace of the film. Then the readers answer. Each time one turns round at the end of its window it strikes its mode of the plate, as hard as the word has lit it, so the picture plays the sound that is lighting it.
+
+<div slot="observation">
+
+#### What you see
+
+The film plays plain at first, while it is copied onto the card, and a few seconds in the readers begin. Each goes forward and back inside a short window of the film. The readers of the low modes have long windows and walk slowly, and those of the high modes have short windows and flutter. Each is drawn only where it disagrees with the film, in a colour of its own, and it is bright or almost gone as the drone says. Along the top the film is a line with a mark for each reader, taller the brighter its reader is.
+
+#### One word
+
+A state in the word is six numbers: how long it holds, the centre of the modes it lights, how widely the light spreads, the root, and two that tune a bank of partials beside the plate. The plate uses all six. The readers take three, the centre, the width and the root. Nothing in the word says which numbers are sound and which are picture, and the rule that grew it was written for a plate and contains nothing about a film.
+
+#### Two ways
+
+The word writes to the readers, and the readers write to the plate. Every block of sound, the step that gives the plate its numbers gives each reader its weight and its speed. And each time a reader turns round, the same step sees that its count of crossings has changed and strikes that reader's mode, with the strength the word gave it. The word never touches the plate through the film, and the film never touches the word. A course sits between them, and each side only writes numbers and reads numbers. A loop closes through it: the root sets the pace, the pace sets how often readers turn round, and how often they turn round is how often the plate is struck.
+
+#### Not dials
+
+None of these numbers is a dial. A dial waits for a hand, and it turns one way. A reader's weight, a course's speed and the number of times it has turned round are numbers that any part of MayaFlux may write or read, whether that part is a hand, a node, a key, an agent in a scene, a grammar or a plate. Here they run both ways at once, and none of the readers, the plate or the word had to be told. The variation before this one said that a reader is a signal any part may steer. This is that, with the sound steering the picture and the picture steering the sound.
+
+#### Beyond the dancer
+
+A state is six numbers and the readers needed three. The same three could set eight lamps in a lit scene, eight regions of a volume or eight stills in a stack, and a lamp's turn could strike the plate as readily as a reader's. Which number means what, and which way it runs, is the composing. The machine only carries them.
+
+Save the shader as `data/shaders/drone.frag`.
+
+<Disclosure title={"The shader, drone.frag"}>
+
+```glsl
+#version 460
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+const float GROUND_DIM = 0.72;
+const float MOVED_LOW = 0.08;
+const float MOVED_HIGH = 0.28;
+const float GHOST_STRENGTH = 0.9;
+const float STRIP_BOTTOM = 0.06;
+const float TICK_WIDTH = 0.003;
+
+vec3 moment(vec2 uv, uint layer)
+{
+    return texture(textureArray, vec3(uv, float(layer))).rgb;
+}
+
+vec3 decode_srgb(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+vec3 hue(uint reader)
+{
+    if (reader == 1u) return vec3(0.93, 0.62, 0.59);
+    if (reader == 2u) return vec3(0.90, 0.72, 0.36);
+    if (reader == 3u) return vec3(0.82, 0.82, 0.46);
+    if (reader == 4u) return vec3(0.55, 0.83, 0.74);
+    if (reader == 5u) return vec3(0.47, 0.72, 0.90);
+    if (reader == 6u) return vec3(0.60, 0.62, 0.93);
+    if (reader == 7u) return vec3(0.77, 0.65, 0.91);
+    return vec3(0.92, 0.60, 0.78);
+}
+
+float differs(vec2 uv, uint layer)
+{
+    float change = dot(abs(moment(uv, layer) - moment(uv, 0u)), vec3(0.3333));
+    return smoothstep(MOVED_LOW, MOVED_HIGH, change);
+}
+
+void main()
+{
+    vec2 uv = fragTexCoord;
+    vec3 colour = decode_srgb(moment(uv, 0u)) * GROUND_DIM;
+
+    for (uint i = 1u; i < pc.layer_count; ++i) {
+        float weight = pc.weights.value[i];
+        if (layerData[2u * i + 1u].w < 0.5 || weight < 0.01) continue;
+        vec3 ghost = decode_srgb(moment(uv, i));
+        float brightness = dot(ghost, vec3(0.299, 0.587, 0.114));
+        colour = mix(colour, hue(i) * (0.35 + 0.9 * brightness), differs(uv, i) * GHOST_STRENGTH * weight * weight);
+    }
+
+    if (uv.y < STRIP_BOTTOM) {
+        float span = max(layerData[0].y, 1.0);
+        colour = vec3(0.03);
+        for (uint i = 0u; i < pc.layer_count; ++i) {
+            vec4 timing = layerData[2u * i + 1u];
+            if (timing.w < 0.5) continue;
+            float weight = i == 0u ? 1.0 : pc.weights.value[i];
+            float reach = STRIP_BOTTOM * (0.25 + 0.75 * weight);
+            if (abs(uv.x - timing.z / span) < TICK_WIDTH && uv.y < reach) {
+                colour = i == 0u ? vec3(0.95) : hue(i);
+            }
+        }
+    }
+
+    outColor = vec4(colour, 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/Kriya/Course.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+namespace {
+
+constexpr size_t modes = 8; ///< modes of the plate, and so readers of the film
+constexpr double reference_root = 98.0; ///< the root at which the film plays at its own pace
+constexpr double brightness = 2.0; ///< the plate's lit levels run to about a half, and a reader is fully drawn at one
+constexpr double strike = 0.6; ///< how hard a reader that turns round at full light strikes its mode
+constexpr double ring_seconds = 0.25; ///< how long a strike takes to die away
+constexpr double plain_seconds = 4.0; ///< seconds of plain film before the readers enter
+constexpr double frame_rate = 60.0;
+constexpr uint32_t width = 480;
+constexpr uint32_t height = 270;
+constexpr uint64_t memory_ceiling = 1ULL << 30; ///< the most graphics memory the film may take
+
+/// Seconds of film each reader turns round in.
+constexpr std::array<double, modes> window_of { 2.4, 1.8, 1.35, 1.0, 0.75, 0.56, 0.42, 0.32 };
+
+/// Each reader's own speed, before the root scales it.
+constexpr std::array<double, modes> pace_of { 0.3, 0.38, 0.48, 0.6, 0.76, 0.95, 1.2, 1.5 };
+
+/// Where each window sits in the film, from the first frame to the last.
+constexpr std::array<double, modes> place_of { 0.5, 0.15, 0.85, 0.3, 0.7, 0.0, 1.0, 0.55 };
+
+/** @brief The film's own reader first, then one reader for each mode of the plate. */
+using Readers = std::array<std::shared_ptr<Kriya::Course>, modes + 1>;
+
+/** @brief The film reads through at the root's pace, and each mode's reader turns round in a window of its own. */
+Readers make_readers(double duration)
+{
+    Readers readers;
+    readers[0] = Kriya::Course::create(frame_rate, { .in = 0.0, .out = duration, .edge = Kriya::CourseEdge::Loop });
+    for (size_t i = 0; i < modes; ++i) {
+        readers[i + 1] = Kriya::Course::create(frame_rate,
+            { .speed = pace_of[i], .in = 0.0, .out = window_of[i], .edge = Kriya::CourseEdge::PingPong });
+    }
+    return readers;
+}
+
+/**
+ * @brief The drone of the words card.
+ *
+ * Its step gives the readers the numbers that light the plate's modes and set its root,
+ * and strikes a mode when its reader turns round.
+ */
+void play_drone(const Readers& readers)
+{
+    namespace D = Kinesis::Discrete;
+    using namespace Nodes::Network;
+    using Rewrite = RewriteOperator;
+
+    constexpr size_t partials = 12;
+    constexpr Rewrite::SymbolId state = 'W';
+    constexpr std::array<double, modes> tuned { 180.0, 275.0, 410.0, 620.0, 905.0, 1350.0, 2050.0, 3100.0 };
+    const double rate = Config::get_sample_rate();
+
+    auto plate = vega.ModalNetwork(modes, 98.0, ModalNetwork::Spectrum::INHARMONIC, 3.0) | Audio[{ 0, 1 }];
+    for (size_t i = 0; i + 1 < modes; ++i) {
+        plate->set_mode_coupling(i, i + 1, 0.3);
+    }
+    plate->set_mode_coupling(0, 3, 0.15);
+    plate->set_mode_coupling(2, 6, 0.1);
+    plate->add<ModalDampingOperator>()->set({
+        .quiet_seconds = 4.0,
+        .loud_seconds = 0.4,
+        .reference_rms = 0.05,
+        .smoothing_seconds = 0.08,
+    });
+
+    auto box = vega.ResonatorNetwork(std::vector<double>(tuned.begin(), tuned.end()),
+                   std::vector<double> { 30.0, 28.0, 26.0, 24.0, 22.0, 20.0, 18.0, 16.0 })
+        | Audio[{ 0, 1 }];
+    box->set_network_exciter(plate);
+    box->set({ .scale = 1.2 });
+
+    auto law = vega.RelationNetwork() | Audio[0];
+    for (size_t i = 0; i < modes; ++i) {
+        law->add_slot({ .name = "bend" + std::to_string(i) });
+    }
+    for (size_t i = 0; i < modes; ++i) {
+        std::vector<double> numbers(2 * modes + 1, 0.0);
+        for (size_t j = 0; j < modes; ++j) {
+            const double gap = i > j ? i - j : j - i;
+            numbers[modes + j] = i == j ? -0.01 : 0.04 / (1.0 + gap);
+        }
+        auto rule = law->add<DeriveOperator>(i, std::vector<size_t> {},
+            [](std::span<const double>, std::span<double> c) {
+                double bend = 0.0;
+                for (size_t j = 0; j < modes; ++j) {
+                    bend += c[modes + j] * c[j];
+                }
+                c[2 * modes] += 0.0004 * (bend - c[2 * modes]);
+                return c[2 * modes];
+            },
+            numbers);
+        for (size_t j = 0; j < modes; ++j) {
+            rule->map("c" + std::to_string(j), Source([plate, j] { return plate->get_mode(j).amplitude; }));
+        }
+    }
+    plate->set({ .scale = 0.05, .detune = law, .coupling_enabled = true });
+
+    static constexpr std::array<double, partials> ratio {
+        1.0, 2.0, 3.0, 2.756, 5.404, 8.933, 13.344, 18.640, 24.810, 31.860, 39.770, 48.540
+    };
+    auto& bank_now = make_persistent(std::array<double, 2> { 130.0, 0.45 });
+    auto& shown = make_persistent(std::array<double, partials> {});
+    auto& age = make_persistent(0.0);
+
+    auto bank = vega.RelationNetwork() | Audio[{ 0, 1 }];
+    bank->add_slot({ .name = "bank" });
+    std::vector<double> steps;
+    std::vector<double> tops;
+    std::vector<double> phases;
+    for (size_t i = 0; i < partials; ++i) {
+        steps.push_back(D::radians_per_sample(130.0 * ratio[i], rate));
+        tops.push_back(0.3);
+        phases.push_back(get_uniform_random(0.0, 6.2831853));
+    }
+    auto rotors = bank->add<DeriveOperator>(
+        0, std::vector<size_t> {}, D::rotor_bank, D::rotor_bank_state(steps, tops, phases));
+    for (size_t i = 0; i < partials; ++i) {
+        rotors->map("c" + std::to_string(1 + i), Source([&bank_now, i, rate] {
+            return std::cos(D::radians_per_sample(bank_now[0] * ratio[i], rate));
+        }));
+        rotors->map("c" + std::to_string(1 + partials + i), Source([&bank_now, i, rate] {
+            return std::sin(D::radians_per_sample(bank_now[0] * ratio[i], rate));
+        }));
+        const double nth = i;
+        rotors->map("c" + std::to_string(1 + 2 * partials + i), Source([&bank_now, &shown, &age, i, nth] {
+            const double cycles = 0.011 * 1.618 * (nth + 1.0) * age + 0.37 * nth;
+            const double breath = 0.5 + 0.5 * std::sin(2.0 * std::numbers::pi * cycles);
+            const double aim = 0.6 / (1.0 + bank_now[1] * nth) * breath;
+            shown[i] += (aim - shown[i]) * 0.15;
+            return shown[i];
+        }));
+    }
+    bank->add<CombineOperator>(1);
+    bank->set_output_scale(0.1);
+
+    auto drive = vega.RelationNetwork() | Audio[0];
+    for (size_t i = 0; i < modes; ++i) {
+        drive->add_slot({ .name = "aim" + std::to_string(i) });
+    }
+    for (size_t i = 0; i < modes; ++i) {
+        drive->add_slot({ .name = "lit" + std::to_string(i) });
+    }
+    drive->add_slot({ .name = "aim_root", .level = 98.0 });
+    drive->add_slot({ .name = "root", .level = 98.0 });
+
+    auto score = vega.RelationNetwork() | Audio[0];
+    auto words = score->add<Rewrite>(Rewrite::Config {
+        .axiom = { Rewrite::Symbol { state, 7.0, 1.0, 1.5, 98.0, 130.0, 0.45 } },
+        .max_word_length = 128,
+        .max_generations = 5 });
+    words->generator().seed(5);
+
+    const auto settle = [](double hz, double low, double high) {
+        while (hz > high) {
+            hz *= 0.5;
+        }
+        while (hz < low) {
+            hz *= 2.0;
+        }
+        return hz;
+    };
+
+    const auto move = [=](double lit, double widen, double ratio, double seconds,
+                          double tone, double tilt, double weight) {
+        return Rewrite::Replacement {
+            .predecessor = state,
+            .weight = weight,
+            .successor = [=](const Rewrite::Symbol& s, Rewrite::Environment, const Rewrite::EmitSymbol& emit) {
+                const double root = settle(s.parameters[3] * ratio, 70.0, 150.0);
+                emit(s);
+                const double centre = std::fmod(s.parameters[1] + lit + 8.0, 8.0);
+                const double width = std::clamp(s.parameters[2] + widen, 0.8, 3.0);
+                emit(Rewrite::Symbol { state, seconds, centre, width, root, settle(root * tone, 110.0, 165.0), tilt });
+            }
+        };
+    };
+
+    words->replace(move(2.0, 0.5, 3.0 / 2.0, 6.0, 3.0, 0.25, 3.0));
+    words->replace(move(-3.0, -0.4, 4.0 / 3.0, 9.0, 5.0 / 2.0, 0.8, 2.0));
+    words->replace(move(3.0, 0.8, 9.0 / 8.0, 5.0, 4.0, 0.45, 1.0));
+    (void)words->grow(3);
+
+    score->add<StepOperator>([words, drive, &bank_now, bank, &age, rate, wait = 0.0, cursor = size_t {}](
+                                 const std::shared_ptr<StepOperator>&, std::span<RelationSlot>, uint32_t frames) mutable {
+        age += frames / rate;
+        bank->set_output_scale(0.1 * (0.6 + 0.4 * std::sin(2.0 * std::numbers::pi * age / 19.0)));
+        const auto word = words->active_symbols();
+        wait -= frames / rate;
+        if (wait > 0.0 || word.empty()) {
+            return;
+        }
+        if (cursor >= word.size()) {
+            cursor = 0;
+        }
+        const auto& symbol = word[cursor++];
+        wait += symbol.parameters[0];
+        for (size_t i = 0; i < modes; ++i) {
+            const double away = i - symbol.parameters[1];
+            const double spread = 2.0 * symbol.parameters[2] * symbol.parameters[2];
+            drive->get_slot(i).level = 0.03 + 0.5 * std::exp(-away * away / spread) / (1.0 + 0.12 * i);
+        }
+        drive->get_slot(2 * modes).level = symbol.parameters[3];
+        bank_now[0] = symbol.parameters[4];
+        bank_now[1] = symbol.parameters[5];
+    });
+
+    drive->add<AdvanceOperator>();
+    for (size_t i = 0; i < modes; ++i) {
+        drive->add<DeriveOperator>(modes + i, std::vector<size_t> { i, modes + i },
+            [](std::span<const double> in, std::span<double> c) { return in[1] + c[0] * (in[0] - in[1]); },
+            std::vector<double> { 1.0 / (rate * 2.5) });
+    }
+    drive->add<DeriveOperator>(2 * modes + 1, std::vector<size_t> { 2 * modes, 2 * modes + 1 },
+        [](std::span<const double> in, std::span<double> c) { return in[1] + c[0] * (in[0] - in[1]); },
+        std::vector<double> { 1.0 / (rate * 4.0) });
+    drive->add<StepOperator>([plate, readers, rate, turns = std::array<uint64_t, modes> {},
+                                 ringing = std::array<double, modes> {}](
+                                 const std::shared_ptr<StepOperator>&, std::span<RelationSlot> slots,
+                                 uint32_t frames) mutable {
+        const double pace = slots[2 * modes + 1].level / reference_root;
+        readers[0]->speed(pace);
+        for (size_t i = 0; i < modes; ++i) {
+            const auto& reader = readers[i + 1];
+            reader->weight(std::min(1.0, brightness * slots[modes + i].level));
+            reader->speed(pace_of[i] * pace);
+            if (reader->crossings() != turns[i]) {
+                turns[i] = reader->crossings();
+                ringing[i] = strike * reader->weight();
+            }
+            ringing[i] *= std::exp(-(frames / (rate * ring_seconds)));
+            plate->excite_mode(i, slots[modes + i].level + ringing[i]);
+        }
+        plate->set({ .frequency = slots[2 * modes + 1].level });
+    });
+}
+
+/** @brief The film copied whole onto the graphics card, with every reader drawn where it disagrees with the film. */
+void show_film(const auto& window, const auto& video, const Readers& readers)
+{
+    auto frames = get_associated_buffer(video | Graphics);
+
+    const double duration = video->get_duration_seconds();
+    const uint64_t layer_bytes = 4ULL * width * height;
+    const uint64_t layers = std::ceil((duration + 1.0) * frame_rate);
+    Kakshya::TextureCollectionSpec spec {
+        .width = width,
+        .height = height,
+        .max_bytes = std::min(layers * layer_bytes, memory_ceiling),
+    };
+    auto whole = std::make_shared<Kakshya::TextureCollection>(spec);
+    const double layers_held = spec.max_bytes / layer_bytes;
+    const double reach = std::min(layers_held / frame_rate, duration);
+
+    auto builder = create_chimera(
+        { .width = width, .height = height, .ring_frames = modes + 1 },
+        { .target_window = window, .fragment_shader = "drone.frag" });
+
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, whole));
+
+    builder.layer().from(whole).speed(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
+    for (size_t i = 0; i < modes; ++i) {
+        builder.layer().from(whole).speed(0.0).enters_after(plain_seconds).level(0.0);
+    }
+
+    builder.every(1.0 / frame_rate, [=](auto& set) {
+        const double newest = whole->get_write_head() / frame_rate;
+        const double span = std::min(newest, reach);
+
+        set.params(0, glm::vec4(0.0, span * frame_rate, 0.0, 0.0));
+        if (span < plain_seconds) {
+            set.cut(0, 0.0);
+            return;
+        }
+
+        readers[0]->range(0.0, span);
+        for (size_t i = 0; i < modes; ++i) {
+            const double in = place_of[i] * (span - window_of[i]);
+            readers[i + 1]->range(in, in + window_of[i]);
+        }
+        for (size_t i = 0; i < readers.size(); ++i) {
+            if (const auto step = readers[i]->advance()) {
+                set.cut(i, std::max(newest - step->time, 2.0 / frame_rate));
+            }
+            set.level(i, readers[i]->weight());
+        }
+    });
+
+    store(builder.start());
+}
+
+}
+
+/** @brief One grown word lights the readers of a film, and the readers strike the plate the same word rings. */
+void compose()
+{
+    auto window = create_window({ "Two ways at once", 1280, 720 });
+    auto [video, sound] = choose_video({ .target_width = width, .target_height = height });
+    if (!video) {
+        return;
+    }
+
+    const auto readers = make_readers(video->get_duration_seconds());
+    play_drone(readers);
+    show_film(window, video, readers);
     window->show();
 }
 ```

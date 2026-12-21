@@ -38,16 +38,20 @@ void compose()
 
     auto window = create_window({ "A film as a place", 1280, 720 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     const double duration = film->get_duration_seconds();
-    const uint64_t layer_bytes = static_cast<uint64_t>(width) * height * 4;
-    const uint64_t wanted = static_cast<uint64_t>(std::ceil((duration + 1.0) * rate)) * layer_bytes;
-    Kakshya::TextureCollectionSpec spec { .width = width, .height = height, .max_bytes = std::min(wanted, memory_ceiling) };
+    const uint64_t layer_bytes = 4ULL * width * height;
+    const uint64_t layers = std::ceil((duration + 1.0) * rate);
+    Kakshya::TextureCollectionSpec spec {
+        .width = width,
+        .height = height,
+        .max_bytes = std::min(layers * layer_bytes, memory_ceiling),
+    };
     auto whole = std::make_shared<Kakshya::TextureCollection>(spec);
-    const double reach = std::min(static_cast<double>(spec.max_bytes / layer_bytes) / rate, duration);
+    const double layers_held = spec.max_bytes / layer_bytes;
+    const double reach = std::min(layers_held / rate, duration);
 
     auto builder = create_chimera(
         { .width = width, .height = height, .ring_frames = readers_total },
@@ -63,18 +67,17 @@ void compose()
     auto readers = std::make_shared<Readers>();
     auto clock = std::make_shared<double>(0.0);
 
-    builder.every(1.0 / rate, [=](Kriya::Chimera& set) {
+    builder.every(1.0 / rate, [=](auto& set) {
         *clock += 1.0 / rate;
         const uint64_t head = whole->get_write_head();
-        const double newest = static_cast<double>(head) / rate;
+        const double newest = head / rate;
         const double span = std::min(newest, reach);
         const bool whole_film = newest >= reach;
 
-        set.params(0, glm::vec4(static_cast<float>(*clock), static_cast<float>(span * rate),
-                          static_cast<float>(readers->phrase_in * rate),
-                          static_cast<float>(readers->phrase ? phrase_length * rate : 0.0)));
+        const double phrase_range = readers->phrase ? phrase_length * rate : 0.0;
+        set.params(0, glm::vec4(*clock, span * rate, readers->phrase_in * rate, phrase_range));
 
-        auto make = [](double in, double out, Kriya::CourseEdge edge, double speed) {
+        auto make = [=](double in, double out, Kriya::CourseEdge edge, double speed) {
             return Kriya::Course::create(rate,
                 Kriya::CourseSetting { .speed = speed, .in = in, .out = out, .edge = edge });
         };
@@ -123,7 +126,7 @@ void compose()
         if (wanders != readers->wanders) {
             readers->wanders = wanders;
             const double room = span - phrase_length;
-            readers->phrase_in = std::fmod(0.25 * span + static_cast<double>(wanders) * wander_share * span, room);
+            readers->phrase_in = std::fmod(0.25 * span + wanders * wander_share * span, room);
             readers->phrase->range(readers->phrase_in, readers->phrase_in + phrase_length);
         }
     });

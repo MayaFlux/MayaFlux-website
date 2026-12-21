@@ -1,16 +1,17 @@
 ---
-// A still, a muted loop with controls loaded on demand, a YouTube thumbnail that opens the film, or a "Loop to record" placeholder. Used by StudyReading, StudyVariation and StudyPreview for a study's media, and by the visual artist draft.
+// A still, a loop with controls loaded on demand (muted unless the study marks it as one with sound), a YouTube thumbnail that opens the film, or a "Loop to record" placeholder. Used by StudyReading, StudyVariation and StudyPreview for a study's media, and by the visual artist draft.
 interface Props {
   kind: 'youtube' | 'still' | 'loop' | 'planned';
   id?: string;
   src?: string;
   poster?: string;
+  sound?: boolean;
   alt?: string;
   caption?: string;
   ratio?: string;
 }
 
-const { kind, id, src, poster, alt = '', caption, ratio = '16 / 9' } = Astro.props;
+const { kind, id, src, poster, sound = false, alt = '', caption, ratio = '16 / 9' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = (path?: string) => (path && path.startsWith('/') ? `${base}${path}` : path);
 ---
@@ -26,7 +27,7 @@ const url = (path?: string) => (path && path.startsWith('/') ? `${base}${path}` 
   )}
   {kind === 'loop' && (
     <div class="media-frame__box">
-      <video muted loop playsinline controls preload="none" poster={url(poster)} src={url(src)} aria-label={alt}></video>
+      <video muted={!sound} loop playsinline controls preload="none" poster={url(poster)} src={url(src)} aria-label={alt}></video>
     </div>
   )}
   {kind === 'planned' && (

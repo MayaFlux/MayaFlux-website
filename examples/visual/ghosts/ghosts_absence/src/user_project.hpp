@@ -13,10 +13,9 @@ void compose()
 
     auto window = create_window({ "Ghosts", 960, 540 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
     film->set_looping(true);
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     auto past = std::make_shared<Kakshya::TextureCollection>(
         Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });
@@ -33,9 +32,9 @@ void compose()
     }
 
     auto clock = std::make_shared<double>(0.0);
-    builder.every(1.0 / 60.0, [clock](Kriya::Chimera& set) {
+    builder.every(1.0 / 60.0, [clock](auto& set) {
         *clock += 1.0 / 60.0;
-        set.params(0, glm::vec4(static_cast<float>(*clock), 0.0F, 0.0F, 0.0F));
+        set.params(0, glm::vec4(*clock, 0.0F, 0.0F, 0.0F));
     });
 
     store(builder.start());

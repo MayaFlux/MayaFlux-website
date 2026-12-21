@@ -92,6 +92,7 @@ const studyMedia = z.discriminatedUnion('kind', [
     kind: z.literal('loop'),
     src: z.string().startsWith('/video/'),
     poster: z.string().startsWith('/images/').optional(),
+    sound: z.boolean().optional(),
     label: z.string().min(1),
     caption: z.string().min(1).optional(),
     ratio: z.string().optional(),

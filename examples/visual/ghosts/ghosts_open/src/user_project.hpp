@@ -13,10 +13,9 @@ void compose()
 
     auto window = create_window({ "Ghosts", 960, 540 });
 
-    auto io = get_io_manager();
     auto [film, sound] = choose_video({ .target_width = width, .target_height = height });
     film->set_looping(true);
-    auto frames = io->hook_video_container_to_buffer(film);
+    auto frames = get_associated_buffer(film | Graphics);
 
     auto past = std::make_shared<Kakshya::TextureCollection>(
         Kakshya::TextureCollectionSpec { .width = width, .height = height, .ring_layers = 360 });

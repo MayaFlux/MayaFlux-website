@@ -30,7 +30,7 @@ const position = keys.indexOf(variation) + 1;
       <div class="study-window__media">
         {media.map((item) => (
           <MediaFrame kind={item.kind} src={'src' in item ? item.src : undefined}
-            poster={'poster' in item ? item.poster : undefined} alt={item.label}
+            poster={'poster' in item ? item.poster : undefined} sound={'sound' in item ? item.sound : undefined} alt={item.label}
             caption={item.caption} ratio={item.ratio} />
         ))}
         {branch.audio && <audio controls preload="none" aria-label={branch.audio.label} src={branch.audio.src}></audio>}
@@ -56,7 +56,7 @@ const position = keys.indexOf(variation) + 1;
     <div class="study-variation__media">
       {media.map((item) => (
         <MediaFrame kind={item.kind} src={'src' in item ? item.src : undefined}
-          poster={'poster' in item ? item.poster : undefined} alt={item.label}
+          poster={'poster' in item ? item.poster : undefined} sound={'sound' in item ? item.sound : undefined} alt={item.label}
           caption={item.caption} ratio={item.ratio} />
       ))}
     </div>
