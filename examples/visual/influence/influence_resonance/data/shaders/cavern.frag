@@ -12,6 +12,8 @@ layout(location = 0) out vec4 out_color;
 
 const float SCALE = 0.8;
 const float SHARP = 4.0;
+const float CLEAR = 2.0;
+const float GONE = 3.0;
 
 vec3 triplanar(vec3 p, vec3 n)
 {
@@ -27,5 +29,8 @@ void main()
     vec3 normal = normalize(in_normal);
     vec3 view = normalize(in_eye.xyz - in_placed_pos * in_eye.w);
     normal = dot(normal, view) < 0.0 ? -normal : normal;
-    out_color = vec4(influence_shade(triplanar(in_placed_pos, normal), in_placed_pos, normal, in_eye), 1.0);
+
+    vec3 lit = influence_shade(triplanar(in_placed_pos, normal), in_placed_pos, normal, in_eye);
+    float seen = 1.0 - smoothstep(CLEAR, GONE, distance(in_placed_pos, in_eye.xyz));
+    out_color = vec4(seen * lit, 1.0);
 }
