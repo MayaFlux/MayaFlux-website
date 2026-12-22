@@ -29,9 +29,16 @@ study:
         poster: "/images/visual/influence-lattice.jpg"
         label: "A plate of sea creatures fills the window, seen flat from above. It tilts as it rises into a landscape of hills, each lit in the colour of one of five moving functions, while the camera sways over it"
         caption: "Five functions on one picture. They sense each other, and the picture rises under them. The camera path was scripted for this recording. In the program you fly it yourself."
+    resonance:
+      title: "The room rings"
+      accent: coral
+      media:
+        kind: planned
+        label: "A flight through a cavern of thin marble walls that drift and sway, with about a quarter of them missing. The walls are lit in the colours of whatever bell is ringing, and the light that travels with the camera takes the average of those colours"
+        caption: "One light, carried through a room that rings. Planned: the recording is made with a scripted flight and the sound on."
 ---
 
-{/* TENTATIVE. The Influence card of the visual artist guide (study 4): an opening and no variations yet. Unlisted, not linked from the landing page and deliberately not in discovery (no automatedDiscovery) until its variations are written. The program and the shader are the files in examples/visual/influence, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) in the Weave project visual_influence. The loop is a window capture of the same program with its pictures read from fixed paths in place of choose_image and its keys and mouse driven by a script on a timetable (reads on at 6, 14 and 22 seconds, Tab at 30 and 50, the tint off and on at 38 and 42, the pointer followed from 44). The window ran at 960 by 540 and was captured at 1920 by 1080. The capture dropped frames, so it was retimed to real speed with ffmpeg, which leaves its motion a little choppy, then cut to 57 seconds and re-encoded to 18 MB. Not run on Linux or Windows. The pictures are the three credited in the introduction. */}
+{/* TENTATIVE. The Influence card of the visual artist guide (study 4): an opening and no variations yet. Unlisted, not linked from the landing page and deliberately not in discovery (no automatedDiscovery) until its variations are written. The program and the shader are the files in examples/visual/influence, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) in the Weave project visual_influence. The loop is a window capture of the same program with its pictures read from fixed paths in place of choose_image and its keys and mouse driven by a script on a timetable (reads on at 6, 14 and 22 seconds, Tab at 30 and 50, the tint off and on at 38 and 42, the pointer followed from 44). The window ran at 960 by 540 and was captured at 1920 by 1080. The capture dropped frames, so it was retimed to real speed with ffmpeg, which leaves its motion a little choppy, then cut to 57 seconds and re-encoded to 18 MB. Not run on Linux or Windows. The pictures are the three credited in the introduction. The resonance variation was built and run on 2026-12-22 on the same machine, but its recording is planned: the author will make it on a faster machine, from the handoff in the planning folder. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -44,7 +51,7 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 
 <ExampleDownload bundle="visual-influence" />
 
-<p class="study-status">Work in progress. The opening and one variation are written.</p>
+<p class="study-status">Work in progress. The opening and two variations are written. The second has no recording yet.</p>
 
 </div>
 
@@ -242,7 +249,7 @@ void compose()
 
 <div slot="before-variations">
 
-The opening gave one function to a flat picture and let it read the numbers four ways. A variation here means the same function given to another part of the library. The first has several functions that sense each other, and the picture becomes a surface they raise.
+The opening gave one function to a flat picture and let it read the numbers four ways. A variation here means the same function given to another part of the library. The first has several functions that sense each other, and the picture becomes a surface they raise. The second has one function that also rings: the light you carry through a room sounds bells and bows strings, and what rings changes its colour.
 
 </div>
 
@@ -535,6 +542,268 @@ void compose()
 
 </StudyVariation>
 
+<StudyVariation study={frontmatter.study} variation="resonance">
+
+You fly through a cavern whose thin walls slowly move. A light goes with you. It lights what is near, thickens the walls round it and rings. Every few seconds a bell sounds in the region you are in, and strings tuned above the bells hum wherever the light falls. What rings changes the colour of the light.
+
+<div slot="observation">
+
+#### What you hear and see
+
+- Twelve bells, one for each region of the cavern, sound on a clock. Where you are decides which one.
+- Twelve strings, one an octave above each bell, are bowed by the light. A string sounds as much as the light covers its region.
+- Each ringing bell is also a light of its own colour at the middle of its region. The light you carry takes the average colour of what rings.
+- The walls drift and sway, more as more rings. About a quarter of them is missing, so you see through to the next room.
+
+#### One function, four readers
+
+- **The walls** read it for shading, and for how thick they are near it.
+- **The strings** read how much of their region it covers, and are bowed that hard.
+- **The bells** read where it stands, and the one under it sounds.
+- **The light** reads the bells back. Their ringing is a colour, and the colour is the light's.
+
+#### What opens up
+
+Nothing in the function knows about sound. What the walls, the strings and the bells do with its numbers is decided where they read them, and each of them could be taken away without changing the rest. Reading the ringing back into the light closes a loop that a picture or a sound alone cannot. The light changes what rings, and what rings changes the light.
+
+Because the strikes are on a clock and the strings are bowed by the light, the room has two kinds of time. One is regular, and the other follows you. A hum that comes and goes as you move is a different thing from a note that is struck.
+
+#### Who does what
+
+- **The program** keeps the light with the camera, lets the clock choose a bell, and writes the numbers of the bells, the strings and the light.
+- **The graphics card** builds the walls again every other frame from a field that the light feeds, in a small block of space round you.
+- **The audio side** sounds the bells and the strings.
+
+<Disclosure title={"The shader, cavern.frag"}>
+
+```glsl
+#version 460
+
+#include "include/lighting_influence.glsl"
+
+layout(location = 2) in vec3 in_placed_pos;
+layout(location = 7) in vec3 in_normal;
+layout(location = 8) flat in vec4 in_eye;
+
+layout(set = 0, binding = 1) uniform sampler2D diffuseTex;
+
+layout(location = 0) out vec4 out_color;
+
+const float SCALE = 0.8;
+const float SHARP = 4.0;
+
+vec3 triplanar(vec3 p, vec3 n)
+{
+    vec3 w = pow(abs(n), vec3(SHARP));
+    w /= w.x + w.y + w.z;
+    return texture(diffuseTex, p.zy * SCALE).rgb * w.x
+        + texture(diffuseTex, p.xz * SCALE).rgb * w.y
+        + texture(diffuseTex, p.xy * SCALE).rgb * w.z;
+}
+
+void main()
+{
+    vec3 normal = normalize(in_normal);
+    vec3 view = normalize(in_eye.xyz - in_placed_pos * in_eye.w);
+    normal = dot(normal, view) < 0.0 ? -normal : normal;
+    out_color = vec4(influence_shade(triplanar(in_placed_pos, normal), in_placed_pos, normal, in_eye), 1.0);
+}
+```
+
+</Disclosure>
+
+#### The surface
+
+The walls are Marble 012 from [ambientCG](https://ambientcg.com) (CC0). Save any seamless picture as `data/surface.jpg` in the project. It is wrapped from three sides, so it does not streak where a wall turns.
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+#include "MayaFlux/Nexus/Pheme/InfluenceList.hpp"
+
+void settings()
+{
+}
+
+namespace Fields {
+
+using namespace MayaFlux::ShaderCompat;
+
+const auto cavern = MF_FIELD_P(cavern, [](vec3 p, float t, vec4 a) -> float {
+    vec3 sway = vec3(sin(p.y * 1.3f + t * 0.9f), sin(p.z * 1.1f + t * 0.75f), sin(p.x * 1.2f + t * 1.0f));
+    vec3 q = (p + 0.3f * (0.5f + a.w) * sway) * 2.0f + vec3(0.0f, 0.0f, t * 0.35f);
+    float g = sin(q.x) * cos(q.y) + sin(q.y) * cos(q.z) + sin(q.z) * cos(q.x);
+    float near = 1.0f - smoothstep(0.0f, 2.2f, length(p - vec3(a.x, a.y, a.z)));
+    float wall = abs(g) - (0.35f + 0.7f * a.w * near);
+    float holes = sin(p.x * 1.3f + 1.0f + t * 0.25f) * sin(p.y * 1.1f + 2.0f - t * 0.18f)
+        * sin(p.z * 1.7f + t * 0.12f);
+    return max(wall, holes - 0.145f);
+});
+
+}
+
+using Modal = Nodes::Network::ModalNetwork;
+using Waveguide = Nodes::Network::WaveguideNetwork;
+using Breath = Nodes::Generator::Random;
+
+constexpr uint32_t columns = 3;
+constexpr uint32_t layers = 2;
+constexpr uint32_t depth = 2;
+constexpr size_t modes = columns * layers * depth;
+constexpr glm::vec3 room { 2.8F };
+constexpr float reach = 1.6F;
+constexpr float half_span = 1.8F;
+constexpr float cell = 2.0F * half_span / 72.0F;
+const glm::vec3 soft { 0.6F, 0.0F, 1.0F };
+
+glm::vec3 hue(size_t mode)
+{
+    return Kinesis::hsv_to_rgb({ mode * (1.0F / modes), 0.7F, 1.0F });
+}
+
+glm::vec3 centre_of(size_t mode)
+{
+    const glm::vec3 cell(mode % columns, mode / columns % layers, mode / (columns * layers));
+    return room * (2.0F * (cell + 0.5F) / glm::vec3(columns, layers, depth) - 1.0F);
+}
+
+size_t cell_of(const glm::vec3& at)
+{
+    const glm::vec3 unit = glm::clamp((at / room + 1.0F) * 0.5F, 0.0F, 0.999F);
+    const glm::uvec3 found(unit * glm::vec3(columns, layers, depth));
+    return found.x + columns * (found.y + layers * found.z);
+}
+
+glm::vec3 position_of(const ViewportBinding& eye)
+{
+    return glm::vec3(eye.first->read().first[3]);
+}
+
+/** One moment of the light: it bows the strings it falls on, hears what rings and takes its colour. */
+void listen(const ViewportBinding& eye, Nexus::Agent& light, Modal& bells, Buffers::ComputeMeshBuffer& form,
+    const std::vector<std::shared_ptr<Nexus::Emitter>>& lamps, const std::vector<std::shared_ptr<Breath>>& breaths,
+    uint32_t frame)
+{
+    const glm::vec3 at = position_of(eye);
+    glm::vec3 ringing(0.0F);
+    float energy = 0.0F;
+
+    for (const auto& mode : bells.get_modes()) {
+        const float level = mode.amplitude;
+        const float near = std::pow(std::max(0.0F, 1.0F - glm::distance(at, centre_of(mode.index)) / reach), 2.0F);
+        breaths[mode.index]->set_range(-0.05 * near, 0.05 * near);
+        lamps[mode.index]->set(Nexus::EmitterControls { .intensity = 12.0F * level });
+        ringing += level * hue(mode.index);
+        energy += level;
+    }
+
+    light.set(Nexus::PlacementControls { .position = at });
+    light.set(Nexus::AgentControls {
+        .intensity = 5.0F + 5.0F * energy,
+        .radius = 3.2F,
+        .color = energy > 0.01F ? ringing / energy : glm::vec3(1.0F),
+        .attenuation = soft,
+    });
+
+    auto field = form.get_field_processor();
+    const glm::vec3 centre = glm::floor(at / cell) * cell;
+    field->set_bounds(centre - half_span, centre + half_span);
+    field->set_params(glm::vec4(at, std::min(energy, 1.0F)));
+    field->set_time(frame * (1.0F / 60.0F));
+    if (frame % 2 == 0) {
+        form.set_dirty();
+    }
+}
+
+void compose()
+{
+    auto window = create_window({ "Influence", 960, 540 });
+
+    IO::ImageDecodeOptions photograph;
+    photograph.encoding = IO::ColorEncoding::Srgb;
+    auto form = vega.mint(StructureConfig::Isosurface {
+        .config = Buffers::ComputeMeshBuffer::Config {
+            .source = Fields::cavern,
+            .bounds_min = glm::vec3(-half_span),
+            .bounds_max = glm::vec3(half_span),
+            .resolution_x = 72,
+            .resolution_y = 72,
+            .resolution_z = 72,
+        },
+        .textures = { IO::ImageReader::load_texture("data/surface.jpg", photograph) },
+        .render = { .target_window = window, .fragment_shader = "cavern.frag.spv" },
+    });
+    auto renderer = form->get_render_processor();
+
+    auto& lights = make_persistent(Nexus::InfluenceList(24));
+    lights.bind(renderer);
+    auto& eye = make_persistent(bind_fly_preset(window, {
+        .initial_eye = glm::vec3(0.8F, 0.8F, 0.0F),
+        .initial_target = glm::vec3(0.8F, 0.8F, -1.0F),
+        .near_plane = 0.05F,
+        .move_speed = 0.7F,
+    }));
+    renderer->set_cull_mode(Portal::Graphics::CullMode::NONE);
+
+    auto bells = vega.ModalNetwork(modes, 130.0, Modal::Spectrum::STRETCHED, 3.0) | Audio[{ 0, 1 }];
+    bells->set_output_scale(0.15);
+
+    auto& breaths = make_persistent(std::vector<std::shared_ptr<Breath>> {});
+    for (const auto& mode : bells->get_modes()) {
+        auto string = store(vega.WaveguideNetwork(Waveguide::WaveguideType::STRING, 2.0 * mode.base_frequency)
+            | Audio[{ 0, 1 }]);
+        auto breath = vega.Random(Kinesis::Stochastic::Algorithm::NORMAL);
+        breath->set_range(0.0, 0.0);
+        string->set({ .damping = 0.9993 });
+        string->set_exciter_node(breath);
+        string->set_exciter_type(Waveguide::ExciterType::CONTINUOUS);
+        breaths.push_back(breath);
+    }
+
+    auto fabric = store(create_fabric("influence"));
+    auto& lamps = make_persistent(std::vector<std::shared_ptr<Nexus::Emitter>> {});
+    for (size_t mode = 0; mode < modes; ++mode) {
+        auto lamp = make_persistent_shared<Nexus::Emitter>();
+        lamp->set(Nexus::PlacementControls { .position = centre_of(mode) });
+        lamp->set(Nexus::EmitterControls {
+            .intensity = 0.0F, .radius = 2.4F, .color = hue(mode), .attenuation = soft });
+        lamp->set_influence<Nexus::InfluenceBlock>(Nexus::InfluenceBlock::from, lights.target());
+        lamps.push_back(lamp);
+        fabric->wire(lamp).finalise();
+    }
+
+    schedule_pattern(
+        [&](uint64_t) { return cell_of(position_of(eye)); },
+        [bells](size_t mode) { bells->excite_mode(mode, 0.9); },
+        std::vector<double> { 3.0, 5.0, 2.0, 4.0, 7.0 },
+        "strikes", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    auto& frame = make_persistent(0U);
+    auto& agents = make_persistent(std::vector<std::shared_ptr<Nexus::Agent>> {});
+    auto light = make_persistent_shared<Nexus::Agent>(
+        0.1F,
+        [&, form, bells](const Nexus::PerceptionContext&) {
+            listen(eye, *agents[0], *bells, *form, lamps, breaths, ++frame);
+        },
+        [](const Nexus::InfluenceContext&) { });
+    agents.push_back(light);
+    light->set(Nexus::AgentControls { .color = glm::vec3(1.0F) });
+    light->add_influence<Nexus::InfluenceBlock>(Nexus::InfluenceBlock::from)->add_target(lights.target());
+    fabric->wire(light).finalise();
+    fabric->commit_every(1.0 / 60.0, Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
 <div slot="after-variations">
 
 A function that gives a place and a few numbers can be read by anything. In the opening a picture read it four ways. In the variation the same kind of function lifted the picture and sensed its neighbours, and there is no reason to stop there. What the numbers mean is decided where they are read, and the reader can be anything that has a place.
@@ -549,6 +818,8 @@ Some places to go next:
 - Make the grid larger than the picture and choose what its margin shows: the edge pixels continued, the picture mirrored, repeated, or a flat colour. A sampler decides, and it takes one line.
 - Give a function a shape and a size in its controls, and see how the shading reads them.
 - Write a function's strength from something outside the program, such as the loudness of a sound.
+- Tune the strings to a fifth above the bells instead of an octave. It is one number.
+- Change the five gaps of the clock, or make the clock another function's pace.
 
 </div>
 
