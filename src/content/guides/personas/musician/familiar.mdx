@@ -46,7 +46,7 @@ export const stages = [
     { id: 'arithmetic', title: 'Pitch and level' } ] },
 ];
 
-Ask for the familiar thing and you can have it in a line or two. The map below groups them by what they do, not by where you met them. Take any stage first, since none depends on another. Every snippet is the inside of `compose()`. Where a network type is named, the cards' `using namespace Nodes::Network;` is assumed. `Audio[0]` sends a signal to the first output channel and `Audio[{ 0, 1 }]` to the first two.
+Ask for the familiar thing and you can have it in a line or two. The map below groups them by what they do, not by where you met them. Take any stage first. Where a snippet uses a sound made earlier on the page, the line under it links to that sound. Every snippet is the inside of `compose()`. Where a network type is named, the cards' `using namespace Nodes::Network;` is assumed. `Audio[0]` sends a signal to the first output channel and `Audio[{ 0, 1 }]` to the first two.
 
 <FamiliarMap stages={stages} />
 
@@ -223,7 +223,7 @@ Kinesis::Discrete::biquad_lowpass(
 auto soft = vega.IIR(noise, a, b) | Audio[0];
 ```
 
-Frequency, then Q. The input here is the `noise` node from above. `biquad_highpass`, `biquad_bandpass`, `biquad_notch`, `biquad_allpass` and `biquad_peaking` take the same arguments, and `resonator` and `dc_block` are there too. The coefficients are plain numbers in two vectors, so you can write your own, and `vega.FIR` takes a list of taps.
+Frequency, then Q. The input here is the [noise](#noise) above. `biquad_highpass`, `biquad_bandpass`, `biquad_notch`, `biquad_allpass` and `biquad_peaking` take the same arguments, and `resonator` and `dc_block` are there too. The coefficients are plain numbers in two vectors, so you can write your own, and `vega.FIR` takes a list of taps.
 
 </FamiliarEntry>
 
@@ -252,6 +252,8 @@ The nearer the pole is to 1, the slower it follows. `jumpy` is any node.
 
 Use one or the other. Any function of the incoming number is a waveshaper.
 
+`tone` is the [sine oscillator](#sine) above.
+
 </FamiliarEntry>
 
 </FamiliarStage>
@@ -275,6 +277,8 @@ schedule_metro(0.5, [tone] {
 
 Every half second, a new pitch.
 
+`tone` is the [sine oscillator](#sine) above.
+
 </FamiliarEntry>
 
 <FamiliarEntry id="sequence" title="Events once, at times">
@@ -285,6 +289,8 @@ schedule_sequence({
     { 1.0, [tone] { tone->set_frequency(330.0F); } } },
     "phrase");
 ```
+
+`tone` is the [sine oscillator](#sine) above.
 
 </FamiliarEntry>
 
@@ -299,6 +305,8 @@ schedule_pattern(
 ```
 
 Three pitches against four gaps. The pitches and the spacing each loop at their own length and slip against each other.
+
+`tone` is the [sine oscillator](#sine) above.
 
 </FamiliarEntry>
 
@@ -320,6 +328,8 @@ schedule_pattern(
 
 Any function of the step number is a source of values.
 
+`bell` is the [bell](#bell) above.
+
 </FamiliarEntry>
 
 <FamiliarEntry id="hits" title="A rhythm as a pattern of hits" wide>
@@ -340,6 +350,8 @@ schedule_pattern(
 
 Five hits spread as evenly as possible over eight steps.
 
+`bell` is the [bell](#bell) above.
+
 </FamiliarEntry>
 
 <FamiliarEntry id="chain" title="A chain of events that goes on for ever">
@@ -356,6 +368,8 @@ chain.then([bell] { bell->excite(0.6); })
 
 Each delay is the wait after the step before it. `times`, `until`, `every`, `parallel` and `fork` change how it runs.
 
+`bell` is the [bell](#bell) above.
+
 </FamiliarEntry>
 
 <FamiliarEntry id="clock" title="A clock that is also a signal">
@@ -369,6 +383,8 @@ clock->on_impulse([bell](const NodeContext&) {
 ```
 
 The impulse is silent and still fires its event three times a second.
+
+`bell` is the [bell](#bell) above.
 
 </FamiliarEntry>
 
@@ -384,6 +400,8 @@ gate->on_change_to(true, [bell](auto&) {
 ```
 
 The slow sine rises through 0.5 and the bell sounds. Every node also takes `on_tick` and `on_tick_if`, which run a function as the node runs.
+
+`bell` is the [bell](#bell) above.
 
 </FamiliarEntry>
 
@@ -457,6 +475,8 @@ keys->on_note([tone](uint8_t note, uint8_t, bool is_on) {
 ```
 
 This opens a device picker first.
+
+`tone` is the [sine oscillator](#sine) above.
 
 </FamiliarEntry>
 
