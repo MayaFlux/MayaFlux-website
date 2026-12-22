@@ -1,0 +1,219 @@
+---
+// Where else the guides work with what this study works with, after its variations. Placed by StudyReading; the threads decide what it holds.
+import { getEntry } from 'astro:content';
+import { threads } from '../data/elsewhere';
+import { destination } from '../data/elsewherePlaces';
+import ElsewhereTab from './ElsewhereTab.astro';
+import '../styles/study-colors.css';
+
+interface Props {
+  studyId: string;
+}
+
+const { studyId } = Astro.props;
+const studyOf = async (page?: string) => (page ? (await getEntry('guides', page))?.data.study?.id : undefined);
+const groups = (await Promise.all(threads.map(async (thread) => {
+  const owners = await Promise.all(thread.places.map((place) => studyOf(place.page)));
+  const here = thread.places.filter((_, index) => owners[index] === studyId);
+  if (here.length === 0) return undefined;
+  const elsewhere = thread.places.filter((_, index) => owners[index] !== studyId);
+  return {
+    thread,
+    here: await Promise.all(here.map(destination)),
+    places: await Promise.all(elsewhere.map(destination)),
+  };
+}))).filter((group) => group !== undefined);
+---
+{groups.length > 0 && (
+<section class="elsewhere">
+  <ElsewhereTab target="elsewhere" />
+  <h2 id="elsewhere" class="elsewhere__heading">Elsewhere</h2>
+  <p class="elsewhere__lead">What this study works with also turns up in other studies, seen or heard from another side.</p>
+  <div class="elsewhere__threads">
+    {groups.map(({ thread, here, places }) => (
+      <div class="elsewhere__thread">
+        <p class="elsewhere__name">{thread.title}</p>
+        <p class="elsewhere__idea">{thread.idea}</p>
+        {here.map((place) => (
+          <p class="elsewhere__here" data-study-accent={place.accent}><span>Here: <a href={place.href}>{place.study ? place.name : 'The opening'}</a></span> {place.does}</p>
+        ))}
+        <ul>
+          {places.map((place) => (
+            <li data-study-accent={place.accent}>
+              {place.poster && (
+                <a class="elsewhere__still" href={place.href} tabindex="-1" aria-hidden="true" data-markdown-exclude="true">
+                  <img src={place.poster} alt="" loading="lazy" decoding="async" />
+                </a>
+              )}
+              <div>
+                <p class="elsewhere__where">{place.guide}{place.study && ` · ${place.study}`}</p>
+                <p class="elsewhere__link"><a href={place.href}>{place.name}</a></p>
+                <p class="elsewhere__does">{place.does}</p>
+                {place.sound && !place.poster && (
+                  <button type="button" class="elsewhere__listen" data-elsewhere-audio={place.sound} aria-pressed="false" aria-label={`Listen to ${place.name}`} data-markdown-exclude="true">Listen</button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+)}
+
+<script>
+  let player: HTMLAudioElement | undefined;
+  let pressed: HTMLButtonElement | undefined;
+  const stop = () => {
+    player?.pause();
+    if (pressed) {
+      pressed.textContent = 'Listen';
+      pressed.setAttribute('aria-pressed', 'false');
+    }
+    player = undefined;
+    pressed = undefined;
+  };
+  document.addEventListener('play', stop, true);
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-elsewhere-audio]');
+    if (!button) return;
+    const again = pressed === button;
+    stop();
+    if (again) return;
+    for (const other of document.querySelectorAll<HTMLMediaElement>('audio, video')) {
+      if (!other.muted) other.pause();
+    }
+    player = new Audio(button.dataset.elsewhereAudio);
+    pressed = button;
+    button.textContent = 'Stop';
+    button.setAttribute('aria-pressed', 'true');
+    player.addEventListener('ended', stop);
+    player.play().catch(() => {
+      stop();
+      button.textContent = 'Could not play';
+    });
+  });
+</script>
+
+<style>
+  .elsewhere {
+    --elsewhere-serif: Georgia, "Times New Roman", serif;
+    margin-block: 3rem 2rem;
+    padding-block-start: 1rem;
+    border-block-start: 2px solid var(--study-accent, var(--border));
+    font: 1.02rem / 1.6 var(--elsewhere-serif);
+  }
+
+  .elsewhere > h2 {
+    margin-block: 0 0.4rem;
+    font: 400 clamp(1.7rem, 3.4vw, 2.3rem) / 1.15 var(--elsewhere-serif);
+    letter-spacing: -0.02em;
+  }
+
+  .elsewhere__lead {
+    margin-block: 0 1.4rem;
+  }
+
+  .elsewhere__threads {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.6rem;
+    align-items: start;
+  }
+
+  .elsewhere .elsewhere__name {
+    margin: 0;
+    color: var(--study-accent);
+    font: 400 1.3rem / 1.25 var(--elsewhere-serif);
+  }
+
+  .elsewhere .elsewhere__idea {
+    margin: 0.25rem 0 0.6rem;
+    font-style: italic;
+    opacity: 0.85;
+  }
+
+  .elsewhere .elsewhere__here {
+    margin: 0 0 0.6rem;
+    padding-inline-start: 0.6rem;
+    border-inline-start: 3px solid var(--study-accent);
+  }
+
+  .elsewhere__here span,
+  .elsewhere .elsewhere__where {
+    display: block;
+    font: 0.72rem / 1.5 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .elsewhere .elsewhere__thread ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .elsewhere .elsewhere__thread li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: start;
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--study-accent);
+    border-radius: 0 6px 6px 0;
+    background: var(--bg-alt);
+  }
+
+  .elsewhere .elsewhere__thread li::before,
+  .elsewhere .elsewhere__thread li::marker {
+    content: none;
+  }
+
+  .elsewhere__thread li > div {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+  }
+
+  .elsewhere__still {
+    flex: 0 1 8rem;
+  }
+
+  .elsewhere .elsewhere__still img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+
+  .elsewhere .elsewhere__thread li p {
+    margin: 0;
+  }
+
+  .elsewhere .elsewhere__link {
+    font: 400 1.1rem / 1.35 var(--elsewhere-serif);
+  }
+
+  .elsewhere .elsewhere__does {
+    margin-block-start: 0.2rem;
+    font-size: 0.95rem;
+  }
+
+  .elsewhere__listen {
+    margin-block-start: 0.45rem;
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--study-accent);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--study-accent);
+    font: 0.75rem / 1.5 var(--font-mono);
+    cursor: pointer;
+  }
+</style>

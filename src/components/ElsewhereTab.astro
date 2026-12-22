@@ -1,0 +1,42 @@
+---
+// A tab on the right edge, like the one for Contents, that goes to where this page's threads are listed.
+interface Props {
+  target: string;
+}
+
+const { target } = Astro.props;
+---
+<a class="elsewhere-tab" href={`#${target}`} data-markdown-exclude="true">Elsewhere</a>
+
+<style>
+  .elsewhere-tab {
+    position: fixed;
+    right: 0;
+    top: 9rem;
+    z-index: 199;
+    padding: 1rem 0.5rem;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+    background: var(--bg-alt);
+    color: var(--text-light);
+    font: 0.75rem var(--font-mono);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  .elsewhere-tab:hover,
+  .elsewhere-tab:focus-visible {
+    background: var(--accent-primary);
+    color: var(--bg);
+  }
+
+  @media (max-width: 700px) {
+    .elsewhere-tab {
+      top: 13rem;
+      padding: 0.7rem 0.3rem;
+    }
+  }
+</style>

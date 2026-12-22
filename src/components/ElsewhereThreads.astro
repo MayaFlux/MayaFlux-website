@@ -1,0 +1,98 @@
+---
+// Every thread across the guides at a glance, for a guide's landing page.
+import { threads } from '../data/elsewhere';
+import { destination } from '../data/elsewherePlaces';
+import ElsewhereTab from './ElsewhereTab.astro';
+import '../styles/study-colors.css';
+
+const all = await Promise.all(threads.map(async (thread) => ({
+  thread,
+  places: await Promise.all(thread.places.map(destination)),
+})));
+---
+<section class="threads" aria-labelledby="threads-across-the-guides">
+  <ElsewhereTab target="threads-across-the-guides" />
+  <h2 id="threads-across-the-guides">Threads across the guides</h2>
+  <slot />
+  <ul class="threads__all">
+    {all.map(({ thread, places }) => (
+      <li id={`thread-${thread.id}`}>
+        <h3>{thread.title}</h3>
+        <p>{thread.idea}</p>
+        <ul>
+          {places.map((place) => (
+            <li data-study-accent={place.accent}>
+              <a href={place.href} title={place.does}><span>{place.guide.replace(' guide', '')}</span> {place.name}</a>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .threads {
+    --threads-serif: Georgia, "Times New Roman", serif;
+    margin-block: 2.6rem;
+    font: 1rem / 1.55 var(--threads-serif);
+  }
+
+  .threads > h2 {
+    margin-block: 0 0.6rem;
+    font: 400 clamp(1.7rem, 3.4vw, 2.3rem) / 1.15 var(--threads-serif);
+    letter-spacing: -0.02em;
+  }
+
+  .threads ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .threads li::before,
+  .threads li::marker {
+    content: none;
+  }
+
+  .threads .threads__all {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    margin-block-start: 1rem;
+  }
+
+  .threads__all > li {
+    margin: 0;
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-alt);
+  }
+
+  .threads h3 {
+    margin: 0 0 0.3rem;
+    color: inherit;
+    font: 400 1.3rem / 1.25 var(--threads-serif);
+  }
+
+  .threads__all p {
+    margin: 0 0 0.7rem;
+    font-style: italic;
+    opacity: 0.85;
+  }
+
+  .threads__all ul > li {
+    margin: 0.35rem 0 0;
+    padding-inline-start: 0.6rem;
+    border-inline-start: 3px solid var(--study-accent, var(--border));
+  }
+
+  .threads a span {
+    margin-inline-end: 0.35rem;
+    font: 0.7rem / 1.5 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+</style>

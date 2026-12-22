@@ -5,6 +5,7 @@ import MediaFrame from './MediaFrame.astro';
 import StudyProgram from './StudyProgram.astro';
 import StudyDeck from './StudyDeck.astro';
 import StudyWall from './StudyWall.astro';
+import Elsewhere from './Elsewhere.astro';
 
 interface Props { study: Study; }
 
@@ -69,6 +70,7 @@ const deck = study.layout === 'deck';
   {Astro.slots.has('after-variations') && (
     <div class="study-closing"><slot name="after-variations" /></div>
   )}
+  <Elsewhere studyId={id} />
 </div>
 
 <style>

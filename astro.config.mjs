@@ -9,6 +9,9 @@ import releaseInlineCode from './scripts/release-inline-code.mjs';
 export default defineConfig({
   site: 'https://mayaflux.org',
   output: 'static',
+  redirects: Object.fromEntries(['', 'ghosts/', 'vision/', 'form/', 'influence/'].map((card) => [
+    `/personas/visual_artist_draft/${card}`, `/personas/visual_artist_starting/${card}`,
+  ])),
   integrations: [mdx({ processor: unified({ remarkPlugins: [releaseInlineCode] }) }), react(), knowledgeIndex(), discoveryMarkdown()],
   markdown: {
     syntaxHighlight: 'shiki',

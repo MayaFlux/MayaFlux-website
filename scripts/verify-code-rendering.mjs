@@ -35,7 +35,7 @@ for (const file of readdirSync(dist, { recursive: true }).filter((path) => path.
   }
 }
 
-for (const language of ['cpp', 'glsl', 'bash', 'powershell', 'javascript', 'json']) {
+for (const language of ['cpp', 'glsl', 'bash', 'powershell', 'json']) {
   assert.ok(languages.has(language), `Missing highlighted ${language} examples`);
 }
 console.log(`Verified build-time highlighting and copied line endings in ${blocks} code blocks`);

@@ -110,7 +110,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     origin = "https://mayaflux.org"
     foundations = origin + "/tutorials/sculpting-data/foundations/"
     musician = origin + "/personas/musician_starting/"
-    visual = origin + "/personas/visual_artist_draft/"
+    visual = origin + "/personas/visual_artist_starting/"
     releases = origin + "/releases/"
     archived_article = "/releases/news/the_shape_of_material/"
     home = (DIST / "index.html").read_text(encoding="utf-8")
@@ -144,10 +144,10 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         url + "index.md" for url in [musician, *study_pages, familiar]
     ], "Missing or misordered musician studies"
     assert sorted(url for url in urls if url.startswith(visual)) == [
-        visual + "form/index.md", visual + "ghosts/index.md", visual + "influence/index.md",
-        visual + "vision/index.md",
-    ], "Only the Form, Ghosts, Influence and Vision cards of the visual artist guide are in discovery"
-    assert visual not in sitemap_urls
+        visual + "form/index.md", visual + "ghosts/index.md", visual + "index.md",
+        visual + "influence/index.md", visual + "vision/index.md",
+    ], "The visual artist guide and its Form, Ghosts, Influence and Vision cards are in discovery"
+    assert visual in sitemap_urls
     assert all(url.startswith((releases, foundations, musician, visual)) for url in urls)
 
     for path in (archived_article, "/personas/"):
@@ -200,7 +200,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         origin + "/audio/musician/grains-mirror.wav", "**program change**",
     ))
     for name in ("form", "ghosts", "influence", "vision"):
-        export = (DIST / "personas/visual_artist_draft" / name / "index.md").read_text(encoding="utf-8")
+        export = (DIST / "personas/visual_artist_starting" / name / "index.md").read_text(encoding="utf-8")
         assert "**Recording** [" in export and "/video/visual/" in export, name
         assert "Open wide view" not in export and "Dock on page" not in export, name
     words = (musician_directory / "words/index.md").read_text(encoding="utf-8")

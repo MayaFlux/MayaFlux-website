@@ -1,12 +1,11 @@
 ---
 title: "Ghosts"
-url: "/personas/visual_artist_draft/ghosts/"
+url: "/personas/visual_artist_starting/ghosts/"
 description: "Keep the last few seconds of a film in the picture, each moment in a colour of its own."
 navigation:
-  parent: "/personas/visual_artist_draft/"
+  parent: "/personas/visual_artist_starting/"
   unlisted: true
 compatibility: "0.6"
-automatedDiscovery: true
 study:
   id: ghosts
   accent: amber
@@ -80,7 +79,7 @@ study:
           caption: "The festival dancers and a ring of dancers from Nagaland, cut by a poem told along its path of likeness and back. The player starts with the sound on."
 ---
 
-{/* TENTATIVE. The Ghosts card of the visual artist guide: an opening and five variations, the first two with a shorter alternative folded in. Unlisted and not in the hub, but in discovery. Every program and shader on the card is the file that was run, with these differences: the prototypes opened their films, picture and poem from fixed paths and a window of 960 by 540, and the card forms call choose_video and choose_audio_bounded and open a window of 1280 by 720, so the card forms were compiled and not run as written. The two shorter alternatives are snippets, compiled merged into the shader they replace and not checked against a file. All were written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) and recorded by a window capture, retimed to wall time. The loops of the fourth and fifth variations carry the sound captured from the engine's output. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
+{/* TENTATIVE. The Ghosts card of the visual artist guide: an opening and five variations, the first two with a shorter alternative folded in. Unlisted in navigation, reached from the guide and the hub. Every program and shader on the card is the file that was run, with these differences: the prototypes opened their films, picture and poem from fixed paths and a window of 960 by 540, and the card forms call choose_video and choose_audio_bounded and open a window of 1280 by 720, so the card forms were compiled and not run as written. The two shorter alternatives are snippets, compiled merged into the shader they replace and not checked against a file. All were written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) and recorded by a window capture, retimed to wall time. The loops of the fourth and fifth variations carry the sound captured from the engine's output. Not run on Linux or Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -171,6 +170,7 @@ void main()
 The dancers are not in the picture as they were filmed. What is there is where they have been. A costume crossing the lawn leaves a trail, and every moment of the trail is a different colour. A dancer who stands still sinks into the dark, and moving is what puts you back in the picture.
 
 Thirty two moments are held at once, and the shader paints a place from a moment only where that moment differs from the next. That is the whole idea. The rest is deciding which moments to keep. Look at where the trails are packed close and where they are far apart.
+
 </div>
 
 <div slot="opening-program">
