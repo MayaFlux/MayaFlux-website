@@ -1,6 +1,5 @@
 #version 460
 
-#define MF_INFLUENCE_VISIBILITY arrives
 #include "include/lighting_influence.glsl"
 
 layout(location = 2) in vec3 in_placed_pos;
@@ -44,19 +43,20 @@ vec4 covering(uint place, vec2 at)
     return sum / 5.0;
 }
 
-float arrives(vec3 at, uint place)
-{
-    return place > 1u ? 1.0 : mix(1.0, THROUGH, covering(place, at.xy).a);
-}
-
 void main()
 {
     SurfaceResponse surface = SurfaceResponse(PAPER, 0.95, 0.0, 0.0, 0.04);
-    vec3 facing = vec3(0.0, 0.0, 1.0);
-    vec3 shown
-        = influence_shade_surface(surface, in_placed_pos, facing, in_eye, vec3(0.0), 1.0);
-
     InfluenceListRef list = InfluenceListRef(influence_list_address);
+    vec3 facing = vec3(0.0, 0.0, 1.0);
+    vec3 view = normalize(in_eye.xyz - in_placed_pos * in_eye.w);
+    LobeFit plain = LobeFit(false, mat3(1.0), vec2(0.0));
+    vec3 total = vec3(0.0);
+    for (uint place = 0u; place < 2u; ++place) {
+        Light light = influence_as_light(list.records[place]);
+        vec3 reached = light_contribution(light, surface, in_placed_pos, facing, view, 1.0, plain);
+        total += reached * mix(1.0, THROUGH, covering(place, in_placed_pos.xy).a);
+    }
+    vec3 shown = surface_lit_color(total);
 
     vec2 screen = in_seen.xy / in_seen.w * vec2(0.5, -0.5) + 0.5;
     vec2 texel = 1.0 / vec2(textureSize(haze, 0));

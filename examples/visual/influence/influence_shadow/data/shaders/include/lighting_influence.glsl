@@ -20,17 +20,6 @@ layout(constant_id = 11) const float SURFACE_DIFFUSE_ROUGHNESS = 0.0;
 /** Whether colour textures hold sRGB values that were not decoded when sampled. */
 layout(constant_id = 12) const bool SURFACE_TEXTURE_ENCODED = true;
 
-/**
- * A shader that defines MF_INFLUENCE_VISIBILITY as the name of its own
- * float name(vec3 at, uint place) says how much of one influence arrives there.
- * place is its index in the list, or ~0u for the pushed one.
- */
-#ifdef MF_INFLUENCE_VISIBILITY
-float MF_INFLUENCE_VISIBILITY(vec3 at, uint place);
-#else
-#define MF_INFLUENCE_VISIBILITY(at, place) 1.0
-#endif
-
 /** One influence, as Nexus::InfluenceBlock mirrors it. */
 struct InfluenceRecord {
     vec3 position;
@@ -280,7 +269,7 @@ vec3 influence_shade_surface(
         specular, ambient);
     if (pushed.radius > 0.0 || pushed.shape == 1u || pushed.shape == 6u) {
         total += light_contribution(influence_as_light(pushed), surface, at, normal, view, specular_albedo, fit)
-            * (pushed.shape == 6u ? occlusion : 1.0) * MF_INFLUENCE_VISIBILITY(at, ~0u);
+            * (pushed.shape == 6u ? occlusion : 1.0);
     }
 
     if (any(notEqual(influence_list_address, uvec2(0u)))) {
@@ -288,7 +277,7 @@ vec3 influence_shade_surface(
         for (uint i = 0u; i < list.count; ++i) {
             total += light_contribution(
                          influence_as_light(list.records[i]), surface, at, normal, view, specular_albedo, fit)
-                * (list.records[i].shape == 6u ? occlusion : 1.0) * MF_INFLUENCE_VISIBILITY(at, i);
+                * (list.records[i].shape == 6u ? occlusion : 1.0);
         }
     }
 

@@ -62,7 +62,7 @@ study:
         caption: "One cloud, two functions, with their sound. The camera was composed for this recording. In the program you fly it yourself."
 ---
 
-{/* TENTATIVE. The Influence card of the visual artist guide (study 4): an opening and four variations. Unlisted and not in the hub, but listed on the draft landing page and in discovery. The program and the shader are the files in examples/visual/influence, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) in the Weave project visual_influence. The loop is a window capture of the same program with its pictures read from fixed paths in place of choose_image and its keys and mouse driven by a script on a timetable (reads on at 6, 14 and 22 seconds, Tab at 30 and 50, the tint off and on at 38 and 42, the pointer followed from 44). The window ran at 960 by 540 and was captured at 1920 by 1080. The capture dropped frames, so it was retimed to real speed with ffmpeg, which leaves its motion a little choppy, then cut to 57 seconds and re-encoded to 18 MB. Not run on Linux or Windows. The pictures are the three credited in the introduction. The resonance recording was made on 2026-12-22 on Linux, on an RTX 5070 laptop, against the installed MayaFlux 0.6.0, with the library's own window and audio capture: 1920 by 1080, 48 kHz, 68 seconds. The capture kept about 37 of every 60 frames, so it was retimed to the length of the sound and re-encoded to 22 MB. The recorded copy of the program differs from the one on this card in its camera: it flies a scripted closed loop and ends by gathering the walls into one ball and backing out to show all of it. The program on the card uses the fly preset, was built and started on that machine the same day, and was not run on macOS or Windows. The third variation, The company teaches itself (the title is a placeholder until the author names it), is examples/visual/influence/influence_company, built against the installed 0.6.0 on macOS arm64 (Apple M2), in one file with two shaders. It was started live once, and its wrapping was tidied and rebuilt afterwards without another run. Its loop was recorded from an earlier copy of the program (three source files, hand built camera paths, cues counted in frames) with the library's own window capture, retimed from a clock written per frame, scaled to 1280 by 720, with the captured sound turned down to the level of the other card with sound. That sound ran far past full scale at the source: the six pipes and their resonators sum well above it and the output limiter flattens them, which turning it down does not undo. On 0.6.0 the program can crash at launch, where networks are added while the audio thread walks the list. Not run on Linux or Windows. The fourth variation, The shadows disagree, is examples/visual/influence/influence_shadow, built against the installed 0.6.0 on macOS arm64 (Apple M2). Its data/shaders/include/lighting_influence.glsl is the library's with one addition, MF_INFLUENCE_VISIBILITY, which the library does not have. Its loop was recorded from a copy that records itself, in a 960 by 540 window, with a composed camera, a larger capture time and the pointer brush off, and the captured frames were laid at the times they were drawn. The loop used a frame of the dancer and the rosette as its two pictures. The page program was built in a clean project and run briefly with one picture present and one absent; its keys were not exercised. It ran at about 12 to 20 frames a second here. Not run on Linux or Windows. */}
+{/* TENTATIVE. The Influence card of the visual artist guide (study 4): an opening and four variations. Unlisted and not in the hub, but listed on the draft landing page and in discovery. The program and the shader are the files in examples/visual/influence, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) in the Weave project visual_influence. The loop is a window capture of the same program with its pictures read from fixed paths in place of choose_image and its keys and mouse driven by a script on a timetable (reads on at 6, 14 and 22 seconds, Tab at 30 and 50, the tint off and on at 38 and 42, the pointer followed from 44). The window ran at 960 by 540 and was captured at 1920 by 1080. The capture dropped frames, so it was retimed to real speed with ffmpeg, which leaves its motion a little choppy, then cut to 57 seconds and re-encoded to 18 MB. Not run on Linux or Windows. The pictures are the three credited in the introduction. The resonance recording was made on 2026-12-22 on Linux, on an RTX 5070 laptop, against the installed MayaFlux 0.6.0, with the library's own window and audio capture: 1920 by 1080, 48 kHz, 68 seconds. The capture kept about 37 of every 60 frames, so it was retimed to the length of the sound and re-encoded to 22 MB. The recorded copy of the program differs from the one on this card in its camera: it flies a scripted closed loop and ends by gathering the walls into one ball and backing out to show all of it. The program on the card uses the fly preset, was built and started on that machine the same day, and was not run on macOS or Windows. The third variation, The company teaches itself (the title is a placeholder until the author names it), is examples/visual/influence/influence_company, built against the installed 0.6.0 on macOS arm64 (Apple M2), in one file with two shaders. It was started live once, and its wrapping was tidied and rebuilt afterwards without another run. Its loop was recorded from an earlier copy of the program (three source files, hand built camera paths, cues counted in frames) with the library's own window capture, retimed from a clock written per frame, scaled to 1280 by 720, with the captured sound turned down to the level of the other card with sound. That sound ran far past full scale at the source: the six pipes and their resonators sum well above it and the output limiter flattens them, which turning it down does not undo. On 0.6.0 the program can crash at launch, where networks are added while the audio thread walks the list. Not run on Linux or Windows. The fourth variation, The shadows disagree, is examples/visual/influence/influence_shadow, built against the installed 0.6.0 on macOS arm64 (Apple M2). Its loop was recorded from a copy that records itself, in a 960 by 540 window, with a composed camera, a larger capture time and the pointer brush off, and the captured frames were laid at the times they were drawn. The loop used a frame of the dancer and the rosette as its two pictures. The page program was built in a clean project and run briefly with one picture present and one absent; its keys were not exercised. It ran at about 12 to 20 frames a second here. Not run on Linux or Windows. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -2504,14 +2504,13 @@ It plays on its own until you take hold of it.
 - **The graphics card** looks at the cloud from each function, then asks its question for every point of the wall and of the air.
 - **The audio side** makes the noise, sieves it and rings it.
 
-The question is answered through one addition to the library's lighting include: a shader may say how much of each function arrives at a place. The download carries the include with that addition.
+`wall.frag` asks the question itself. For each function it takes what the library's lighting gives and keeps only as much as gets past the scraps.
 
 <Disclosure title={"The question, wall.frag"}>
 
 ```glsl
 #version 460
 
-#define MF_INFLUENCE_VISIBILITY arrives
 #include "include/lighting_influence.glsl"
 
 layout(location = 2) in vec3 in_placed_pos;
@@ -2555,19 +2554,20 @@ vec4 covering(uint place, vec2 at)
     return sum / 5.0;
 }
 
-float arrives(vec3 at, uint place)
-{
-    return place > 1u ? 1.0 : mix(1.0, THROUGH, covering(place, at.xy).a);
-}
-
 void main()
 {
     SurfaceResponse surface = SurfaceResponse(PAPER, 0.95, 0.0, 0.0, 0.04);
-    vec3 facing = vec3(0.0, 0.0, 1.0);
-    vec3 shown
-        = influence_shade_surface(surface, in_placed_pos, facing, in_eye, vec3(0.0), 1.0);
-
     InfluenceListRef list = InfluenceListRef(influence_list_address);
+    vec3 facing = vec3(0.0, 0.0, 1.0);
+    vec3 view = normalize(in_eye.xyz - in_placed_pos * in_eye.w);
+    LobeFit plain = LobeFit(false, mat3(1.0), vec2(0.0));
+    vec3 total = vec3(0.0);
+    for (uint place = 0u; place < 2u; ++place) {
+        Light light = influence_as_light(list.records[place]);
+        vec3 reached = light_contribution(light, surface, in_placed_pos, facing, view, 1.0, plain);
+        total += reached * mix(1.0, THROUGH, covering(place, in_placed_pos.xy).a);
+    }
+    vec3 shown = surface_lit_color(total);
 
     vec2 screen = in_seen.xy / in_seen.w * vec2(0.5, -0.5) + 0.5;
     vec2 texel = 1.0 / vec2(textureSize(haze, 0));
