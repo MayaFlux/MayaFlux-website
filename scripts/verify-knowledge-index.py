@@ -152,8 +152,14 @@ def main():
         and "\n" in p["text"]
         for p in schedule
     ), "The schedule_metro snippet must retain its code evidence and line breaks"
-    maps = related("workflow:time-maps", "workflow")
-    assert len({urlsplit(p["href"]).path for p in maps}) > 1, "Time maps should link across pages"
+    assert not any(node["kind"] == "workflow" for node in nodes.values()), "No hand-picked topics"
+    assert any(
+        kind == "link" and target == "page:/personas/musician_starting/pictures/"
+        and nodes[source]["href"] == "/personas/musician_starting/grains/#elsewhere"
+        for source, target, kind in links
+    ), "Elsewhere must keep its links between studies"
+    assert not any("What this study works with also turns up" in node.get("text", "") for node in nodes.values())
+    maps = [node for node in nodes.values() if node["kind"] == "passage" and "time map" in node["text"].lower()]
     assert any(
         p["href"].startswith(SAMPLING_AND_TAPS + "#")
         and "A time map is a function" in p["text"]

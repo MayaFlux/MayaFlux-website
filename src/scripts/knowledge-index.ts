@@ -20,18 +20,13 @@ const graphNodes = field('[data-graph] .knowledge-graph-nodes');
 const codePreview = field<HTMLDetailsElement>('[data-code-preview]');
 const codeStatus = field('[data-code-status]');
 const codeBody = field('[data-code-body]');
-const kinds: Record<Kind, string> = { page: 'Article', passage: 'Passage', symbol: 'API reference', source: 'Repository source', workflow: 'Workflow' };
+const kinds: Record<Kind, string> = { page: 'Article', passage: 'Passage', symbol: 'API reference', source: 'Repository source' };
 const connectionLabels: Record<Edge['kind'], string> = {
   contains: 'Article or passage',
   reference: 'API reference',
   source: 'Repository link',
-  workflow: 'Workflow mention',
   link: 'Article link',
 };
-const variants = new Map([
-  ['independently', /independent|separat|own schedule|own pace/],
-  ['update', /updat|refresh|render|resum|poll/],
-]);
 const batchSize = 24;
 let resultLimit = batchSize;
 let connectionLimit = batchSize;
@@ -164,7 +159,7 @@ function showOverview(index: Index, nodes: Map<string, KnowledgeNode>, startingP
   const columnCount = 7;
   const lanes = new Map<string, KnowledgeNode[]>();
   for (const node of startingPoints) {
-    const group = node.kind === 'workflow' ? 'workflows' : (node.href?.split('/')[1] || 'site');
+    const group = node.href?.split('/')[1] || 'site';
     const lane = lanes.get(group) ?? [];
     lane.push(node);
     lanes.set(group, lane);
@@ -199,19 +194,18 @@ function showOverview(index: Index, nodes: Map<string, KnowledgeNode>, startingP
   if (!context) return;
   context.scale(scale, scale);
   const palette = getComputedStyle(map);
-  const workflowStroke = palette.getPropertyValue('--heading').trim();
   const linkStroke = palette.getPropertyValue('--text-light').trim();
   const drawn = new Set<string>();
   for (const edge of index.edges) {
-    if (edge.kind !== 'workflow' && edge.kind !== 'link') continue;
+    if (edge.kind !== 'link') continue;
     const from = places.get(nodes.get(edge.source)?.page ?? '');
     const to = places.get(edge.target);
     if (!from || !to || from === to) continue;
     const key = [from.node.id, to.node.id].sort().join('\0');
     if (drawn.has(key)) continue;
     drawn.add(key);
-    context.strokeStyle = edge.kind === 'workflow' ? workflowStroke : linkStroke;
-    context.globalAlpha = edge.kind === 'workflow' ? .45 : .3;
+    context.strokeStyle = linkStroke;
+    context.globalAlpha = .3;
     context.beginPath();
     context.moveTo(from.x, from.y);
     context.lineTo(to.x, to.y);
@@ -226,8 +220,8 @@ function display(index: Index) {
     label: node.label.toLowerCase(),
     text: [node.text ?? node.description, versionLabel(node), node.lesson?.title, lessonLabel(node)].filter(Boolean).join(' ').toLowerCase(),
   }));
-  const startingPoints = index.nodes.filter(({ kind }) => kind === 'workflow' || kind === 'page')
-    .sort((a, b) => Number(b.kind === 'workflow') - Number(a.kind === 'workflow') || a.label.localeCompare(b.label));
+  const startingPoints = index.nodes.filter(({ kind }) => kind === 'page')
+    .sort((a, b) => a.label.localeCompare(b.label));
   let overviewRendered = false;
 
   function listItem(node: KnowledgeNode, edge?: Edge) {
@@ -253,14 +247,13 @@ function display(index: Index) {
     const matches = terms.length ? searchable.flatMap(({ node, label, text }) => {
       const weights = terms.map((term) =>
         Number(text.includes(term)) * 4 +
-        Number(label.includes(term)) * (node.kind === 'passage' ? 2 : 7) +
-        Number(variants.get(term)?.test(text) || false) * 2);
+        Number(label.includes(term)) * (node.kind === 'passage' ? 2 : 7));
       return weights.every(Boolean) ? [{ node, score: weights.reduce((sum, weight) => sum + weight, 0) }] : [];
     }).sort((a, b) => b.score - a.score).map(({ node }) => node) : startingPoints;
     field('[data-results-title]').textContent = terms.length ? 'Search results' : 'Explore';
     statusMessage.textContent = terms.length
       ? matches.length + (matches.length === 1 ? ' result' : ' results')
-      : 'Select an article or workflow to explore its connections.';
+      : 'Select an article to explore its connections.';
     results.replaceChildren(...matches.slice(0, resultLimit).map((node) => listItem(node)));
     moreResults.hidden = matches.length <= resultLimit;
   }
@@ -269,8 +262,7 @@ function display(index: Index) {
     const unique = new Map((neighbors.get(node.id) ?? []).map((entry) => [entry.node.id, entry]));
     return [...unique.values()].sort((a, b) => {
       const priority = ({ node: candidate, edge }: Neighbor) =>
-        Number(edge.kind !== 'contains') * 4 + Number(candidate.format === 'prose') * 2 +
-        Number(candidate.kind === 'workflow');
+        Number(edge.kind !== 'contains') * 2 + Number(candidate.format === 'prose');
       return priority(b) - priority(a);
     });
   }
@@ -297,7 +289,6 @@ function display(index: Index) {
       page: 'Read the article',
       passage: 'Read this passage',
       source: 'Open repository source',
-      workflow: '',
     })[node.kind];
     const nearby = neighborhood(node);
     showGraph(node, nearby);
@@ -318,11 +309,11 @@ function display(index: Index) {
         showOverview(index, nodes, startingPoints);
         overviewRendered = true;
       }
-      statusMessage.textContent = startingPoints.length + ' articles and workflows';
+      statusMessage.textContent = startingPoints.length + ' articles';
       return;
     }
     const id = new URLSearchParams(location.hash.slice(1)).get('node');
-    selected = id ? nodes.get(id) : nodes.get('workflow:window-scheduling');
+    selected = id ? nodes.get(id) : undefined;
     connectionLimit = batchSize;
     renderSelection();
     search();

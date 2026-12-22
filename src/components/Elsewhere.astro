@@ -25,7 +25,7 @@ const groups = (await Promise.all(threads.map(async (thread) => {
 }))).filter((group) => group !== undefined);
 ---
 {groups.length > 0 && (
-<section class="elsewhere">
+<section data-cross-reference class="elsewhere">
   <ElsewhereTab target="elsewhere" />
   <h2 id="elsewhere" class="elsewhere__heading">Elsewhere</h2>
   <p class="elsewhere__lead">What this study works with also turns up in other studies, seen or heard from another side.</p>

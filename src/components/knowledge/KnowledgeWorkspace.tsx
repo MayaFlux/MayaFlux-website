@@ -8,11 +8,11 @@ import {
 
 const kinds = {
   page: 'Article', passage: 'Passage', symbol: 'API reference',
-  source: 'Repository source', workflow: 'Workflow',
+  source: 'Repository source',
 };
 const relationships = {
   contains: 'Article passage', reference: 'API reference', source: 'Repository link',
-  workflow: 'Workflow mention', link: 'Article link',
+  link: 'Article link',
 };
 const evidenceLabels: Record<EvidenceKind, string> = {
   code: 'Code example',
@@ -20,7 +20,6 @@ const evidenceLabels: Record<EvidenceKind, string> = {
   heading: 'Heading',
   'authored-link': 'Authored link',
 };
-const initialFocus = 'workflow:time-maps';
 const graphLimit = 12;
 const resultLimit = 24;
 const nodeWidth = 172;
@@ -34,7 +33,7 @@ const nodeDimensions: Pick<Node, 'width' | 'height' | 'handles'> = {
   ],
 };
 
-const requestedFocus = () => new URLSearchParams(location.hash.slice(1)).get('node') ?? initialFocus;
+const requestedFocus = () => new URLSearchParams(location.hash.slice(1)).get('node') ?? '';
 const edgeId = ({ source, target, kind }: KnowledgeEdge) => JSON.stringify([source, target, kind]);
 type RelationshipFilter = Parameters<typeof filterKnowledgeConnections>[1];
 
@@ -246,7 +245,7 @@ function Connections({ focus, related, nodes, onFocus }: {
 export default function KnowledgeWorkspace() {
   const [index, setIndex] = useState<KnowledgeIndex>();
   const [loadError, setLoadError] = useState(false);
-  const [id, setId] = useState(initialFocus);
+  const [id, setId] = useState('');
   const [query, setQuery] = useState('');
   const selectionHeading = useRef<HTMLHeadingElement>(null);
   const keyboardDestination = useRef<string | undefined>(undefined);
@@ -281,8 +280,8 @@ export default function KnowledgeWorkspace() {
     const scores = terms.map((term) => Number(name.includes(term)) * (node.kind === 'passage' ? 2 : 8) + Number(text.includes(term)) * 4);
     return scores.every(Boolean) ? [{ node, score: scores.reduce((sum, score) => sum + score, 0) }] : [];
   }).sort((left, right) => right.score - left.score).map(({ node }) => node) :
-    (index?.nodes ?? []).filter(({ kind }) => kind === 'workflow');
-  const focus = graph?.nodes.get(id) ?? graph?.nodes.get(initialFocus);
+    (index?.nodes ?? []).filter(({ kind }) => kind === 'page').sort((left, right) => left.label.localeCompare(right.label));
+  const focus = graph?.nodes.get(id);
   const related = useMemo(() => graph && focus ? knowledgeConnections(graph, focus) : [], [graph, focus]);
   useEffect(() => {
     if (!focus || keyboardDestination.current !== focus.id) return;
@@ -299,17 +298,17 @@ export default function KnowledgeWorkspace() {
   return (
     <section data-knowledge-workspace>
       <div className="workspace-search">
-        <label htmlFor="workspace-query">Find an article, workflow, or API</label>
+        <label htmlFor="workspace-query">Find an article or API</label>
         <input id="workspace-query" type="search" value={query} disabled={!graph}
           onChange={(event) => setQuery(event.currentTarget.value)} />
       </div>
       {!graph ? <p role="status">{loadError ? 'The knowledge index could not be loaded.' : 'Loading the knowledge index…'}</p> : (
         <div className="workspace-columns">
-          <section aria-label={terms.length ? 'Search results' : 'Workflows'}>
-            <h2>{terms.length ? 'Search results' : 'Workflows'}</h2>
+          <section aria-label={terms.length ? 'Search results' : 'Articles'}>
+            <h2>{terms.length ? 'Search results' : 'Articles'}</h2>
             {terms.length > 0 && <p className="workspace-meta" role="status">{matches.length} results</p>}
             <ul className="workspace-list">
-              {matches.slice(0, resultLimit).map((node) => (
+              {(terms.length ? matches.slice(0, resultLimit) : matches).map((node) => (
                 <li key={node.id}>
                   <a href={fragment(node.id)} aria-current={node.id === focus?.id ? 'true' : undefined}>{node.label}</a>
                   <small>{kinds[node.kind]}</small>

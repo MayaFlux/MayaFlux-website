@@ -157,7 +157,6 @@
 }
 
 .knowledge .knowledge-graph-node:is([data-kind="symbol"], [data-kind="source"]) { color: var(--primary); }
-.knowledge .knowledge-graph-node[data-kind="workflow"] { color: var(--heading); }
 .knowledge .knowledge-graph-node[data-kind="passage"] { color: var(--text-light); }
 .knowledge .knowledge-graph-node:hover { border-color: var(--primary); }
 .knowledge .knowledge-graph-node[aria-current=true] { outline: 2px solid var(--primary); }

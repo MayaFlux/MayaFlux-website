@@ -48,6 +48,11 @@
   padding: 0;
 }
 
+.workspace-columns > section:first-child .workspace-list {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
 .workspace-list li {
   padding-block: 0.65rem;
   border-bottom: 1px solid var(--border);
@@ -113,9 +118,6 @@
   overflow-wrap: anywhere;
 }
 
-.workspace-graph .workspace-node-workflow {
-  color: var(--heading);
-}
 
 .workspace-graph .workspace-node-symbol {
   color: var(--primary);

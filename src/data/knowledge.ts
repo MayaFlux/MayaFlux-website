@@ -1,4 +1,4 @@
-export type KnowledgeKind = 'page' | 'passage' | 'symbol' | 'source' | 'workflow';
+export type KnowledgeKind = 'page' | 'passage' | 'symbol' | 'source';
 export type EvidenceKind = 'heading' | 'prose' | 'code' | 'authored-link';
 
 export interface KnowledgeNode {
@@ -25,7 +25,7 @@ export interface KnowledgeNode {
 export interface KnowledgeEdge {
   source: string;
   target: string;
-  kind: 'contains' | 'reference' | 'source' | 'workflow' | 'link';
+  kind: 'contains' | 'reference' | 'source' | 'link';
   evidence: EvidenceKind[];
 }
 

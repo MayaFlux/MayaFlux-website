@@ -10,7 +10,7 @@ const all = await Promise.all(threads.map(async (thread) => ({
   places: await Promise.all(thread.places.map(destination)),
 })));
 ---
-<section class="threads" aria-labelledby="threads-across-the-guides">
+<section data-cross-reference class="threads" aria-labelledby="threads-across-the-guides">
   <ElsewhereTab target="threads-across-the-guides" />
   <h2 id="threads-across-the-guides">Threads across the guides</h2>
   <slot />

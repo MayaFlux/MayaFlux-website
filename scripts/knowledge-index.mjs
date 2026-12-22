@@ -11,15 +11,6 @@ const ROUTE = '/knowledge/';
 const HEADINGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 const BLOCKS = new Set([...HEADINGS, 'p', 'li', 'pre', 'summary', 'figcaption', 'td', 'th', 'dt', 'dd']);
 const SKIP = new Set(['script', 'style', 'nav', 'header', 'footer', 'aside', 'button', 'template', 'dialog']);
-const WORKFLOWS = [
-  ['window-scheduling', 'Independent window updates', /\b(?:windows? (?:updates?|renders?) independently|(?:windows?|renders?).{0,150}(?:own schedul|neither polls)|neither window polls)\b/i],
-  ['time-maps', 'Time maps', /\btime maps?\b/i],
-  ['live-coding', 'Live coding', /\blive[- ]cod(?:ing|ed|e)\b/i],
-  ['input-routing', 'Audio input routing', /\b(?:audio input routing|rout(?:e|es|ing) (?:the )?(?:audio )?inputs?)\b/i],
-  ['spectral-editing', 'Spectral editing', /\b(?:spectral edit(?:ing|s)?|time[-– ]frequency selection)\b/i],
-  ['gpu-readback', 'GPU readback', /\b(?:GPU readback|read(?:ing)? back from the GPU)\b/i],
-];
-
 function* descend(node, excluded) {
   for (const child of node.childNodes ?? []) {
     if (excluded?.has(child.tagName)) continue;
@@ -273,6 +264,16 @@ function scan(html, route, catalog) {
       for (const child of node.childNodes) section = visit(child, section, compatibility, lesson, example);
       return null;
     }
+    // Cross-references repeat what other articles say, so keep their headings and links, not their text.
+    if (attr(node, 'data-cross-reference') !== undefined) {
+      const first = passages.length;
+      const elements = [...descend(node, SKIP)];
+      for (const heading of elements.filter(({ tagName }) => HEADINGS.has(tagName))) {
+        section = visit(heading, section, compatibility, lesson, example);
+      }
+      if (passages[first]) passages[first].links = localLinks(elements, route);
+      return section;
+    }
     const format = node.tagName === 'pre' ? 'code' :
       HEADINGS.has(node.tagName) || node.tagName === 'summary' ? 'heading' : 'prose';
     const start = node.sourceCodeLocation?.startTag;
@@ -303,7 +304,6 @@ function scan(html, route, catalog) {
           text: format === 'code' ? sourceText.trimEnd() : text,
           format, compatibility, lesson, example,
           symbols: references(elements, text, format, catalog),
-          workflows: format === 'code' ? [] : WORKFLOWS.filter(([, , pattern]) => pattern.test(text)).map(([id]) => id),
           links: localLinks(elements, route),
           sources: sourceLinks(elements),
         });
@@ -330,7 +330,6 @@ export async function buildKnowledgeIndex(directory) {
   const edges = new Map();
   const connect = (source, target, kind, evidence) =>
     edges.set(JSON.stringify([source, target, kind]), { source, target, kind, evidence });
-  const labels = new Map(WORKFLOWS.map(([id, label]) => [id, label]));
 
   for (const file of files) {
     const route = routeOf(file);
@@ -344,7 +343,7 @@ export async function buildKnowledgeIndex(directory) {
     }
     const page = { id: 'page:' + route, kind: 'page', href: route, ...scanned.page };
     nodes.set(page.id, page);
-    for (const { anchor, section, text, format, compatibility, lesson, example, symbols, workflows, links, sources } of scanned.passages) {
+    for (const { anchor, section, text, format, compatibility, lesson, example, symbols, links, sources } of scanned.passages) {
       const href = route + '#' + encodeURIComponent(anchor);
       const passage = { id: 'passage:' + href, kind: 'passage', label: section, text, format, compatibility, lesson, example, href, page: page.id };
       nodes.set(passage.id, passage);
@@ -353,11 +352,6 @@ export async function buildKnowledgeIndex(directory) {
         const id = 'symbol:' + label;
         nodes.set(id, { id, kind: 'symbol', label, href: catalog.unique.get(label) });
         connect(passage.id, id, 'reference', evidence);
-      }
-      for (const key of workflows) {
-        const id = 'workflow:' + key;
-        nodes.set(id, { id, kind: 'workflow', label: labels.get(key) });
-        connect(passage.id, id, 'workflow', [format]);
       }
       for (const { href: url, label } of sources) {
         const id = 'source:' + url;

@@ -2,7 +2,7 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/knowledge-index.css';
 ---
-<SiteLayout title="Knowledge Index" description="Search MayaFlux writing and explore related passages, workflows, and API references." noindex>
+<SiteLayout title="Knowledge Index" description="Search MayaFlux writing and explore related passages and API references." noindex>
   <div class="container knowledge" id="explore" data-knowledge-index>
     <h1>Knowledge Index <small>Experimental</small></h1>
     <nav class="knowledge-views" aria-label="Knowledge index views">
@@ -11,14 +11,14 @@ import '../../styles/knowledge-index.css';
       <a href="/knowledge/workspace/">Try the graph workspace</a>
     </nav>
     <div class="knowledge-search">
-      <label for="knowledge-query">Search passages, workflows, and API names</label>
+      <label for="knowledge-query">Search passages and API names</label>
       <input id="knowledge-query" type="search" autocomplete="off" disabled />
     </div>
     <p class="knowledge-status" role="status" data-status>Loading the knowledge index…</p>
     <noscript><p>Enable JavaScript to search and explore the index.</p></noscript>
     <section class="knowledge-overview" aria-labelledby="knowledge-map-title" data-overview hidden>
       <h2 id="knowledge-map-title">Site map</h2>
-      <p>Articles connect through links and shared workflow mentions. Select a node to see its passages and references.</p>
+      <p>Articles connect through the links between them. Select a node to see its passages and references.</p>
       <div class="knowledge-map-scroll" tabindex="0" aria-label="Scrollable site map">
         <div class="knowledge-map" data-map>
           <canvas aria-hidden="true"></canvas>
