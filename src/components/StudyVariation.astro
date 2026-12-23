@@ -28,11 +28,15 @@ const position = keys.indexOf(variation) + 1;
   <div class="study-window__body" id={`${id}-window`}>
     {(media.length > 0 || branch.audio) && (
       <div class="study-window__media">
-        {media.map((item) => (
-          <MediaFrame kind={item.kind} src={'src' in item ? item.src : undefined}
-            poster={'poster' in item ? item.poster : undefined} sound={'sound' in item ? item.sound : undefined} alt={item.label}
-            caption={item.caption} ratio={item.ratio} />
-        ))}
+        {media.length > 0 && (
+          <div class="study-window__films">
+            {media.map((item) => (
+              <MediaFrame kind={item.kind} src={'src' in item ? item.src : undefined}
+                poster={'poster' in item ? item.poster : undefined} sound={'sound' in item ? item.sound : undefined} alt={item.label}
+                caption={item.caption} ratio={item.ratio} />
+            ))}
+          </div>
+        )}
         {branch.audio && <audio controls preload="none" aria-label={branch.audio.label} src={branch.audio.src}></audio>}
       </div>
     )}

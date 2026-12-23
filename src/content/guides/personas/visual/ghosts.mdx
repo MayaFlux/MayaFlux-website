@@ -326,7 +326,7 @@ void main()
 
 #### Absence instead
 
-Keep the present dark and plain, and let the places where people were, and are not now, show through in red. Nothing in the film is red. The figures come from comparing now with a moment between a fifth of a second and five seconds ago, and they flicker. Swap this `main` into `pollock.frag` and leave the rest of the shader and the program as they are.
+Keep the present dark and plain, and let the places where people were, and are not now, show through in red. Nothing in the film is red. The figures come from comparing now with a moment between a fifth of a second and five seconds ago, and they flicker. Swap the new `main` into `pollock.frag` and leave the rest of the shader and the program as they are.
 
 <Disclosure title={"The new main"}>
 
@@ -538,7 +538,7 @@ void main()
 
 #### Bend instead
 
-Move the picture itself. Older images decide how far each part of the picture is turned, and the frame is slid along the motion between two moments, so shapes flow into their own past instead of fading to it. The colour is the film's, with red, green and blue pulled by different amounts. It is space that moves. The turn comes from `twirl` and is strongest in the middle of the frame. The slide comes from `flow`, a guess at which way each place moved between two moments. Add both to `grid.frag` and swap in this `main`. It was recorded with the program's default sampler, so leave `.default_sampler` out of the program.
+Move the picture itself. Older images decide how far each part of the picture is turned, and the frame is slid along the motion between two moments, so shapes flow into their own past instead of fading to it. The colour is the film's, with red, green and blue pulled by different amounts. It is space that moves. The turn comes from `twirl` and is strongest in the middle of the frame. The slide comes from `flow`, a guess at which way each place moved between two moments. Add both to `grid.frag` and swap in the new `main`. It was recorded with the program's default sampler, so leave `.default_sampler` out of the program.
 
 <Disclosure title={"The new main, with twirl and flow"}>
 

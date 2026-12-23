@@ -12,8 +12,42 @@ const { study } = Astro.props;
   const wide = window.matchMedia('(min-width: 900px)');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  // Beside a video, a window's shaders and programs sit under it and the prose keeps the other column.
+  const shelve = (win: HTMLElement) => {
+    const media = win.querySelector<HTMLElement>('.study-window__media');
+    const assets = [...win.querySelectorAll<HTMLElement>('.study-window__text :is(.tutorial-detail, study-program)')];
+    if (!media || assets.length === 0) return;
+    const shelf = document.createElement('div');
+    shelf.className = 'study-window__shelf';
+    const homes = assets.map((asset) => ({ asset, home: document.createComment('asset') }));
+    const sync = () => {
+      if (wide.matches && !shelf.isConnected) {
+        media.querySelector('.study-window__outline')?.before(shelf);
+        if (!shelf.isConnected) media.append(shelf);
+        for (const { asset, home } of homes) {
+          asset.before(home);
+          shelf.append(asset);
+        }
+      } else if (!wide.matches && shelf.isConnected) {
+        for (const { asset, home } of homes) home.replaceWith(asset);
+        shelf.remove();
+      }
+    };
+    wide.addEventListener('change', sync);
+    sync();
+    // Whatever is opened or docked starts at the top of the shelf.
+    shelf.addEventListener('toggle', (event) => {
+      const opened = event.target as HTMLDetailsElement;
+      if (!opened.open) return;
+      requestAnimationFrame(() => {
+        shelf.scrollTop += opened.getBoundingClientRect().top - shelf.getBoundingClientRect().top;
+      });
+    }, true);
+  };
+
   for (const deck of document.querySelectorAll<HTMLElement>('[data-study-deck]')) {
     const windows = [...deck.querySelectorAll<HTMLElement>(':scope > .study-window')];
+    windows.forEach(shelve);
     if (windows.length < 2) continue;
 
     const deckId = deck.dataset.deckId ?? 'deck';
@@ -280,6 +314,12 @@ const { study } = Astro.props;
     min-width: 0;
   }
 
+  .study-deck :global(.study-window__films) {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
   .study-deck :global(.study-window__text) {
     min-width: 0;
   }
@@ -351,6 +391,66 @@ const { study } = Astro.props;
       position: sticky;
       inset-block-start: calc(var(--heading-offset, 0px) + 1rem);
     }
+
+    /* Two films share the width, so what sits under them stays in view. */
+    .study-deck :global(.study-window__films:has(> :nth-child(2))) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .study-deck :global(.study-window__media:has(> .study-window__shelf)) {
+      display: flex;
+      flex-direction: column;
+      max-block-size: calc(100dvh - var(--heading-offset, 0px) - 2rem);
+    }
+
+    .study-deck :global(.study-window__media:has(> .study-window__shelf) > *) {
+      flex: none;
+    }
+
+    .study-deck :global(.study-window__media > .study-window__shelf) {
+      flex: 0 1 auto;
+      min-block-size: 9rem;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* An opened shader or program takes height back from the picture. */
+    .study-deck :global(.study-window__media:has(.study-window__shelf details[open]) .media-frame) {
+      inline-size: min(100%, 40dvh);
+    }
+
+    .study-deck :global(.study-window__media:has(.study-window__shelf details[open]) .media-frame figcaption) {
+      display: none;
+    }
+
+    .study-deck :global(.study-window__media:has(.study-window__shelf details[open]) .study-window__outline) {
+      display: none;
+    }
+  }
+
+  .study-deck :global(.study-window__shelf > *) {
+    margin-block: 0;
+  }
+
+  .study-deck :global(.study-window__shelf > * + *) {
+    margin-block-start: 0.45rem;
+  }
+
+  .study-deck :global(.study-window__shelf > .tutorial-detail) {
+    padding-block: 0.35rem;
+  }
+
+  .study-deck :global(.study-window__shelf .study-program) {
+    margin-block: 0;
+  }
+
+  .study-deck :global(.study-window__shelf .study-program summary) {
+    padding-block: 0.45rem;
+  }
+
+  .study-deck :global(.study-window__shelf pre) {
+    max-inline-size: 100%;
   }
 
   @media (max-width: 899px) {
