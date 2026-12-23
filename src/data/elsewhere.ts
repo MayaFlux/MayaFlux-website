@@ -38,6 +38,64 @@ const familiar = (anchor: string, title: string, does: string): Place => ({
 
 export const threads: Thread[] = [
   {
+    id: 'a-relation-decides',
+    title: 'A relation that decides',
+    idea: 'A table of numbers and a few rules sit between things and decide what reaches what, block after block.',
+    places: [
+      { page: motion, section: 'family', does: 'A grammar in a relation network writes each body, and a step reads every sentence aloud.' },
+      { page: words, section: 'strings', does: 'A relation listens to how hard each string was struck, and higher consonant strings answer.' },
+      { page: words, section: 'voice', does: 'A relation glides five formants toward each vowel the word asks for.' },
+      { page: words, section: 'plates', does: 'A relation bends each plate by how loudly its neighbours ring.' },
+      { page: words, section: 'systems', does: 'Flocks, chaotic systems and coupled maps are each a rule a relation holds.' },
+      { page: ghosts, section: 'drone', does: 'A step on the sound side writes the readers of a film, and their turns strike the plate.' },
+      { page: ghosts, section: 'voice', does: 'A step watches where a poem is playing and writes where two films are cut.' },
+      { page: influence, section: 'company', does: 'A relation network works out what each body is to each, and Nexus carries it out.' },
+      {
+        href: 'https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Relations.md',
+        title: 'Relations: tables that decide', guide: 'Relations guide', accent: 'amber',
+        does: 'How slots, operators, grammars and events fit together, with pieces built from them.',
+      },
+    ],
+  },
+  {
+    id: 'what-one-does-to-another',
+    title: 'What one does to another',
+    idea: 'Several things run side by side, and each notices the others: who is near, who has arrived, who is loud.',
+    places: [
+      { page: motion, section: 'family', does: 'Bodies lean, hold back, touch and answer according to who is near and what they sing.' },
+      { page: lines, section: 'listen', does: 'Two instruments are tied for a while, so that one sets the other, and then let go.' },
+      { page: lines, section: 'nexus', does: 'Nexus tells when a wandering point enters a region, and a string is struck.' },
+      { page: form, section: 'assembly', does: 'Six bodies of points catch on one another, stick and tug.' },
+      { page: influence, section: 'lattice', does: 'Five functions sense each other and borrow one another’s colour.' },
+      { page: influence, section: 'company', does: 'Six bodies light, pattern, voice and reshape one another.' },
+      { page: vision, section: 'fireflies', does: 'Lights close to each other pull each other’s flash into step.' },
+    ],
+  },
+  {
+    id: 'fed-back-in',
+    title: 'Fed back in',
+    idea: 'What comes out goes back in, so the next moment starts from the last.',
+    places: [
+      { page: motion, section: 'family', does: 'A child echoes from its parent’s ring, and the middle one’s answer goes into the next letter.' },
+      { page: past, section: 'feeds', does: 'What the ring held a moment ago is added back before it is recorded again.' },
+      { page: lines, section: 'folded', does: 'The pipe is bent by the strings, folded and fed back on itself.' },
+      { page: influence, section: 'resonance', does: 'The light rings the room, and what rings colours the light.' },
+      { page: ghosts, section: 'drone', does: 'The word lights the readers, and the readers strike the sound back.' },
+    ],
+  },
+  {
+    id: 'one-material',
+    title: 'The same numbers, heard and seen',
+    idea: 'One set of numbers is read as sound and as picture, with nothing translated between them.',
+    places: [
+      { page: motion, section: 'family', does: 'A letter is a joint in an arm and a note in a voice.' },
+      { page: pictures, does: 'A picture is read as a spectrogram: brightness is loudness and height is pitch.' },
+      { page: influence, section: 'resonance', does: 'One light shades the walls, bows the strings and takes its colour from what rings.' },
+      { page: influence, section: 'shadow', does: 'Two functions make two shadows, and their heights set the pitch of two voices.' },
+      { page: ghosts, section: 'voice', does: 'A poem, as it is told, cuts the windows that two dances are seen through.' },
+    ],
+  },
+  {
     id: 'light-after-it-arrives',
     title: 'Light, and what becomes of it',
     idea: 'Light is a few numbers, and what it does depends on what takes them: a picture, a wall, something in the way, a stone of glass.',
@@ -58,6 +116,7 @@ export const threads: Thread[] = [
       familiar('string', 'The familiar things', 'A plucked string and a bell, each in a line or two.'),
       { page: influence, section: 'resonance', does: 'A light carried through a cavern bows strings and chooses which bell sounds.' },
       { page: influence, section: 'company', does: 'Six bodies blow reed pipes according to who is near.' },
+      { page: motion, section: 'family', does: 'Five voices, each with its own harmonics and echo, read aloud the sentences their bodies are made of.' },
     ],
   },
   {
@@ -70,6 +129,7 @@ export const threads: Thread[] = [
       { page: vision, section: 'data', does: 'Your outline comes back as points you own, and is drawn again as lines.' },
       { page: pictures, section: 'patches', does: 'Regions of one colour are found in a still picture, and each is given a voice.' },
       { page: ghosts, section: 'voice', does: 'The same poem, cut and laid out by likeness, chooses the moments of two dances.' },
+      { page: motion, section: 'family', does: 'The tissue a body faces is read as a note, and the note goes into its sentence.' },
     ],
   },
   {
@@ -82,6 +142,12 @@ export const threads: Thread[] = [
       { page: form, does: 'A rule that calls itself grows a plant, and a garden is a list of places.' },
       { page: vision, section: 'fireflies', does: 'Your crystal comes apart into lights that nudge one another into step.' },
       { page: vision, section: 'liquid', does: 'Pieces held by springs tear, heal and fuse under one rule.' },
+      { page: motion, section: 'family', does: 'A grammar writes each body a sentence that is never finished, and what it hears steers it.' },
+      {
+        href: 'https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Relations.md#110-rewriteoperator',
+        title: 'The grammar on its own', guide: 'Relations guide', accent: 'mint',
+        does: 'How a word and its replacements sit inside a relation network, and how other rules read it.',
+      },
     ],
   },
   {
@@ -101,6 +167,7 @@ export const threads: Thread[] = [
       { page: past, does: 'A ring holds the last few seconds of sound, and taps read it from different distances.' },
       { page: ghosts, does: 'The last five seconds of a film are kept, and the picture is made of where they disagree.' },
       { page: vision, does: 'Eight moments of you, a short way apart, are read into one frame.' },
+      { page: motion, section: 'family', does: 'A child echoes its parent, and the one in the middle keeps its past to return through.' },
     ],
   },
   {
@@ -112,6 +179,7 @@ export const threads: Thread[] = [
       { page: past, does: 'A ring holds the last few seconds of sound, and taps read it from different distances.' },
       { page: motion, does: 'A movement is a list of transformations, and five readers ask it for different moments.' },
       { page: motion, section: 'times', does: 'A creature is computed for whatever moment of its growth and its movement you ask for.' },
+      { page: motion, section: 'family', does: 'Each body says its sentence forward or back, and the middle one returns through its own past.' },
     ],
   },
   {
@@ -125,6 +193,7 @@ export const threads: Thread[] = [
         title: 'The first program', guide: 'Getting Started', accent: 'blue',
         does: 'Four voices of noise shape a form and draw two hundred thousand particles to it, and the form plays back into them.',
       },
+      { page: motion, section: 'family', does: 'Keys, a grammar, neighbours and a growing form all write the numbers a body is made of.' },
     ],
   },
 ];
