@@ -30,6 +30,7 @@ const ghosts = 'personas/visual/ghosts';
 const vision = 'personas/visual/vision';
 const form = 'personas/visual/form';
 const influence = 'personas/visual/influence';
+const motion = 'personas/visual/motion';
 
 const familiar = (anchor: string, title: string, does: string): Place => ({
   href: `/personas/musician_starting/familiar/#${anchor}`, title, guide: 'Musician guide', accent: 'mint', does,
@@ -100,6 +101,16 @@ export const threads: Thread[] = [
       { page: past, does: 'A ring holds the last few seconds of sound, and taps read it from different distances.' },
       { page: ghosts, does: 'The last five seconds of a film are kept, and the picture is made of where they disagree.' },
       { page: vision, does: 'Eight moments of you, a short way apart, are read into one frame.' },
+    ],
+  },
+  {
+    id: 'any-moment',
+    title: 'Any moment, in any order',
+    idea: 'Something that unfolds is held whole, and read wherever you like instead of from start to end.',
+    places: [
+      { page: ghosts, section: 'readers', does: 'A film is a place, and five readers walk about in it.' },
+      { page: past, does: 'A ring holds the last few seconds of sound, and taps read it from different distances.' },
+      { page: motion, does: 'A movement is a list of transformations, and five readers ask it for different moments.' },
     ],
   },
   {

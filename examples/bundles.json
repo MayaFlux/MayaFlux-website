@@ -39,6 +39,15 @@
       "from_library": []
     },
     {
+      "id": "visual-motion",
+      "title": "Motion",
+      "folder": "visual/motion",
+      "cards": [
+        "src/content/guides/personas/visual/motion.mdx"
+      ],
+      "from_library": []
+    },
+    {
       "id": "visual-artist",
       "title": "Starting as a visual artist",
       "folder": "visual",
@@ -46,7 +55,8 @@
         "src/content/guides/personas/visual/ghosts.mdx",
         "src/content/guides/personas/visual/vision.mdx",
         "src/content/guides/personas/visual/form.mdx",
-        "src/content/guides/personas/visual/influence.mdx"
+        "src/content/guides/personas/visual/influence.mdx",
+        "src/content/guides/personas/visual/motion.mdx"
       ],
       "from_library": [
         "form/form_light/data/shaders/instance_lit.frag"

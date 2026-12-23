@@ -145,8 +145,8 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     ], "Missing or misordered musician studies"
     assert sorted(url for url in urls if url.startswith(visual)) == [
         visual + "form/index.md", visual + "ghosts/index.md", visual + "index.md",
-        visual + "influence/index.md", visual + "vision/index.md",
-    ], "The visual artist guide and its Form, Ghosts, Influence and Vision cards are in discovery"
+        visual + "influence/index.md", visual + "motion/index.md", visual + "vision/index.md",
+    ], "The visual artist guide and its Form, Ghosts, Influence, Motion and Vision cards are in discovery"
     assert visual in sitemap_urls
     assert all(url.startswith((releases, foundations, musician, visual)) for url in urls)
 
@@ -199,7 +199,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         musician + "grains/#grains-mirror", musician + "grains/#grains-cloud",
         origin + "/audio/musician/grains-mirror.wav", "**program change**",
     ))
-    for name in ("form", "ghosts", "influence", "vision"):
+    for name in ("form", "ghosts", "influence", "motion", "vision"):
         export = (DIST / "personas/visual_artist_starting" / name / "index.md").read_text(encoding="utf-8")
         assert "**Recording** [" in export and "/video/visual/" in export, name
         assert "Open wide view" not in export and "Dock on page" not in export, name

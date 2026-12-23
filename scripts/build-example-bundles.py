@@ -31,7 +31,8 @@ or, in a terminal opened in this folder, run:
 For every example it makes a Weave project with the Claude skill, copies in the program
 (src/user_project.hpp) and its shaders (data/shaders), has Weave fetch the models and fonts
 its assets.json lists for the program, and asks whether Weave should fetch the free pictures
-it lists too, or whether you will use your own.
+it lists too, or whether you will use your own. A project with a prepare.mjs runs it after
+the fetch, which needs Node (https://nodejs.org).
 
 Then, in each project folder:
 

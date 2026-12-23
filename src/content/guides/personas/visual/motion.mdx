@@ -1,0 +1,337 @@
+---
+title: "Motion"
+url: "/personas/visual_artist_starting/motion/"
+description: "An animation is a list of where each part is at each moment. Read it at whatever moment you like, and at several at once."
+navigation:
+  parent: "/personas/visual_artist_starting/"
+  unlisted: true
+compatibility: "0.6"
+study:
+  id: motion
+  accent: coral
+  layout: deck
+  opening:
+    question: "Can a movement be read at more than one time?"
+    anchor: can-a-movement-be-read-at-more-than-one-time
+    media:
+      kind: loop
+      src: "/video/visual/motion-open.mp4"
+      poster: "/images/visual/motion-open.jpg"
+      label: "A model of a Mars rover unfolding its arm. Coloured copies of the arm and mast appear at other moments of the same movement, then the copies step apart into five rovers, each a different colour and pose, and come back onto one another still out of step"
+      caption: "NASA's Perseverance rover, one movement read by five readers. The camera was scripted for this recording."
+  variations: {}
+---
+
+{/* TENTATIVE. The Motion card of the visual artist guide (study 5): an opening. Title and question are placeholders until the author names them. Unlisted in navigation, reached from the guide. The program, the shader, the asset list and the script are the files in examples/visual/motion/motion_open. Written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop is a window capture from a copy of the program that opens the model from a fixed path in place of the file dialog, opens a 960 by 540 window and moves its own camera: it closes in while the copies are gathered and draws back as they part. The card's program holds the camera still. The window rendered at about 50 frames a second, so the capture was retimed to wall time and then cut to 27 seconds; the movement is a little slower than the program means it to be. The download was made into a project with the Weave built from its repository (the installed 30 October command line has no manage command), fetched, decompressed and built; that fresh build was not run, and the file dialog was not exercised. Not run on Linux or Windows. The model is from NASA-3D-Resources at commit 11ebb4e. Its textures carry the NASA insignia, the JPL logo and a flag. Status: experimental until the author reviews it. */}
+
+import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
+
+<StudyReading study={frontmatter.study}>
+
+<div slot="status">
+
+<ExampleDownload bundle="visual-motion" />
+
+<p class="study-status">Work in progress. The opening is written.</p>
+
+</div>
+
+<div slot="introduction">
+
+Yes. An animation is a list. For each part of a thing, it says where that part is and how it is turned at each moment. Playing it means asking the list for one moment after another, and nothing obliges you to ask in that order, or only once.
+
+### What it is
+
+This is NASA's model of the Perseverance rover, from [NASA-3D-Resources](https://github.com/nasa/NASA-3D-Resources), which publishes its models as free and without copyright. Its makers animated the arm, the turret, the mast, the probe and the covers as twenty three separate motions. The program puts them into one movement of 24 seconds and reads it five times over.
+
+### Nothing is playing
+
+The movement holds no pictures and no shapes. It holds transformations. Each frame the program picks a moment, the movement answers with one matrix for every part, and the graphics card draws each part where its matrix says. Whether a hand posed it or a rule computed it, it arrives as the same matrices, and you can treat them the same way.
+
+### One script
+
+The download handles NASA's compressed file. By hand, run `node prepare.mjs` in your project folder, with [Node](https://nodejs.org) installed, and choose `data/models/perseverance.glb`.
+
+<Disclosure title={"The shader, reader.frag"}>
+
+```glsl
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+
+#include "include/layer_surface.glsl"
+
+layout(location = 0) in vec3 in_color;
+layout(location = 1) in vec2 in_uv;
+layout(location = 2) in vec3 in_normal;
+layout(location = 3) flat in uint in_slot;
+layout(location = 5) flat in uint in_group;
+
+layout(set = 0, binding = 14, std430) readonly buffer SlotEntries {
+    uint slot_entry[];
+};
+
+layout(location = 0) out vec4 out_color;
+
+layout(constant_id = 20) const int READER = 0;
+
+const float BEHIND = 0.00001;
+const float CUTOFF = 0.5;
+const vec3 LIGHT_FROM = vec3(0.35, 0.8, 0.5);
+const float AMBIENT = 0.2;
+const float SKY = 0.25;
+const float DIRECT = 0.85;
+const float GHOST_FLOOR = 0.25;
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+const vec3 HUES[5] = vec3[](
+    vec3(1.0),
+    vec3(1.0, 0.48, 0.03),
+    vec3(0.34, 0.16, 0.95),
+    vec3(0.01, 0.65, 0.42),
+    vec3(0.95, 0.07, 0.18));
+
+void main()
+{
+    gl_FragDepth = gl_FragCoord.z + float(READER) * BEHIND;
+
+    uint entry = in_group != 0u ? in_group - 1u : slot_entry[in_slot];
+    vec4 sampled = vec4(in_color, 1.0);
+    if (layer_present(entry, 0u)) {
+        sampled *= layer_surface_sample(entry, 0u, in_uv, dFdx(in_uv), dFdy(in_uv));
+    }
+    vec3 surface = layer_surface_color(entry, sampled, CUTOFF).rgb;
+
+    if (READER != 0) {
+        float brightness = dot(surface, LUMA);
+        surface = HUES[READER] * mix(GHOST_FLOOR, 1.0, brightness);
+    }
+
+    vec3 normal = normalize(in_normal);
+    float facing = max(dot(normal, normalize(LIGHT_FROM)), 0.0);
+    float light = AMBIENT + SKY * (0.5 + 0.5 * normal.y) + DIRECT * facing;
+    out_color = vec4(surface_shown_color(surface * light), 1.0);
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The script, prepare.mjs"}>
+
+```js
+// Run once from the project folder: node prepare.mjs
+// Fetches NASA's Perseverance rover unless it is already there, and writes a copy MayaFlux can read
+// to data/models/perseverance.glb. NASA's file is Draco compressed.
+import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+
+const SOURCE = 'https://raw.githubusercontent.com/nasa/NASA-3D-Resources/'
+    + '11ebb4ee043715aefbba6aeec8a61746fad67fa7/3D%20Models/'
+    + 'Mars%202020%20Perseverance%20Rover/Mars%202020%20Perseverance%20Rover.glb';
+const SHA256 = '10db7c03a5e63a5a3b3e7baa6243aa4918ba045fa8ff0a731d0217491adc727f';
+const PACKAGES = '@gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 draco3dgltf@1.5.9';
+const FETCHED = 'data/draco/perseverance.glb';
+const PLAIN = 'data/models/perseverance.glb';
+const TOOLS = '.prepare';
+
+if (!existsSync(FETCHED)) {
+    const response = await fetch(SOURCE);
+    if (!response.ok) throw new Error(`NASA's file could not be fetched: ${response.status}`);
+    mkdirSync(dirname(FETCHED), { recursive: true });
+    writeFileSync(FETCHED, Buffer.from(await response.arrayBuffer()));
+}
+if (createHash('sha256').update(readFileSync(FETCHED)).digest('hex') !== SHA256) {
+    throw new Error(`${FETCHED} is not the file this program was written for`);
+}
+
+mkdirSync(TOOLS, { recursive: true });
+execSync(`npm install --prefix ${TOOLS} --no-audit --no-fund --silent ${PACKAGES}`,
+    { stdio: 'inherit' });
+const load = createRequire(join(process.cwd(), TOOLS, 'package.json'));
+const { NodeIO } = load('@gltf-transform/core');
+const extensions = load('@gltf-transform/extensions');
+const draco3d = load('draco3dgltf');
+
+const io = new NodeIO()
+    .registerExtensions(extensions.ALL_EXTENSIONS)
+    .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() });
+const document = await io.read(FETCHED);
+const unwanted = [extensions.KHRDracoMeshCompression, extensions.KHRMaterialsSpecular];
+for (const extension of document.getRoot().listExtensionsUsed()) {
+    if (unwanted.some((kind) => extension instanceof kind)) extension.dispose();
+}
+mkdirSync(dirname(PLAIN), { recursive: true });
+await io.write(PLAIN, document);
+console.log(`Wrote ${PLAIN}. Choose it when the program asks for a model.`);
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="opening-observation">
+
+### What you see
+
+One rover begins to unfold. Then colour appears on its arm and its mast. Four more readers have gone to other moments of the same movement, and each is drawn only where it is somewhere else. Where all five agree, you see the rover.
+
+Then they step apart, and each holds its own moment where you can read it whole. They come back onto one another without having agreed.
+
+### Time is a place
+
+A reader is a `Course`. It has a range, a speed, a rule for what happens at the end of its range, and a position.
+
+- **The straight one** runs through the whole movement and starts again.
+- **The walker** takes a phrase of a few seconds forward and back, twice as fast. After it has crossed the phrase three times it moves to another.
+- **The slow one** creeps over a short moment at half speed.
+- **Two followers** keep a fixed distance behind the walker, so when it turns round, they turn with it.
+
+### Numbers, not a timeline
+
+A course's speed, range, edge and position are numbers that any part of MayaFlux may write while it runs. A key, a node, an agent walking through a scene or the analysis of a recording could steer any of the five. This program only steers the walker, from its own count of crossings.
+
+</div>
+
+<div slot="opening-program">
+
+```cpp
+#pragma once
+
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+/**
+ * @brief One authored motion read by five courses at once, each posing its own copy of the rover.
+ *
+ * Choose data/models/perseverance.glb. The copies begin as one rover, step apart to stand alone and
+ * come back onto one another still reading different moments, over and over. One reads the motion
+ * straight, one walks a phrase back and forth, one creeps over a short moment and two trail the
+ * walker.
+ */
+void compose()
+{
+    constexpr size_t readers = 5;
+    const std::array<glm::vec3, readers> stations { {
+        { -2.5F, 0.0F, 1.4F },
+        { 2.5F, 0.0F, 1.4F },
+        { -4.7F, 0.0F, -2.9F },
+        { 0.0F, 0.0F, -3.3F },
+        { 4.7F, 0.0F, -2.9F },
+    } };
+    const glm::vec3 eye(0.0F, 7.2F, 10.4F);
+    const glm::vec3 target(0.0F, 0.1F, -0.5F);
+    const float shown = glm::radians(-41.0F);
+
+    auto window = create_window({ "A motion as a place", 1280, 720 });
+    auto orchestrator = create_orchestrator(create_tapestry());
+    const auto [assembly, first, rows] = orchestrate_chosen_model(orchestrator);
+    if (!first) {
+        return;
+    }
+
+    Kakshya::MeshAssemblyMotion deployment { .name = "deployment", .channels = {} };
+    for (const auto& part : assembly->get_data().motions) {
+        const auto& channels = part.channels;
+        deployment.channels.insert(deployment.channels.end(), channels.begin(), channels.end());
+    }
+    const auto whole = assembly->add_motion(std::move(deployment));
+    if (!whole) {
+        MF_PRINT("[walk] two motions move the same part\n");
+        return;
+    }
+
+    const auto view = Kinesis::look_at_perspective(eye, target, 0.64F, 16.0F / 9.0F, 0.05F, 80.0F);
+    const auto materials = first->parts().front().network_buffer->get_layer_table();
+    auto& spread = make_persistent(0.0F);
+
+    std::array<std::shared_ptr<Kriya::MeshAssemblyRealization>, readers> bodies { first };
+    for (size_t i = 0; i < readers; ++i) {
+        if (i > 0) {
+            bodies[i] = Kriya::MeshAssemblyRealization::create(assembly);
+            bodies[i]->bind_layer_table(materials);
+        }
+        present_realization(bodies[i], [window](const Kriya::MeshAssemblyRealizedPart&, size_t) {
+            return Portal::Graphics::RenderConfig {
+                .target_window = window, .fragment_shader = "reader.frag.spv"
+            };
+        });
+
+        const glm::vec3 station = stations[i];
+        const float yaw = shown + std::atan2(eye.x - station.x, eye.z - station.z);
+        for (const auto& part : bodies[i]->parts()) {
+            if (!part.network_buffer) {
+                continue;
+            }
+            auto draw = part.network_buffer->get_render_processor();
+            draw->set_specialization_constant(20, i);
+            draw->set_view_transform(view);
+            draw->set_geometry_transform_source([station, yaw, shown, &spread] {
+                const float turn = glm::mix(shown, yaw, spread);
+                return glm::translate(glm::mat4(1.0F), station * spread)
+                    * glm::rotate(glm::mat4(1.0F), turn, glm::vec3(0.0F, 1.0F, 0.0F));
+            });
+        }
+    }
+
+    const auto [placing, deforming, streaming] = orchestrator->motion_from(first, *whole);
+    store(placing);
+
+    const auto straight = placing->courses().front()->setting();
+    const auto reader = [&](size_t i) {
+        return placing->add_route({ .course = straight, .sink = bodies[i]->placement_sink() });
+    };
+    const auto walker = reader(1);
+    const auto creeper = reader(2);
+    const auto near_trail = reader(3);
+    const auto far_trail = reader(4);
+
+    const double from = straight.in;
+    const double length = straight.out - straight.in;
+    const double phrase = 0.3 * length;
+
+    schedule_metro(0.1, [=, ticks = 0, wandered = uint64_t {}]() mutable {
+        if (++ticks == 30) {
+            walker->range(from + 0.3 * length, from + 0.3 * length + phrase);
+            walker->edge(Kriya::CourseEdge::PingPong);
+            walker->speed(2.0);
+            creeper->range(from + 0.65 * length, from + 0.75 * length);
+            creeper->edge(Kriya::CourseEdge::PingPong);
+            creeper->speed(0.5);
+            near_trail->follow(walker, -0.07 * length);
+            far_trail->follow(walker, -0.14 * length);
+        }
+
+        const uint64_t wanders = walker->crossings() / 3;
+        if (ticks > 30 && wanders != wandered) {
+            wandered = wanders;
+            const double step = 0.3 * length + wanders * 0.23 * length;
+            const double in = from + std::fmod(step, length - phrase);
+            walker->range(in, in + phrase);
+        }
+    }, "walk", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    schedule_metro(1.0 / 60.0, [&spread, ticks = 0]() mutable {
+        const float seconds = std::fmod(++ticks / 60.0F, 22.0F);
+        spread = glm::smoothstep(5.0F, 7.5F, seconds) - glm::smoothstep(16.0F, 18.5F, seconds);
+    }, "apart", Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    window->show();
+}
+```
+
+</div>
+
+<div slot="after-variations">
+
+Anything that is a list of transformations can be read this way: a skinned figure, the path of a camera or a lamp, a hundred placed copies, or a movement you compute as it is asked for and never save. The rover was drawn five times so that the differences show. What you draw at each moment is yours.
+
+</div>
+
+</StudyReading>

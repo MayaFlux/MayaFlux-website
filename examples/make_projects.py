@@ -9,7 +9,8 @@ Each example is a folder holding src/user_project.hpp, and perhaps data/shaders/
 and an assets.json. For each one this asks Weave for a new project, copies the
 example's program and shaders into it, and has Weave fetch what its assets.json lists:
 the models and fonts the program needs, and, if you want them, the pictures. Weave does
-every download; this script does none.
+the asset downloads; this script does none. An example with a prepare.mjs has it run once its
+files are in place; that needs Node.
 
 Options:
     --dest DIR          where the projects go (default: a "projects" folder here)
@@ -76,9 +77,9 @@ def ask_pictures():
     return "own" if answer in ("n", "no") else "fetch"
 
 
-def run(command):
+def run(command, cwd=None):
     print("  $ " + " ".join(f'"{c}"' if " " in c else c for c in command), flush=True)
-    return subprocess.run(command).returncode == 0
+    return subprocess.run(command, cwd=cwd).returncode == 0
 
 
 def make(weave, example, dest, agent, pictures):
@@ -100,6 +101,10 @@ def make(weave, example, dest, agent, pictures):
     if shaders.is_dir():
         shutil.copytree(shaders, project / "data" / "shaders", dirs_exist_ok=True)
 
+    prepare = example / "prepare.mjs"
+    if prepare.is_file():
+        shutil.copy2(prepare, project / "prepare.mjs")
+
     manifest = example / "assets.json"
     if manifest.is_file():
         shutil.copy2(manifest, project / "assets.json")
@@ -115,6 +120,12 @@ def make(weave, example, dest, agent, pictures):
         if optional and pictures != "fetch":
             print("  Put your own pictures in: " + ", ".join(picture_folders(manifest)))
             print(f'  To fetch the listed ones later: Weave manage "{project}" --fetch-project-assets "{listed}"')
+
+    if prepare.is_file():
+        node = shutil.which("node")
+        if not node or not run([node, "prepare.mjs"], cwd=project):
+            print("  This example needs Node (https://nodejs.org). Then, in the project folder:")
+            print("  node prepare.mjs")
     return True
 
 
