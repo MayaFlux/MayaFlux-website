@@ -36,7 +36,7 @@ def check(bundle):
     shown = {}
     for f in sorted(folder.rglob("*")):
         rel = f.relative_to(folder).as_posix()
-        if f.name == "user_project.hpp" or (f.suffix in SHADER_SUFFIXES and f.parent.name == "shaders" and rel not in library):
+        if (f.suffix == ".hpp" and f.parent.name == "src") or (f.suffix in SHADER_SUFFIXES and f.parent.name == "shaders" and rel not in library):
             shown[rel] = text(f)
     examples = sorted({p.parent.parent for p in folder.rglob("src/user_project.hpp")})
     if not examples:

@@ -5,7 +5,7 @@ Run it from the unzipped folder:
 
     ./make_projects.py
 
-Each example is a folder holding src/user_project.hpp, and perhaps data/shaders/
+Each example is a folder holding src/user_project.hpp, any headers beside it, and perhaps data/shaders/
 and an assets.json. For each one this asks Weave for a new project, copies the
 example's program and shaders into it, and has Weave fetch what its assets.json lists:
 the models and fonts the program needs, and, if you want them, the pictures. Weave does
@@ -96,7 +96,7 @@ def make(weave, example, dest, agent, pictures):
         print("  Weave could not make the project.")
         return False
 
-    shutil.copy2(example / "src" / "user_project.hpp", project / "src" / "user_project.hpp")
+    shutil.copytree(example / "src", project / "src", dirs_exist_ok=True)
     shaders = example / "data" / "shaders"
     if shaders.is_dir():
         shutil.copytree(shaders, project / "data" / "shaders", dirs_exist_ok=True)
