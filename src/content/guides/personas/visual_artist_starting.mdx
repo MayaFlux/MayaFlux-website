@@ -26,7 +26,7 @@ lessonSequence:
   - id: motion
     title: "Study 5: Motion"
     page: personas/visual/motion
-    summary: "A Mars rover's movement as a list of where each part is, read by five readers at once, which step apart to stand alone and come back out of step."
+    summary: "A movement as a place you can stand anywhere in: a rover read by five readers at once, the air it disturbs, a creature grown and moved on two times, and a family of bodies that are sentences."
 ---
 
 import StudyGuideIntro from '../../../components/StudyGuideIntro.astro';
@@ -50,14 +50,14 @@ export const practices = [
     here: 'Models come in with their hierarchy, skins and lights. A surface can be cut from a field. Subdivision, displacement, skinning and morph targets draw through one pipeline.' },
   { id: 'animator', title: 'Animator, motion designer', accent: 'lavender', cards: [3, 5],
     hand: 'You pose, time and loop.',
-    here: 'Imported motion plays with seek, speed and loops. A recorded motion or shape can be placed again somewhere else.' },
+    here: 'Imported motion plays with seek, speed and loops. A recorded motion or shape can be placed again somewhere else. A body can also be computed for whatever moment you ask, with no clip behind it.' },
   { id: 'installation', title: 'Installation, projection', accent: 'coral', cards: [1, 4, 6, 7],
     hand: 'You put work in a room and let people move it.',
     here: 'One work can have several views, each in its own window, and be touched, picked or followed by a camera.' },
   { id: 'light', title: 'Light artist', accent: 'rose', cards: [4, 3],
     hand: 'You decide what light does to a surface, a volume, a room.',
     here: 'A light is a few numbers a shader reads: a place, a colour, a strength and a reach, or a directional, sphere, disk, rectangle or tube source, with glass that shows what is behind it. A shadow is a view taken from where it stands.' },
-  { id: 'generative', title: 'Generative, systems', accent: 'lime', cards: [3, 4, 6],
+  { id: 'generative', title: 'Generative, systems', accent: 'lime', cards: [3, 4, 5, 6],
     hand: 'You write a rule and watch what grows.',
     here: 'A grid, a fluid or a rewriting system keeps going while you change it, and can be looked at as a surface or looked through as a density.' },
   { id: 'printmaker', title: 'Printmaker, graphic, pattern', accent: 'amber', cards: [6, 7],
@@ -78,6 +78,9 @@ export const decisions = [
   { title: 'What a number means', accent: '#f0a0b8',
     text: 'A function gives a place and a few numbers. What they mean is decided where they are read: a picture takes them as shading, a grid as height, a room as bells, a wall as whether anything stands in the way.',
     media: { kind: 'loop', src: '/video/visual/influence-shadow.mp4', poster: '/images/visual/influence-shadow.jpg', alt: 'A cloud of small torn scraps in front of a pale wall, casting an amber rosette and a blue dancer below it, which scatter into specks and gather again', caption: 'One cloud of scraps and two functions. Each finds a different picture on the wall.' } },
+  { title: 'How it moves', accent: '#ee9f97',
+    text: 'A movement can be a place, read at any moment and by several readers at once. The air can remember it, a body can be computed for whatever moment you ask, and a body can be a sentence, heard as it moves and rewritten by what it hears.',
+    media: { kind: 'loop', src: '/video/visual/motion-family.mp4', poster: '/images/visual/motion-family.jpg', alt: 'Five pale creatures with beaded arms gathered in a ring round a dark lumpy form with orange patches', caption: 'Five bodies that are sentences and the one they gather round.' } },
 ];
 
 export const pieces = [
@@ -104,19 +107,19 @@ export const studies = [
 
 _Work in progress. Five of the seven studies are written, and they may still change._
 
-A picture usually arrives finished: you make it, and someone looks. Here it stays open. The moments of a film can be read in any order, a camera can hand back what it finds in you, a form can grow from a rule, and a few numbers can light a wall, ring a room or throw a shadow. Your hand, your body and your voice can reach in, and what happens on screen can be heard.
+A picture usually arrives finished: you make it, and someone looks. Here it stays open. The moments of a film can be read in any order, a camera can hand back what it finds in you, a form can grow from a rule, a few numbers can light a wall, ring a room or throw a shadow, and a movement can be read at several moments at once or written as a sentence and said aloud. Your hand, your body and your voice can reach in, and what happens on screen can be heard.
 
 The studies still to come make a hundred things from one rule, and turn the work itself into the instrument.
 
 </div>
 
-Start from a film, a camera, a rule or a single function. Each is material, and what it becomes is yours to decide:
+Start from a film, a camera, a rule, a single function or a movement. Each is material, and what it becomes is yours to decide:
 
 <DecisionTiles slot="uses" tiles={decisions} />
 
 <div slot="closing">
 
-So start from what you do. The first four studies each begin from one thing, a film, a camera, a rule written as a few functions or a single function, and show what it can become. Sound is material too: two variations of the first study play a drone and a poem from the [musician guide](/personas/musician_starting/), and the picture steers them as much as they steer the picture. Three variations of the fourth make sound of their own.
+So start from what you do. The five studies each begin from one thing, a film, a camera, a rule written as a few functions, a single function or a movement, and show what it can become. Sound is material too: two variations of the first study play a drone and a poem from the [musician guide](/personas/musician_starting/), and the picture steers them as much as they steer the picture. Three variations of the fourth make sound of their own, and the last variation of the fifth is a whole composition in which every body is heard as it is seen.
 
 </div>
 

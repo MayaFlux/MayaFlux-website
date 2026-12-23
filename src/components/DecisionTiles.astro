@@ -1,5 +1,5 @@
 ---
-// Three tiles with media.
+// Tiles with media.
 import MediaFrame from './MediaFrame.astro';
 
 interface Tile {
@@ -37,6 +37,20 @@ const { tiles } = Astro.props;
 
   .decision-tiles:has(> li:nth-child(4):last-child) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
+
+  @media (min-width: 64rem) {
+    .decision-tiles:has(> li:nth-child(5):last-child) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .decision-tiles:has(> li:nth-child(5):last-child) > li {
+      grid-column: span 2;
+    }
+
+    .decision-tiles:has(> li:nth-child(5):last-child) > li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
   }
 
   .decision-tiles li {
