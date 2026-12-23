@@ -26,9 +26,10 @@ const url = (path?: string) => (path && path.startsWith('/') ? `${base}${path}` 
 const loops = (item: NonNullable<typeof media>) => (item.kind === 'loop' ? [item] : []);
 const films = [
   ...(media ? loops(media).map((item) => ({ title: 'The opening', item })) : []),
+  // A variation lists its first film only. Further films are the same program on other material.
   ...Object.values(study.variations).flatMap(({ title, media: set }) => {
-    const items = (set ? (Array.isArray(set) ? set : [set]) : []).flatMap(loops);
-    return items.map((item) => ({ title: items.length > 1 && item.caption ? `${title}: ${item.caption.replace(/\.$/, '')}` : title, item }));
+    const [main] = (set ? (Array.isArray(set) ? set : [set]) : []).flatMap(loops);
+    return main ? [{ title, item: main }] : [];
   }),
 ].map(({ title, item }) => ({ title, src: url(item.src)!, label: item.label, poster: url(item.poster) }));
 const headingId = `${id}-title`;
