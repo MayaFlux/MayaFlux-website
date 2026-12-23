@@ -1,0 +1,29 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+
+#include "stirred.glsl"
+
+layout(set = 0, binding = 0, std430) readonly buffer FieldIn {
+    vec4 field_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer FieldOut {
+    vec4 field_out[];
+};
+
+void main()
+{
+    uvec3 gid = gl_GlobalInvocationID;
+    if (!volume_in_bounds(gid, dims())) {
+        return;
+    }
+
+    uint index = volume_index(gid, dims());
+    vec3 at = cell_centre(gid);
+    vec4 velocity = field_in[index];
+
+    for (int i = 0; i < stirrers.length() && stirrers[i].at_radius.w > 0.0; ++i) {
+        velocity.xyz = mix(velocity.xyz, stirrers[i].velocity_rate.xyz, reach(i, at));
+    }
+
+    field_out[index] = velocity;
+}

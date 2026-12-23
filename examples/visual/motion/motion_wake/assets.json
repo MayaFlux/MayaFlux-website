@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "perseverance_rover",
+      "description": "NASA's Perseverance rover, animated, from NASA-3D-Resources.",
+      "tags": ["models"],
+      "source": {
+        "kind": "git",
+        "repo": "https://github.com/nasa/NASA-3D-Resources",
+        "ref": "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
+      },
+      "files": [
+        {
+          "from": "3D Models/Mars 2020 Perseverance Rover/Mars 2020 Perseverance Rover.glb",
+          "to": "draco/perseverance.glb",
+          "sha256": "10db7c03a5e63a5a3b3e7baa6243aa4918ba045fa8ff0a731d0217491adc727f",
+          "size_bytes": 4987176
+        },
+        { "from": "README.md", "to": "licenses/NASA-3D-Resources/README.md" }
+      ],
+      "license": {
+        "spdx": "LicenseRef-NASA-3D-Resources",
+        "notice": "licenses/NASA-3D-Resources/README.md"
+      }
+    }
+  ]
+}
