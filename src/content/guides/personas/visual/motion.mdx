@@ -18,11 +18,9 @@ study:
       src: "/video/visual/motion-open.mp4"
       poster: "/images/visual/motion-open.jpg"
       label: "A model of a Mars rover unfolding its arm. Coloured copies of the arm and mast appear at other moments of the same movement, then the copies step apart into five rovers, each a different colour and pose, and come back onto one another still out of step"
-      caption: "NASA's Perseverance rover, one movement read by five readers. The camera was scripted for this recording."
+      caption: "NASA's Perseverance rover, one movement read by five readers."
   variations: {}
 ---
-
-{/* TENTATIVE. The Motion card of the visual artist guide (study 5): an opening. Title and question are placeholders until the author names them. Unlisted in navigation, reached from the guide. The program, the shader, the asset list and the script are the files in examples/visual/motion/motion_open. Written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2). The loop is a window capture from a copy of the program that opens the model from a fixed path in place of the file dialog, opens a 960 by 540 window and moves its own camera: it closes in while the copies are gathered and draws back as they part. The card's program holds the camera still. The window rendered at about 50 frames a second, so the capture was retimed to wall time and then cut to 27 seconds; the movement is a little slower than the program means it to be. The download was made into a project with the Weave built from its repository (the installed 30 October command line has no manage command), fetched, decompressed and built; that fresh build was not run, and the file dialog was not exercised. Not run on Linux or Windows. The model is from NASA-3D-Resources at commit 11ebb4e. Its textures carry the NASA insignia, the JPL logo and a flag. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -33,8 +31,6 @@ import ExampleDownload from '../../../../components/ExampleDownload.astro';
 <div slot="status">
 
 <ExampleDownload bundle="visual-motion" />
-
-<p class="study-status">Work in progress. The opening is written.</p>
 
 </div>
 

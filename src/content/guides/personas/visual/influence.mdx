@@ -28,7 +28,7 @@ study:
         src: "/video/visual/influence-lattice.mp4"
         poster: "/images/visual/influence-lattice.jpg"
         label: "A plate of sea creatures fills the window, seen flat from above. It tilts as it rises into a landscape of hills, each lit in the colour of one of five moving functions, while the camera sways over it"
-        caption: "Five functions on one picture. They sense each other, and the picture rises under them. The camera path was scripted for this recording. In the program you fly it yourself."
+        caption: "Five functions on one picture. They sense each other, and the picture rises under them. In the program you fly the camera yourself."
     resonance:
       title: "The room rings"
       accent: coral
@@ -38,7 +38,7 @@ study:
         poster: "/images/visual/influence-resonance.jpg"
         sound: true
         label: "A flight through a cavern of thin marble walls with openings that show more walls beyond. The camera speeds up and slows, pulls back and rolls, and the walls turn blue, green, rose and violet as different bells ring. Near the end the camera backs out, the picture goes nearly dark for a moment, and the whole cavern appears as one rounded shape that turns slowly against black"
-        caption: "One light, carried through a room that rings. The camera was scripted for this recording, and it ends outside, with the whole room in view. In the program you fly it yourself."
+        caption: "One light, carried through a room that rings. It ends outside, with the whole room in view. In the program you fly the camera yourself."
     company:
       title: "The company teaches itself"
       accent: blue
@@ -48,7 +48,7 @@ study:
         poster: "/images/visual/influence-company.jpg"
         sound: true
         label: "A coiled terracotta form with curling ribbons stands alone before a dark woven membrane. Others push through from behind, each with a colour and surface of its own, until six crowd together, covered in shifting iridescent films, dots and stripes, while the camera moves in among them. Then they spread apart and one remains, changed"
-        caption: "One whole time through the piece, about three minutes, camera and six reed pipes included. It was recorded from an earlier copy of the program, so the movement in yours differs a little."
+        caption: "One whole time through the piece, about three minutes, camera and six reed pipes included."
     shadow:
       title: "The shadows disagree"
       accent: rose
@@ -58,10 +58,8 @@ study:
         poster: "/images/visual/influence-shadow.jpg"
         sound: true
         label: "A cloud of small torn scraps hangs in front of a pale wall, with an amber rosette and a blue dancer cast below it, joined to the cloud by faint shafts in the air. Every so often the cloud bursts, both shadows scatter into specks and gather again, while the camera slowly closes in, drifts across and draws back"
-        caption: "One cloud, two functions, with their sound. The camera was composed for this recording. In the program you fly it yourself."
+        caption: "One cloud, two functions, with their sound. In the program you fly the camera yourself."
 ---
-
-{/* TENTATIVE. The Influence card of the visual artist guide (study 4): an opening and four variations. Unlisted in navigation, reached from the guide and the hub. The program and the shader are the files in examples/visual/influence, built against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2) in the Weave project visual_influence. The loop is a window capture of the same program with its pictures read from fixed paths in place of choose_image and its keys and mouse driven by a script on a timetable (reads on at 6, 14 and 22 seconds, Tab at 30 and 50, the tint off and on at 38 and 42, the pointer followed from 44). The window ran at 960 by 540 and was captured at 1920 by 1080. The capture dropped frames, so it was retimed to real speed with ffmpeg, which leaves its motion a little choppy, then cut to 57 seconds and re-encoded to 18 MB. Not run on Linux or Windows. The pictures are the three credited in the introduction. The resonance recording was made on 2026-12-22 on Linux, on an RTX 5070 laptop, against the installed MayaFlux 0.6.0, with the library's own window and audio capture: 1920 by 1080, 48 kHz, 68 seconds. The capture kept about 37 of every 60 frames, so it was retimed to the length of the sound and re-encoded to 22 MB. The recorded copy of the program differs from the one on this card in its camera: it flies a scripted closed loop and ends by gathering the walls into one ball and backing out to show all of it. The program on the card uses the fly preset, was built and started on that machine the same day, and was not run on macOS or Windows. The third variation, The company teaches itself (the title is a placeholder until the author names it), is examples/visual/influence/influence_company, built against the installed 0.6.0 on macOS arm64 (Apple M2), in one file with two shaders. It was started live once, and its wrapping was tidied and rebuilt afterwards without another run. Its loop was recorded from an earlier copy of the program (three source files, hand built camera paths, cues counted in frames) with the library's own window capture, retimed from a clock written per frame, scaled to 1280 by 720, with the captured sound turned down to the level of the other card with sound. That sound ran far past full scale at the source: the six pipes and their resonators sum well above it and the output limiter flattens them, which turning it down does not undo. On 0.6.0 the program can crash at launch, where networks are added while the audio thread walks the list. Not run on Linux or Windows. The fourth variation, The shadows disagree, is examples/visual/influence/influence_shadow, built against the installed 0.6.0 on macOS arm64 (Apple M2). Its loop was recorded from a copy that records itself, in a 960 by 540 window, with a composed camera, a larger capture time and the pointer brush off, and the captured frames were laid at the times they were drawn. The loop used a frame of the dancer and the rosette as its two pictures. The page program was built in a clean project and run briefly with one picture present and one absent; its keys were not exercised. It ran at about 12 to 20 frames a second here. Not run on Linux or Windows. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -73,8 +71,6 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 <div slot="status">
 
 <ExampleDownload bundle="visual-influence" />
-
-<p class="study-status">Work in progress. The opening and four variations are written.</p>
 
 </div>
 

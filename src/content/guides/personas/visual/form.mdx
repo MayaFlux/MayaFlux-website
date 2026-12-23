@@ -18,7 +18,7 @@ study:
       src: "/video/visual/form-open.mp4"
       poster: "/images/visual/form-open.jpg"
       label: "A round patch of grass with twenty plants in five clusters, pink, gold and green leaves, thin glass ferns and violet glass umbrellas, all swaying"
-      caption: "Twenty plants in five clusters, each plant one rule repeated. The camera was held still."
+      caption: "Twenty plants in five clusters, each plant one rule repeated."
   variations:
     assembly:
       title: "Bodies that catch each other"
@@ -37,7 +37,7 @@ study:
         src: "/video/visual/form-instances.mp4"
         poster: "/images/visual/form-instances.jpg"
         label: "A wall of old printed plates and marbled papers, each card tilting and bending a little differently as the wall begins to loosen and drift apart"
-        caption: "338 cards, each with a picture of its own. The camera was held still."
+        caption: "338 cards, each with a picture of its own."
     meshes:
       title: "Many become one"
       accent: coral
@@ -46,7 +46,7 @@ study:
         src: "/video/visual/form-meshes.mp4"
         poster: "/images/visual/form-meshes.jpg"
         label: "Dozens of smooth lumps in lava, mossy stone, white marble and travertine surfaces gathering into a few clusters and then fusing into one large body that shares a single surface"
-        caption: "One mesh network of 151 pieces. Lumps gather into clusters, and the clusters become one body. The camera was held still."
+        caption: "One mesh network of 151 pieces. Lumps gather into clusters, and the clusters become one body."
     light:
       title: "Light is only numbers"
       accent: rose
@@ -55,10 +55,8 @@ study:
         src: "/video/visual/form-light.mp4"
         poster: "/images/visual/form-light.jpg"
         label: "Stones of six shapes, a cut stone, a column, a ball, a ring, a lens and a knot, hang at different depths in front of a dark picture, some of glass that tints what is behind it, some of metal that shows coloured panels as reflections"
-        caption: "Six shapes, twelve materials and one lamp. The scene repeats every twelve seconds. The camera was held still."
+        caption: "Six shapes, twelve materials and one lamp. The scene repeats every twelve seconds."
 ---
-
-{/* TENTATIVE. The Form card of the visual artist guide: an opening and four variations. Unlisted in navigation, reached from the guide and the hub. Every program and shader on the card is the file that was run. Each was written against the installed MayaFlux 0.6.0 on macOS arm64 (Apple M2), then on 2026-12-18 rewritten to read better without changing what it does: libraries made through vega and vega.mint, numbers named (in the shaders too), helpers kept in the program, and every call of unit() in a statement of its own. The earlier programs called unit() several times inside one call or constructor, whose order C++ leaves to the compiler, so clang and GCC built slightly different scenes; the rewrite fixes the left to right order clang used. Every window was then set to 1920 by 1080. The opening and the first three variations were recorded from the rewritten programs, and the fourth from the earlier one (it differs from the rewritten program only in the stones' spin axes), all on Linux (Arch, KDE Wayland) on an NVIDIA GeForce RTX 5070 Laptop GPU (driver 620.85.02) against the installed MayaFlux 0.6.0 package, with display scaling at 100 percent, by a screen capture of the window at 60 frames a second, cropped to the window's 1920 by 1080 and cut at 30 frames a second. The opening: two gusts of wind, 8.33 seconds, which loops without a seam; the orbit controls were left untouched, so the camera held still; every shape comes from the program with nothing loaded. The first variation: the spatial grid was 0.25 on the Mac and is 0.33 here, because at 0.25 the scene ran at about 15 frames a second on the RTX laptop (the library's grid scan runs on one GPU thread over every cell, about 2.1 million at 0.25 and 0.9 million at 0.33). For the recording only, the orbit controls were replaced by a scripted camera that starts where they start, circles slowly and closes in (set_view_transform_source on the geometry's render processor, driven by the same 1/60 clock); that camera is not in the program below and is tentative. The clock advanced at about 0.6 of real time in this program while the window drew about 60 frames a second, so the close-in the camera times at 5 to 36 seconds takes the 42.5 seconds of the loop. The second variation: 12 seconds from the start, the wall loosening; the 17 pictures are twelve Haeckel plates (Acephala, Amphoridea, Basimycetes, Blastoidea, Bryozoa, Ciliata, Cyrtoidea, Desmidiea, Discoidea, Echinidea, Filicinae, Siphonophorae; Wikimedia Commons, public domain) and five Met papers (823757, 823755, 823756, 824468, 823390; CC0), cropped to a centred 3:4 at 768 by 1024. The mouse and the Space key were not exercised, and the pointer is mapped through the window's own size. The third variation: 16 seconds, from apart to one body; the nine surfaces are the ambientCG CC0 1K colour maps named on the card. The fourth variation: exactly one repeat of its 12 second period, which measured 12.03 to 12.05 seconds (361 frames at 30 per second, the seam no larger than an ordinary frame step); the window manager tiled the window to 2560 by 1458, and it was cropped to 2560 by 1440 and scaled to 1920 by 1080. The backdrop is Haeckel's plate 85, Ascidiae (Wikimedia Commons, public domain), at its full 2340 by 3292, darkened toward the middle to 72 percent. The lamp is not playable and no cue changes the materials. The window capture (IOManager::capture_window) was tried for the fourth and did not crash, but kept about 27 of every 60 frames and stamped them at 60, so its file played about 2.24 times too fast. Nothing was run on Windows. Status: experimental until the author reviews it. */}
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import StudyReading from '../../../../components/StudyReading.astro';
@@ -70,8 +68,6 @@ import StudyVariation from '../../../../components/StudyVariation.astro';
 <div slot="status">
 
 <ExampleDownload bundle="visual-form" />
-
-<p class="study-status">Work in progress. The opening and four variations are written.</p>
 
 </div>
 

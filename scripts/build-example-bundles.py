@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zip each bundle in examples/bundles.json into public/downloads/examples/<id>-examples.zip.
 
-A zip holds make_projects.py, its launchers (examples/launchers, temporary), a README and the bundle's example folders. The zips
+A zip holds make_projects.py, its launchers (examples/launchers), a README and the bundle's example folders. The zips
 are built, not committed, and are the same bytes for the same examples.
 """
 
