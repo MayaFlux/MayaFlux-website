@@ -111,6 +111,7 @@ export const threads: Thread[] = [
       { page: ghosts, section: 'readers', does: 'A film is a place, and five readers walk about in it.' },
       { page: past, does: 'A ring holds the last few seconds of sound, and taps read it from different distances.' },
       { page: motion, does: 'A movement is a list of transformations, and five readers ask it for different moments.' },
+      { page: motion, section: 'times', does: 'A creature is computed for whatever moment of its growth and its movement you ask for.' },
     ],
   },
   {
