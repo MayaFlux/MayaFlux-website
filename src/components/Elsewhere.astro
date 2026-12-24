@@ -1,7 +1,7 @@
 ---
 // Where else the guides work with what this study works with, after its variations. Placed by StudyReading; the threads decide what it holds.
 import { getEntry } from 'astro:content';
-import { threads } from '../data/elsewhere';
+import { threads, unpublished } from '../data/elsewhere';
 import { destination } from '../data/elsewherePlaces';
 import ElsewhereTab from './ElsewhereTab.astro';
 import '../styles/study-colors.css';
@@ -16,7 +16,8 @@ const groups = (await Promise.all(threads.map(async (thread) => {
   const owners = await Promise.all(thread.places.map((place) => studyOf(place.page)));
   const here = thread.places.filter((_, index) => owners[index] === studyId);
   if (here.length === 0) return undefined;
-  const elsewhere = thread.places.filter((_, index) => owners[index] !== studyId);
+  const elsewhere = thread.places.filter((place, index) =>
+    owners[index] !== studyId && !unpublished.has(place.page ?? ''));
   return {
     thread,
     here: await Promise.all(here.map(destination)),

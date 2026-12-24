@@ -1,0 +1,64 @@
+#version 460
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer VelocityIn { vec4 velocity_in[]; };
+layout(set = 0, binding = 1, std430) readonly buffer CarriedIn { vec4 carried_in[]; };
+layout(set = 0, binding = 2, std430) writeonly buffer CarriedOut { vec4 carried_out[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint pad0;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float time_step;
+    float dissipation;
+    float pad1;
+    float pad2;
+    float pad3;
+} pc;
+
+/** Catmull-Rom read of carried_in at a point in cells, held within its four nearest values. */
+vec4 texel(ivec2 c, ivec2 size)
+{
+    c = clamp(c, ivec2(0), size - 1);
+    return carried_in[uint(c.y) * uint(size.x) + uint(c.x)];
+}
+
+vec4 cubic(vec4 a, vec4 b, vec4 c, vec4 d, float t)
+{
+    return b + 0.5 * t * (c - a
+        + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
+}
+
+vec4 sharp(vec2 p, ivec2 size)
+{
+    vec2 q = p - 0.5;
+    ivec2 b = ivec2(floor(q));
+    vec2 f = q - vec2(b);
+    vec4 rows[4];
+    for (int j = 0; j < 4; ++j) {
+        rows[j] = cubic(texel(b + ivec2(-1, j - 1), size), texel(b + ivec2(0, j - 1), size),
+            texel(b + ivec2(1, j - 1), size), texel(b + ivec2(2, j - 1), size), f.x);
+    }
+    vec4 n00 = texel(b, size);
+    vec4 n10 = texel(b + ivec2(1, 0), size);
+    vec4 n01 = texel(b + ivec2(0, 1), size);
+    vec4 n11 = texel(b + ivec2(1, 1), size);
+    return clamp(cubic(rows[0], rows[1], rows[2], rows[3], f.y),
+        min(min(n00, n10), min(n01, n11)), max(max(n00, n10), max(n01, n11)));
+}
+
+void main()
+{
+    uvec3 gid = gl_GlobalInvocationID;
+    if (gid.x >= pc.width || gid.y >= pc.height || gid.z >= pc.depth) {
+        return;
+    }
+    uint index = gid.y * pc.width + gid.x;
+    vec2 from = vec2(gid.xy) + 0.5
+        - pc.time_step * velocity_in[index].xy / vec2(pc.cell_size_x, pc.cell_size_y);
+    carried_out[index] = sharp(from, ivec2(pc.width, pc.height));
+}

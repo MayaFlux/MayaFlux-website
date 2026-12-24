@@ -38,6 +38,20 @@ study:
         poster: "/images/visual/living-crochet.jpg"
         label: "Seen from above and to one side, a hook draws a five petal shape and dyed cloth follows it. Further rounds stand up from it, frilled and then cupped, three curling tendrils run out, and a stalk rises to a ring at its top. The table clears, pins are dropped one by one, and the yarn works a branching body between them that new joins close into a frame"
         caption: "Cloth worked by a hook, then by pins. The recording is played by a script, with a camera composed for it."
+    marble:
+      title: "Marbling"
+      accent: blue
+      media:
+        - kind: loop
+          src: "/video/visual/living-marble.mp4"
+          poster: "/images/visual/living-marble.jpg"
+          label: "A dark bath seen at a slant. Drops of thick glossy ink land and spread into rings of red, gold, blue, cream and green. Combs cut through them and draw them into feathers, then styluses wind them round and new drops open in the middle"
+          caption: "Played by a script, with a camera composed for it."
+        - kind: loop
+          src: "/video/visual/living-marble-hand.mp4"
+          poster: "/images/visual/living-marble-hand.jpg"
+          label: "Separate pools of ink are dropped one by one over a still bath, nested into rings, then stirred by hand into curls and folds until the colours melt into a pale veined stone"
+          caption: "Played by hand, with the program below."
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
@@ -1908,6 +1922,733 @@ void compose()
     on_key_pressed(window, IO::Keys::M, [] { graph_wanted = 0; });
     on_key_pressed(window, IO::Keys::G, [] { graph_wanted = 1; });
     on_key_pressed(window, IO::Keys::K, [] { graph_wanted = 2; });
+
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="marble">
+
+Here the thing that settles is water. Drop ink on it and the ink stands up in thick rings. Pull a comb through and they feather. Nothing is arranged for you. You move, the water answers, and the ink goes where the water takes it.
+
+<div slot="observation">
+
+#### What you see
+
+A dark bath, seen at a slant. Each drop opens a round pool of glossy colour and pushes the pools before it into rings. A comb draws the rings into feathers. A stylus winds them into curls. The ink has body, so light runs along its ridges and shadow lies in its furrows. Stir long enough and the colours melt into one pale veined stone, so when to stop is yours too.
+
+#### It is only numbers
+
+A simulation can sound like something kept apart: for a costly machine or a heavy licence, to be set up, left to work and looked at afterwards. This one is in your hands. The water is a grid of numbers. How fast it moves at each spot, how much ink lies there and what colour it is are numbers too. They are no more special than the samples of a sound or the pixels of a film. You can write into them, read them, move them by a rule of your own and draw them as something else, while they run.
+
+#### It still settles
+
+The first two variations let cells settle against their neighbours. So does the water, about something else. No spot may take in more than it gives out. At every step the cells hand that demand to their neighbours, thirty times over, until they nearly agree. That is why the wake of a comb curls round behind it.
+
+A drop asks for room in the same spirit. What was there moves outward to make way, so an old drop becomes a ring round a new one.
+
+#### What your hands do
+
+- **Space** drops ink under the pointer.
+- **1** to **6** choose an ink and **0** takes them in turn. **Up** and **Down** change the size of a drop.
+- **Left drag** works the bath. **Z** is a stylus, **X** a wide comb, **C** a fine one. A comb lies across the way you first drag and keeps that bearing.
+- **R** washes the bath.
+- **W A S D**, **Q E** and a right drag fly the camera.
+
+#### Who does what
+
+- **The program** turns your pointer into where each tine was and where it is now.
+- **The graphics card** moves the water, carries the ink in it and lights the surface.
+
+#### Make it yours
+
+- **Your own tools.** A comb is a list of tines. Make one that is curved, uneven or shaped like a word.
+- **Another hand.** A tine goes wherever it is told: along a path from a file, after something in a film, to the shape of a sound.
+- **Other matter.** Colour and body travel with the water. So could anything you can write as a few numbers: heat, age, or which part of a picture a spot came from.
+- **Another surface.** The light decides what the ink is. Make it glass, metal or wax.
+
+Make something you would like to keep, then pull the comb through it once more.
+
+<Disclosure title={"The combs, tines.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer FieldIn { vec4 field_in[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer FieldOut { vec4 field_out[]; };
+
+struct Tine {
+    vec4 from_to;
+    vec4 velocity_radius;
+};
+layout(set = 0, binding = 4, std430) readonly buffer Tines { Tine tines[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint pad0;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float elapsed;
+    float center_x;
+    float center_y;
+    float center_z;
+    float radius;
+    float rate;
+    float time_step;
+    float falloff;
+    float pad1;
+    float bounds_min_x;
+    float bounds_min_y;
+    float bounds_min_z;
+    float pad2;
+} pc;
+
+/** How much of its motion the bath keeps from one step to the next. */
+const float KEEP = 0.965;
+
+void main()
+{
+    uvec3 gid = gl_GlobalInvocationID;
+    if (gid.x >= pc.width || gid.y >= pc.height || gid.z >= pc.depth) {
+        return;
+    }
+    uint index = gid.z * pc.width * pc.height + gid.y * pc.width + gid.x;
+    vec2 at = vec2(pc.bounds_min_x, pc.bounds_min_y)
+        + (vec2(gid.xy) + 0.5) * vec2(pc.cell_size_x, pc.cell_size_y);
+
+    if (tines[0].velocity_radius.z < 0.0) {
+        field_out[index] = vec4(0.0);
+        return;
+    }
+
+    vec2 velocity = field_in[index].xy * KEEP;
+    for (int i = 0; i < tines.length() && tines[i].velocity_radius.z > 0.0; ++i) {
+        vec2 a = tines[i].from_to.xy;
+        vec2 ab = tines[i].from_to.zw - a;
+        float u = clamp(dot(at - a, ab) / max(dot(ab, ab), 1.0e-8), 0.0, 1.0);
+        vec2 away = at - a - ab * u;
+        float r = tines[i].velocity_radius.z;
+        velocity = mix(velocity, tines[i].velocity_radius.xy, exp(-dot(away, away) / (r * r)));
+    }
+
+    field_out[index] = vec4(velocity, 0.0, 0.0);
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The drop, drop.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer FieldIn { vec4 carried_in[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer FieldOut { vec4 field_out[]; };
+layout(set = 0, binding = 4, std430) readonly buffer Drop {
+    vec4 place_radius;
+    vec4 ink_height;
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint pad0;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float elapsed;
+    float center_x;
+    float center_y;
+    float center_z;
+    float radius;
+    float rate;
+    float time_step;
+    float falloff;
+    float pad1;
+    float bounds_min_x;
+    float bounds_min_y;
+    float bounds_min_z;
+    float pad2;
+} pc;
+
+/** Catmull-Rom read of carried_in at a point in cells, held within its four nearest values. */
+vec4 texel(ivec2 c, ivec2 size)
+{
+    c = clamp(c, ivec2(0), size - 1);
+    return carried_in[uint(c.y) * uint(size.x) + uint(c.x)];
+}
+
+vec4 cubic(vec4 a, vec4 b, vec4 c, vec4 d, float t)
+{
+    return b + 0.5 * t * (c - a
+        + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
+}
+
+vec4 sharp(vec2 p, ivec2 size)
+{
+    vec2 q = p - 0.5;
+    ivec2 b = ivec2(floor(q));
+    vec2 f = q - vec2(b);
+    vec4 rows[4];
+    for (int j = 0; j < 4; ++j) {
+        rows[j] = cubic(texel(b + ivec2(-1, j - 1), size), texel(b + ivec2(0, j - 1), size),
+            texel(b + ivec2(1, j - 1), size), texel(b + ivec2(2, j - 1), size), f.x);
+    }
+    vec4 n00 = texel(b, size);
+    vec4 n10 = texel(b + ivec2(1, 0), size);
+    vec4 n01 = texel(b + ivec2(0, 1), size);
+    vec4 n11 = texel(b + ivec2(1, 1), size);
+    return clamp(cubic(rows[0], rows[1], rows[2], rows[3], f.y),
+        min(min(n00, n10), min(n01, n11)), max(max(n00, n10), max(n01, n11)));
+}
+
+/** Where across its radius a drop swells to a bead and falls to a groove at the rim. */
+const float BODY = 0.68;
+const float BEAD = 0.32;
+const vec2 BEAD_SPAN = vec2(0.45, 0.82);
+const float GROOVE = 0.5;
+const float GROOVE_FROM = 0.86;
+
+/** A drop takes room: what was there moves out so that no ink loses any area. */
+void main()
+{
+    uvec3 gid = gl_GlobalInvocationID;
+    if (gid.x >= pc.width || gid.y >= pc.height || gid.z >= pc.depth) {
+        return;
+    }
+    uint index = gid.y * pc.width + gid.x;
+    float radius = place_radius.z;
+    if (radius < 0.0) {
+        field_out[index] = ink_height;
+        return;
+    }
+    if (radius == 0.0) {
+        field_out[index] = carried_in[index];
+        return;
+    }
+
+    vec2 cell = vec2(pc.cell_size_x, pc.cell_size_y);
+    vec2 low = vec2(pc.bounds_min_x, pc.bounds_min_y);
+    vec2 at = low + (vec2(gid.xy) + 0.5) * cell;
+    vec2 d = at - place_radius.xy;
+    float len = length(d);
+
+    float shrink = sqrt(max(1.0 - radius * radius / max(len * len, 1.0e-8), 0.0));
+    vec2 from = place_radius.xy + d * shrink;
+    vec4 old = sharp((from - low) / cell, ivec2(pc.width, pc.height));
+
+    float r = len / radius;
+    float bead = BODY + BEAD * smoothstep(BEAD_SPAN.x, BEAD_SPAN.y, r)
+        - GROOVE * smoothstep(GROOVE_FROM, 1.0, r);
+    vec4 fresh = vec4(ink_height.rgb, ink_height.a * bead);
+    field_out[index] = mix(old, fresh, clamp((radius - len) / cell.x + 0.5, 0.0, 1.0));
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The carrying, ink_advect.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer VelocityIn { vec4 velocity_in[]; };
+layout(set = 0, binding = 1, std430) readonly buffer CarriedIn { vec4 carried_in[]; };
+layout(set = 0, binding = 2, std430) writeonly buffer CarriedOut { vec4 carried_out[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint pad0;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float time_step;
+    float dissipation;
+    float pad1;
+    float pad2;
+    float pad3;
+} pc;
+
+/** Catmull-Rom read of carried_in at a point in cells, held within its four nearest values. */
+vec4 texel(ivec2 c, ivec2 size)
+{
+    c = clamp(c, ivec2(0), size - 1);
+    return carried_in[uint(c.y) * uint(size.x) + uint(c.x)];
+}
+
+vec4 cubic(vec4 a, vec4 b, vec4 c, vec4 d, float t)
+{
+    return b + 0.5 * t * (c - a
+        + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
+}
+
+vec4 sharp(vec2 p, ivec2 size)
+{
+    vec2 q = p - 0.5;
+    ivec2 b = ivec2(floor(q));
+    vec2 f = q - vec2(b);
+    vec4 rows[4];
+    for (int j = 0; j < 4; ++j) {
+        rows[j] = cubic(texel(b + ivec2(-1, j - 1), size), texel(b + ivec2(0, j - 1), size),
+            texel(b + ivec2(1, j - 1), size), texel(b + ivec2(2, j - 1), size), f.x);
+    }
+    vec4 n00 = texel(b, size);
+    vec4 n10 = texel(b + ivec2(1, 0), size);
+    vec4 n01 = texel(b + ivec2(0, 1), size);
+    vec4 n11 = texel(b + ivec2(1, 1), size);
+    return clamp(cubic(rows[0], rows[1], rows[2], rows[3], f.y),
+        min(min(n00, n10), min(n01, n11)), max(max(n00, n10), max(n01, n11)));
+}
+
+void main()
+{
+    uvec3 gid = gl_GlobalInvocationID;
+    if (gid.x >= pc.width || gid.y >= pc.height || gid.z >= pc.depth) {
+        return;
+    }
+    uint index = gid.y * pc.width + gid.x;
+    vec2 from = vec2(gid.xy) + 0.5
+        - pc.time_step * velocity_in[index].xy / vec2(pc.cell_size_x, pc.cell_size_y);
+    carried_out[index] = sharp(from, ivec2(pc.width, pc.height));
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The drawing, bath.frag"}>
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 frag_position;
+layout(location = 1) flat in vec3 eye;
+
+layout(set = 0, binding = 1, std430) readonly buffer Ink { vec4 ink[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint max_steps;
+    float bounds_min_x;
+    float bounds_min_y;
+    float bounds_min_z;
+    float step_scale;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float density_scale;
+} pc;
+
+layout(location = 0) out vec4 out_color;
+
+const float TALL = 0.17;
+const float GRAIN = 0.10;
+const vec3 GREY = vec3(0.33);
+const vec3 KEY = normalize(vec3(-0.65, 0.55, 0.52));
+const vec3 FILL = normalize(vec3(0.7, -0.3, 0.65));
+const float HEADROOM = 1.2;
+const int STEPS = 72;
+const int HALVINGS = 6;
+const vec2 SLOPE_REACH = vec2(1.2, 3.5);
+const int SHADOW_STEPS = 28;
+const float SHADOW_STRIDE = 0.011;
+const float SHADOW_LIFT = 0.55;
+const float SHADOW_HARD = 26.0;
+const vec2 SHADOW_SPREAD = vec2(0.4, 0.12);
+const int AROUND = 8;
+const float EIGHTH_TURN = 0.785398;
+const float HOLLOW_REACH = 7.0;
+const float HOLLOW_DARK = 7.2;
+const float HOLLOW_FLOOR = 0.25;
+const float AMBIENT = 0.12;
+const float KEY_STRENGTH = 1.35;
+const float FILL_STRENGTH = 0.28;
+const float GLOSS_TIGHT = 90.0;
+const float SHEEN_TIGHT = 22.0;
+const vec3 GLOSS_LIGHT = 0.55 * vec3(1.0, 0.95, 0.86);
+const vec3 SHEEN_LIGHT = 0.06 * vec3(0.35, 0.5, 0.75);
+
+vec2 low() { return vec2(pc.bounds_min_x, pc.bounds_min_y); }
+vec2 span() { return vec2(float(pc.width) * pc.cell_size_x, float(pc.height) * pc.cell_size_y); }
+
+vec4 cell(ivec2 c)
+{
+    c = clamp(c, ivec2(0), ivec2(pc.width, pc.height) - 1);
+    return ink[uint(c.y) * pc.width + uint(c.x)];
+}
+
+vec4 sample_ink(vec2 at)
+{
+    vec2 q = (at - low()) / vec2(pc.cell_size_x, pc.cell_size_y) - 0.5;
+    ivec2 b = ivec2(floor(q));
+    vec2 f = q - vec2(b);
+    return mix(mix(cell(b), cell(b + ivec2(1, 0)), f.x),
+        mix(cell(b + ivec2(0, 1)), cell(b + ivec2(1, 1)), f.x), f.y);
+}
+
+float rise(vec2 at)
+{
+    vec4 s = sample_ink(at);
+    return TALL * (s.a + GRAIN * dot(s.rgb, GREY));
+}
+
+vec3 normal_at(vec2 at, float reach)
+{
+    float dx = rise(at + vec2(reach, 0.0)) - rise(at - vec2(reach, 0.0));
+    float dy = rise(at + vec2(0.0, reach)) - rise(at - vec2(0.0, reach));
+    return normalize(vec3(-dx, -dy, 2.0 * reach));
+}
+
+void main()
+{
+    vec3 way = normalize(frag_position - eye);
+    float top = pc.bounds_min_z + TALL * HEADROOM;
+    float enter = max((top - eye.z) / way.z, 0.0);
+    float leave = (pc.bounds_min_z - eye.z) / way.z;
+    if (leave <= enter) {
+        discard;
+    }
+
+    float before = enter;
+    float hit = -1.0;
+    for (int i = 1; i <= STEPS; ++i) {
+        float t = mix(enter, leave, float(i) / float(STEPS));
+        vec3 p = eye + way * t;
+        if (p.z - pc.bounds_min_z <= rise(p.xy)) {
+            float lo = before;
+            float hi = t;
+            for (int k = 0; k < HALVINGS; ++k) {
+                float mid = 0.5 * (lo + hi);
+                vec3 m = eye + way * mid;
+                if (m.z - pc.bounds_min_z <= rise(m.xy)) {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                }
+            }
+            hit = hi;
+            break;
+        }
+        before = t;
+    }
+    if (hit < 0.0) {
+        hit = leave;
+    }
+
+    vec3 p = eye + way * hit;
+    vec2 inside = (p.xy - low()) / span();
+    if (any(lessThan(inside, vec2(0.0))) || any(greaterThan(inside, vec2(1.0)))) {
+        discard;
+    }
+
+    float cellw = pc.cell_size_x;
+    vec3 n = normalize(normal_at(p.xy, SLOPE_REACH.x * cellw)
+        + normal_at(p.xy, SLOPE_REACH.y * cellw));
+    vec3 colour = sample_ink(p.xy).rgb;
+    float height = p.z - pc.bounds_min_z;
+
+    float shade = 1.0;
+    for (int i = 1; i <= SHADOW_STEPS; ++i) {
+        float t = SHADOW_STRIDE * float(i);
+        float over = height + KEY.z * t - rise(p.xy + KEY.xy * t);
+        float spread = SHADOW_SPREAD.x + float(i) * SHADOW_SPREAD.y;
+        shade = min(shade, clamp(SHADOW_LIFT + SHADOW_HARD * over / spread, 0.0, 1.0));
+    }
+
+    float around = 0.0;
+    for (int k = 0; k < AROUND; ++k) {
+        float a = EIGHTH_TURN * float(k);
+        around += max(rise(p.xy + HOLLOW_REACH * cellw * vec2(cos(a), sin(a))) - height, 0.0);
+    }
+    float open = clamp(1.0 - HOLLOW_DARK * around / float(AROUND) / TALL, HOLLOW_FLOOR, 1.0);
+
+    float key = max(dot(n, KEY), 0.0) * shade;
+    float fill = max(dot(n, FILL), 0.0);
+    vec3 view = -way;
+    float gloss = pow(max(dot(n, normalize(KEY + view)), 0.0), GLOSS_TIGHT) * shade;
+    float sheen = pow(max(dot(n, normalize(FILL + view)), 0.0), SHEEN_TIGHT);
+
+    vec3 lit = colour * (AMBIENT * open + KEY_STRENGTH * key + FILL_STRENGTH * fill * open)
+        + GLOSS_LIGHT * gloss + SHEEN_LIGHT * sheen;
+    out_color = vec4(lit, 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+
+void settings()
+{
+}
+
+/** How fine the bath is, and the measure of what touches it. */
+constexpr struct {
+    uint32_t columns = 960;
+    uint32_t rows = 540;
+    float step = 1.0F / 60.0F;
+    uint32_t pressure_passes = 30;
+    size_t most_tines = 32;
+    float drop = 0.16F;
+    float drop_step = 1.25F;
+    float comb_turns_after = 0.03F;
+    float depth = 0.12F;
+    float ink_body = 0.45F;
+    float ink_body_step = 0.11F;
+} bath;
+
+glm::vec3 ink_colour(size_t which)
+{
+    constexpr std::array<glm::vec3, 6> inks {
+        glm::vec3(0.72F, 0.05F, 0.07F),
+        glm::vec3(0.95F, 0.63F, 0.08F),
+        glm::vec3(0.05F, 0.16F, 0.68F),
+        glm::vec3(0.93F, 0.89F, 0.78F),
+        glm::vec3(0.02F, 0.46F, 0.40F),
+        glm::vec3(0.03F, 0.02F, 0.07F),
+    };
+    return Kinesis::srgb_to_linear(inks[which % inks.size()]);
+}
+
+/** What touches the bath in one step, laid out as tines.comp and drop.comp read it. */
+struct Touch {
+    std::vector<glm::vec4> tines = std::vector<glm::vec4>(2 * bath.most_tines);
+    std::vector<glm::vec4> drop = std::vector<glm::vec4>(2);
+    size_t used {};
+
+    void lift()
+    {
+        std::ranges::fill(tines, glm::vec4(0.0F));
+        std::ranges::fill(drop, glm::vec4(0.0F));
+        used = 0;
+    }
+
+    void draw(glm::vec2 from, glm::vec2 to, float width)
+    {
+        if (used < bath.most_tines) {
+            tines[2 * used] = glm::vec4(from, to);
+            tines[2 * used + 1] = glm::vec4((to - from) / bath.step, width, 0.0F);
+            ++used;
+        }
+    }
+
+    /** Still water again: a negative size tells both shaders to start over. */
+    void wash(glm::vec3 water)
+    {
+        tines[1] = glm::vec4(0.0F, 0.0F, -1.0F, 0.0F);
+        drop[0] = glm::vec4(0.0F, 0.0F, -1.0F, 0.0F);
+        drop[1] = glm::vec4(water, bath.depth);
+    }
+
+    void pour(glm::vec2 place, float radius, size_t which)
+    {
+        const float body = bath.ink_body + bath.ink_body_step * (which % 5);
+        drop[0] = glm::vec4(place, radius, 0.0F);
+        drop[1] = glm::vec4(ink_colour(which), body);
+    }
+};
+
+/** A stylus is a comb of one tine. */
+struct Tool {
+    int tines;
+    float spacing;
+    float width;
+};
+
+constexpr std::array<Tool, 3> tools { {
+    { 1, 0.0F, 0.035F },
+    { 9, 0.34F, 0.016F },
+    { 21, 0.12F, 0.012F },
+} };
+
+/** Everything the program keeps between steps, and what one step does with it. */
+struct Session {
+    Touch touch;
+    glm::vec3 water = Kinesis::srgb_to_linear({ 0.05F, 0.05F, 0.10F });
+    glm::vec2 pointer {};
+    glm::vec2 drawn {};
+    glm::vec2 pressed {};
+    std::optional<glm::vec2> across;
+    float size = bath.drop;
+    size_t dropped {};
+    bool held {};
+    std::atomic<size_t> tool {};
+    std::atomic<int> ink { -1 };
+    std::atomic<bool> drop_wanted {};
+    std::atomic<bool> wash_wanted {};
+
+    /** A comb lies across the way the drag first went, and keeps that bearing. */
+    void drag()
+    {
+        const Tool in_hand = tools[tool];
+        if (in_hand.tines == 1) {
+            touch.draw(drawn, pointer, in_hand.width);
+            return;
+        }
+        if (!across && glm::distance(pointer, pressed) > bath.comb_turns_after) {
+            const glm::vec2 way = glm::normalize(pointer - pressed);
+            across = glm::vec2(-way.y, way.x);
+        }
+        if (!across) {
+            return;
+        }
+        for (int k = 0; k < in_hand.tines; ++k) {
+            const glm::vec2 side = (k - 0.5F * (in_hand.tines - 1)) * in_hand.spacing * *across;
+            touch.draw(drawn + side, pointer + side, in_hand.width);
+        }
+    }
+
+    void step()
+    {
+        touch.lift();
+        if (wash_wanted.exchange(false)) {
+            touch.wash(water);
+            return;
+        }
+        if (held) {
+            drag();
+        }
+        drawn = pointer;
+
+        if (drop_wanted.exchange(false)) {
+            const size_t which = ink < 0 ? dropped++ : ink.load();
+            touch.pour(pointer, size, which);
+        }
+    }
+};
+
+/**
+ * @brief A bath and your hand. Nothing moves until you move it.
+ *
+ * Space drops ink under the pointer. 1 to 6 choose an ink, 0 takes them in turn, Up and Down
+ * change the size of a drop. Drag with the left button: Z is a stylus, X a wide comb, C a fine
+ * comb. R washes the bath. Fly with W A S D and Q E, turn with the right button.
+ */
+void compose()
+{
+    auto window = create_window({ "Marbling", 1280, 720 });
+
+    const Kinesis::Lattice3D lattice {
+        .resolution = { bath.columns, bath.rows, 1U },
+        .bounds = { .min = { -1.6F, -0.9F, 0.0F }, .max = { 1.6F, 0.9F, 0.4F } },
+    };
+    auto volume = vega.VolumeGridBuffer(lattice);
+
+    const auto velocity = volume->declare_vector("velocity");
+    const auto divergence = volume->declare_scratch("divergence");
+    const auto pressure = volume->declare_scalar("pressure");
+    const auto paint = volume->declare_vector("ink");
+
+    volume | Graphics;
+
+    volume->seed(velocity, Kinesis::VectorField { [](glm::vec3) { return glm::vec3(0.0F); } });
+    volume->seed(pressure, Kinesis::SpatialField { [](glm::vec3) { return 0.0F; } });
+
+    auto& session = make_persistent<Session>();
+
+    const std::vector<glm::vec4> still(
+        size_t { bath.columns } * bath.rows, glm::vec4(session.water, bath.depth));
+    volume->seed_raw(paint, still.data(), volume->get_field_bytes(paint));
+
+    auto tines = volume->influx(velocity, {}, "tines.comp.spv");
+    tines->add_binding("tines", { 0, 4 });
+    tines->feed("tines", [&session] { return Kakshya::DataVariant(session.touch.tines); });
+
+    auto drop = volume->influx(paint, {}, "drop.comp.spv");
+    drop->add_binding("drop", { 0, 4 });
+    drop->feed("drop", [&session] { return Kakshya::DataVariant(session.touch.drop); });
+
+    volume->setup_flow({
+        .velocity = velocity,
+        .divergence = divergence,
+        .pressure = pressure,
+        .jacobi_iterations = bath.pressure_passes,
+    });
+
+    auto carry = create_processor<Buffers::AdvectProcessor>(
+        volume, "velocity", "ink", "ink_advect.comp.spv");
+    carry->set_time_step(bath.step);
+
+    auto picture = std::make_shared<Buffers::RaymarchBuffer>(
+                       lattice,
+                       [volume] { return volume->read_handle("ink"); },
+                       volume->get_field_bytes("ink"))
+        | Graphics;
+
+    picture->setup_rendering({ .target_window = window, .fragment_shader = "bath.frag.spv" });
+
+    const float tilt = 0.56F;
+    const auto eye = bind_fly_preset(window, picture->get_render_processor(), {
+        .initial_eye = 2.22F * glm::vec3(0.0F, -std::sin(tilt), std::cos(tilt)),
+        .initial_target = glm::vec3(0.0F, -0.06F, 0.0F),
+        .fov_radians = 0.72F,
+        .near_plane = 0.05F,
+        .move_speed = 1.0F,
+    });
+
+    picture->get_render_processor()->set_view_cell(
+        eye.first, false, Portal::Graphics::CullMode::FRONT);
+
+    attach_quick_process(
+        [&session](const std::shared_ptr<Buffers::VKBuffer>&) { session.step(); }, volume);
+
+    const auto aim = [window, eye](double x, double y) {
+        const auto [placement, frustum] = eye.first->read();
+        const auto& state = window->get_state();
+        const float aspect = 16.0F / 9.0F;
+        const auto ray = Kinesis::screen_to_ray(x, y, state.current_width, state.current_height,
+            Kinesis::view_from_frustum(placement, frustum, aspect));
+        const auto along = Kinesis::ray_plane_parameter(
+            ray, { 0.0F, 0.0F, 0.08F }, { 0.0F, 0.0F, 1.0F });
+        return along ? glm::vec2(ray.origin + *along * ray.direction) : glm::vec2(0.0F);
+    };
+
+    on_mouse_move(window, [&session, aim](double x, double y) { session.pointer = aim(x, y); });
+
+    on_mouse_drag(window, IO::MouseButtons::Left, nullptr,
+        [&session, aim](double x, double y) {
+            session.pointer = session.drawn = session.pressed = aim(x, y);
+            session.across.reset();
+            session.held = true;
+        },
+        [&session](double, double) { session.held = false; });
+
+    on_key_pressed(window, IO::Keys::Space, [&session] { session.drop_wanted = true; });
+    on_key_pressed(window, IO::Keys::R, [&session] { session.wash_wanted = true; });
+
+    on_key_pressed(window, IO::Keys::Up, [&session] { session.size *= bath.drop_step; });
+    on_key_pressed(window, IO::Keys::Down, [&session] { session.size /= bath.drop_step; });
+
+    const std::array tool_keys { IO::Keys::Z, IO::Keys::X, IO::Keys::C };
+    for (size_t k = 0; k < tool_keys.size(); ++k) {
+        on_key_pressed(window, tool_keys[k], [&session, k] { session.tool = k; });
+    }
+
+    const std::array ink_keys { IO::Keys::N0, IO::Keys::N1, IO::Keys::N2, IO::Keys::N3,
+        IO::Keys::N4, IO::Keys::N5, IO::Keys::N6 };
+    for (int k = 0; k < 7; ++k) {
+        on_key_pressed(window, ink_keys[k], [&session, k] { session.ink = k - 1; });
+    }
 
     window->show();
 }

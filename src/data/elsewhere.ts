@@ -31,6 +31,10 @@ const vision = 'personas/visual/vision';
 const form = 'personas/visual/form';
 const influence = 'personas/visual/influence';
 const motion = 'personas/visual/motion';
+const living = 'personas/visual/living';
+
+/** Studies not yet published. Their places show on their own page and nowhere else. */
+export const unpublished = new Set([living]);
 
 const familiar = (anchor: string, title: string, does: string): Place => ({
   href: `/personas/musician_starting/familiar/#${anchor}`, title, guide: 'Musician guide', accent: 'mint', does,
@@ -137,6 +141,10 @@ export const threads: Thread[] = [
     title: 'A rule that keeps going',
     idea: 'A rule is given a start and then carries on by itself, and you can reach in while it runs.',
     places: [
+      { page: living, does: 'Every cell keeps asking for its own distance from its neighbours, and a flat sheet buckles into a body.' },
+      { page: living, section: 'sewn', does: 'One rule for near and sewn neighbours, and flat cloth settles into a shape nobody drew.' },
+      { page: living, section: 'crochet', does: 'A chart of stitches rewrites itself each time it runs out, and the cloth grows by it.' },
+      { page: living, section: 'marble', does: 'Water keeps to one rule, that no spot takes in more than it gives out, while you drag ink through it.' },
       { page: words, does: 'A grammar, first invented to describe how plants grow, rewrites a word that plays a body.' },
       { page: words, section: 'systems', does: 'Flocks, weather and coupled maps each run their own rule, and a word chooses which to push.' },
       { page: form, does: 'A rule that calls itself grows a plant, and a garden is a list of places.' },
