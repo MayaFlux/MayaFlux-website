@@ -1,6 +1,6 @@
 ---
 // Every thread across the guides at a glance, for a guide's landing page.
-import { threads, unpublished } from '../data/elsewhere';
+import { threads } from '../data/elsewhere';
 import { destination } from '../data/elsewherePlaces';
 import ElsewhereTab from './ElsewhereTab.astro';
 import '../styles/study-colors.css';
@@ -8,7 +8,7 @@ import '../styles/study-colors.css';
 const all = await Promise.all(threads.map(async (thread) => ({
   thread,
   places: await Promise.all(
-    thread.places.filter((place) => !unpublished.has(place.page ?? '')).map(destination)),
+    thread.places.filter((place) => !place.own).map(destination)),
 })));
 ---
 <section data-cross-reference class="threads" aria-labelledby="threads-across-the-guides">
