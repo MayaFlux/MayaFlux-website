@@ -440,6 +440,18 @@ auto mic = create_input_listener_buffer(0, true);
 
 Input channel 0, heard through the outputs.
 
+Audio input is off by default, here and for the echo below. Turn it on in `mayaflux.json` in the project folder, with no rebuild:
+
+```json
+{ "stream": { "input": { "enabled": true } } }
+```
+
+Or do the same in `settings()`:
+
+```cpp
+Config::get_global_stream_info().input.enabled = true;
+```
+
 </FamiliarEntry>
 
 <FamiliarEntry id="echo" title="A delay or echo" wide>
@@ -474,7 +486,17 @@ keys->on_note([tone](uint8_t note, uint8_t, bool is_on) {
 });
 ```
 
-This opens a device picker first.
+This opens a device picker first. MIDI is off by default. Turn it on in `mayaflux.json`, with no rebuild:
+
+```json
+{ "input": { "midi": { "enabled": true } } }
+```
+
+Or do the same in `settings()`:
+
+```cpp
+Config::get_global_input_config().midi.enabled = true;
+```
 
 `tone` is the [sine oscillator](#sine) above.
 
