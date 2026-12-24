@@ -48,6 +48,15 @@
       "from_library": []
     },
     {
+      "id": "visual-living",
+      "title": "Living Material",
+      "folder": "drafts/living",
+      "cards": [
+        "src/content/guides/personas/visual/living.mdx"
+      ],
+      "from_library": []
+    },
+    {
       "id": "visual-artist",
       "title": "Starting as a visual artist",
       "folder": "visual",

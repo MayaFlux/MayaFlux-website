@@ -1,0 +1,549 @@
+---
+title: "Living Material"
+url: "/personas/visual_artist_starting/living/"
+description: "Pictures whose dark parts grow, so the sheet cannot stay flat: it buckles into a body, and the body takes its time to become the next picture."
+navigation:
+  parent: "/personas/visual_artist_starting/"
+  unlisted: true
+compatibility: "0.6"
+study:
+  id: living
+  accent: rose
+  opening:
+    question: "Can I stir something that keeps going?"
+    anchor: can-i-stir-something-that-keeps-going
+    media:
+      kind: loop
+      src: "/video/visual/living-open.mp4"
+      poster: "/images/visual/living-open.jpg"
+      label: "Hokusai's Great Wave begins as a flat sheet on black. Its dark blue water swells into thick folds that stand out from the pale paper while the view circles round them. A line at the bottom names the picture showing and the one asked for next. The same body slowly becomes a field of wheat with cypresses, and then a patterned red cloth"
+      caption: "One sheet and three pictures in turn, each given its time before the next is let in. In the program you fly the camera yourself."
+  variations: {}
+---
+
+import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
+
+<StudyReading study={frontmatter.study}>
+
+<div slot="status">
+
+<ExampleDownload bundle="visual-living" />
+
+</div>
+
+<div slot="introduction">
+
+Yes. Here a picture is not finished when you open it. Its dark places begin to grow and its pale places hardly do, and since all of them are one sheet, something has to give. It buckles, folds over and rises toward you, and it goes on doing so while you watch.
+
+### What it is
+
+A grid of cells, one for each point of the picture, a little under a hundred and twenty thousand of them. Each has a place in space, a speed, a colour and a wish to grow. It knows only a few others, the ones beside it and a few further off, and at every step it tries to sit as far from them as their growth asks. They cannot all have what they want at once. The shape you see is what they settle for.
+
+That settling is called relaxation. Nothing here is switched on or off, and no shape is written anywhere.
+
+### Who does what
+
+- **The program** reads your pictures, tells every cell what colour to take and how fast to grow, and decides when the next picture is let in.
+- **The graphics card** moves every cell, four times for each frame, and draws them where they are.
+
+### The pictures
+
+Choose as many as you like when it asks, one after another, and cancel when you have enough. The recording uses works from the open access collection of the Metropolitan Museum of Art, released under CC0: Hokusai's [Great Wave](https://www.metmuseum.org/art/collection/search/45434), van Gogh's [Wheat Field with Cypresses](https://www.metmuseum.org/art/collection/search/436535) and an Indian [patola cloth](https://www.metmuseum.org/art/collection/search/308007). The download also lists Seurat's [study for La Grande Jatte](https://www.metmuseum.org/art/collection/search/437658). Any pictures will do.
+
+</div>
+
+<div slot="opening-observation">
+
+### What you see
+
+At first it is the print, flat. Then the foam and the dark water swell, the pale sky stays where it is, and the border between them has to fold. The sheet leaves the plane, and you are looking round the side of a wave.
+
+Ask for another picture and it does not arrive. A line at the bottom says which one is showing, which is next and how long until it is let in. Then it comes: the colour drifts over in a few seconds, the places that want to grow have moved, and a body that grew for one picture has to become a body for another. For a while it is both.
+
+The wait is part of the work. A body needs time to grow, so it will not be hurried. Change your mind as often as you like before the time is up, and only your last request counts.
+
+### What your hands do
+
+- **Left** and **Right** ask for another picture.
+- **Hold the left button** to grow whatever is under the pointer, dark or not.
+- **R** lays the sheet flat again.
+- **W A S D**, **Q E** and a right drag fly the camera round it.
+
+<Disclosure title={"The rule, grow.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    mat4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    mat4 state_out[];
+};
+
+/* The picture being asked for: colour, and how fast each place should grow. */
+layout(set = 0, binding = 2, std430) readonly buffer Wanted {
+    vec4 wanted[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float frame;
+    float spare;
+    /** The ray under the pointer in the sheet's own units; from.w is one while held. */
+    vec4 from;
+    vec4 towards;
+} pc;
+
+/**
+ * @brief Each cell only knows how far it wants to be from others. The sheet's shape is what
+ * comes of them failing to agree.
+ *
+ * Columns of a cell: place and growth; velocity and growth rate; colour; growth the hand added.
+ * Lengths are in cells.
+ */
+
+const float GROWTH = 1.05;
+const float RAMP_FRAMES = 1300.0;
+const float NEAR_STIFF = 0.085;
+const float BEND_STIFF = 0.05;
+const float WIDE_STIFF = 0.022;
+const float PUSH = 0.0075;
+const float DRAG = 0.91;
+const float MAX_SPEED = 0.7;
+const float AGREE = 0.02;
+const float QUICKEST = 1.8;
+const float EASE = 0.05;
+const float HEAD_START = 90.0;
+const float HAND_AREA = 250.0;
+const float HAND_RATE = 0.004;
+const int PUSH_SPAN = 3;
+const float TAKE_ON = 0.0018;
+const float HOME = 0.00006;
+
+const ivec2 NEAR[8] = ivec2[8](ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1),
+    ivec2(-1, -1), ivec2(1, -1), ivec2(-1, 1), ivec2(1, 1));
+const ivec2 FAR[8] = ivec2[8](ivec2(-4, 0), ivec2(4, 0), ivec2(0, -4), ivec2(0, 4),
+    ivec2(-14, 0), ivec2(14, 0), ivec2(0, -14), ivec2(0, 14));
+
+vec3 place(int x, int y)
+{
+    x = clamp(x, 0, int(pc.width) - 1);
+    y = clamp(y, 0, int(pc.height) - 1);
+    return state_in[uint(y) * pc.width + uint(x)][0].xyz;
+}
+
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const mat4 s = state_in[i];
+    const vec3 at = s[0].xyz;
+    const float grown = s[0].w;
+    vec3 velocity = s[1].xyz;
+    const float rate = s[1].w;
+    const vec4 ask = wanted[i];
+
+    vec3 force = vec3(0.0);
+    for (int k = 0; k < 16; ++k) {
+        const ivec2 step_by = k < 8 ? NEAR[k] : FAR[k - 8];
+        const int nx = int(ix) + step_by.x;
+        const int ny = int(iy) + step_by.y;
+        if (nx < 0 || ny < 0 || nx >= int(pc.width) || ny >= int(pc.height)) {
+            continue;
+        }
+        const mat4 n = state_in[uint(ny) * pc.width + uint(nx)];
+        const vec3 d = n[0].xyz - at;
+        const float len = max(length(d), 1.0e-4);
+        const float rest = length(vec2(step_by)) * 0.5 * (grown + n[0].w);
+        const float stiff = k < 8 ? NEAR_STIFF : (k < 12 ? BEND_STIFF : WIDE_STIFF);
+        force += stiff * (len - rest) * d / len;
+        force += AGREE * (n[1].xyz - velocity);
+    }
+
+    const vec3 across = place(int(ix) + PUSH_SPAN, int(iy)) - place(int(ix) - PUSH_SPAN, int(iy));
+    const vec3 down = place(int(ix), int(iy) + PUSH_SPAN) - place(int(ix), int(iy) - PUSH_SPAN);
+    force += PUSH * (grown - 1.0) * normalize(cross(down, across) + vec3(0.0, 0.0, 1.0e-6));
+
+    const vec2 home = vec2(float(ix) - 0.5 * float(pc.width), 0.5 * float(pc.height) - float(iy));
+    force.xy += HOME * (home - at.xy);
+
+    velocity = (velocity + force) * DRAG;
+    const float speed = length(velocity);
+    if (speed > MAX_SPEED) {
+        velocity *= MAX_SPEED / speed;
+    }
+
+    const float ramp = smoothstep(0.0, RAMP_FRAMES, pc.frame + HEAD_START);
+    const vec3 off_ray = cross(at - pc.from.xyz, pc.towards.xyz);
+    const float reach = exp(-dot(off_ray, off_ray) / HAND_AREA);
+    const float handed = min(s[3].x + pc.from.w * reach * HAND_RATE, 1.0);
+    const float quick = mix(rate, ask.a, TAKE_ON);
+    const float next = mix(grown, 1.0 + GROWTH * min(quick + handed, QUICKEST) * ramp, EASE);
+    const vec4 colour = vec4(mix(s[2].rgb, ask.rgb, TAKE_ON), 1.0);
+
+    state_out[i] = mat4(vec4(at + velocity, next), vec4(velocity, quick), colour,
+        vec4(handed, 0.0, 0.0, 0.0));
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The drawing, grow_emit.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer CellState {
+    mat4 cell_state[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices {
+    float vertices[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float extent;
+    float point_size;
+} pc;
+
+const vec3 KEY_FROM = vec3(-0.6, 0.5, 0.65);
+const vec3 FILL_FROM = vec3(0.8, -0.2, 0.3);
+const float AMBIENT = 0.10;
+const float KEY = 0.95;
+const float BEHIND = 0.30;
+const float FILL = 0.25;
+const float GLOSS = 30.0;
+const float GLINT = 0.12;
+const vec2 DEPTH_SPAN = vec2(-40.0, 30.0);
+const vec2 DEPTH_TONE = vec2(0.55, 1.15);
+const vec2 POINT_GROWTH = vec2(0.45, 0.65);
+
+vec3 place(int x, int y)
+{
+    x = clamp(x, 0, int(pc.width) - 1);
+    y = clamp(y, 0, int(pc.height) - 1);
+    return cell_state[uint(y) * pc.width + uint(x)][0].xyz;
+}
+
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height) {
+        return;
+    }
+    const int x = int(i % pc.width);
+    const int y = int(i / pc.width);
+    const mat4 s = cell_state[i];
+
+    const vec3 across = place(x + 1, y) - place(x - 1, y);
+    const vec3 down = place(x, y + 1) - place(x, y - 1);
+    vec3 normal = normalize(cross(down, across) + vec3(0.0, 0.0, 1.0e-6));
+    const vec3 key = normalize(KEY_FROM);
+    const float lit = AMBIENT + KEY * max(dot(normal, key), 0.0)
+        + BEHIND * max(dot(-normal, key), 0.0)
+        + FILL * abs(dot(normal, normalize(FILL_FROM)));
+    const float shine = pow(max(dot(normal, normalize(key + vec3(0.0, 0.0, 1.0))), 0.0), GLOSS);
+    const float depth = smoothstep(DEPTH_SPAN.x, DEPTH_SPAN.y, s[0].z);
+    const float tone = mix(DEPTH_TONE.x, DEPTH_TONE.y, depth);
+    const vec3 colour = s[2].rgb * lit * tone + vec3(GLINT) * shine;
+
+    const float scale = 2.0 * pc.extent / float(pc.width);
+    const uint b = i * 18u;
+    const vec3 p = s[0].xyz * scale;
+
+    vertices[b + 0u] = p.x;
+    vertices[b + 1u] = p.y;
+    vertices[b + 2u] = p.z;
+    vertices[b + 3u] = colour.r;
+    vertices[b + 4u] = colour.g;
+    vertices[b + 5u] = colour.b;
+    vertices[b + 6u] = 1.0;
+    vertices[b + 7u] = pc.point_size * (POINT_GROWTH.x + POINT_GROWTH.y * s[0].w);
+    vertices[b + 8u] = float(x) / float(pc.width);
+    vertices[b + 9u] = float(y) / float(pc.height);
+    vertices[b + 10u] = normal.x;
+    vertices[b + 11u] = normal.y;
+    vertices[b + 12u] = normal.z;
+    vertices[b + 13u] = 1.0;
+    vertices[b + 14u] = 0.0;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 1.0;
+    vertices[b + 17u] = 0.0;
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="opening-program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+
+#include "MayaFlux/Kinesis/Discrete/Analysis.hpp"
+#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
+#include "MayaFlux/Kinesis/Vision/PixelOps.hpp"
+
+void settings()
+{
+}
+
+using Grid = Buffers::RelaxationGridBuffer;
+using Step = Buffers::RelaxationStepProcessor;
+
+constexpr uint32_t columns = 420;
+constexpr uint32_t rows = 282;
+constexpr uint32_t steps_per_frame = 4;
+constexpr float half_width = 1.6F;
+
+/** Seconds a picture is given to become a body before the next one is let in. */
+constexpr size_t hold_seconds = 22;
+
+/** A picture as the body is asked to be: each place's colour, and how fast it should grow. */
+using Picture = std::vector<float>;
+
+/** What is showing, what has been asked for, and how long it still has. */
+struct Station {
+    std::vector<Picture> pictures;
+    size_t showing {};
+    std::optional<size_t> next;
+    size_t left = hold_seconds;
+
+    void ask(size_t step)
+    {
+        const size_t which = (next.value_or(showing) + step) % pictures.size();
+        next = which == showing ? std::nullopt : std::optional(which);
+    }
+
+    std::string notice() const
+    {
+        std::string text = std::format("NOW    picture {} of {}", showing + 1, pictures.size());
+        if (next) {
+            text += std::format("\nNEXT   picture {}, in {} s", *next + 1, left);
+        }
+        return text;
+    }
+};
+
+/** The picture cropped to the sheet's shape and scaled to one pixel for each cell. */
+std::vector<float> fitted(std::shared_ptr<Buffers::TextureBuffer> picture)
+{
+    using namespace Portal::Graphics;
+    auto& loom = get_texture_manager();
+    const uint32_t width = picture->get_width();
+    const uint32_t height = picture->get_height();
+
+    const auto whole = loom.create_2d(
+        width, height, ImageFormat::RGBA8, picture->get_pixel_data().data());
+    const auto small = loom.create_2d(columns, rows, ImageFormat::RGBA32F);
+    const auto plan = SamplerForge::plan_fit(width, height, columns, rows, FitMode::COVER);
+    for (const auto& blit : plan.blits) {
+        loom.blit_layer(whole, small, blit);
+    }
+
+    std::vector<float> inks(size_t { 4 } * columns * rows);
+    loom.download_data(small, inks.data(), inks.size() * sizeof(float));
+    loom.release_image(whole);
+    loom.release_image(small);
+    return inks;
+}
+
+/** Let the darker half of the picture grow. */
+Picture read_picture(std::shared_ptr<Buffers::TextureBuffer> image)
+{
+    const auto inks = fitted(image);
+    const auto lights = Kinesis::Vision::rgba_to_gray(inks, columns, rows);
+    const std::vector<double> ranked(lights.begin(), lights.end());
+    constexpr uint32_t all = columns * rows;
+    const float middle = Kinesis::Discrete::percentile(ranked, 1, all, all, 55.0).front();
+
+    Picture picture;
+    for (size_t i = 0; i < lights.size(); ++i) {
+        const glm::vec3 colour = Kinesis::srgb_to_linear(
+            { inks[4 * i], inks[4 * i + 1], inks[4 * i + 2] });
+        const float rate = glm::clamp((middle - lights[i]) * 2.4F, 0.0F, 1.0F);
+        picture.insert(picture.end(), { colour.r, colour.g, colour.b, rate });
+    }
+    return picture;
+}
+
+/** A flat sheet wearing the picture. */
+std::vector<glm::mat4> sheet_from(const Picture& picture)
+{
+    std::vector<glm::mat4> cells;
+    for (uint32_t y = 0; y < rows; ++y) {
+        for (uint32_t x = 0; x < columns; ++x) {
+            const float* ask = picture.data() + 4 * cells.size();
+            const float grain = Kinesis::Stochastic::hashed_unit(cells.size()) - 0.5F;
+            cells.emplace_back(
+                glm::vec4(x - columns * 0.5F, rows * 0.5F - y, ask[3] + 0.2F * grain, 1.0F),
+                glm::vec4(0.0F, 0.0F, 0.0F, ask[3]),
+                glm::vec4(ask[0], ask[1], ask[2], 1.0F),
+                glm::vec4(0.0F));
+        }
+    }
+    return cells;
+}
+
+/**
+ * @brief Choose pictures one after another, then cancel. One body passes from each to the next.
+ *
+ * Left and Right ask for another picture. A change waits until the one showing has had its time.
+ * Hold the left button to grow what is under the pointer. R lays the sheet flat again.
+ * Fly with W A S D and Q E, turn with the right button.
+ */
+void compose()
+{
+    auto& station = make_persistent(Station {});
+    for (auto image = vega.read_image(); image; image = vega.read_image()) {
+        station.pictures.push_back(read_picture(image));
+    }
+    if (station.pictures.empty()) {
+        return;
+    }
+
+    constexpr uint32_t width = 1280;
+    constexpr uint32_t height = 720;
+    auto window = create_window({ "One body, many pictures", width, height });
+
+    auto grid = vega.evolve(
+        Grid::GridConfig {
+            .width = columns,
+            .height = rows,
+            .rule = {
+                .state = Kakshya::GpuDataFormat::MAT4_F32,
+                .shader = "grow.comp.spv",
+                .constants = std::vector<Grid::GridConfig::Constant>(10, 0.0F),
+            },
+            .emit = {
+                .state = Kakshya::GpuDataFormat::MAT4_F32,
+                .shader = "grow_emit.comp.spv",
+            },
+            .extent = half_width,
+            .point_size = 8.0F,
+        },
+        { .target_window = window });
+
+    const auto eye = bind_fly_preset(window, grid->get_render_processor(), {
+        .initial_eye = glm::vec3(0.0F, 0.0F, 3.4F),
+        .fov_radians = 0.75F,
+        .near_plane = 0.05F,
+        .move_speed = 1.0F,
+    });
+
+    auto& pointer = make_persistent(glm::vec2(0.0F));
+    auto& held = make_persistent(false);
+    const auto aim = [&, eye, window] {
+        const auto [placement, frustum] = eye.first->read();
+        const auto& state = window->get_state();
+        const glm::vec2 area(state.current_width, state.current_height);
+        return Kinesis::screen_to_ray(pointer.x, pointer.y, state.current_width,
+            state.current_height, Kinesis::view_from_frustum(placement, frustum, area.x / area.y));
+    };
+
+    auto& running = make_persistent(false);
+    auto& frame = make_persistent(0.0);
+
+    const auto wire = [&](std::shared_ptr<Step> step) {
+        step->set_step_predicate([&] { return running; });
+        step->add_binding("wanted", { 0, 2 });
+        step->feed("wanted", [&] {
+            return Kakshya::DataVariant(station.pictures[station.showing]);
+        });
+        step->feed("from", [&, aim] {
+            const glm::vec3 at = aim().origin * (columns / (2.0F * half_width));
+            return Kakshya::GpuValue { glm::vec4(at, held ? 1.0F : 0.0F) };
+        }, 16);
+        step->feed("towards", [aim] {
+            return Kakshya::GpuValue { glm::vec4(aim().direction, 0.0F) };
+        }, 32);
+    };
+    wire(grid->step_processor());
+    grid->step_processor()->feed("frame", [&] { return ++frame; }, 8);
+
+    const auto first = sheet_from(station.pictures.front());
+    grid->seed_state(first.data(), grid->get_state_bytes());
+
+    for (uint32_t more = 1; more < steps_per_frame; ++more) {
+        auto step = create_processor<Step>(grid, "grow.comp.spv");
+        wire(step);
+        step->set_push_constant_size(48);
+        step->feed("frame", [&] { return frame; }, 8);
+    }
+    running = true;
+
+    constexpr glm::uvec2 banner_size(640, 96);
+    auto banner = Portal::Text::press(station.notice(), { .render_bounds = banner_size })
+        | Graphics;
+    const glm::vec2 share = glm::vec2(banner_size) / glm::vec2(width, height);
+    banner->set_scale(share.x, share.y);
+    banner->set_position(-0.425F, -0.867F);
+    banner->setup_rendering({ .target_window = window });
+
+    const auto announce = [&, banner] { Portal::Text::repress(banner, station.notice()); };
+
+    Kriya::EventChain(get_scheduler(), "station", Vruta::ProcessingToken::FRAME_ACCURATE)
+        .then([&, announce] { --station.left; announce(); }, 1.0)
+        .repeat(hold_seconds - 1)
+        .when([&] { return station.next.has_value(); },
+            [&, announce] {
+                station.showing = *station.next;
+                station.next.reset();
+                station.left = hold_seconds;
+                announce();
+            })
+        .forever()
+        .start();
+
+    const auto ask = [&, announce](size_t step) {
+        station.ask(step);
+        announce();
+    };
+    on_key_pressed(window, IO::Keys::Right, [ask] { ask(1); });
+    on_key_pressed(window, IO::Keys::Left, [&, ask] { ask(station.pictures.size() - 1); });
+
+    on_mouse_move(window, [&](double x, double y) { pointer = { x, y }; });
+    on_mouse_pressed(window, IO::MouseButtons::Left, [&](double, double) { held = true; });
+    on_mouse_released(window, IO::MouseButtons::Left, [&](double, double) { held = false; });
+    on_key_pressed(window, IO::Keys::R, [&, grid] {
+        const auto flat = sheet_from(station.pictures[station.showing]);
+        grid->seed_state(flat.data(), grid->get_state_bytes());
+        frame = 0.0;
+    });
+
+    window->show();
+}
+```
+
+</div>
+
+<div slot="after-variations">
+
+A picture usually holds still so that it can be looked at. This one is asked to become something, and it is made of parts that each have a say in it. What you decide is small and local: who grows, how strongly neighbours hold one another, how long before the next thing is let in. What comes of it is not written anywhere.
+
+Some places to go next:
+
+- Let the light parts grow instead of the dark ones, or let one colour grow and leave the rest.
+- Make the far neighbours hold harder or softer, and see what that does to the folds.
+- Let a sound decide who grows, and how fast.
+- Give it a film instead of pictures, and let the growth follow what moves.
+- Shorten the wait until no picture ever finishes arriving.
+
+Pick the one you expect to tear it apart, and change one number. [Simulations You Can Play](/tutorials/sculpting-data/foundations/07-simulations-you-play/) goes further into things that run by themselves while you reach in.
+
+</div>
+
+</StudyReading>

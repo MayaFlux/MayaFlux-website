@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "met_living_pictures",
+      "description": "The Metropolitan Museum of Art Open Access, CC0: Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei), Katsushika Hokusai, ca. 1830–32; Wheat Field with Cypresses, Vincent van Gogh, 1889; Study for \"A Sunday on La Grande Jatte\", Georges Seurat, 1884; Indian Trade Cloth (Patola), India, Gujarat region, 19th century or earlier.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://images.metmuseum.org/CRDImages/as/web-large/DP130155.jpg",
+          "to": "pictures/The Great Wave.jpg",
+          "sha256": "95d62c7d6a2a34ae8d55fd81ba5e33c649d673cf2f1ccfe9b309217c81a8c1f5",
+          "size_bytes": 187686
+        },
+        {
+          "url": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-42549-001.jpg",
+          "to": "pictures/Wheat Field with Cypresses.jpg",
+          "sha256": "e29bf264fef23c3529c0da15355507e21acf0085b3d2a94a765f56d44b3d5979",
+          "size_bytes": 272007
+        },
+        {
+          "url": "https://images.metmuseum.org/CRDImages/ep/web-large/DP259921.jpg",
+          "to": "pictures/La Grande Jatte.jpg",
+          "sha256": "9a10380c1b7dba01e1b079b283bd69446fffeb6bb78908772ad3b448dc5f2a60",
+          "size_bytes": 256980
+        },
+        {
+          "url": "https://images.metmuseum.org/CRDImages/ao/web-large/vs30.88.4a.jpg",
+          "to": "pictures/Patola cloth.jpg",
+          "sha256": "b46cca47c1c611efed7d7466efef7853433b879c43c2787a1b3eb18301cc235b",
+          "size_bytes": 150267
+        },
+        {
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
+          "to": "licenses/CC0-1.0.txt",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "size_bytes": 7048
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "notice": "licenses/CC0-1.0.txt"
+      }
+    }
+  ]
+}

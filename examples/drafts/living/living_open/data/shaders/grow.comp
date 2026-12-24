@@ -1,0 +1,119 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    mat4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    mat4 state_out[];
+};
+
+/* The picture being asked for: colour, and how fast each place should grow. */
+layout(set = 0, binding = 2, std430) readonly buffer Wanted {
+    vec4 wanted[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float frame;
+    float spare;
+    /** The ray under the pointer in the sheet's own units; from.w is one while held. */
+    vec4 from;
+    vec4 towards;
+} pc;
+
+/**
+ * @brief Each cell only knows how far it wants to be from others. The sheet's shape is what
+ * comes of them failing to agree.
+ *
+ * Columns of a cell: place and growth; velocity and growth rate; colour; growth the hand added.
+ * Lengths are in cells.
+ */
+
+const float GROWTH = 1.05;
+const float RAMP_FRAMES = 1300.0;
+const float NEAR_STIFF = 0.085;
+const float BEND_STIFF = 0.05;
+const float WIDE_STIFF = 0.022;
+const float PUSH = 0.0075;
+const float DRAG = 0.91;
+const float MAX_SPEED = 0.7;
+const float AGREE = 0.02;
+const float QUICKEST = 1.8;
+const float EASE = 0.05;
+const float HEAD_START = 90.0;
+const float HAND_AREA = 250.0;
+const float HAND_RATE = 0.004;
+const int PUSH_SPAN = 3;
+const float TAKE_ON = 0.0018;
+const float HOME = 0.00006;
+
+const ivec2 NEAR[8] = ivec2[8](ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1),
+    ivec2(-1, -1), ivec2(1, -1), ivec2(-1, 1), ivec2(1, 1));
+const ivec2 FAR[8] = ivec2[8](ivec2(-4, 0), ivec2(4, 0), ivec2(0, -4), ivec2(0, 4),
+    ivec2(-14, 0), ivec2(14, 0), ivec2(0, -14), ivec2(0, 14));
+
+vec3 place(int x, int y)
+{
+    x = clamp(x, 0, int(pc.width) - 1);
+    y = clamp(y, 0, int(pc.height) - 1);
+    return state_in[uint(y) * pc.width + uint(x)][0].xyz;
+}
+
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const mat4 s = state_in[i];
+    const vec3 at = s[0].xyz;
+    const float grown = s[0].w;
+    vec3 velocity = s[1].xyz;
+    const float rate = s[1].w;
+    const vec4 ask = wanted[i];
+
+    vec3 force = vec3(0.0);
+    for (int k = 0; k < 16; ++k) {
+        const ivec2 step_by = k < 8 ? NEAR[k] : FAR[k - 8];
+        const int nx = int(ix) + step_by.x;
+        const int ny = int(iy) + step_by.y;
+        if (nx < 0 || ny < 0 || nx >= int(pc.width) || ny >= int(pc.height)) {
+            continue;
+        }
+        const mat4 n = state_in[uint(ny) * pc.width + uint(nx)];
+        const vec3 d = n[0].xyz - at;
+        const float len = max(length(d), 1.0e-4);
+        const float rest = length(vec2(step_by)) * 0.5 * (grown + n[0].w);
+        const float stiff = k < 8 ? NEAR_STIFF : (k < 12 ? BEND_STIFF : WIDE_STIFF);
+        force += stiff * (len - rest) * d / len;
+        force += AGREE * (n[1].xyz - velocity);
+    }
+
+    const vec3 across = place(int(ix) + PUSH_SPAN, int(iy)) - place(int(ix) - PUSH_SPAN, int(iy));
+    const vec3 down = place(int(ix), int(iy) + PUSH_SPAN) - place(int(ix), int(iy) - PUSH_SPAN);
+    force += PUSH * (grown - 1.0) * normalize(cross(down, across) + vec3(0.0, 0.0, 1.0e-6));
+
+    const vec2 home = vec2(float(ix) - 0.5 * float(pc.width), 0.5 * float(pc.height) - float(iy));
+    force.xy += HOME * (home - at.xy);
+
+    velocity = (velocity + force) * DRAG;
+    const float speed = length(velocity);
+    if (speed > MAX_SPEED) {
+        velocity *= MAX_SPEED / speed;
+    }
+
+    const float ramp = smoothstep(0.0, RAMP_FRAMES, pc.frame + HEAD_START);
+    const vec3 off_ray = cross(at - pc.from.xyz, pc.towards.xyz);
+    const float reach = exp(-dot(off_ray, off_ray) / HAND_AREA);
+    const float handed = min(s[3].x + pc.from.w * reach * HAND_RATE, 1.0);
+    const float quick = mix(rate, ask.a, TAKE_ON);
+    const float next = mix(grown, 1.0 + GROWTH * min(quick + handed, QUICKEST) * ramp, EASE);
+    const vec4 colour = vec4(mix(s[2].rgb, ask.rgb, TAKE_ON), 1.0);
+
+    state_out[i] = mat4(vec4(at + velocity, next), vec4(velocity, quick), colour,
+        vec4(handed, 0.0, 0.0, 0.0));
+}

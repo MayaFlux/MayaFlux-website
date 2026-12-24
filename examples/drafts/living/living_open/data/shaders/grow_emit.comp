@@ -1,0 +1,81 @@
+#version 460
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer CellState {
+    mat4 cell_state[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices {
+    float vertices[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float extent;
+    float point_size;
+} pc;
+
+const vec3 KEY_FROM = vec3(-0.6, 0.5, 0.65);
+const vec3 FILL_FROM = vec3(0.8, -0.2, 0.3);
+const float AMBIENT = 0.10;
+const float KEY = 0.95;
+const float BEHIND = 0.30;
+const float FILL = 0.25;
+const float GLOSS = 30.0;
+const float GLINT = 0.12;
+const vec2 DEPTH_SPAN = vec2(-40.0, 30.0);
+const vec2 DEPTH_TONE = vec2(0.55, 1.15);
+const vec2 POINT_GROWTH = vec2(0.45, 0.65);
+
+vec3 place(int x, int y)
+{
+    x = clamp(x, 0, int(pc.width) - 1);
+    y = clamp(y, 0, int(pc.height) - 1);
+    return cell_state[uint(y) * pc.width + uint(x)][0].xyz;
+}
+
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height) {
+        return;
+    }
+    const int x = int(i % pc.width);
+    const int y = int(i / pc.width);
+    const mat4 s = cell_state[i];
+
+    const vec3 across = place(x + 1, y) - place(x - 1, y);
+    const vec3 down = place(x, y + 1) - place(x, y - 1);
+    vec3 normal = normalize(cross(down, across) + vec3(0.0, 0.0, 1.0e-6));
+    const vec3 key = normalize(KEY_FROM);
+    const float lit = AMBIENT + KEY * max(dot(normal, key), 0.0)
+        + BEHIND * max(dot(-normal, key), 0.0)
+        + FILL * abs(dot(normal, normalize(FILL_FROM)));
+    const float shine = pow(max(dot(normal, normalize(key + vec3(0.0, 0.0, 1.0))), 0.0), GLOSS);
+    const float depth = smoothstep(DEPTH_SPAN.x, DEPTH_SPAN.y, s[0].z);
+    const float tone = mix(DEPTH_TONE.x, DEPTH_TONE.y, depth);
+    const vec3 colour = s[2].rgb * lit * tone + vec3(GLINT) * shine;
+
+    const float scale = 2.0 * pc.extent / float(pc.width);
+    const uint b = i * 18u;
+    const vec3 p = s[0].xyz * scale;
+
+    vertices[b + 0u] = p.x;
+    vertices[b + 1u] = p.y;
+    vertices[b + 2u] = p.z;
+    vertices[b + 3u] = colour.r;
+    vertices[b + 4u] = colour.g;
+    vertices[b + 5u] = colour.b;
+    vertices[b + 6u] = 1.0;
+    vertices[b + 7u] = pc.point_size * (POINT_GROWTH.x + POINT_GROWTH.y * s[0].w);
+    vertices[b + 8u] = float(x) / float(pc.width);
+    vertices[b + 9u] = float(y) / float(pc.height);
+    vertices[b + 10u] = normal.x;
+    vertices[b + 11u] = normal.y;
+    vertices[b + 12u] = normal.z;
+    vertices[b + 13u] = 1.0;
+    vertices[b + 14u] = 0.0;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 1.0;
+    vertices[b + 17u] = 0.0;
+}
