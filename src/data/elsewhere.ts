@@ -145,6 +145,7 @@ export const threads: Thread[] = [
       { page: living, section: 'sewn', does: 'One rule for near and sewn neighbours, and flat cloth settles into a shape nobody drew.' },
       { page: living, section: 'crochet', does: 'A chart of stitches rewrites itself each time it runs out, and the cloth grows by it.' },
       { page: living, section: 'marble', does: 'Water keeps to one rule, that no spot takes in more than it gives out, while you drag ink through it.' },
+      { page: living, section: 'growth', does: 'Each cell asks the skin and its neighbours, and growth creeps over a body you can reshape.' },
       { page: words, does: 'A grammar, first invented to describe how plants grow, rewrites a word that plays a body.' },
       { page: words, section: 'systems', does: 'Flocks, weather and coupled maps each run their own rule, and a word chooses which to push.' },
       { page: form, does: 'A rule that calls itself grows a plant, and a garden is a list of places.' },

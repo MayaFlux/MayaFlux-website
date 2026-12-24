@@ -1,0 +1,320 @@
+#version 460
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer FieldIn { vec4 field_in[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer FieldOut { vec4 field_out[]; };
+
+/** The sculpture as one formula, with what the hand and keys say about it and the growth. */
+layout(set = 0, binding = 4, std430) readonly buffer Shape {
+    vec4 weights;
+    vec4 state;
+    vec4 clay[32];
+    vec4 place[12];
+    vec4 lean[12];
+    vec4 rub;
+    vec4 pulse;
+};
+
+const float RING = 0.50;
+const float TUBE = 0.13;
+const float LINK = 0.62;
+const float WELD = 0.06;
+const float GYROID = 4.5;
+const float WALL = 0.55;
+const float SKULL = 0.95;
+const float TWIST = 2.4;
+const vec3 SLAB = vec3(0.34, 0.92, 0.09);
+const float SLAB_ROUND = 0.10;
+const float CLAY_JOIN = 0.16;
+const float CLAY_CUT = 0.08;
+const vec3 WASTE_WAVES = vec3(3.1, 2.7, 3.7);
+
+float smin(float a, float b, float k)
+{
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+float ring(vec3 p, float radius, float thick)
+{
+    return length(vec2(length(p.xy) - radius, p.z)) - thick;
+}
+
+float chain(vec3 p)
+{
+    float d = ring(p + vec3(LINK, 0.0, 0.0), RING, TUBE);
+    d = smin(d, ring(p.xzy, RING, TUBE), WELD);
+    return smin(d, ring(p - vec3(LINK, 0.0, 0.0), RING, TUBE), WELD);
+}
+
+float porous(vec3 p)
+{
+    float g = dot(sin(p * GYROID), cos(p.zxy * GYROID));
+    return -smin(-(length(p) - SKULL), -(abs(g) - WALL) / 7.0, 0.10);
+}
+
+float column(vec3 p)
+{
+    float a = p.y * TWIST;
+    p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+    vec3 q = abs(p) - SLAB;
+    return (length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - SLAB_ROUND) / 1.5;
+}
+
+float sculpture(vec3 p)
+{
+    float d = 0.0;
+    if (weights.x > 0.001) { d += weights.x * chain(p); }
+    if (weights.y > 0.001) { d += weights.y * porous(p); }
+    if (weights.z > 0.001) { d += weights.z * column(p); }
+    for (int i = 0; i < int(weights.w); ++i) {
+        float lump = length(p - clay[i].xyz) - abs(clay[i].w);
+        d = clay[i].w > 0.0 ? smin(d, lump, CLAY_JOIN) : -smin(-d, lump, CLAY_CUT);
+    }
+    vec3 wave = p * WASTE_WAVES + pulse.z * vec3(1.0, -0.8, 0.6);
+    d += pulse.x + pulse.y * sin(wave.x) * sin(wave.y) * sin(wave.z);
+    return d;
+}
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint pad0;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float elapsed;
+    float center_x;
+    float center_y;
+    float center_z;
+    float radius;
+    float rate;
+    float time_step;
+    float falloff;
+    float pad1;
+    float bounds_min_x;
+    float bounds_min_y;
+    float bounds_min_z;
+    float pad2;
+} pc;
+
+/**
+ * A cell: how grown it is, how many cells from the skin, its age, and its kind plus its shade.
+ * Nothing here is painted. A hand's influence only changes how likely a cell is to be born
+ * from a neighbour, which kind it takes after, and which way the line prefers to go.
+ */
+const float RISE = 0.045;
+const float FADE = 0.02;
+const float SKIN = 1.3;
+const float SPORE = 0.00006;
+const float SPORE_IN_CREASE = 0.002;
+const float SPORING = 0.004;
+const int MARGIN = 4;
+const float ROOM = 0.90;
+const float RAGGED = 0.35;
+
+/** Lumps, fingers, crust and plates: how far each dares, how readily it is born, how long young. */
+const float REACH[4] = float[4](13.0, 24.0, 3.0, 16.0);
+const float BIRTH[4] = float[4](0.030, 0.050, 0.030, 0.040);
+const float YOUNG[4] = float[4](100.0, 70.0, 120.0, 100.0);
+const vec3 GRAIN[4] = vec3[4](vec3(5.0), vec3(6.5), vec3(4.0), vec3(3.0, 7.5, 3.0));
+const float ABOVE[4] = float[4](0.58, 0.52, 0.40, 0.56);
+
+/** How much faster life goes where it is urged, and how slow it is where it is left alone. */
+const float ASLEEP = 0.4;
+const float URGE = 5.0;
+const float TAKES_AFTER = 0.2;
+
+/** Left to run wild, how often one kind overruns another, and how often a birth strays. */
+const float INVADE = 0.02;
+const float STRAY = 0.10;
+const float INVADING_GRAIN = 5.0;
+const float INVADING_ABOVE = 0.52;
+const float STRAY_GRAIN = 4.0;
+
+const float ALIVE = 0.5;
+const float WITHERING = 0.15;
+const float WITHER_RATE = 0.05;
+const float BARREN = 0.2;
+const float SPREAD = 0.22;
+const float SPREAD_GROWS = 0.45;
+const float LEAN_WITH = 2.5;
+const float LEAN_AGAINST = 0.1;
+const float STAYS_YOUNG = 4.0;
+const float OUTWARD = 0.1;
+const float CREASE_REACH = 3.0;
+const float URGED_SPORES = 20.0;
+const float RAGGED_GRAIN = 2.3;
+
+float roll(uint a, uint b)
+{
+    uint h = a * 1664525u + b * 1013904223u;
+    h ^= h >> 16;
+    h *= 0x7feb352du;
+    h ^= h >> 15;
+    h *= 0x846ca68bu;
+    h ^= h >> 16;
+    return float(h) / 4294967295.0;
+}
+
+float noise(vec3 p)
+{
+    ivec3 c = ivec3(floor(p)) + 512;
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float v[8];
+    for (int i = 0; i < 8; ++i) {
+        ivec3 q = c + ivec3(i & 1, (i >> 1) & 1, (i >> 2) & 1);
+        v[i] = roll(uint(q.x + 1024 * (q.y + 1024 * q.z)), 31u);
+    }
+    return mix(mix(mix(v[0], v[1], f.x), mix(v[2], v[3], f.x), f.y),
+        mix(mix(v[4], v[5], f.x), mix(v[6], v[7], f.x), f.y), f.z);
+}
+
+void main()
+{
+    uvec3 gid = gl_GlobalInvocationID;
+    if (gid.x >= pc.width || gid.y >= pc.height || gid.z >= pc.depth) {
+        return;
+    }
+    uint index = (gid.z * pc.height + gid.y) * pc.width + gid.x;
+    float h = pc.cell_size_x;
+    vec3 p = vec3(pc.bounds_min_x, pc.bounds_min_y, pc.bounds_min_z) + (vec3(gid) + 0.5) * h;
+
+    float d = sculpture(p);
+    if (state.x > 0.5 || d < 0.0 || (rub.w > 0.0 && distance(p, rub.xyz) < rub.w)) {
+        field_out[index] = vec4(0.0);
+        return;
+    }
+    bool skin = d < SKIN * h;
+    vec4 self = field_in[index];
+
+    int near = 0;
+    float best = 1000.0;
+    float colony = 0.0;
+    float age = 1000.0;
+    ivec3 from = ivec3(0);
+    ivec3 size = ivec3(pc.width, pc.height, pc.depth);
+    for (int z = -1; z <= 1; ++z) {
+        for (int y = -1; y <= 1; ++y) {
+            for (int x = -1; x <= 1; ++x) {
+                ivec3 c = ivec3(gid) + ivec3(x, y, z);
+                if ((x == 0 && y == 0 && z == 0) || any(lessThan(c, ivec3(0)))
+                    || any(greaterThanEqual(c, size))) {
+                    continue;
+                }
+                vec4 n = field_in[(c.z * size.y + c.y) * size.x + c.x];
+                if (n.x < ALIVE) {
+                    continue;
+                }
+                ++near;
+                if (n.y < best) {
+                    best = n.y;
+                    colony = n.w;
+                    age = n.z;
+                    from = ivec3(x, y, z);
+                }
+            }
+        }
+    }
+
+    float urge = 0.0;
+    float wither = 0.0;
+    float strongest = 0.0;
+    int asked = -1;
+    vec3 toward = vec3(0.0);
+    for (int i = 0; i < 12; ++i) {
+        float strength = place[i].w;
+        if (strength <= 0.001) {
+            continue;
+        }
+        vec3 off = place[i].xyz - p;
+        float spread = SPREAD + SPREAD_GROWS * strength;
+        float felt = strength * exp(-dot(off, off) / (spread * spread));
+        int said = int(lean[i].w);
+        if (said == 4) {
+            wither += felt;
+            continue;
+        }
+        urge += felt;
+        toward += felt * (dot(lean[i].xyz, lean[i].xyz) > 0.0 ? lean[i].xyz : normalize(off));
+        if (said >= 0 && felt > strongest) {
+            strongest = felt;
+            asked = said;
+        }
+    }
+
+    if (state.w > 0.5) {
+        field_out[index] = self;
+        return;
+    }
+
+    if (self.x > 0.0) {
+        int kind = int(self.w);
+        float steps = skin ? 0.0 : best + 1.0;
+        float left = self.x - WITHER_RATE * max(wither - WITHERING, 0.0);
+        if (steps <= REACH[kind]) {
+            left = min(left + (wither > WITHERING ? 0.0 : RISE), 1.0);
+        } else {
+            left -= FADE;
+        }
+        float worn = self.w;
+        if (pulse.w > 0.0 && near >= 3 && int(colony) != kind
+            && roll(index, uint(state.y) + 77u) < INVADE
+            && noise(p * INVADING_GRAIN + vec3(pulse.z * 0.6)) > INVADING_ABOVE) {
+            worn = colony;
+        }
+        field_out[index] = left > 0.0 ? vec4(left, steps, self.z + 1.0, worn) : vec4(0.0);
+        return;
+    }
+
+    float dice = roll(index, uint(state.y));
+    vec3 shift = vec3(state.z * 7.3);
+    float room = -pc.bounds_min_x * ROOM - RAGGED * noise(p * RAGGED_GRAIN);
+    bool inside = all(greaterThanEqual(ivec3(gid), ivec3(MARGIN)))
+        && all(lessThan(ivec3(gid), size - MARGIN))
+        && roll(index, 555u) >= smoothstep(room - RAGGED, room, length(p));
+    vec4 born = vec4(0.0);
+    if (inside && wither < BARREN && near >= 1) {
+        int kind = int(colony);
+        float shade = fract(colony);
+        if (asked >= 0 && strongest > TAKES_AFTER) {
+            kind = asked;
+        }
+        if (pulse.w > 0.0 && roll(index, uint(state.y) + 31u) < STRAY) {
+            kind = int(noise(p * STRAY_GRAIN - vec3(pulse.z)) * 7.99) % 4;
+        }
+        float quick = ASLEEP + URGE * urge;
+        float way = 1.0;
+        float pull = length(toward);
+        if (pull > 0.001) {
+            float along = dot(normalize(vec3(-from)), toward / pull);
+            float leaning = max(along, 0.0) * LEAN_WITH + LEAN_AGAINST;
+            way = mix(1.0, leaning, clamp(pull, 0.0, 1.0));
+        }
+        bool open = kind != 1 || near <= 2;
+        float steps = skin ? 0.0 : best + 1.0;
+        if (open && age < YOUNG[kind] * (1.0 + urge * STAYS_YOUNG) && steps <= REACH[kind]
+            && dice < BIRTH[kind] * quick * way
+            && noise(p * GRAIN[kind] + shift) > ABOVE[kind]
+            && (skin || d > sculpture(p + vec3(from) * h) - OUTWARD * h)) {
+            born = vec4(RISE, steps, 0.0, float(kind) + shade);
+        }
+    }
+    if (inside && born.x == 0.0 && skin && wither < BARREN) {
+        float around = 0.0;
+        float reach = CREASE_REACH * h;
+        around += sculpture(p + vec3(reach, 0.0, 0.0)) + sculpture(p - vec3(reach, 0.0, 0.0));
+        around += sculpture(p + vec3(0.0, reach, 0.0)) + sculpture(p - vec3(0.0, reach, 0.0));
+        around += sculpture(p + vec3(0.0, 0.0, reach)) + sculpture(p - vec3(0.0, 0.0, reach));
+        float crease = clamp((d - around / 6.0) / h, 0.0, 1.0);
+        float spore = roll(index, 2000u + uint(state.z));
+        if (spore < (SPORE + SPORE_IN_CREASE * crease) * (1.0 + URGED_SPORES * urge)
+            && dice < SPORING) {
+            born = vec4(RISE, 0.0, 0.0,
+                float(max(asked, 0)) + 0.999 * roll(index, 7u));
+        }
+    }
+    field_out[index] = born;
+}

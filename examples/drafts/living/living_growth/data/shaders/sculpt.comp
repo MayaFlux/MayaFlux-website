@@ -1,0 +1,104 @@
+#version 460
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0, std430) writeonly buffer Grid { float grid[]; };
+
+/** The sculpture as one formula, with what the hand and keys say about it and the growth. */
+layout(set = 0, binding = 1, std430) readonly buffer Shape {
+    vec4 weights;
+    vec4 state;
+    vec4 clay[32];
+    vec4 place[12];
+    vec4 lean[12];
+    vec4 rub;
+    vec4 pulse;
+};
+
+const float RING = 0.50;
+const float TUBE = 0.13;
+const float LINK = 0.62;
+const float WELD = 0.06;
+const float GYROID = 4.5;
+const float WALL = 0.55;
+const float SKULL = 0.95;
+const float TWIST = 2.4;
+const vec3 SLAB = vec3(0.34, 0.92, 0.09);
+const float SLAB_ROUND = 0.10;
+const float CLAY_JOIN = 0.16;
+const float CLAY_CUT = 0.08;
+const vec3 WASTE_WAVES = vec3(3.1, 2.7, 3.7);
+
+float smin(float a, float b, float k)
+{
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+float ring(vec3 p, float radius, float thick)
+{
+    return length(vec2(length(p.xy) - radius, p.z)) - thick;
+}
+
+float chain(vec3 p)
+{
+    float d = ring(p + vec3(LINK, 0.0, 0.0), RING, TUBE);
+    d = smin(d, ring(p.xzy, RING, TUBE), WELD);
+    return smin(d, ring(p - vec3(LINK, 0.0, 0.0), RING, TUBE), WELD);
+}
+
+float porous(vec3 p)
+{
+    float g = dot(sin(p * GYROID), cos(p.zxy * GYROID));
+    return -smin(-(length(p) - SKULL), -(abs(g) - WALL) / 7.0, 0.10);
+}
+
+float column(vec3 p)
+{
+    float a = p.y * TWIST;
+    p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+    vec3 q = abs(p) - SLAB;
+    return (length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - SLAB_ROUND) / 1.5;
+}
+
+float sculpture(vec3 p)
+{
+    float d = 0.0;
+    if (weights.x > 0.001) { d += weights.x * chain(p); }
+    if (weights.y > 0.001) { d += weights.y * porous(p); }
+    if (weights.z > 0.001) { d += weights.z * column(p); }
+    for (int i = 0; i < int(weights.w); ++i) {
+        float lump = length(p - clay[i].xyz) - abs(clay[i].w);
+        d = clay[i].w > 0.0 ? smin(d, lump, CLAY_JOIN) : -smin(-d, lump, CLAY_CUT);
+    }
+    vec3 wave = p * WASTE_WAVES + pulse.z * vec3(1.0, -0.8, 0.6);
+    d += pulse.x + pulse.y * sin(wave.x) * sin(wave.y) * sin(wave.z);
+    return d;
+}
+
+layout(push_constant) uniform PC {
+    float low_x;
+    float low_y;
+    float low_z;
+    float time;
+    float step_x;
+    float step_y;
+    float step_z;
+    uint res_x;
+    uint res_y;
+    uint res_z;
+    uint spare0;
+    uint spare1;
+} pc;
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    uint nx = pc.res_x + 1u;
+    uint ny = pc.res_y + 1u;
+    if (i >= nx * ny * (pc.res_z + 1u)) {
+        return;
+    }
+    vec3 cell = vec3(i % nx, (i / nx) % ny, i / (nx * ny));
+    grid[i] = sculpture(vec3(pc.low_x, pc.low_y, pc.low_z)
+        + cell * vec3(pc.step_x, pc.step_y, pc.step_z));
+}

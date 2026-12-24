@@ -52,6 +52,15 @@ study:
           poster: "/images/visual/living-marble-hand.jpg"
           label: "Separate pools of ink are dropped one by one over a still bath, nested into rings, then stirred by hand into curls and folds until the colours melt into a pale veined stone"
           caption: "Played by hand, with the program below."
+    growth:
+      title: "Overgrowth"
+      accent: coral
+      media:
+        kind: loop
+        src: "/video/visual/living-growth.mp4"
+        poster: "/images/visual/living-growth.jpg"
+        label: "Three linked bronze rings turn on black. Coral red knots, a cracked gold crust and ridged blue shelves spread from them and into one another. The body under them swells, wastes and sprouts lumps, swathes are wiped away and crowd back, until rings and growth are one ragged mass"
+        caption: "Played by a script, running wild. You play it by hand."
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
@@ -566,7 +575,7 @@ void compose()
 
 <div slot="before-variations">
 
-In the opening every cell had the same neighbours from start to finish, and a picture said how far from them it wished to be. A variation here keeps the settling and changes what there is to settle.
+In the opening every cell had the same neighbours from start to finish, and a picture said how far from them it wished to be. A variation here keeps a rule that runs between neighbours and changes what it is about.
 
 </div>
 
@@ -2658,11 +2667,1302 @@ void compose()
 
 </StudyVariation>
 
+<StudyVariation study={frontmatter.study} variation="growth">
+
+Here the body is yours and the life on it is not. Shape something in bronze and growth creeps out of its creases. You cannot paint it. You can urge it, lean it or wipe it away, and it answers in its own way.
+
+<div slot="observation">
+
+#### What you see
+
+Linked rings turning on black. Coral knots come first, a gold crust that cracks into scales, then blue shelves with fine ridges. They grow into and over one another, and their colours run together where they meet. Under them the bronze swells and wastes. Where it draws back, what stood on it dies back too. A swathe is wiped and the neighbours crowd in.
+
+#### Everything leans on everything
+
+The body is one formula. The bronze you see is made from it, and every cell of the growth asks it where the skin is. A cell begins on the skin, most often in a crease, or beside a cell that is already alive. It knows how far from the skin it stands, counted through its neighbours. Take the skin away and that count climbs until the cell gives up. So each one hangs on the body, on the cells around it and on what you asked for, all at once. Change any of them and the others have to answer.
+
+#### No machine kept for it
+
+Work that grows like living tissue has a reputation: for workstations and supercomputers, set running and looked at the next day. This one runs on a laptop with your hand inside it. About one million four hundred thousand cells each ask their neighbours what to do, and they are numbers like any others.
+
+#### What your hands do
+
+- **Left drag** adds to the body. With **Shift** it carves.
+- **Hold the right button** on a place to urge what grows there. The longer you stay, the harder it pushes. Move while holding and the growth leans that way.
+- While you hold it, **Z** asks for fingers, **X** for crust, **C** for plates and **V** to wither.
+- **Shift** with the right button wipes.
+- **Space** stops the growth and lets it go on. **F** lets it run wild, so that kinds overrun one another and the body will not keep still. **R** starts again.
+- **1**, **2** and **3** choose the body underneath.
+- **A D** turn, **W S** come closer, **Q E** tilt.
+
+#### Who does what
+
+- **The program** reads your hand and keeps what you have added and where you have lingered.
+- **The graphics card** builds the bronze from the formula, grows every cell, softens what has grown and finds its surface with a ray.
+
+#### Make it yours
+
+- **Another kind.** A kind is how far it dares, how readily it is born and how coarse its grain is. Give it habits of your own.
+- **Another body.** Write your own formula, and both the bronze and the growth follow it.
+- **Another climate.** Let light or weight pull the growth, as your hand leans it now.
+- **Another hand.** Let a sound or a file say where to linger.
+
+Build something, leave it to run wild, and see what is left of your shape.
+
+<Disclosure title={"The body and its bronze"}>
+
+```glsl
+#version 460
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0, std430) writeonly buffer Grid { float grid[]; };
+
+/** The sculpture as one formula, with what the hand and keys say about it and the growth. */
+layout(set = 0, binding = 1, std430) readonly buffer Shape {
+    vec4 weights;
+    vec4 state;
+    vec4 clay[32];
+    vec4 place[12];
+    vec4 lean[12];
+    vec4 rub;
+    vec4 pulse;
+};
+
+const float RING = 0.50;
+const float TUBE = 0.13;
+const float LINK = 0.62;
+const float WELD = 0.06;
+const float GYROID = 4.5;
+const float WALL = 0.55;
+const float SKULL = 0.95;
+const float TWIST = 2.4;
+const vec3 SLAB = vec3(0.34, 0.92, 0.09);
+const float SLAB_ROUND = 0.10;
+const float CLAY_JOIN = 0.16;
+const float CLAY_CUT = 0.08;
+const vec3 WASTE_WAVES = vec3(3.1, 2.7, 3.7);
+
+float smin(float a, float b, float k)
+{
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+float ring(vec3 p, float radius, float thick)
+{
+    return length(vec2(length(p.xy) - radius, p.z)) - thick;
+}
+
+float chain(vec3 p)
+{
+    float d = ring(p + vec3(LINK, 0.0, 0.0), RING, TUBE);
+    d = smin(d, ring(p.xzy, RING, TUBE), WELD);
+    return smin(d, ring(p - vec3(LINK, 0.0, 0.0), RING, TUBE), WELD);
+}
+
+float porous(vec3 p)
+{
+    float g = dot(sin(p * GYROID), cos(p.zxy * GYROID));
+    return -smin(-(length(p) - SKULL), -(abs(g) - WALL) / 7.0, 0.10);
+}
+
+float column(vec3 p)
+{
+    float a = p.y * TWIST;
+    p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+    vec3 q = abs(p) - SLAB;
+    return (length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - SLAB_ROUND) / 1.5;
+}
+
+float sculpture(vec3 p)
+{
+    float d = 0.0;
+    if (weights.x > 0.001) { d += weights.x * chain(p); }
+    if (weights.y > 0.001) { d += weights.y * porous(p); }
+    if (weights.z > 0.001) { d += weights.z * column(p); }
+    for (int i = 0; i < int(weights.w); ++i) {
+        float lump = length(p - clay[i].xyz) - abs(clay[i].w);
+        d = clay[i].w > 0.0 ? smin(d, lump, CLAY_JOIN) : -smin(-d, lump, CLAY_CUT);
+    }
+    vec3 wave = p * WASTE_WAVES + pulse.z * vec3(1.0, -0.8, 0.6);
+    d += pulse.x + pulse.y * sin(wave.x) * sin(wave.y) * sin(wave.z);
+    return d;
+}
+
+layout(push_constant) uniform PC {
+    float low_x;
+    float low_y;
+    float low_z;
+    float time;
+    float step_x;
+    float step_y;
+    float step_z;
+    uint res_x;
+    uint res_y;
+    uint res_z;
+    uint spare0;
+    uint spare1;
+} pc;
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    uint nx = pc.res_x + 1u;
+    uint ny = pc.res_y + 1u;
+    if (i >= nx * ny * (pc.res_z + 1u)) {
+        return;
+    }
+    vec3 cell = vec3(i % nx, (i / nx) % ny, i / (nx * ny));
+    grid[i] = sculpture(vec3(pc.low_x, pc.low_y, pc.low_z)
+        + cell * vec3(pc.step_x, pc.step_y, pc.step_z));
+}
+```
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 in_position;
+layout(location = 4) in vec3 in_normal;
+
+layout(set = 0, binding = 0) uniform RenderTransformBlock {
+    mat4 view;
+    mat4 projection;
+    mat4 geometry;
+} pc;
+
+layout(location = 0) out vec3 out_position;
+layout(location = 1) out vec3 out_normal;
+layout(location = 2) flat out vec3 out_eye;
+
+void main()
+{
+    gl_Position = pc.projection * pc.view * pc.geometry * vec4(in_position, 1.0);
+    out_position = in_position;
+    out_normal = in_normal;
+    vec4 eye = inverse(pc.view * pc.geometry) * vec4(0.0, 0.0, 0.0, 1.0);
+    out_eye = eye.xyz / eye.w;
+}
+```
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 frag_position;
+layout(location = 1) in vec3 frag_normal;
+layout(location = 2) flat in vec3 eye;
+
+layout(location = 0) out vec4 out_color;
+
+const vec3 KEY = normalize(vec3(-0.6, 0.7, 0.45));
+const vec3 BRONZE = vec3(0.20, 0.13, 0.085);
+const vec3 WARM = vec3(1.0, 0.9, 0.76);
+const vec3 COOL = vec3(0.16, 0.30, 0.55);
+
+void main()
+{
+    vec3 view = normalize(eye - frag_position);
+    vec3 n = normalize(frag_normal);
+    n = dot(n, view) < 0.0 ? -n : n;
+    float key = max(dot(n, KEY), 0.0);
+    float gloss = pow(max(dot(n, normalize(KEY + view)), 0.0), 40.0);
+    float rim = pow(1.0 - max(dot(n, view), 0.0), 3.0);
+    float grain = fract(sin(dot(floor(frag_position * 90.0), vec3(12.9, 78.2, 37.7))) * 43758.5);
+    vec3 lit = BRONZE * (0.16 + 1.5 * key) * (0.9 + 0.2 * grain)
+        + WARM * 0.35 * gloss + COOL * 0.5 * rim;
+    out_color = vec4(lit, 1.0);
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The growth and its surface"}>
+
+```glsl
+#version 460
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer FieldIn { vec4 field_in[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer FieldOut { vec4 field_out[]; };
+
+/** The sculpture as one formula, with what the hand and keys say about it and the growth. */
+layout(set = 0, binding = 4, std430) readonly buffer Shape {
+    vec4 weights;
+    vec4 state;
+    vec4 clay[32];
+    vec4 place[12];
+    vec4 lean[12];
+    vec4 rub;
+    vec4 pulse;
+};
+
+const float RING = 0.50;
+const float TUBE = 0.13;
+const float LINK = 0.62;
+const float WELD = 0.06;
+const float GYROID = 4.5;
+const float WALL = 0.55;
+const float SKULL = 0.95;
+const float TWIST = 2.4;
+const vec3 SLAB = vec3(0.34, 0.92, 0.09);
+const float SLAB_ROUND = 0.10;
+const float CLAY_JOIN = 0.16;
+const float CLAY_CUT = 0.08;
+const vec3 WASTE_WAVES = vec3(3.1, 2.7, 3.7);
+
+float smin(float a, float b, float k)
+{
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+float ring(vec3 p, float radius, float thick)
+{
+    return length(vec2(length(p.xy) - radius, p.z)) - thick;
+}
+
+float chain(vec3 p)
+{
+    float d = ring(p + vec3(LINK, 0.0, 0.0), RING, TUBE);
+    d = smin(d, ring(p.xzy, RING, TUBE), WELD);
+    return smin(d, ring(p - vec3(LINK, 0.0, 0.0), RING, TUBE), WELD);
+}
+
+float porous(vec3 p)
+{
+    float g = dot(sin(p * GYROID), cos(p.zxy * GYROID));
+    return -smin(-(length(p) - SKULL), -(abs(g) - WALL) / 7.0, 0.10);
+}
+
+float column(vec3 p)
+{
+    float a = p.y * TWIST;
+    p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+    vec3 q = abs(p) - SLAB;
+    return (length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - SLAB_ROUND) / 1.5;
+}
+
+float sculpture(vec3 p)
+{
+    float d = 0.0;
+    if (weights.x > 0.001) { d += weights.x * chain(p); }
+    if (weights.y > 0.001) { d += weights.y * porous(p); }
+    if (weights.z > 0.001) { d += weights.z * column(p); }
+    for (int i = 0; i < int(weights.w); ++i) {
+        float lump = length(p - clay[i].xyz) - abs(clay[i].w);
+        d = clay[i].w > 0.0 ? smin(d, lump, CLAY_JOIN) : -smin(-d, lump, CLAY_CUT);
+    }
+    vec3 wave = p * WASTE_WAVES + pulse.z * vec3(1.0, -0.8, 0.6);
+    d += pulse.x + pulse.y * sin(wave.x) * sin(wave.y) * sin(wave.z);
+    return d;
+}
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint pad0;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float elapsed;
+    float center_x;
+    float center_y;
+    float center_z;
+    float radius;
+    float rate;
+    float time_step;
+    float falloff;
+    float pad1;
+    float bounds_min_x;
+    float bounds_min_y;
+    float bounds_min_z;
+    float pad2;
+} pc;
+
+/**
+ * A cell: how grown it is, how many cells from the skin, its age, and its kind plus its shade.
+ * Nothing here is painted. A hand's influence only changes how likely a cell is to be born
+ * from a neighbour, which kind it takes after, and which way the line prefers to go.
+ */
+const float RISE = 0.045;
+const float FADE = 0.02;
+const float SKIN = 1.3;
+const float SPORE = 0.00006;
+const float SPORE_IN_CREASE = 0.002;
+const float SPORING = 0.004;
+const int MARGIN = 4;
+const float ROOM = 0.90;
+const float RAGGED = 0.35;
+
+/** Lumps, fingers, crust and plates: how far each dares, how readily it is born, how long young. */
+const float REACH[4] = float[4](13.0, 24.0, 3.0, 16.0);
+const float BIRTH[4] = float[4](0.030, 0.050, 0.030, 0.040);
+const float YOUNG[4] = float[4](100.0, 70.0, 120.0, 100.0);
+const vec3 GRAIN[4] = vec3[4](vec3(5.0), vec3(6.5), vec3(4.0), vec3(3.0, 7.5, 3.0));
+const float ABOVE[4] = float[4](0.58, 0.52, 0.40, 0.56);
+
+/** How much faster life goes where it is urged, and how slow it is where it is left alone. */
+const float ASLEEP = 0.4;
+const float URGE = 5.0;
+const float TAKES_AFTER = 0.2;
+
+/** Left to run wild, how often one kind overruns another, and how often a birth strays. */
+const float INVADE = 0.02;
+const float STRAY = 0.10;
+const float INVADING_GRAIN = 5.0;
+const float INVADING_ABOVE = 0.52;
+const float STRAY_GRAIN = 4.0;
+
+const float ALIVE = 0.5;
+const float WITHERING = 0.15;
+const float WITHER_RATE = 0.05;
+const float BARREN = 0.2;
+const float SPREAD = 0.22;
+const float SPREAD_GROWS = 0.45;
+const float LEAN_WITH = 2.5;
+const float LEAN_AGAINST = 0.1;
+const float STAYS_YOUNG = 4.0;
+const float OUTWARD = 0.1;
+const float CREASE_REACH = 3.0;
+const float URGED_SPORES = 20.0;
+const float RAGGED_GRAIN = 2.3;
+
+float roll(uint a, uint b)
+{
+    uint h = a * 1664525u + b * 1013904223u;
+    h ^= h >> 16;
+    h *= 0x7feb352du;
+    h ^= h >> 15;
+    h *= 0x846ca68bu;
+    h ^= h >> 16;
+    return float(h) / 4294967295.0;
+}
+
+float noise(vec3 p)
+{
+    ivec3 c = ivec3(floor(p)) + 512;
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float v[8];
+    for (int i = 0; i < 8; ++i) {
+        ivec3 q = c + ivec3(i & 1, (i >> 1) & 1, (i >> 2) & 1);
+        v[i] = roll(uint(q.x + 1024 * (q.y + 1024 * q.z)), 31u);
+    }
+    return mix(mix(mix(v[0], v[1], f.x), mix(v[2], v[3], f.x), f.y),
+        mix(mix(v[4], v[5], f.x), mix(v[6], v[7], f.x), f.y), f.z);
+}
+
+void main()
+{
+    uvec3 gid = gl_GlobalInvocationID;
+    if (gid.x >= pc.width || gid.y >= pc.height || gid.z >= pc.depth) {
+        return;
+    }
+    uint index = (gid.z * pc.height + gid.y) * pc.width + gid.x;
+    float h = pc.cell_size_x;
+    vec3 p = vec3(pc.bounds_min_x, pc.bounds_min_y, pc.bounds_min_z) + (vec3(gid) + 0.5) * h;
+
+    float d = sculpture(p);
+    if (state.x > 0.5 || d < 0.0 || (rub.w > 0.0 && distance(p, rub.xyz) < rub.w)) {
+        field_out[index] = vec4(0.0);
+        return;
+    }
+    bool skin = d < SKIN * h;
+    vec4 self = field_in[index];
+
+    int near = 0;
+    float best = 1000.0;
+    float colony = 0.0;
+    float age = 1000.0;
+    ivec3 from = ivec3(0);
+    ivec3 size = ivec3(pc.width, pc.height, pc.depth);
+    for (int z = -1; z <= 1; ++z) {
+        for (int y = -1; y <= 1; ++y) {
+            for (int x = -1; x <= 1; ++x) {
+                ivec3 c = ivec3(gid) + ivec3(x, y, z);
+                if ((x == 0 && y == 0 && z == 0) || any(lessThan(c, ivec3(0)))
+                    || any(greaterThanEqual(c, size))) {
+                    continue;
+                }
+                vec4 n = field_in[(c.z * size.y + c.y) * size.x + c.x];
+                if (n.x < ALIVE) {
+                    continue;
+                }
+                ++near;
+                if (n.y < best) {
+                    best = n.y;
+                    colony = n.w;
+                    age = n.z;
+                    from = ivec3(x, y, z);
+                }
+            }
+        }
+    }
+
+    float urge = 0.0;
+    float wither = 0.0;
+    float strongest = 0.0;
+    int asked = -1;
+    vec3 toward = vec3(0.0);
+    for (int i = 0; i < 12; ++i) {
+        float strength = place[i].w;
+        if (strength <= 0.001) {
+            continue;
+        }
+        vec3 off = place[i].xyz - p;
+        float spread = SPREAD + SPREAD_GROWS * strength;
+        float felt = strength * exp(-dot(off, off) / (spread * spread));
+        int said = int(lean[i].w);
+        if (said == 4) {
+            wither += felt;
+            continue;
+        }
+        urge += felt;
+        toward += felt * (dot(lean[i].xyz, lean[i].xyz) > 0.0 ? lean[i].xyz : normalize(off));
+        if (said >= 0 && felt > strongest) {
+            strongest = felt;
+            asked = said;
+        }
+    }
+
+    if (state.w > 0.5) {
+        field_out[index] = self;
+        return;
+    }
+
+    if (self.x > 0.0) {
+        int kind = int(self.w);
+        float steps = skin ? 0.0 : best + 1.0;
+        float left = self.x - WITHER_RATE * max(wither - WITHERING, 0.0);
+        if (steps <= REACH[kind]) {
+            left = min(left + (wither > WITHERING ? 0.0 : RISE), 1.0);
+        } else {
+            left -= FADE;
+        }
+        float worn = self.w;
+        if (pulse.w > 0.0 && near >= 3 && int(colony) != kind
+            && roll(index, uint(state.y) + 77u) < INVADE
+            && noise(p * INVADING_GRAIN + vec3(pulse.z * 0.6)) > INVADING_ABOVE) {
+            worn = colony;
+        }
+        field_out[index] = left > 0.0 ? vec4(left, steps, self.z + 1.0, worn) : vec4(0.0);
+        return;
+    }
+
+    float dice = roll(index, uint(state.y));
+    vec3 shift = vec3(state.z * 7.3);
+    float room = -pc.bounds_min_x * ROOM - RAGGED * noise(p * RAGGED_GRAIN);
+    bool inside = all(greaterThanEqual(ivec3(gid), ivec3(MARGIN)))
+        && all(lessThan(ivec3(gid), size - MARGIN))
+        && roll(index, 555u) >= smoothstep(room - RAGGED, room, length(p));
+    vec4 born = vec4(0.0);
+    if (inside && wither < BARREN && near >= 1) {
+        int kind = int(colony);
+        float shade = fract(colony);
+        if (asked >= 0 && strongest > TAKES_AFTER) {
+            kind = asked;
+        }
+        if (pulse.w > 0.0 && roll(index, uint(state.y) + 31u) < STRAY) {
+            kind = int(noise(p * STRAY_GRAIN - vec3(pulse.z)) * 7.99) % 4;
+        }
+        float quick = ASLEEP + URGE * urge;
+        float way = 1.0;
+        float pull = length(toward);
+        if (pull > 0.001) {
+            float along = dot(normalize(vec3(-from)), toward / pull);
+            float leaning = max(along, 0.0) * LEAN_WITH + LEAN_AGAINST;
+            way = mix(1.0, leaning, clamp(pull, 0.0, 1.0));
+        }
+        bool open = kind != 1 || near <= 2;
+        float steps = skin ? 0.0 : best + 1.0;
+        if (open && age < YOUNG[kind] * (1.0 + urge * STAYS_YOUNG) && steps <= REACH[kind]
+            && dice < BIRTH[kind] * quick * way
+            && noise(p * GRAIN[kind] + shift) > ABOVE[kind]
+            && (skin || d > sculpture(p + vec3(from) * h) - OUTWARD * h)) {
+            born = vec4(RISE, steps, 0.0, float(kind) + shade);
+        }
+    }
+    if (inside && born.x == 0.0 && skin && wither < BARREN) {
+        float around = 0.0;
+        float reach = CREASE_REACH * h;
+        around += sculpture(p + vec3(reach, 0.0, 0.0)) + sculpture(p - vec3(reach, 0.0, 0.0));
+        around += sculpture(p + vec3(0.0, reach, 0.0)) + sculpture(p - vec3(0.0, reach, 0.0));
+        around += sculpture(p + vec3(0.0, 0.0, reach)) + sculpture(p - vec3(0.0, 0.0, reach));
+        float crease = clamp((d - around / 6.0) / h, 0.0, 1.0);
+        float spore = roll(index, 2000u + uint(state.z));
+        if (spore < (SPORE + SPORE_IN_CREASE * crease) * (1.0 + URGED_SPORES * urge)
+            && dice < SPORING) {
+            born = vec4(RISE, 0.0, 0.0,
+                float(max(asked, 0)) + 0.999 * roll(index, 7u));
+        }
+    }
+    field_out[index] = born;
+}
+```
+
+```glsl
+#version 460
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer From { vec4 from_field[]; };
+layout(set = 0, binding = 1, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 2, std430) writeonly buffer Into { vec4 into_field[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint pad0;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float time_step;
+    float dissipation;
+    float pad1;
+    float pad2;
+    float pad3;
+} pc;
+
+const vec3 KIND[4] = vec3[4](vec3(0.66, 0.60, 0.70), vec3(0.80, 0.07, 0.05),
+    vec3(0.98, 0.64, 0.02), vec3(0.09, 0.24, 0.30));
+const float REACH = 16.0;
+const float YOUNG = 50.0;
+
+/** A grown cell's colour: its kind, brighter the further it has gone and while it is new. */
+vec3 shade(vec4 cell)
+{
+    vec3 colour = KIND[clamp(int(cell.w), 0, 3)] * (0.75 + 0.5 * fract(cell.w));
+    float along = clamp(cell.y / REACH, 0.0, 1.0);
+    colour = mix(colour * 0.72, colour * 1.2 + 0.04, along);
+    float fresh = 1.0 - smoothstep(0.0, YOUNG, cell.z);
+    return colour + mix(colour, vec3(1.0), 0.5) * 0.5 * fresh;
+}
+
+/** The weight of a neighbour one, two or three steps away, a soft bell over 27 cells. */
+const float WEIGHT[4] = float[4](1.0, 0.63, 0.40, 0.25);
+const float TOTAL = 1.0 + 6.0 * 0.63 + 12.0 * 0.40 + 8.0 * 0.25;
+
+void main()
+{
+    ivec3 size = ivec3(pc.width, pc.height, pc.depth);
+    ivec3 here = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(here, size))) {
+        return;
+    }
+    uint index = (here.z * size.y + here.y) * size.x + here.x;
+
+    float amount = 0.0;
+    vec3 colour = vec3(0.0);
+    for (int z = -1; z <= 1; ++z) {
+        for (int y = -1; y <= 1; ++y) {
+            for (int x = -1; x <= 1; ++x) {
+                ivec3 c = clamp(here + ivec3(x, y, z), ivec3(0), size - 1);
+                vec4 cell = from_field[(c.z * size.y + c.y) * size.x + c.x];
+                if (cell.x <= 0.0) {
+                    continue;
+                }
+                float w = WEIGHT[abs(x) + abs(y) + abs(z)] * cell.x;
+                amount += w;
+                colour += w * shade(cell);
+            }
+        }
+    }
+    vec3 mixed = amount > 0.0 ? colour / amount : before[index].yzw;
+    into_field[index] = vec4(amount / TOTAL, mixed);
+}
+```
+
+```glsl
+#version 460
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer From { vec4 from_field[]; };
+layout(set = 0, binding = 1, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 2, std430) writeonly buffer Into { vec4 into_field[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint pad0;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float time_step;
+    float dissipation;
+    float pad1;
+    float pad2;
+    float pad3;
+} pc;
+
+/** How quickly what is seen follows what has grown. */
+const float FOLLOW = 0.18;
+
+/** The weight of a neighbour one, two or three steps away, a soft bell over 27 cells. */
+const float WEIGHT[4] = float[4](1.0, 0.63, 0.40, 0.25);
+const float TOTAL = 1.0 + 6.0 * 0.63 + 12.0 * 0.40 + 8.0 * 0.25;
+
+void main()
+{
+    ivec3 size = ivec3(pc.width, pc.height, pc.depth);
+    ivec3 here = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(here, size))) {
+        return;
+    }
+    uint index = (here.z * size.y + here.y) * size.x + here.x;
+
+    float amount = 0.0;
+    vec3 colour = vec3(0.0);
+    for (int z = -1; z <= 1; ++z) {
+        for (int y = -1; y <= 1; ++y) {
+            for (int x = -1; x <= 1; ++x) {
+                ivec3 c = clamp(here + ivec3(x, y, z), ivec3(0), size - 1);
+                vec4 cell = from_field[(c.z * size.y + c.y) * size.x + c.x];
+                if (cell.x <= 0.0) {
+                    continue;
+                }
+                float w = WEIGHT[abs(x) + abs(y) + abs(z)] * cell.x;
+                amount += w;
+                colour += w * cell.yzw;
+            }
+        }
+    }
+    vec3 mixed = amount > 0.0 ? colour / amount : before[index].yzw;
+    into_field[index] = vec4(mix(before[index].x, amount / TOTAL, FOLLOW), mixed);
+}
+```
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 frag_position;
+layout(location = 1) flat in vec3 eye;
+layout(location = 2) in vec4 frag_clip;
+layout(location = 3) flat in mat4 from_clip;
+
+layout(set = 0, binding = 29) uniform sampler2D scene_depth;
+layout(set = 0, binding = 1, std430) readonly buffer Life { vec4 life[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    uint depth;
+    uint max_steps;
+    float bounds_min_x;
+    float bounds_min_y;
+    float bounds_min_z;
+    float step_scale;
+    float cell_size_x;
+    float cell_size_y;
+    float cell_size_z;
+    float density_scale;
+} pc;
+
+layout(location = 0) out vec4 out_color;
+
+const vec3 KEY = normalize(vec3(-0.6, 0.7, 0.45));
+const float EDGE = 0.22;
+const float FAINT = 0.002;
+
+/** The colour of each kind, matching soften.comp, to tell from a blend which surface to wear. */
+const vec3 KIND[4] = vec3[4](vec3(0.66, 0.60, 0.70), vec3(0.80, 0.07, 0.05),
+    vec3(0.98, 0.64, 0.02), vec3(0.09, 0.24, 0.30));
+const float TELL = 14.0;
+const float BUMP_FREQUENCY = 34.0;
+const float CELL_FREQUENCY = 17.0;
+const float RIDGE_FREQUENCY = 80.0;
+const vec3 RELIEF = vec3(0.011, 0.016, 0.008);
+const float SLOPE_STEP = 0.004;
+const float STRIDE = 0.6;
+const int HALVINGS = 6;
+const int SHADOW_STEPS = 9;
+const float SHADOW_STRIDE = 1.2;
+const float SHADOW_DEPTH = 0.45;
+const int HOLLOW_STEPS = 4;
+const float HOLLOW_STRIDE = 1.6;
+const float HOLLOW_DEPTH = 0.28;
+const float AMBIENT = 0.22;
+const float KEY_STRENGTH = 1.35;
+const vec4 SHINE = vec4(0.16, 0.38, 0.04, 0.20);
+const vec4 TIGHT = vec4(30.0, 70.0, 8.0, 24.0);
+
+float hash(vec3 p)
+{
+    return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+}
+
+float noise(vec3 p)
+{
+    vec3 c = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float v[8];
+    for (int i = 0; i < 8; ++i) {
+        v[i] = hash(c + vec3(i & 1, (i >> 1) & 1, (i >> 2) & 1));
+    }
+    return mix(mix(mix(v[0], v[1], f.x), mix(v[2], v[3], f.x), f.y),
+        mix(mix(v[4], v[5], f.x), mix(v[6], v[7], f.x), f.y), f.z);
+}
+
+/** How far a point is from the seam between the two nearest scattered centres. */
+float seam(vec3 p)
+{
+    vec3 c = floor(p);
+    float first = 8.0;
+    float second = 8.0;
+    for (int z = -1; z <= 1; ++z) {
+        for (int y = -1; y <= 1; ++y) {
+            for (int x = -1; x <= 1; ++x) {
+                vec3 q = c + vec3(x, y, z);
+                vec3 at = q + vec3(hash(q), hash(q + 17.0), hash(q + 41.0));
+                float d = distance(p, at);
+                if (d < first) {
+                    second = first;
+                    first = d;
+                } else {
+                    second = min(second, d);
+                }
+            }
+        }
+    }
+    return second - first;
+}
+
+/** Lichen cells, pulled out of shape and of two sizes, so no two scales match. */
+float scales(vec3 p)
+{
+    vec3 warp = vec3(noise(p * 11.0), noise(p * 11.0 + 5.0), noise(p * 11.0 + 11.0)) - 0.5;
+    vec3 q = p * CELL_FREQUENCY + warp * 1.7;
+    float broad = smoothstep(0.0, 0.30, seam(q * 0.75));
+    float small = smoothstep(0.0, 0.34, seam(q * 1.9 + 7.0));
+    return mix(broad, small, smoothstep(0.35, 0.65, noise(p * 6.0 + 3.0)));
+}
+
+/** Fine bumps for fingers, cracked cells for crust, ridges for plates, weighted by kind. */
+float relief(vec3 p, vec4 worn)
+{
+    float height = 0.0;
+    if (worn.y > 0.02) {
+        height += worn.y * RELIEF.x * noise(p * BUMP_FREQUENCY);
+    }
+    if (worn.z > 0.02) {
+        height += worn.z * RELIEF.y * (0.7 * scales(p) + 0.45 * noise(p * 48.0));
+    }
+    if (worn.w > 0.02) {
+        float bent = p.y + 0.06 * noise(p * 5.0);
+        height += worn.w * RELIEF.z * abs(sin(bent * RIDGE_FREQUENCY));
+    }
+    return height;
+}
+
+vec4 cell(ivec3 c)
+{
+    c = clamp(c, ivec3(0), ivec3(pc.width, pc.height, pc.depth) - 1);
+    return life[(uint(c.z) * pc.height + uint(c.y)) * pc.width + uint(c.x)];
+}
+
+/** Density and colour between cell centres, both already softened over their neighbours. */
+vec4 sample_body(vec3 q)
+{
+    q -= 0.5;
+    ivec3 b = ivec3(floor(q));
+    vec3 f = q - vec3(b);
+    vec4 x00 = mix(cell(b), cell(b + ivec3(1, 0, 0)), f.x);
+    vec4 x10 = mix(cell(b + ivec3(0, 1, 0)), cell(b + ivec3(1, 1, 0)), f.x);
+    vec4 x01 = mix(cell(b + ivec3(0, 0, 1)), cell(b + ivec3(1, 0, 1)), f.x);
+    vec4 x11 = mix(cell(b + ivec3(0, 1, 1)), cell(b + ivec3(1, 1, 1)), f.x);
+    return mix(mix(x00, x10, f.y), mix(x01, x11, f.y), f.z);
+}
+
+float amount(vec3 q)
+{
+    return sample_body(q).x;
+}
+
+void main()
+{
+    vec3 low = vec3(pc.bounds_min_x, pc.bounds_min_y, pc.bounds_min_z);
+    float h = pc.cell_size_x;
+    vec3 high = low + vec3(pc.width, pc.height, pc.depth) * h;
+
+    vec3 way = normalize(frag_position - eye);
+    vec3 a = (low - eye) / way;
+    vec3 b = (high - eye) / way;
+    vec3 lo = min(a, b);
+    vec3 hi = max(a, b);
+    float enter = max(max(lo.x, lo.y), max(lo.z, 0.0));
+    float leave = min(min(hi.x, hi.y), hi.z);
+
+    ivec2 texel = min(ivec2(gl_FragCoord.xy), textureSize(scene_depth, 0) - 1);
+    float depth = texelFetch(scene_depth, texel, 0).r;
+    if (depth < 1.0) {
+        vec4 wall = from_clip * vec4(frag_clip.xy / frag_clip.w, depth, 1.0);
+        leave = min(leave, dot(wall.xyz / wall.w - eye, way));
+    }
+
+    float stride = STRIDE * h;
+    float hit = -1.0;
+    for (float t = enter; t < leave; t += stride) {
+        vec3 q = (eye + way * t - low) / h;
+        if (cell(ivec3(q)).x <= FAINT) {
+            continue;
+        }
+        if (amount(q) > EDGE) {
+            float near = t - stride;
+            float far = t;
+            for (int k = 0; k < HALVINGS; ++k) {
+                float mid = 0.5 * (near + far);
+                if (amount((eye + way * mid - low) / h) > EDGE) {
+                    far = mid;
+                } else {
+                    near = mid;
+                }
+            }
+            hit = far;
+            break;
+        }
+    }
+    if (hit < 0.0) {
+        discard;
+    }
+
+    vec3 q = (eye + way * hit - low) / h;
+    const float e = 1.0;
+    vec3 n = -vec3(amount(q + vec3(e, 0, 0)) - amount(q - vec3(e, 0, 0)),
+        amount(q + vec3(0, e, 0)) - amount(q - vec3(0, e, 0)),
+        amount(q + vec3(0, 0, e)) - amount(q - vec3(0, 0, e)));
+    n = normalize(n - way * 1.0e-4);
+
+    float shade = 1.0;
+    for (int i = 1; i <= SHADOW_STEPS; ++i) {
+        shade *= 1.0 - SHADOW_DEPTH * amount(q + KEY * (SHADOW_STRIDE * float(i)) + n);
+    }
+    float open = 1.0;
+    for (int i = 1; i <= HOLLOW_STEPS; ++i) {
+        open *= 1.0 - HOLLOW_DEPTH * amount(q + n * (HOLLOW_STRIDE * float(i)));
+    }
+
+    vec3 colour = sample_body(q - n * 0.3).yzw;
+    vec3 hue = normalize(colour + 1.0e-4);
+    vec4 worn;
+    for (int i = 0; i < 4; ++i) {
+        vec3 apart = hue - normalize(KIND[i]);
+        worn[i] = exp(-TELL * dot(apart, apart));
+    }
+    worn /= max(dot(worn, vec4(1.0)), 1.0e-4);
+
+    vec3 at = eye + way * hit;
+    float here = relief(at, worn);
+    vec3 slope = vec3(relief(at + vec3(SLOPE_STEP, 0.0, 0.0), worn),
+        relief(at + vec3(0.0, SLOPE_STEP, 0.0), worn),
+        relief(at + vec3(0.0, 0.0, SLOPE_STEP), worn)) - here;
+    slope /= SLOPE_STEP;
+    n = normalize(n - (slope - n * dot(slope, n)));
+
+    float crack = 1.0 - worn.z * (1.0 - scales(at)) * 0.28;
+    crack *= 1.0 + worn.z * (noise(at * 26.0) - 0.5) * 0.55;
+    float band = 1.0 - worn.w * 0.18 * step(0.0, sin((at.y + 0.06 * noise(at * 5.0))
+        * RIDGE_FREQUENCY * 0.5));
+    float shine = dot(worn, SHINE);
+    float tight = dot(worn, TIGHT);
+
+    float key = max(dot(n, KEY), 0.0) * shade;
+    float gloss = pow(max(dot(n, normalize(KEY - way)), 0.0), tight) * shade;
+    vec3 lit = colour * crack * band * (AMBIENT * open + KEY_STRENGTH * key) + shine * gloss;
+    out_color = vec4(lit, 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+
+void settings()
+{
+}
+
+/** How fine the two grids are, and the measure of the body and of the hand. */
+
+constexpr struct {
+    uint32_t cells = 112;
+    uint32_t mesh_cells = 64;
+    float half = 2.2F;
+    float body_half = 1.8F;
+    size_t most_clay = 32;
+    size_t most_urges = 12;
+    float lump = 0.18F;
+    float ease = 0.012F;
+    float step = 1.0F / 60.0F;
+    float dwell = 2.0F;
+    float fade = 0.9985F;
+    float rub = 0.32F;
+    float lean = 0.12F;
+    float turning = 0.02F;
+    float tilting = 0.015F;
+    float closing = 0.025F;
+    float home_turn = 0.45F;
+    float home_tilt = 0.32F;
+    float home_away = 4.2F;
+    float breath = 0.05F;
+    float waste = 0.11F;
+} form;
+
+/** Where a hand has lingered: how strongly, what it asks for and which way it leans. */
+struct Urge {
+    glm::vec4 place {};
+    glm::vec4 lean {};
+};
+
+struct Session {
+    std::vector<glm::vec4> shape
+        = std::vector<glm::vec4>(4 + form.most_clay + 2 * form.most_urges);
+    std::deque<glm::vec4> clay;
+    std::vector<Urge> urges = std::vector<Urge>(form.most_urges);
+    glm::vec3 wanted { 1.0F, 0.0F, 0.0F };
+    glm::vec3 weights { 1.0F, 0.0F, 0.0F };
+    glm::vec3 eye {};
+    glm::vec3 placed {};
+    glm::vec3 began {};
+    float turn = form.home_turn;
+    float tilt = form.home_tilt;
+    float away = form.home_away;
+    double now {};
+    uint32_t frame {};
+    uint32_t epoch {};
+    size_t urge {};
+    bool dwelling {};
+    std::shared_ptr<Buffers::ComputeMeshBuffer> stone;
+    std::shared_ptr<Buffers::TextBuffer> caption;
+    std::string said;
+    glm::vec4 rubbing {};
+    glm::vec4 pulse {};
+    bool clearing {};
+    bool stopped {};
+    bool wild {};
+    bool spaced {};
+    bool fed {};
+
+    Session() { shape[0] = glm::vec4(wanted, 0.0F); }
+
+    glm::vec3 camera() const
+    {
+        return away * glm::vec3(std::cos(tilt) * std::sin(turn), std::sin(tilt),
+            std::cos(tilt) * std::cos(turn));
+    }
+
+    Kinesis::ViewTransform view() const
+    {
+        const glm::vec3 from = camera();
+        return Kinesis::look_at_perspective(
+            from, glm::vec3(0.0F), 0.72F, 16.0F / 9.0F, 0.05F, 30.0F);
+    }
+
+    void add_clay(glm::vec3 at, float radius)
+    {
+        clay.emplace_back(at, radius);
+        if (clay.size() > form.most_clay) {
+            clay.pop_front();
+        }
+    }
+
+    /** Linger at a place: the longer, the stronger. Moving while held leans the growth. */
+    void linger(glm::vec3 at, int asks)
+    {
+        if (!dwelling) {
+            dwelling = true;
+            urge = (urge + 1) % form.most_urges;
+            urges[urge] = {};
+            began = at;
+        }
+        auto& here = urges[urge];
+        const glm::vec3 moved = at - began;
+        const float strength = std::min(1.0F, here.place.w + form.step / form.dwell);
+        here.place = glm::vec4(began, strength);
+        here.lean = glm::vec4(
+            glm::length(moved) > form.lean ? glm::normalize(moved) : glm::vec3(0.0F), asks);
+    }
+
+    /** The hand and keys as they are now, asked once a step on the graphics thread. */
+    void attend(const std::shared_ptr<Core::Window>& window)
+    {
+        auto& input = window->get_event_source();
+        const auto held = [&input](IO::Keys key) { return input.is_key_pressed(key); };
+        const auto pressed = [&input](IO::MouseButtons button) {
+            return input.is_mouse_pressed(std::to_underlying(button));
+        };
+        const auto [x, y] = input.get_mouse_position();
+        const auto& state = window->get_state();
+        const auto ray = Kinesis::screen_to_ray(
+            x, y, state.current_width, state.current_height, view());
+        const auto along = Kinesis::ray_plane_parameter(
+            ray, glm::vec3(0.0F), glm::normalize(ray.origin));
+        const glm::vec3 at = along ? ray.origin + *along * ray.direction : glm::vec3(0.0F);
+        const bool shift = held(IO::Keys::LShift) || held(IO::Keys::RShift);
+
+        if (pressed(IO::MouseButtons::Left)) {
+            if (glm::distance(at, placed) > 0.6F * form.lump) {
+                add_clay(at, shift ? -form.lump : form.lump);
+                placed = at;
+            }
+        } else {
+            placed = glm::vec3(100.0F);
+        }
+
+        const bool urging = pressed(IO::MouseButtons::Right);
+        rubbing = urging && shift ? glm::vec4(at, form.rub) : glm::vec4(0.0F);
+        if (urging && !shift) {
+            const std::array chords { IO::Keys::Z, IO::Keys::X, IO::Keys::C, IO::Keys::V };
+            int asks = -1;
+            for (int k = 0; k < 4; ++k) {
+                asks = held(chords[k]) ? k + 1 : asks;
+            }
+            linger(at, asks);
+        } else {
+            dwelling = false;
+        }
+
+        turn += (held(IO::Keys::D) - held(IO::Keys::A)) * form.turning;
+        tilt = glm::clamp(
+            tilt + (held(IO::Keys::E) - held(IO::Keys::Q)) * form.tilting, -1.2F, 1.2F);
+        away = glm::clamp(
+            away + (held(IO::Keys::S) - held(IO::Keys::W)) * form.closing, 1.4F, 9.0F);
+
+        const std::array bodies { IO::Keys::N1, IO::Keys::N2, IO::Keys::N3 };
+        for (int k = 0; k < 3; ++k) {
+            if (held(bodies[k])) {
+                wanted = glm::vec3(k == 0, k == 1, k == 2);
+            }
+        }
+
+        if (held(IO::Keys::Space) && !spaced) {
+            stopped = !stopped;
+        }
+        spaced = held(IO::Keys::Space);
+        if (held(IO::Keys::F) && !fed) {
+            wild = !wild;
+        }
+        fed = held(IO::Keys::F);
+        if (held(IO::Keys::R)) {
+            start_over();
+        }
+    }
+
+    /** Running wild, the body swells and wastes unevenly and the kinds overrun each other. */
+    void restless()
+    {
+        const float t = now;
+        const glm::vec4 asked = wild
+            ? glm::vec4(form.breath * std::sin(t * 0.55F), form.waste, t * 0.7F, 1.0F)
+            : glm::vec4(0.0F, 0.0F, pulse.z, 0.0F);
+        const glm::vec2 swell = glm::mix(glm::vec2(pulse), glm::vec2(asked), form.ease);
+        pulse = glm::vec4(swell, asked.z, asked.w);
+    }
+
+    /** Everything back as it was when the window opened. */
+    void start_over()
+    {
+        clearing = true;
+        stopped = false;
+        wild = false;
+        ++epoch;
+        clay.clear();
+        urges.assign(form.most_urges, {});
+        wanted = weights = { 1.0F, 0.0F, 0.0F };
+        turn = form.home_turn;
+        tilt = form.home_tilt;
+        away = form.home_away;
+    }
+
+    /** What the hand is saying, in words along the bottom, and what else it could say. */
+    std::string words() const
+    {
+        const std::string mood = std::string(stopped ? "stopped   " : "")
+            + (wild ? "running wild   " : "");
+        if (rubbing.w > 0.0F) {
+            return mood + "erasing";
+        }
+        if (!dwelling) {
+            return mood + "right: urge   shift right: erase   space: stop   F: wild   R: again";
+        }
+        static const std::array<std::array<std::string_view, 2>, 4> kinds { {
+            { "Z fingers", "[ Z FINGERS ]" },
+            { "X crust", "[ X CRUST ]" },
+            { "C plates", "[ C PLATES ]" },
+            { "V die back", "[ V DIE BACK ]" },
+        } };
+        const auto& here = urges[urge];
+        const int asks = here.lean.w;
+        std::string text = mood + (asks < 0 ? "grow here" : "urging");
+        if (glm::length(glm::vec3(here.lean)) > 0.0F) {
+            text += ", leaning";
+        }
+        text += "\n";
+        for (int k = 0; k < 4; ++k) {
+            text += std::string(kinds[k][asks == k + 1]) + "     ";
+        }
+        return text;
+    }
+
+    void speak()
+    {
+        if (caption && words() != said) {
+            said = words();
+            Portal::Text::repress(caption, said);
+        }
+    }
+
+    void step(const std::shared_ptr<Core::Window>& window)
+    {
+        now += form.step;
+        ++frame;
+        attend(window);
+        restless();
+        speak();
+        weights = glm::mix(weights, wanted, form.ease);
+        for (size_t i = 0; i < urges.size(); ++i) {
+            if (!dwelling || i != urge) {
+                urges[i].place.w *= form.fade;
+            }
+        }
+
+        shape[0] = glm::vec4(weights, clay.size());
+        shape[1] = glm::vec4(
+            std::exchange(clearing, false) ? 1.0F : 0.0F, frame, epoch, stopped ? 1.0F : 0.0F);
+        std::ranges::fill(shape.begin() + 2, shape.end(), glm::vec4(0.0F));
+        std::ranges::copy(clay, shape.begin() + 2);
+        for (size_t i = 0; i < urges.size(); ++i) {
+            shape[2 + form.most_clay + i] = urges[i].place;
+            shape[2 + form.most_clay + form.most_urges + i] = urges[i].lean;
+        }
+        shape[shape.size() - 2] = rubbing;
+        shape.back() = pulse;
+    }
+};
+
+/**
+ * @brief Make and wire what draws and grows. Called from the pipeline's first cycle, on the
+ * graphics thread, so no processor runs before its bindings are in place.
+ */
+void wire(const std::shared_ptr<Core::Window>& window, Session& session,
+    const std::shared_ptr<Buffers::VolumeGridBuffer>& volume, const Kinesis::Lattice3D& lattice)
+{
+    auto stone = vega.mint(StructureConfig::Isosurface {
+        .config = Buffers::ComputeMeshBuffer::Config {
+            .source = std::filesystem::path { "sculpt.comp.spv" },
+            .bounds_min = glm::vec3(-form.body_half),
+            .bounds_max = glm::vec3(form.body_half),
+            .resolution_x = form.mesh_cells,
+            .resolution_y = form.mesh_cells,
+            .resolution_z = form.mesh_cells,
+        },
+        .render = { .target_window = window,
+            .vertex_shader = "stone.vert.spv",
+            .fragment_shader = "stone.frag.spv" },
+    });
+    auto formula = stone->get_field_processor();
+    formula->add_binding("shape", { 0, 1 });
+    formula->feed("shape", [&session] { return Kakshya::DataVariant(session.shape); });
+
+    auto rule = volume->influx("life", {}, "grow.comp.spv");
+    rule->add_binding("shape", { 0, 4 });
+    rule->feed("shape", [&session] { return Kakshya::DataVariant(session.shape); });
+
+    create_processor<Buffers::AdvectProcessor>(volume, "life", "soft", "soften.comp.spv");
+    create_processor<Buffers::AdvectProcessor>(volume, "soft", "body", "settle.comp.spv");
+
+    auto growth = std::make_shared<Buffers::RaymarchBuffer>(
+                      lattice,
+                      [volume] { return volume->read_handle("body"); },
+                      volume->get_field_bytes("body"))
+        | Graphics;
+    growth->setup_rendering({ .target_window = window, .fragment_shader = "growth.frag.spv" });
+
+    const auto view = [&session] { return session.view(); };
+    stone->get_render_processor()->set_view_transform_source(
+        view, true, Portal::Graphics::CullMode::NONE);
+    growth->get_render_processor()->set_view_transform_source(
+        view, false, Portal::Graphics::CullMode::FRONT);
+
+    constexpr glm::uvec2 size(1100, 96);
+    session.said = session.words();
+    session.caption = Portal::Text::press(session.said, { .render_bounds = size }) | Graphics;
+    const glm::vec2 share = glm::vec2(size) / glm::vec2(1280.0F, 720.0F);
+    session.caption->set_scale(share.x, share.y);
+    session.caption->set_position(0.0F, -0.85F);
+    session.caption->setup_rendering({ .target_window = window });
+
+    session.stone = stone;
+}
+
+/**
+ * @brief A sculpture your hand shapes, and a life on it that your hand only sways.
+ *
+ * Left drag adds to the body, with Shift it carves. Hold the right button somewhere to urge what
+ * grows there, longer for stronger, and move while holding to lean it that way. Hold Z for
+ * fingers, X for crust, C for plates, V to wither. 1, 2 and 3 choose the body underneath.
+ * Shift with the right button erases. Space stops the growth and lets it go on, F lets it run
+ * wild, R starts over. A and D turn, W and S come closer, Q and E tilt.
+ *
+ * The body is one formula, read by the mesh and by every growing cell. Buffers are made and wired
+ * in the pipeline's first cycle, on the thread that runs them.
+ */
+void compose()
+{
+    auto window = create_window({ "What grows on it", 1280, 720 });
+    auto& session = make_persistent<Session>();
+
+    const Kinesis::Lattice3D lattice {
+        .resolution = { form.cells, form.cells, form.cells },
+        .bounds = { .min = glm::vec3(-form.half), .max = glm::vec3(form.half) },
+    };
+    auto volume = vega.VolumeGridBuffer(lattice);
+    const auto life = volume->declare_vector("life");
+    const auto soft = volume->declare_vector("soft");
+    const auto body = volume->declare_vector("body");
+
+    volume | Graphics;
+    const Kinesis::VectorField empty { [](glm::vec3) { return glm::vec3(0.0F); } };
+    for (const auto& field : { life, soft, body }) {
+        volume->seed(field, empty);
+    }
+
+    auto pipeline = create_buffer_pipeline();
+    auto stepping = Kriya::BufferOperation::modify_buffer(volume,
+        [&session, window](const std::shared_ptr<Buffers::VKBuffer>&) {
+            session.step(window);
+            session.stone->set_dirty();
+        });
+    stepping.as_streaming();
+    *pipeline >> std::move(stepping);
+
+    pipeline->with_lifecycle(
+        [&session, window, volume, lattice](uint32_t cycle) {
+            if (cycle == 0) {
+                wire(window, session, volume, lattice);
+            }
+        },
+        nullptr);
+    pipeline->execute_frame_rate();
+
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
 <div slot="after-variations">
 
 ### A rule that you can reach into
 
-A sheet that grows, cloth that will not lie flat, a yarn that follows your hook and a bath of ink look like four subjects. Each is a rule that runs over and over while you reach in. In the opening a cell kept a distance. In the sewing a table said from whom. In the crochet a word and a graph wrote that table as you worked. In the marbling the rule was about water, and no spot could take in more than it gave out.
+A sheet that grows, cloth that will not lie flat, a yarn that follows your hook, a bath of ink and a body overgrown look like five subjects. Each is a rule that runs over and over while you reach in. In the opening a cell kept a distance. In the sewing a table said from whom. In the crochet a word and a graph wrote that table as you worked. In the marbling the rule was about water, and no spot could take in more than it gave out. In the last a cell asked both its neighbours and the body it stood on.
 
 No shape on this card was drawn. You give a rule something to hold to, and what you see is what comes of it.
 
@@ -2682,7 +3982,7 @@ A picture, a hand, a clock, a word and a graph wrote into these. A sound, a film
 
 #### How it looks is another choice
 
-The cells of the sheet and the cloth are drawn as lit points. The water is drawn as a surface that the eye's ray finds. Neither rule knows which.
+The cells of the sheet and the cloth are drawn as lit points. The water and the growth are drawn as surfaces that the eye's ray finds. No rule knows which.
 
 ### Next experiments
 
@@ -2703,6 +4003,7 @@ The cells of the sheet and the cloth are drawn as lit points. The water is drawn
 - Save a still of your bath and choose it as one of the opening's pictures, so that your marbling grows into a body.
 - Cut the sewing pieces from the outline of something you drew.
 - Carry a picture on the water in place of flat inks, and comb it.
+- Write a word as the body's formula and leave it to be overgrown.
 
 Pick the one you expect to tear it apart, and change one number. [Simulations You Can Play](/tutorials/sculpting-data/foundations/07-simulations-you-play/) goes further into things that run by themselves while you reach in.
 
