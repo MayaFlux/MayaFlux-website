@@ -1,0 +1,141 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    mat4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    mat4 state_out[];
+};
+
+/* Where each cell was hooked in, and its row and kind of stitch. */
+layout(set = 0, binding = 2, std430) readonly buffer Made {
+    vec4 made[];
+};
+layout(set = 0, binding = 3, std430) readonly buffer Links {
+    vec4 links[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+} pc;
+
+/**
+ * Columns of a cell: place and row; velocity and how much the stitch is shaped; dye. A cell exists
+ * once it has been hooked in, and settles against its row and what it was hooked to. Lengths are
+ * in cells.
+ */
+
+const float NEAR_STIFF = 0.085;
+const float BEND_STIFF = 0.05;
+const float WIDE_STIFF = 0.016;
+const float SEAM_STIFF = 0.11;
+const float SEAM_REACH = 7.0;
+const float SEAM_REST = 0.8;
+const float DRAG = 0.91;
+const float MAX_SPEED = 0.7;
+const float AGREE = 0.02;
+const float HOLD_PLACE = 0.0005;
+const float SKEIN = 1300.0;
+const int WIDE_YARN = 20;
+const float SHAPING[3] = float[3](0.0, 0.9, -0.45);
+
+const ivec2 NEAR[8] = ivec2[8](ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1),
+    ivec2(-1, -1), ivec2(1, -1), ivec2(-1, 1), ivec2(1, 1));
+const ivec2 FAR[8] = ivec2[8](ivec2(-4, 0), ivec2(4, 0), ivec2(0, -4), ivec2(0, 4),
+    ivec2(-14, 0), ivec2(14, 0), ivec2(0, -14), ivec2(0, 14));
+
+bool same_piece(ivec2 at, float piece)
+{
+    return at.x >= 0 && at.y >= 0 && at.x < int(pc.width) && at.y < int(pc.height)
+        && state_in[uint(at.y) * pc.width + uint(at.x)][0].w == piece;
+}
+
+vec3 yarn(uint index)
+{
+    const vec3 skein[4] = vec3[4](vec3(0.75, 0.08, 0.06), vec3(0.86, 0.50, 0.06),
+        vec3(0.05, 0.42, 0.40), vec3(0.10, 0.10, 0.55));
+    const float at = fract(float(index) / SKEIN) * 4.0;
+    const int from = int(at);
+    return mix(skein[from], skein[(from + 1) % 4], smoothstep(0.6, 1.0, fract(at)));
+}
+
+/* How much longer than flat a cell wants its links to be. Only shaped stitches differ from 1. */
+float wish(uint index)
+{
+    const float across = float((index / pc.width) % uint(WIDE_YARN)) / float(WIDE_YARN - 1);
+    return 1.0 + state_in[index][1].w * across;
+}
+
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const mat4 s = state_in[i];
+    const vec4 m = made[i];
+    const float course = floor(m.w / 4.0);
+    if (s[0].w != course) {
+        state_out[i] = mat4(vec4(m.xyz, course), vec4(0.0, 0.0, 0.0, SHAPING[int(m.w) % 4]),
+            vec4(yarn((uint(course) - 1u) * pc.width + ix), 1.0), vec4(0.0));
+        return;
+    }
+    const float piece = s[0].w;
+    if (piece <= 0.0) {
+        state_out[i] = s;
+        return;
+    }
+
+    const vec3 at = s[0].xyz;
+    vec3 velocity = s[1].xyz;
+    const ivec2 home = ivec2(ix, iy);
+
+    vec3 force = vec3(0.0);
+    for (int k = 0; k < 16; ++k) {
+        const ivec2 by = k < 8 ? NEAR[k] : FAR[k - 8];
+        const ivec2 to = home + by;
+        if (!same_piece(to, piece)) {
+            continue;
+        }
+        if (k >= 8 && !(same_piece(home + by / 4, piece) && same_piece(home + by / 2, piece)
+                && same_piece(home + (by * 3) / 4, piece))) {
+            continue;
+        }
+        const mat4 n = state_in[uint(to.y) * pc.width + uint(to.x)];
+        const vec3 d = n[0].xyz - at;
+        const float len = max(length(d), 1.0e-4);
+        const float stiff = k < 8 ? NEAR_STIFF : (k < 12 ? BEND_STIFF : WIDE_STIFF);
+        const float rest = length(vec2(by)) * 0.5 * (wish(i) + wish(uint(to.y) * pc.width + uint(to.x)));
+        force += stiff * (len - rest) * d / len;
+        force += AGREE * (n[1].xyz - velocity);
+    }
+
+    for (int k = 0; k < 4; ++k) {
+        const int other = int(links[i][k]) - 1;
+        if (other < 0) {
+            continue;
+        }
+        const mat4 n = state_in[other];
+        if (n[0].w <= 0.0) {
+            continue;
+        }
+        const vec3 d = n[0].xyz - at;
+        const float len = max(length(d), 1.0e-4);
+        force += SEAM_STIFF * min(len - SEAM_REST, SEAM_REACH) * d / len;
+        force += AGREE * (n[1].xyz - velocity);
+    }
+
+    force += HOLD_PLACE * (m.xyz - at);
+
+    velocity = (velocity + force) * DRAG;
+    const float speed = length(velocity);
+    if (speed > MAX_SPEED) {
+        velocity *= MAX_SPEED / speed;
+    }
+
+    state_out[i] = mat4(vec4(at + velocity, piece), vec4(velocity, s[1].w), s[2], s[3]);
+}

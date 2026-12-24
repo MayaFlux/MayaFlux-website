@@ -29,6 +29,15 @@ study:
         poster: "/images/visual/living-sewn.jpg"
         label: "Flat pieces of dyed cloth on black are sewn one seam after another while the view circles them. Two long strips close round a small red disc into a ruffled flower. A red disc with five wedges missing draws its cuts shut and rises into a creased pod. A sheet joins its own sides into a tube, gathers at one end and takes a yellow frill at the other"
         caption: "Three cuts of one cloth: a flower, a dome and a vessel."
+    crochet:
+      title: "Crochet"
+      accent: mint
+      media:
+        kind: loop
+        src: "/video/visual/living-crochet.mp4"
+        poster: "/images/visual/living-crochet.jpg"
+        label: "Seen from above and to one side, a hook draws a five petal shape and dyed cloth follows it. Further rounds stand up from it, frilled and then cupped, three curling tendrils run out, and a stalk rises to a ring at its top. The table clears, pins are dropped one by one, and the yarn works a branching body between them that new joins close into a frame"
+        caption: "Cloth worked by a hook, then by pins. The recording is played by a script, with a camera composed for it."
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
@@ -1114,6 +1123,791 @@ void compose()
     on_key_pressed(window, IO::Keys::N2, [] { wanted = 1; });
     on_key_pressed(window, IO::Keys::N3, [] { wanted = 2; });
     on_key_pressed(window, IO::Keys::R, [&] { wanted = study; });
+
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
+<StudyVariation study={frontmatter.study} variation="crochet">
+
+Here nothing is cut in advance. The cloth does not exist until your hand goes somewhere, and then it follows, a stitch at a time, hooking into what it passes close to.
+
+<div slot="observation">
+
+#### What you see
+
+A table seen from above and to one side, and a hook you carry over it. Drag, and a band of cloth is worked behind the hook at the needle's own pace, changing colour as the yarn runs. Lift a little and come round again, and the new round turns up from the one below and stands on it.
+
+Or do not draw at all. Drop pins, and the yarn works its own way between them into a branching body.
+
+#### A chart that rewrites itself
+
+A crochet pattern is a short word read over and over: plain, increase, decrease. Here the word also rewrites itself each time it runs out. **P** is a plain stitch. **I** wants its open edge longer than flat cloth would, almost twice as long, and **D** wants it little more than half. The frill chart starts as PPI and comes back as PIPIII, and again with fewer plain stitches still. The cup chart does the same with D.
+
+So a frill deepens the longer you work and a cup draws further in. You never say how much. You choose the word.
+
+#### Who decides what holds what
+
+In the first variation you said which edge met which. Here nobody says. A new stitch hooks into the nearest older cloth within reach, so where you pass decides what is tied to what.
+
+With pins you do not even draw the route. You place points, and a graph decides which of them are neighbours. A spanning tree joins them all with the shortest links it can, so it branches. A Gabriel graph keeps more links and closes loops. Change the graph and the new joins are worked in, while what you have already made stays.
+
+#### What your hands do
+
+- **1** is crochet, **2** is pins.
+- **Left drag** works the cloth. With pins, a **left click** drops one.
+- **Shift**, with the pointer moved up or down, lifts and lowers the hook.
+- **Z**, **X** and **C** choose plain, frill or cup.
+- **M**, **G** and **K** join the pins by spanning tree, Gabriel graph or nearest neighbours.
+- **R** starts over. There is yarn for a little over five thousand stitches.
+- **W A S D**, **Q E** and a right drag fly the camera.
+
+#### Who does what
+
+- **The program** follows the pointer, lays a few stitches each frame, reads the chart and finds what each one can hook into.
+- **The graphics card** settles every cell of every stitch, four times for each frame.
+
+#### Work it your way
+
+- **Your own chart.** A chart is a first word and a rule for each letter. Write one that alternates, or that forgets how to increase.
+- **Your own graph.** The pins can be joined by a rule of yours instead of the three here.
+- **Another hand.** The needle follows any path it is given: points from a file, the track of something in a film, the shape of a sound.
+- **Other pins.** Drop them from anything that has places: a drawing, a star chart, the joints of a body.
+
+Cross your own work and see what will not let go.
+
+<Disclosure title={"The rule, crochet.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer StateIn {
+    mat4 state_in[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut {
+    mat4 state_out[];
+};
+
+/* Where each cell was hooked in, and its row and kind of stitch. */
+layout(set = 0, binding = 2, std430) readonly buffer Made {
+    vec4 made[];
+};
+layout(set = 0, binding = 3, std430) readonly buffer Links {
+    vec4 links[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+} pc;
+
+/**
+ * Columns of a cell: place and row; velocity and how much the stitch is shaped; dye. A cell exists
+ * once it has been hooked in, and settles against its row and what it was hooked to. Lengths are
+ * in cells.
+ */
+
+const float NEAR_STIFF = 0.085;
+const float BEND_STIFF = 0.05;
+const float WIDE_STIFF = 0.016;
+const float SEAM_STIFF = 0.11;
+const float SEAM_REACH = 7.0;
+const float SEAM_REST = 0.8;
+const float DRAG = 0.91;
+const float MAX_SPEED = 0.7;
+const float AGREE = 0.02;
+const float HOLD_PLACE = 0.0005;
+const float SKEIN = 1300.0;
+const int WIDE_YARN = 20;
+const float SHAPING[3] = float[3](0.0, 0.9, -0.45);
+
+const ivec2 NEAR[8] = ivec2[8](ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1),
+    ivec2(-1, -1), ivec2(1, -1), ivec2(-1, 1), ivec2(1, 1));
+const ivec2 FAR[8] = ivec2[8](ivec2(-4, 0), ivec2(4, 0), ivec2(0, -4), ivec2(0, 4),
+    ivec2(-14, 0), ivec2(14, 0), ivec2(0, -14), ivec2(0, 14));
+
+bool same_piece(ivec2 at, float piece)
+{
+    return at.x >= 0 && at.y >= 0 && at.x < int(pc.width) && at.y < int(pc.height)
+        && state_in[uint(at.y) * pc.width + uint(at.x)][0].w == piece;
+}
+
+vec3 yarn(uint index)
+{
+    const vec3 skein[4] = vec3[4](vec3(0.75, 0.08, 0.06), vec3(0.86, 0.50, 0.06),
+        vec3(0.05, 0.42, 0.40), vec3(0.10, 0.10, 0.55));
+    const float at = fract(float(index) / SKEIN) * 4.0;
+    const int from = int(at);
+    return mix(skein[from], skein[(from + 1) % 4], smoothstep(0.6, 1.0, fract(at)));
+}
+
+/* How much longer than flat a cell wants its links to be. Only shaped stitches differ from 1. */
+float wish(uint index)
+{
+    const float across = float((index / pc.width) % uint(WIDE_YARN)) / float(WIDE_YARN - 1);
+    return 1.0 + state_in[index][1].w * across;
+}
+
+void main()
+{
+    const uint ix = gl_GlobalInvocationID.x;
+    const uint iy = gl_GlobalInvocationID.y;
+    if (ix >= pc.width || iy >= pc.height) {
+        return;
+    }
+    const uint i = iy * pc.width + ix;
+    const mat4 s = state_in[i];
+    const vec4 m = made[i];
+    const float course = floor(m.w / 4.0);
+    if (s[0].w != course) {
+        state_out[i] = mat4(vec4(m.xyz, course), vec4(0.0, 0.0, 0.0, SHAPING[int(m.w) % 4]),
+            vec4(yarn((uint(course) - 1u) * pc.width + ix), 1.0), vec4(0.0));
+        return;
+    }
+    const float piece = s[0].w;
+    if (piece <= 0.0) {
+        state_out[i] = s;
+        return;
+    }
+
+    const vec3 at = s[0].xyz;
+    vec3 velocity = s[1].xyz;
+    const ivec2 home = ivec2(ix, iy);
+
+    vec3 force = vec3(0.0);
+    for (int k = 0; k < 16; ++k) {
+        const ivec2 by = k < 8 ? NEAR[k] : FAR[k - 8];
+        const ivec2 to = home + by;
+        if (!same_piece(to, piece)) {
+            continue;
+        }
+        if (k >= 8 && !(same_piece(home + by / 4, piece) && same_piece(home + by / 2, piece)
+                && same_piece(home + (by * 3) / 4, piece))) {
+            continue;
+        }
+        const mat4 n = state_in[uint(to.y) * pc.width + uint(to.x)];
+        const vec3 d = n[0].xyz - at;
+        const float len = max(length(d), 1.0e-4);
+        const float stiff = k < 8 ? NEAR_STIFF : (k < 12 ? BEND_STIFF : WIDE_STIFF);
+        const float rest = length(vec2(by)) * 0.5 * (wish(i) + wish(uint(to.y) * pc.width + uint(to.x)));
+        force += stiff * (len - rest) * d / len;
+        force += AGREE * (n[1].xyz - velocity);
+    }
+
+    for (int k = 0; k < 4; ++k) {
+        const int other = int(links[i][k]) - 1;
+        if (other < 0) {
+            continue;
+        }
+        const mat4 n = state_in[other];
+        if (n[0].w <= 0.0) {
+            continue;
+        }
+        const vec3 d = n[0].xyz - at;
+        const float len = max(length(d), 1.0e-4);
+        force += SEAM_STIFF * min(len - SEAM_REST, SEAM_REACH) * d / len;
+        force += AGREE * (n[1].xyz - velocity);
+    }
+
+    force += HOLD_PLACE * (m.xyz - at);
+
+    velocity = (velocity + force) * DRAG;
+    const float speed = length(velocity);
+    if (speed > MAX_SPEED) {
+        velocity *= MAX_SPEED / speed;
+    }
+
+    state_out[i] = mat4(vec4(at + velocity, piece), vec4(velocity, s[1].w), s[2], s[3]);
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The drawing, crochet_emit.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer CellState {
+    mat4 cell_state[];
+};
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices {
+    float vertices[];
+};
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float extent;
+    float point_size;
+} pc;
+
+const vec3 KEY_FROM = vec3(-0.6, 0.5, 0.65);
+const vec3 FILL_FROM = vec3(0.8, -0.2, 0.3);
+const float AMBIENT = 0.10;
+const float KEY = 0.95;
+const float BEHIND = 0.42;
+const float FILL = 0.25;
+const float GLOSS = 30.0;
+const float GLINT = 0.10;
+const float THREAD = 9.0;
+const float FAR_AWAY = 1.0e6;
+
+vec3 place(int x, int y, float piece, vec3 otherwise)
+{
+    if (x < 0 || y < 0 || x >= int(pc.width) || y >= int(pc.height)) {
+        return otherwise;
+    }
+    const vec4 at = cell_state[uint(y) * pc.width + uint(x)][0];
+    return at.w == piece ? at.xyz : otherwise;
+}
+
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height) {
+        return;
+    }
+    const int x = int(i % pc.width);
+    const int y = int(i / pc.width);
+    const mat4 s = cell_state[i];
+    const vec3 at = s[0].xyz;
+    const float piece = s[0].w;
+
+    const vec3 across = place(x + 2, y, piece, at) - place(x - 2, y, piece, at);
+    const vec3 down = place(x, y + 2, piece, at) - place(x, y - 2, piece, at);
+    const vec3 normal = normalize(cross(down, across) + vec3(0.0, 0.0, 1.0e-6));
+    const vec3 key = normalize(KEY_FROM);
+    const float lit = AMBIENT + KEY * max(dot(normal, key), 0.0)
+        + BEHIND * max(dot(-normal, key), 0.0)
+        + FILL * abs(dot(normal, normalize(FILL_FROM)));
+    const float shine = pow(max(dot(normal, normalize(key + vec3(0.0, 0.0, 1.0))), 0.0), GLOSS);
+
+    const float warp = mix(0.72, 1.18, step(0.5, fract(float(x) / THREAD)));
+    const float weft = mix(0.88, 1.08, step(0.5, fract(float(y) / THREAD)));
+    const vec3 colour = s[2].rgb * warp * weft * lit + vec3(GLINT) * shine;
+
+    const float scale = 2.0 * pc.extent / float(pc.width);
+    const uint b = i * 18u;
+    const vec3 p = piece == 0.0 ? vec3(0.0, 0.0, -FAR_AWAY) : at * scale;
+
+    vertices[b + 0u] = p.x;
+    vertices[b + 1u] = p.y;
+    vertices[b + 2u] = p.z;
+    vertices[b + 3u] = colour.r;
+    vertices[b + 4u] = colour.g;
+    vertices[b + 5u] = colour.b;
+    vertices[b + 6u] = 1.0;
+    vertices[b + 7u] = pc.point_size;
+    vertices[b + 8u] = float(x) / float(pc.width);
+    vertices[b + 9u] = float(y) / float(pc.height);
+    vertices[b + 10u] = normal.x;
+    vertices[b + 11u] = normal.y;
+    vertices[b + 12u] = normal.z;
+    vertices[b + 13u] = 1.0;
+    vertices[b + 14u] = 0.0;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 1.0;
+    vertices[b + 17u] = 0.0;
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+
+void settings()
+{
+}
+
+using Grid = Buffers::RelaxationGridBuffer;
+using Step = Buffers::RelaxationStepProcessor;
+
+constexpr uint32_t columns = 420;
+constexpr uint32_t rows = 282;
+constexpr uint32_t steps_per_frame = 4;
+constexpr float half_width = 1.6F;
+
+using Chart = Nodes::Network::RewriteOperator;
+
+/** Sew two cells to each other, each able to hold four. */
+void join(std::vector<glm::vec4>& links, uint32_t a, uint32_t b)
+{
+    const float to_a = a + 1;
+    const float to_b = b + 1;
+    int free_a = -1;
+    int free_b = -1;
+    for (int k = 3; k >= 0; --k) {
+        free_a = links[a][k] == 0.0F ? k : free_a;
+        free_b = links[b][k] == 0.0F ? k : free_b;
+        if (links[a][k] == to_b) {
+            return;
+        }
+    }
+    if (a == b || free_a < 0 || free_b < 0) {
+        return;
+    }
+    links[a][free_a] = to_b;
+    links[b][free_b] = to_a;
+}
+
+/** A place the hook was asked to go. A beginning lifts the yarn and starts again there. */
+struct Waypoint {
+    glm::vec3 at {};
+    bool begins {};
+};
+
+using Path = Memory::RingBuffer<Waypoint,
+    Memory::FixedStorage<Waypoint, 4096>, Memory::LockFreePolicy>;
+
+/**
+ * Cloth worked by a hook. It follows the path at a stitch's pace, reads what kind of stitch comes
+ * next from a chart that rewrites itself each time it is used up, and hooks into what it passes.
+ */
+struct Yarn {
+    static constexpr uint32_t wide = 20;
+    static constexpr uint32_t long_rows = 13;
+    static constexpr uint32_t sections = long_rows * columns;
+    static constexpr float reach = 20.0F;
+    static constexpr float hooking = 9.0F;
+    static constexpr uint32_t too_recent = 36;
+    static constexpr uint32_t per_symbol = 10;
+
+    std::vector<glm::vec4> made = std::vector<glm::vec4>(size_t { columns } * rows);
+    std::vector<glm::vec4> links = std::vector<glm::vec4>(size_t { columns } * rows);
+    std::vector<std::shared_ptr<Chart>> charts;
+    std::unique_ptr<Kinesis::SpatialIndex3D> near;
+    std::vector<uint32_t> cell_of;
+    size_t chart {};
+    size_t symbol {};
+    uint32_t next {};
+    uint32_t indexed {};
+    std::optional<Waypoint> heading;
+    glm::vec3 last {};
+    glm::vec3 across {};
+    bool fresh { true };
+
+    static uint32_t cell(uint32_t section, uint32_t k)
+    {
+        return (section / columns * wide + k) * columns + section % columns;
+    }
+
+    void clear()
+    {
+        std::ranges::fill(made, glm::vec4(0.0F));
+        std::ranges::fill(links, glm::vec4(0.0F));
+        near = Kinesis::make_spatial_index_3d(reach);
+        cell_of.clear();
+        next = indexed = 0;
+        heading.reset();
+        choose(chart);
+        across = glm::vec3(0.0F);
+        fresh = true;
+    }
+
+    void choose(size_t which)
+    {
+        chart = which;
+        symbol = 0;
+        std::ignore = charts[chart]->restore_axiom();
+    }
+
+    /** 0 plain, 1 increase, 2 decrease. The chart grows when its word runs out. */
+    int stitch()
+    {
+        const size_t at = next / per_symbol;
+        auto word = charts[chart]->draft_word();
+        if (at - symbol >= word->symbols.size()) {
+            symbol = at;
+            std::ignore = charts[chart]->rewrite(1);
+            word = charts[chart]->draft_word();
+        }
+        const auto id = word->symbols[(at - symbol) % word->symbols.size()].id;
+        return id == 'I' ? 1 : (id == 'D' ? 2 : 0);
+    }
+
+    /** Work up to this many stitches toward where the hook was asked to go. */
+    void work(Path& path, int stitches, const std::function<void(const Waypoint&)>& drawn)
+    {
+        while (stitches > 0 && next < sections) {
+            if (!heading) {
+                heading = path.pop();
+                if (!heading) {
+                    break;
+                }
+                drawn(*heading);
+                if (heading->begins) {
+                    next += next > 0 ? 6 : 0;
+                    last = heading->at;
+                    across = glm::vec3(0.0F);
+                    fresh = true;
+                    heading.reset();
+                    continue;
+                }
+            }
+            if (glm::distance(heading->at, last) < 1.0F) {
+                heading.reset();
+                continue;
+            }
+            const glm::vec3 way = glm::normalize(heading->at - last);
+            last += way;
+            lay(way);
+            --stitches;
+        }
+    }
+
+    std::optional<uint32_t> nearest(glm::vec3 p) const
+    {
+        std::optional<uint32_t> best;
+        float closest = reach * reach;
+        for (const auto& hit : near->within_radius(p, reach)) {
+            if (hit.distance_sq < closest) {
+                closest = hit.distance_sq;
+                best = cell_of[hit.id];
+            }
+        }
+        return best;
+    }
+
+    /** Let stitches old enough to be hooked into be found. */
+    void remember()
+    {
+        bool added = false;
+        for (; indexed + too_recent < next; ++indexed) {
+            for (uint32_t k : { 0U, wide / 2, wide - 1 }) {
+                const uint32_t c = cell(indexed, k);
+                if (made[c].w > 0.0F) {
+                    near->insert(glm::vec3(made[c]));
+                    cell_of.push_back(c);
+                    added = true;
+                }
+            }
+        }
+        if (added) {
+            near->publish();
+        }
+    }
+
+    /** The middle of the stitch a cell belongs to. */
+    glm::vec3 middle(uint32_t c) const
+    {
+        const uint32_t row = c / columns;
+        const uint32_t section = row / wide * columns + c % columns;
+        return glm::vec3(made[cell(section, wide / 2)]);
+    }
+
+    void lay(glm::vec3 way)
+    {
+        const auto old = nearest(last);
+        glm::vec3 want = old ? last - middle(*old) : glm::cross(way, glm::vec3(0.0F, 0.0F, 1.0F));
+        want -= way * glm::dot(want, way);
+        if (glm::length(want) < 1.0F) {
+            want = glm::length(across) > 0.0F ? across : glm::vec3(1.0F, 0.0F, 0.0F);
+        }
+        want = glm::normalize(want);
+        if (glm::length(across) > 0.0F) {
+            want = glm::dot(want, across) < 0.0F ? -want : want;
+            across = glm::normalize(glm::mix(across, want, 0.1F));
+        } else {
+            across = want;
+        }
+
+        const int kind = stitch();
+        const float code = (next / columns + 1) * 4 + kind;
+        for (uint32_t k = 0; k < wide; ++k) {
+            const uint32_t c = cell(next, k);
+            const float out = k - 0.5F * (wide - 1);
+            made[c] = glm::vec4(last + across * out, code);
+            links[c] = glm::vec4(0.0F);
+            if (!fresh && next > 0 && next % columns == 0) {
+                join(links, c, cell(next - 1, k));
+            }
+        }
+        const uint32_t edge = cell(next, 0);
+        const auto other = nearest(glm::vec3(made[edge]));
+        if (other && glm::distance(glm::vec3(made[edge]), glm::vec3(made[*other])) < hooking) {
+            join(links, edge, *other);
+        }
+        fresh = false;
+        ++next;
+    }
+};
+
+/**
+ * @brief 1 crochet by hand, 2 pins the yarn finds its own way between. R starts over.
+ *
+ * In 1, drag to work cloth over the table. In 2, click to drop pins. Hold Shift and move up or
+ * down to lift the hook. Z, X and C choose the chart: plain, frills that deepen, a cup that closes.
+ * M, G and K choose how pins are joined. Fly with W A S D and Q E, turn with the right button.
+ *
+ * The charts are words of stitches that rewrite themselves: P plain, I increase, D decrease. The
+ * topology node decides which pins are joined, and the yarn works each new joint. Everything that
+ * changes the cloth happens on the needle, a few stitches each cycle.
+ */
+void compose()
+{
+    auto window = create_window({ "Crochet", 1280, 720 });
+
+    static const float cell_size = 2.0F * half_width / columns;
+    static Path path;
+    static Path dropped;
+    static std::atomic<int> wanted { -1 };
+    static std::atomic<int> chart_wanted { -1 };
+    static std::atomic<int> graph_wanted { -1 };
+
+    auto& yarn = make_persistent(Yarn {});
+    auto& hook = make_persistent(glm::vec3(0.0F, 0.0F, 6.0F));
+    auto& pinning = make_persistent(false);
+    auto& running = make_persistent(false);
+
+    auto relation = vega.RelationNetwork();
+    const auto chart = [&](std::string_view axiom, char from, std::string_view to,
+                           std::string_view more) {
+        auto rewrite = relation->add<Chart>(Chart::Config {
+            .axiom = Chart::symbols_from_text(axiom),
+            .max_word_length = 2048,
+            .max_generations = 64,
+        });
+        rewrite->replace('P', to);
+        rewrite->replace(from, more);
+        yarn.charts.push_back(rewrite);
+    };
+    chart("P", 'P', "PP", "PP");
+    chart("PPI", 'I', "PI", "II");
+    chart("PPD", 'D', "PD", "DD");
+
+    auto grid = vega.evolve(
+        Grid::GridConfig {
+            .width = columns,
+            .height = rows,
+            .rule = { .state = Kakshya::GpuDataFormat::MAT4_F32, .shader = "crochet.comp.spv" },
+            .emit = { .state = Kakshya::GpuDataFormat::MAT4_F32,
+                .shader = "crochet_emit.comp.spv" },
+            .extent = half_width,
+            .point_size = 8.0F,
+        },
+        { .target_window = window });
+
+    const auto wire = [&](std::shared_ptr<Step> step) {
+        step->set_step_predicate([&] { return running; });
+        step->add_binding("made", { 0, 2 });
+        step->feed("made", [&] { return Kakshya::DataVariant(yarn.made); });
+        step->add_binding("links", { 0, 3 });
+        step->feed("links", [&] { return Kakshya::DataVariant(yarn.links); });
+    };
+    wire(grid->step_processor());
+
+    const auto bare = [grid] {
+        const std::vector<glm::mat4> cells(size_t { columns } * rows, glm::mat4(0.0F));
+        grid->seed_state(cells.data(), grid->get_state_bytes());
+    };
+    yarn.clear();
+    bare();
+
+    for (uint32_t more = 1; more < steps_per_frame; ++more) {
+        wire(create_processor<Step>(grid, "crochet.comp.spv"));
+    }
+
+    std::vector<PointVertex> dots;
+    for (int y = -128; y <= 128; y += 16) {
+        for (int x = -208; x <= 208; x += 16) {
+            dots.push_back({ .position = cell_size * glm::vec3(x, y, 0.0F),
+                .color = glm::vec4(0.34F), .size = 3.0F });
+        }
+    }
+    auto ground = vega.PointCollectionNode() | Graphics;
+    auto tool = vega.LineSegmentsNode() | Graphics;
+    auto stroke = vega.PathGeneratorNode(
+        Kinesis::InterpolationMode::CATMULL_ROM, 4, 256) | Graphics;
+    ground->set_points(dots);
+
+    const auto show_hook = [tool](glm::vec3 p) {
+        const auto lit = [](glm::vec3 at, float light) {
+            return LineVertex { .position = at, .color = glm::vec4(glm::vec3(light), 1.0F),
+                .thickness = 0.3F };
+        };
+        const glm::vec3 at = cell_size * p;
+        const glm::vec3 below(at.x, at.y, 0.0F);
+        const auto ring = [&](glm::vec3 centre, float light) {
+            const auto round = Kinesis::generate_circle(centre, 7.0F * cell_size, 32);
+            for (size_t k = 0; k + 1 < round.size(); ++k) {
+                tool->add_line(lit(round[k], light), lit(round[k + 1], light));
+            }
+        };
+        tool->clear_segments();
+        ring(at, 0.95F);
+        ring(below, 0.34F);
+        tool->add_line(lit(below, 0.34F), lit(at, 1.0F));
+    };
+
+    const auto draw_stroke = [&, stroke](const Waypoint& to) {
+        if (pinning) {
+            return;
+        }
+        if (to.begins) {
+            stroke->clear_path();
+        }
+        stroke->draw_to({ .position = cell_size * to.at,
+            .color = glm::vec4(0.55F, 0.55F, 0.6F, 1.0F), .thickness = 0.2F });
+    };
+
+    auto routes = vega.TopologyGeneratorNode(
+        Kinesis::ProximityMode::MINIMUM_SPANNING_TREE, true, 128);
+    auto pins = vega.PointCollectionNode() | Graphics;
+    auto& worked = make_persistent(std::vector<std::pair<glm::vec3, glm::vec3>> {});
+
+    const auto follow_routes = [&, routes] {
+        const auto points = routes->get_points();
+        for (const auto& [i, j] : routes->get_connections()) {
+            const glm::vec3 a = points[i].position;
+            const glm::vec3 b = points[j].position;
+            const bool done = std::ranges::any_of(worked, [&](const auto& w) {
+                return (w.first == a && w.second == b) || (w.first == b && w.second == a);
+            });
+            if (!done) {
+                worked.emplace_back(a, b);
+                std::ignore = path.push({ a, true });
+                std::ignore = path.push({ b });
+            }
+        }
+    };
+
+    attach_quick_process(
+        [&, bare, show_hook, draw_stroke, follow_routes, stroke, pins, routes](
+            const std::shared_ptr<Buffers::VKBuffer>&) {
+            if (const int which = wanted.exchange(-1); which >= 0) {
+                pinning = which == 1;
+                while (path.pop()) { }
+                while (dropped.pop()) { }
+                yarn.clear();
+                bare();
+                stroke->clear_path();
+                pins->clear_points();
+                routes->clear();
+                worked.clear();
+                return;
+            }
+            if (const int which = chart_wanted.exchange(-1); which >= 0) {
+                yarn.choose(which);
+            }
+            if (const int which = graph_wanted.exchange(-1); which >= 0) {
+                const std::array graphs {
+                    Kinesis::ProximityMode::MINIMUM_SPANNING_TREE,
+                    Kinesis::ProximityMode::GABRIEL_GRAPH,
+                    Kinesis::ProximityMode::K_NEAREST,
+                };
+                routes->set_connection_mode(graphs[which]);
+                routes->regenerate_topology();
+                follow_routes();
+            }
+            while (const auto pin = dropped.pop()) {
+                routes->add_point({ .position = pin->at });
+                pins->add_point({ .position = cell_size * pin->at,
+                    .color = glm::vec4(1.0F, 0.95F, 0.8F, 1.0F), .size = 10.0F });
+                follow_routes();
+            }
+            yarn.remember();
+            yarn.work(path, 5, draw_stroke);
+            show_hook(hook);
+        },
+        grid);
+    running = true;
+
+    const auto plain = [&](const auto& node, Portal::Graphics::PrimitiveTopology topology) {
+        auto buffer = vega.GeometryBuffer(node) | Graphics;
+        buffer->setup_rendering({ .target_window = window, .topology = topology });
+        return buffer->get_render_processor();
+    };
+    const std::array overlays {
+        plain(ground, Portal::Graphics::PrimitiveTopology::POINT_LIST),
+        plain(tool, Portal::Graphics::PrimitiveTopology::LINE_LIST),
+        plain(stroke, Portal::Graphics::PrimitiveTopology::LINE_STRIP),
+        plain(pins, Portal::Graphics::PrimitiveTopology::POINT_LIST),
+    };
+
+    const float tilt = glm::radians(70.0F);
+    const auto eye = bind_fly_preset(window, grid->get_render_processor(), {
+        .initial_eye = 3.0F * glm::vec3(0.0F, -std::cos(tilt), std::sin(tilt)),
+        .fov_radians = 0.75F,
+        .near_plane = 0.05F,
+        .move_speed = 1.0F,
+    });
+    const auto view = [eye] {
+        const auto [placement, frustum] = eye.first->read();
+        return Kinesis::view_from_frustum(placement, frustum, 16.0F / 9.0F);
+    };
+    for (const auto& overlay : overlays) {
+        overlay->set_view_transform_source(view, true, Portal::Graphics::CullMode::NONE);
+    }
+
+    auto& held = make_persistent(false);
+    auto& lifting = make_persistent(false);
+    auto& pointer_y = make_persistent(0.0);
+
+    const auto aim = [&, window, view](double x, double y, float height) {
+        const auto& state = window->get_state();
+        const auto ray = Kinesis::screen_to_ray(
+            x, y, state.current_width, state.current_height, view());
+        const auto along = Kinesis::ray_plane_parameter(
+            ray, { 0.0F, 0.0F, height * cell_size }, { 0.0F, 0.0F, 1.0F });
+        if (!along) {
+            return hook;
+        }
+        const glm::vec3 p = (ray.origin + *along * ray.direction) / cell_size;
+        return glm::vec3(p.x, p.y, height);
+    };
+
+    const auto follow = [&, aim](double x, double y) {
+        if (lifting) {
+            const float rise = 0.6 * (pointer_y - y);
+            hook.z = glm::clamp(hook.z + rise, 6.0F, 170.0F);
+        } else {
+            hook = aim(x, y, hook.z);
+        }
+        pointer_y = y;
+        if (held) {
+            std::ignore = path.push({ hook });
+        }
+    };
+
+    on_mouse_move(window, follow);
+    on_mouse_pressed(window, IO::MouseButtons::Left, [&, follow](double x, double y) {
+        pointer_y = y;
+        follow(x, y);
+        if (pinning) {
+            std::ignore = dropped.push({ hook });
+            return;
+        }
+        std::ignore = path.push({ hook, true });
+        held = true;
+    });
+    on_mouse_released(window, IO::MouseButtons::Left, [&](double, double) { held = false; });
+    for (auto shift : { IO::Keys::LShift, IO::Keys::RShift }) {
+        on_key_pressed(window, shift, [&] { lifting = true; });
+        on_key_released(window, shift, [&] { lifting = false; });
+    }
+
+    on_key_pressed(window, IO::Keys::N1, [] { wanted = 0; });
+    on_key_pressed(window, IO::Keys::N2, [] { wanted = 1; });
+    on_key_pressed(window, IO::Keys::R, [&] { wanted = pinning ? 1 : 0; });
+    on_key_pressed(window, IO::Keys::Z, [] { chart_wanted = 0; });
+    on_key_pressed(window, IO::Keys::X, [] { chart_wanted = 1; });
+    on_key_pressed(window, IO::Keys::C, [] { chart_wanted = 2; });
+    on_key_pressed(window, IO::Keys::M, [] { graph_wanted = 0; });
+    on_key_pressed(window, IO::Keys::G, [] { graph_wanted = 1; });
+    on_key_pressed(window, IO::Keys::K, [] { graph_wanted = 2; });
 
     window->show();
 }

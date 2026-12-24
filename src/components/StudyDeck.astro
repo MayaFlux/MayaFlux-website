@@ -35,13 +35,11 @@ const { study } = Astro.props;
     };
     wide.addEventListener('change', sync);
     sync();
-    // Whatever is opened or docked starts at the top of the shelf.
+    // The column stops following the page when something in it opens, so bring that into view.
     shelf.addEventListener('toggle', (event) => {
       const opened = event.target as HTMLDetailsElement;
       if (!opened.open) return;
-      requestAnimationFrame(() => {
-        shelf.scrollTop += opened.getBoundingClientRect().top - shelf.getBoundingClientRect().top;
-      });
+      requestAnimationFrame(() => opened.scrollIntoView({ block: 'start' }));
     }, true);
   };
 
@@ -408,20 +406,16 @@ const { study } = Astro.props;
       flex: none;
     }
 
-    .study-deck :global(.study-window__media > .study-window__shelf) {
+    /* Shaders and programs are shown whole. On a short screen the list of headings gives up height. */
+    .study-deck :global(.study-window__media:has(> .study-window__shelf) > .study-window__outline) {
       flex: 0 1 auto;
-      min-block-size: 9rem;
-      overflow: auto;
-      overscroll-behavior: contain;
+      min-block-size: 3rem;
     }
 
-    /* An opened shader or program takes height back from the picture. */
-    .study-deck :global(.study-window__media:has(.study-window__shelf details[open]) .media-frame) {
-      inline-size: min(100%, 40dvh);
-    }
-
-    .study-deck :global(.study-window__media:has(.study-window__shelf details[open]) .media-frame figcaption) {
-      display: none;
+    /* Once one is opened the column scrolls with the page. */
+    .study-deck :global(.study-window__media:has(.study-window__shelf details[open])) {
+      position: static;
+      max-block-size: none;
     }
 
     .study-deck :global(.study-window__media:has(.study-window__shelf details[open]) .study-window__outline) {
@@ -435,6 +429,10 @@ const { study } = Astro.props;
 
   .study-deck :global(.study-window__shelf > * + *) {
     margin-block-start: 0.45rem;
+  }
+
+  .study-deck :global(.study-window__shelf :is(details, study-program)) {
+    scroll-margin-block-start: calc(var(--heading-offset, 0px) + 1rem);
   }
 
   .study-deck :global(.study-window__shelf > .tutorial-detail) {
