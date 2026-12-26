@@ -98,6 +98,7 @@ export const threads: Thread[] = [
       { page: influence, section: 'resonance', does: 'One light shades the walls, bows the strings and takes its colour from what rings.' },
       { page: influence, section: 'shadow', does: 'Two functions make two shadows, and their heights set the pitch of two voices.' },
       { page: ghosts, section: 'voice', does: 'A poem, as it is told, cuts the windows that two dances are seen through.' },
+      { page: touch, section: 'bend', does: 'A painted line is seen on a sheet and heard as a filter, and bending the sheet changes both.' },
     ],
   },
   {
