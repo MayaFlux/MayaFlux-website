@@ -57,6 +57,15 @@
       "from_library": []
     },
     {
+      "id": "visual-touch",
+      "title": "Touch",
+      "folder": "visual/touch",
+      "cards": [
+        "src/content/guides/personas/visual/touch.mdx"
+      ],
+      "from_library": []
+    },
+    {
       "id": "visual-artist",
       "title": "Starting as a visual artist",
       "folder": "visual",
@@ -66,7 +75,8 @@
         "src/content/guides/personas/visual/form.mdx",
         "src/content/guides/personas/visual/influence.mdx",
         "src/content/guides/personas/visual/motion.mdx",
-        "src/content/guides/personas/visual/living.mdx"
+        "src/content/guides/personas/visual/living.mdx",
+        "src/content/guides/personas/visual/touch.mdx"
       ],
       "from_library": [
         "form/form_light/data/shaders/instance_lit.frag"

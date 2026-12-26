@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "kilauea_lava_lake",
+      "description": "Time lapse of the lava lake at the summit of Kilauea, 7 June 2023, by J Wei for Hawaii Volcanoes National Park, National Park Service. Public domain, a US government work.",
+      "tags": [
+        "video"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/HAVO_20230607_timeplapse_LAVA_LAKE_VIDEO_J_Wei_%2852958939258%29.webm",
+          "to": "films/kilauea_lava_lake.webm",
+          "sha256": "8dde3a2b9d4eec16f2fdce3bd3d64ac928bb13a95d41e9261b630615ec73d02d",
+          "size_bytes": 7618153
+        },
+        {
+          "url": "https://commons.wikimedia.org/w/index.php?title=File%3AHAVO_20230607_timeplapse_LAVA_LAKE_VIDEO_J_Wei_%2852958939258%29.webm&action=raw&oldid=1288596535",
+          "to": "licenses/kilauea_lava_lake.txt",
+          "sha256": "41471d42752ecce5b3d883b974c9db293f1e3c720fb9592572a6ee1369867f55",
+          "size_bytes": 993
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-US-Government-Public-Domain",
+        "notice": "licenses/kilauea_lava_lake.txt"
+      }
+    }
+  ]
+}

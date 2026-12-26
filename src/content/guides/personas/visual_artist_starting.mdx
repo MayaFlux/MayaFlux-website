@@ -31,12 +31,15 @@ lessonSequence:
     title: "Study 6: Living Material"
     page: personas/visual/living
     summary: "A rule kept running while you reach in: a picture that buckles into a body, cloth sewn and crocheted into shape, ink combed on water, and growth over a sculpture of your own."
+  - id: touch
+    title: "Study 7: Touch"
+    page: personas/visual/touch
+    summary: "Controls that are part of the picture: each shows what it does to a film, goes into a frame by hand, joins another on touch and tears when pulled."
 ---
 
 import StudyGuideIntro from '../../../components/StudyGuideIntro.astro';
 import TutorialCard from '../../../components/TutorialCard.astro';
 import PracticeGrid from '../../../components/PracticeGrid.astro';
-import StudyOutline from '../../../components/StudyOutline.astro';
 import DecisionTiles from '../../../components/DecisionTiles.astro';
 import PieceStrip from '../../../components/PieceStrip.astro';
 import ExampleDownload from '../../../components/ExampleDownload.astro';
@@ -88,6 +91,9 @@ export const decisions = [
   { title: 'What keeps going', accent: '#e7a6c9',
     text: 'A rule can be left running while you reach in. A picture folds into a body, cloth settles along its seams, ink turns under a comb and growth creeps over a shape of yours. None of it waits for a special machine.',
     media: { kind: 'loop', src: '/video/visual/living-marble.mp4', poster: '/images/visual/living-marble.jpg', alt: 'A dark bath seen at a slant. Drops of thick glossy ink spread into rings of red, gold, blue, cream and green, combs draw them into feathers and styluses wind them round', caption: 'Ink on water, dropped, combed and wound. The water keeps one rule while you drag through it.' } },
+  { title: 'What you can take hold of', accent: '#b8d98a',
+    text: 'A control can be part of the picture. It shows what it does, goes where you carry it, joins another when they meet and tears away when you pull. Any shape can answer your hand.',
+    media: { kind: 'loop', src: '/video/visual/touch-open.mp4', poster: '/images/visual/touch-open.jpg', alt: 'A lava lake in early morning light with a frame in the middle and six soft discs beside it, which a white ring carries into the frame to twist and print the film', caption: 'Six things to do to a film, each one a body you can pick up.' } },
 ];
 
 export const pieces = [
@@ -97,23 +103,16 @@ export const pieces = [
   { id: 'FWHjHqsGtU8', title: 'Fugal Culture', poster: '/images/visual/fugal.jpg', line: 'Organisms change shape as six voices play through a web of strands.' },
 ];
 
-export const studies = [
-  { n: 7, media: 'A picture played by touch.', accent: 'lime', question: 'Can the work be the instrument?',
-    leap: 'A part of the work is a control. A mark cues a time. A body moves it. Sound arrives from the picture.',
-    doors: 'a picture, a model, a room', practices: 'installation, printmaker, performer' },
-];
-
-
 
 <StudyGuideIntro studiesId="visual-studies">
 
 <div slot="lead">
 
-_Work in progress. Six of the seven studies are written, and they may still change._
+_Work in progress. All seven studies are written, and they may still change._
 
 A picture usually arrives finished: you make it, and someone looks. Here it stays open. The moments of a film can be read in any order, a camera can hand back what it finds in you, a form can grow from a rule, a few numbers can light a wall, ring a room or throw a shadow, and a movement can be read at several moments at once or written as a sentence and said aloud. A rule can be left running and reached into. Your hand, your body and your voice can reach in, and what happens on screen can be heard.
 
-The study still to come turns the work itself into the instrument.
+And what you see can be taken hold of, so that the controls are part of the work.
 
 </div>
 
@@ -123,15 +122,15 @@ Start from a film, a camera, a rule, a single function, a movement or something 
 
 <div slot="closing">
 
-So start from what you do. The six studies each begin from one thing, a film, a camera, a rule written as a few functions, a single function, a movement or a rule left running, and show what it can become. Sound is material too: two variations of the first study play a drone and a poem from the [musician guide](/personas/musician_starting/), and the picture steers them as much as they steer the picture. Three variations of the fourth make sound of their own, and the last variation of the fifth is a whole composition in which every body is heard as it is seen. In the sixth your hand never finishes the work: it sways what keeps going.
+So start from what you do. Six of the studies each begin from one thing, a film, a camera, a rule written as a few functions, a single function, a movement or a rule left running, and show what it can become. The seventh begins with a whole working piece and lets your hand into it. Sound is material too: two variations of the first study play a drone and a poem from the [musician guide](/personas/musician_starting/), and the picture steers them as much as they steer the picture. Three variations of the fourth make sound of their own, and the last variation of the fifth is a whole composition in which every body is heard as it is seen. In the sixth your hand never finishes the work: it sways what keeps going.
 
 </div>
 
 </StudyGuideIntro>
 
-<PracticeGrid heading="Start from what you do" id="practices" practices={practices} written={{ 1: 'lesson-ghosts', 2: 'lesson-vision', 3: 'lesson-form', 4: 'lesson-influence', 5: 'lesson-motion', 6: 'lesson-living' }}>
+<PracticeGrid heading="Start from what you do" id="practices" practices={practices} written={{ 1: 'lesson-ghosts', 2: 'lesson-vision', 3: 'lesson-form', 4: 'lesson-influence', 5: 'lesson-motion', 6: 'lesson-living', 7: 'lesson-touch' }}>
 
-Visual work is many practices, and each brings its own habits. Find the nearest one. The numbers beside it are the studies it will recognise first, and the studies start from different things: a film, a camera, a rule, a function, a model and a picture.
+Visual work is many practices, and each brings its own habits. Find the nearest one. The numbers beside it are the studies it will recognise first, and the studies start from different things: a film, a camera, a rule, a function, a model, a picture and a hand.
 
 </PracticeGrid>
 
@@ -139,7 +138,7 @@ Visual work is many practices, and each brings its own habits. Find the nearest 
 
 <h2 id="visual-studies">Studies</h2>
 
-<p class="study-outline__note">Studies 1 to 6 are written and still in progress, each with recordings. Study 7 is planned. A page of the familiar things, each in a line or two, is planned beside the studies.</p>
+<p class="study-outline__note">The seven studies are written and still in progress, each with recordings. A page of the familiar things, each in a line or two, is planned beside the studies.</p>
 
 <TutorialCard lesson="ghosts" sequence={props.lessonSequence} />
 
@@ -153,7 +152,7 @@ Visual work is many practices, and each brings its own habits. Find the nearest 
 
 <TutorialCard lesson="living" sequence={props.lessonSequence} />
 
-<StudyOutline studies={studies.filter((study) => study.n > 6)} />
+<TutorialCard lesson="touch" sequence={props.lessonSequence} />
 
 <ExampleDownload bundle="visual-artist" label="Download the programs of every study" float={false} />
 

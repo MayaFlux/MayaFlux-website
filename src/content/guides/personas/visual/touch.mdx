@@ -1,0 +1,1030 @@
+---
+title: "Touch"
+url: "/personas/visual_artist_starting/touch/"
+description: "Drop parts into a frame on a film and see what each does to it, join them by hand, and pull them apart."
+navigation:
+  parent: "/personas/visual_artist_starting/"
+  unlisted: true
+compatibility: "0.6"
+study:
+  id: touch
+  accent: lime
+  layout: deck
+  opening:
+    question: "Can the controls be part of the picture?"
+    anchor: can-the-controls-be-part-of-the-picture
+    media:
+      kind: loop
+      src: "/video/visual/touch-open.mp4"
+      poster: "/images/visual/touch-open.jpg"
+      label: "A film of a lava lake in early morning light with a frame in the middle and six soft discs beside it. A white ring takes discs into the frame, where the lava twists, breaks into two flat inks and changes as the discs are reordered, while a line at the bottom says what is being done. Two discs join into one body and are dropped in together, and the frame fills the window with a turning pattern of petals made of what moved"
+      caption: "Played by a script. You play it by hand."
+  variations: {}
+---
+
+import Disclosure from '../../../../components/Disclosure.astro';
+import StudyReading from '../../../../components/StudyReading.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
+
+<StudyReading study={frontmatter.study}>
+
+<div slot="status">
+
+<ExampleDownload bundle="visual-touch" float={false} />
+
+</div>
+
+<div slot="introduction">
+
+Yes. Here the things you work with sit on the film itself. Each one shows what it does before you use it, and you use it by taking hold of it.
+
+This study starts with something substantial, a whole working piece. An interface that does more than set a number is made of parts that lean on one another, so it is better met through what it makes possible than through its smallest pieces. Play it first, then open it.
+
+### What Forma is
+
+Forma is the part of MayaFlux that lets a surface answer your hand. The [Forma guide](https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Forma.md) says at length what it holds to:
+
+- **A region comes first.** It need not draw.
+- **A function says** what you see and what you can grab.
+- **Anything can write a value:** hand, clock, sound.
+- **Values connect** to sound and picture, both ways.
+- **It can be anywhere:** a window, a scene, a mesh.
+- **Nothing is closed.** Yours is made like the rest.
+
+### The film
+
+Here is the lava lake at the summit of Kīlauea, a time lapse taken early on the morning of 7 June 2023 by Janice Wei for Hawai‘i Volcanoes National Park, National Park Service, and in the public domain. The download brings it along, in `data/films`. Choose it when the program asks, or choose any film of your own. The [original](https://commons.wikimedia.org/wiki/File:HAVO_20230607_timeplapse_LAVA_LAKE_VIDEO_J_Wei_%2852958939258%29.webm) is worth a look first.
+
+<Disclosure title={"The shader, join.frag"}>
+
+```glsl
+#version 460
+
+#extension GL_EXT_buffer_reference : require
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+
+layout(set = 0, binding = 1) uniform sampler2DArray textureArray;
+
+layout(set = 1, binding = 0) readonly buffer LayerData {
+    vec4 layerData[];
+};
+
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
+layout(push_constant) uniform PC {
+    LayerWeights weights;
+    uint layer_count;
+    uint mode;
+} pc;
+
+/** The layers' params, as the program's pack() orders them. */
+const int PARTS = 6;
+const int FRAME_SLOT = 0;
+const int CLOCK_SLOT = 1;
+const int PART_SLOT = 2;
+const int JOIN_SLOT = 8;
+
+const float ASPECT = 16.0 / 9.0;
+const float RADIUS = 0.27;
+const float REST = 0.42;
+const float SNAP = 0.78;
+const float MOMENT_GAP = 0.1;
+const float PI = 3.14159265;
+
+const int SWEEP = 0;
+const int TWIRL = 1;
+const int PETALS = 2;
+const int RIPPLE = 3;
+const int PRINT = 4;
+const int MOVED = 5;
+
+const float SWEEP_SECONDS = 2.0;
+const float TWIST = 3.2;
+const float TWIST_SWAY = 0.6;
+const float WEDGE = PI / 6.0;
+const float PETAL_SPIN = 0.15;
+const float RIPPLE_HEIGHT = 0.04;
+const float RIPPLE_WAVES = 32.0;
+const float RIPPLE_SPEED = 4.0;
+const float LOOK_BACK = 0.2;
+
+/** How dark and how bright a place must be to leave the ink, and to stay paper. */
+const vec2 PRINT_SHADE = vec2(0.24, 0.30);
+const vec2 PRINT_LIGHT = vec2(0.50, 0.56);
+const vec2 PRINT_LINE = vec2(0.07, 0.2);
+const vec2 STIR = vec2(0.03, 0.16);
+
+const float OUTSIDE = 0.34;
+const float BLEND = 0.16;
+const float BEVEL = 0.09;
+const float EDGE = 0.004;
+const vec2 SHADOW = vec2(-0.045, 0.06);
+const vec2 LAMP = vec2(-0.6, 0.8);
+
+/** A print and a look back each need more than one reading of what is before them. */
+const int READINGS = 10;
+const vec2 STENCIL[5] = vec2[](
+    vec2(0.0), vec2(0.006, 0.0), vec2(-0.006, 0.0), vec2(0.0, 0.006), vec2(0.0, -0.006));
+
+const vec3 HUES[PARTS] = vec3[](
+    vec3(0.98, 0.72, 0.25),
+    vec3(0.93, 0.38, 0.45),
+    vec3(0.66, 0.55, 0.98),
+    vec3(0.30, 0.78, 0.95),
+    vec3(0.95, 0.92, 0.84),
+    vec3(0.45, 0.90, 0.55));
+
+const vec3 INK = vec3(0.07, 0.09, 0.26);
+const vec3 RED = vec3(0.80, 0.22, 0.14);
+const vec3 PAPER = vec3(0.93, 0.88, 0.76);
+
+/** One thing done to the film: what, where it is centred and how far it reaches. */
+struct Work {
+    vec2 centre;
+    int kind;
+    float reach;
+};
+
+vec4 slot(int i)
+{
+    return layerData[2 * i];
+}
+
+/** A part's place, kind and body, in the order the parts work. */
+vec4 part(int i)
+{
+    return slot(PART_SLOT + i);
+}
+
+float clock()
+{
+    return slot(CLOCK_SLOT).z;
+}
+
+float light(vec3 colour)
+{
+    return dot(colour, vec3(0.299, 0.587, 0.114));
+}
+
+vec3 decoded(vec3 encoded)
+{
+    vec3 low = encoded / 12.92;
+    vec3 high = pow(max((encoded + 0.055) / 1.055, vec3(0.0)), vec3(2.4));
+    return mix(high, low, lessThanEqual(encoded, vec3(0.04045)));
+}
+
+/** The film at a place in the window and so many seconds ago, mirrored past its edges. */
+vec3 film(vec2 p, float seconds)
+{
+    vec2 uv = vec2(0.5 + 0.5 * p.x / ASPECT, 0.5 - 0.5 * p.y);
+    uv = 1.0 - abs(1.0 - mod(uv, 2.0));
+
+    float last = float(pc.layer_count - 1u);
+    float at = clamp(seconds / MOMENT_GAP, 0.0, last);
+    float newer = floor(at);
+    return mix(textureLod(textureArray, vec3(uv, newer), 0.0).rgb,
+        textureLod(textureArray, vec3(uv, min(newer + 1.0, last)), 0.0).rgb, at - newer);
+}
+
+vec3 printed(vec3 here, vec3 right, vec3 left, vec3 up, vec3 down)
+{
+    vec2 slope = vec2(light(right) - light(left), light(up) - light(down));
+    float line = smoothstep(PRINT_LINE.x, PRINT_LINE.y, length(slope));
+    vec3 plate = mix(INK, RED, smoothstep(PRINT_SHADE.x, PRINT_SHADE.y, light(here)));
+    plate = mix(plate, PAPER, smoothstep(PRINT_LIGHT.x, PRINT_LIGHT.y, light(here)));
+    return mix(plate, INK, line);
+}
+
+/** Only what moved stays. */
+vec3 moving(vec3 now, vec3 before)
+{
+    float change = dot(abs(now - before), vec3(1.0 / 3.0));
+    vec3 glow = 0.5 + 0.5 * cos(2.0 * PI * (light(now) + vec3(0.0, 0.33, 0.67)));
+    return mix(now * 0.08, mix(now, glow, 0.7) * 1.3, smoothstep(STIR.x, STIR.y, change));
+}
+
+/** Change where, or when, a reading is taken. */
+void shift(Work work, inout vec2 q, inout float back)
+{
+    vec2 d = q - work.centre;
+    float r = length(d);
+
+    if (work.kind == SWEEP) {
+        back += SWEEP_SECONDS * clamp(0.5 + d.x / (3.0 * work.reach), 0.0, 1.0);
+    } else if (work.kind == TWIRL) {
+        float falloff = exp(-r * r / (2.0 * work.reach * work.reach));
+        float angle = TWIST * falloff * (0.7 + 0.3 * sin(TWIST_SWAY * clock()));
+        float c = cos(angle);
+        float s = sin(angle);
+        q = work.centre + mat2(c, s, -s, c) * d;
+    } else if (work.kind == PETALS) {
+        float a = atan(d.y, d.x + 1.0e-6) + PETAL_SPIN * clock();
+        a = abs(mod(a, 2.0 * WEDGE) - WEDGE);
+        q = work.centre + r * vec2(cos(a), sin(a));
+    } else if (work.kind == RIPPLE) {
+        float size = sqrt(work.reach / RADIUS);
+        float wave = sin(RIPPLE_WAVES / size * r - RIPPLE_SPEED * clock());
+        q += d / max(r, 1.0e-4) * RIPPLE_HEIGHT * size * wave;
+    }
+}
+
+/**
+ * The film with a chain of work done to it, the first entry first.
+ *
+ * The chain is walked from its end to find where and when to read: a shift
+ * moves every reading, a print or a look back splits each reading into several.
+ * The readings are then gathered from the start of the chain to its end, so
+ * each step works on what all the steps before it made.
+ */
+vec3 worked(vec2 p, Work chain[PARTS], int count)
+{
+    vec2 at[READINGS];
+    float back[READINGS];
+    vec3 seen[READINGS];
+    at[0] = p;
+    back[0] = 0.0;
+    int n = 1;
+
+    for (int k = count - 1; k >= 0; --k) {
+        int kind = chain[k].kind;
+        if (kind == PRINT || kind == MOVED) {
+            int fan = kind == PRINT ? 5 : 2;
+            for (int j = n - 1; j >= 0; --j) {
+                vec2 q = at[j];
+                float t = back[j];
+                for (int v = 0; v < fan; ++v) {
+                    at[j * fan + v] = q + (kind == PRINT ? STENCIL[v] : vec2(0.0));
+                    back[j * fan + v] = t + (kind == MOVED && v == 1 ? LOOK_BACK : 0.0);
+                }
+            }
+            n *= fan;
+        } else {
+            for (int j = 0; j < n; ++j) {
+                shift(chain[k], at[j], back[j]);
+            }
+        }
+    }
+
+    for (int j = 0; j < n; ++j) {
+        seen[j] = film(at[j], back[j]);
+    }
+
+    for (int k = 0; k < count; ++k) {
+        int kind = chain[k].kind;
+        if (kind == PRINT) {
+            n /= 5;
+            for (int j = 0; j < n; ++j) {
+                int c = 5 * j;
+                seen[j] = printed(seen[c], seen[c + 1], seen[c + 2], seen[c + 3], seen[c + 4]);
+            }
+        } else if (kind == MOVED) {
+            n /= 2;
+            for (int j = 0; j < n; ++j) {
+                seen[j] = moving(seen[2 * j], seen[2 * j + 1]);
+            }
+        }
+    }
+    return seen[0];
+}
+
+float smooth_min(float a, float b)
+{
+    float h = clamp(0.5 + 0.5 * (b - a) / BLEND, 0.0, 1.0);
+    return mix(b, a, h) - BLEND * h * (1.0 - h);
+}
+
+float disc(vec2 p, vec2 centre)
+{
+    vec2 d = p - centre;
+    float wobble = 1.0 + 0.03 * sin(3.0 * atan(d.y, d.x + 1.0e-6) + 1.4 * clock() + 7.0 * centre.x);
+    return length(d) - RADIUS * wobble;
+}
+
+/** The skin between two joined parts, thinner the further it is stretched. */
+float neck(vec2 p, vec2 a, vec2 b)
+{
+    vec2 along = b - a;
+    float u = clamp(dot(p - a, along) / max(dot(along, along), 1.0e-6), 0.0, 1.0);
+    float stretch = clamp((length(along) - REST) / (SNAP - REST), 0.0, 1.0);
+    float waist = mix(0.7, 0.04, sqrt(stretch));
+    return length(p - a - along * u) - RADIUS * mix(0.8, waist, sin(PI * u));
+}
+
+float field(vec2 p, int body)
+{
+    float d = 10.0;
+    for (int i = 0; i < PARTS; ++i) {
+        if (int(part(i).w) == body) {
+            d = smooth_min(d, disc(p, part(i).xy));
+        }
+    }
+    for (int k = 0; k < int(slot(CLOCK_SLOT).y); ++k) {
+        vec2 ends = slot(JOIN_SLOT + k).xy;
+        vec4 a = part(int(ends.x));
+        vec4 b = part(int(ends.y));
+        if (int(a.w) == body) {
+            d = smooth_min(d, neck(p, a.xy, b.xy));
+        }
+    }
+    return d;
+}
+
+/** The loose body nearest a place, or none. */
+float nearest(vec2 p, out int body)
+{
+    float best = 10.0;
+    body = -1;
+    for (int i = 0; i < PARTS; ++i) {
+        int other = int(part(i).w);
+        if (other < 0) {
+            continue;
+        }
+        float d = field(p, other);
+        if (d < best) {
+            best = d;
+            body = other;
+        }
+    }
+    return best;
+}
+
+/** Signed distance to the frame, negative inside. */
+float framed(vec2 p, vec4 frame)
+{
+    vec2 away = abs(p - 0.5 * (frame.xy + frame.zw)) - 0.5 * (frame.zw - frame.xy);
+    return length(max(away, 0.0)) + min(max(away.x, away.y), 0.0);
+}
+
+/** The film left as it is, dim and nearly grey, so the frame stands out from it. */
+vec3 outside(vec2 p)
+{
+    vec3 plain = film(p, 0.0);
+    return mix(vec3(light(plain)), plain, 0.2) * OUTSIDE;
+}
+
+/** The film with the frame's chain done to it, centred on the frame and sized to it. */
+vec3 within_frame(vec2 p, vec4 frame)
+{
+    vec2 centre = 0.5 * (frame.xy + frame.zw);
+    float reach = (frame.z - frame.x) / 3.0;
+
+    Work chain[PARTS];
+    int steps = 0;
+    for (int left = int(slot(CLOCK_SLOT).x); left > 0; left /= PARTS + 1) {
+        chain[steps++] = Work(centre, left % (PARTS + 1) - 1, reach);
+    }
+    return worked(p, chain, steps);
+}
+
+/**
+ * The inside of a loose body: the film with its parts' work, bent at the rim as
+ * through a lens, lit from one side and edged in the parts' colours.
+ */
+vec3 within_body(vec2 p, int body, float d)
+{
+    const vec2 e = vec2(0.004, 0.0);
+    vec2 slope = vec2(field(p + e.xy, body) - field(p - e.xy, body),
+        field(p + e.yx, body) - field(p - e.yx, body));
+    vec2 outward = slope / max(length(slope), 1.0e-6);
+    float steep = 1.0 - clamp(-d / BEVEL, 0.0, 1.0);
+
+    Work chain[PARTS];
+    int members = 0;
+    vec3 hue = vec3(0.0);
+    float total = 0.0;
+    for (int i = 0; i < PARTS; ++i) {
+        vec4 one = part(i);
+        if (int(one.w) != body) {
+            continue;
+        }
+        chain[members++] = Work(one.xy, int(one.z), RADIUS);
+        float weight = exp(-14.0 * length(p - one.xy));
+        hue += weight * HUES[int(one.z)];
+        total += weight;
+    }
+
+    vec3 colour = worked(p - outward * BEVEL * steep * steep, chain, members);
+    float facing = max(dot(outward, normalize(LAMP)), 0.0);
+    colour += 0.5 * steep * steep * pow(facing, 6.0);
+    return mix(colour, hue / max(total, 1.0e-6), 0.9 * smoothstep(-0.022, -0.006, d));
+}
+
+void main()
+{
+    vec2 p = vec2((2.0 * fragTexCoord.x - 1.0) * ASPECT, 1.0 - 2.0 * fragTexCoord.y);
+
+    vec4 frame = slot(FRAME_SLOT);
+    float edge = framed(p, frame);
+    vec3 colour = edge < 0.0 ? within_frame(p, frame) : outside(p);
+    colour = mix(colour, vec3(0.9), 0.7 * (1.0 - smoothstep(0.003, 0.009, abs(edge))));
+
+    int under;
+    float shadow = nearest(p + SHADOW, under);
+    colour *= 1.0 - 0.6 * (1.0 - smoothstep(-0.05, 0.1, shadow));
+
+    int body;
+    float d = nearest(p, body);
+    float cover = 1.0 - smoothstep(-EDGE, EDGE, d);
+    if (cover > 0.0) {
+        colour = mix(colour, within_body(p, body, d), cover);
+    }
+
+    outColor = vec4(decoded(colour), 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="opening-observation">
+
+### What you see
+
+Six soft discs sit beside a frame on the film. Each shows the film with one thing done to it: later to the right, twisted, folded into petals, rippled, printed in two inks, or only what moved. Drag one into the frame and the frame does it too. Drag in another, and it works on what the first one made.
+
+### What your hands do
+
+- **Drop a part in the frame** to use it. Hold it over the frame first to see what it would do.
+- **Read the row** at the foot of the frame. It is the order, left to right. Drag a dot along to change it, or drag it out to take it back.
+- **Bring two parts together** and they join into one body that does both. Pull hard and the join tears.
+- **Drop a joined body** in the frame and it arrives with its order.
+- **Drag on the film** to draw another frame.
+- **Space** shows the frame's work on the whole window. **R** lays everything out again.
+
+### Who does what
+
+- **Forma** takes the pointer, draws the dots and the row, and writes the two lines of words.
+- **The program** keeps where every part is, and joins, tears and orders them.
+- **The graphics card** draws the film, the bodies and everything done to them.
+
+</div>
+
+<div slot="opening-program">
+
+```cpp
+#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
+#include "MayaFlux/Kinesis/Geometry2D.hpp"
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+namespace {
+
+namespace Forma = MayaFlux::Portal::Forma;
+
+constexpr size_t parts = 6;
+constexpr glm::vec2 half_window(16.0F / 9.0F, 1.0F); ///< Lengths count its height as one
+
+/** The colour of each part, as join.frag holds them. */
+constexpr std::array<glm::vec3, parts> hues {
+    glm::vec3(0.98F, 0.72F, 0.25F), glm::vec3(0.93F, 0.38F, 0.45F),
+    glm::vec3(0.66F, 0.55F, 0.98F), glm::vec3(0.30F, 0.78F, 0.95F),
+    glm::vec3(0.95F, 0.92F, 0.84F), glm::vec3(0.45F, 0.90F, 0.55F)
+};
+
+constexpr std::array<std::string_view, parts> words {
+    "later to the right", "twisted", "folded into petals",
+    "rippled", "printed in two inks", "only what moved"
+};
+
+/** The film as it is kept for join.frag to look back into. */
+constexpr struct {
+    uint32_t width = 1920;
+    uint32_t height = 1080;
+    uint32_t moments = 24; ///< Moments join.frag can reach
+    double moment_gap = 0.1; ///< Seconds from one moment to the next
+    uint32_t kept = 150; ///< Frames held on the graphics card, two and a half seconds
+} reel;
+
+/** How parts meet and tear. Lengths count half the window's height as one. */
+constexpr struct {
+    float radius = 0.27F; ///< join.frag holds radius, rest and snap too
+    float rest = 0.42F;
+    float snap = 0.78F; ///< A join stretched past this tears
+    float meet = 0.50F; ///< Centres this close join
+    float draw_in = 0.09F; ///< Share of a join's stretch taken up each frame
+    float make_room = 0.04F;
+} feel;
+
+/** The frame and the row of parts along its foot. */
+constexpr struct {
+    float grab = 0.10F; ///< How near a part in the row is taken
+    float inset = 0.13F;
+    float step = 0.20F;
+    float least_frame = 0.3F; ///< A smaller drag on the film draws nothing
+} rail;
+
+/** The dots that stand for the parts, and the line through the row. */
+constexpr struct {
+    float dot = 0.022F;
+    float dot_lit = 0.04F;
+    float rim = 0.01F;
+    float token = 0.075F;
+    float token_lit = 0.09F;
+    float token_rim = 0.015F;
+    float line = 6.0F; ///< Pixels
+    uint32_t round = 24; ///< Sides of a dot
+} look;
+
+struct Table {
+    std::array<glm::vec2, parts> at { {
+        { -1.4F, 0.56F }, { -1.4F, 0.0F }, { -1.4F, -0.56F },
+        { 1.4F, 0.56F }, { 1.4F, 0.0F }, { 1.4F, -0.56F },
+    } };
+    std::array<size_t, parts> order { 0, 1, 2, 3, 4, 5 }; ///< Joined parts work in this order
+    std::vector<std::pair<size_t, size_t>> joins;
+    std::vector<size_t> docked; ///< Parts applied to the frame, left to right
+    Kinesis::AABB2D frame { .min = { -0.85F, -0.6F }, .max = { 0.85F, 0.6F } };
+    std::optional<size_t> held;
+    std::optional<size_t> under;
+    glm::vec2 grip {};
+    glm::vec2 corner {};
+    float clock {};
+    bool whole {};
+};
+
+/** A part's dot as it is drawn and grabbed. */
+struct Dot {
+    glm::vec2 at {};
+    float outer {};
+    float inner {};
+    float reach {}; ///< How near the pointer takes it
+};
+
+/** @brief The part in hand, or else the one under the pointer. */
+std::optional<size_t> marked(const Table& table)
+{
+    return table.held ? table.held : table.under;
+}
+
+/** @brief The distance between neighbours in a row of so many. */
+float row_spacing(const Table& table, size_t count)
+{
+    const float room = table.frame.width() - 2.0F * rail.inset;
+    const float gaps = std::max<size_t>(count, 2) - 1;
+    return std::min(rail.step, room / gaps);
+}
+
+/** @brief Where the k-th part of the frame's row sits. */
+glm::vec2 token_at(const Table& table, size_t k)
+{
+    const float x = table.frame.min.x + rail.inset + row_spacing(table, table.docked.size()) * k;
+    return { x, table.frame.min.y + rail.inset };
+}
+
+/** @brief Where part i's dot is: in the frame's row, or on the table. */
+glm::vec2 spot(const Table& table, size_t i)
+{
+    const auto found = std::ranges::find(table.docked, i);
+    return found == table.docked.end() ? table.at[i]
+                                       : token_at(table, found - table.docked.begin());
+}
+
+/** @brief For each part, the lowest numbered part of the body it belongs to. */
+std::array<size_t, parts> bodies(const Table& table)
+{
+    std::array<size_t, parts> body {};
+    std::iota(body.begin(), body.end(), size_t { 0 });
+    for (size_t pass = 0; pass < parts; ++pass) {
+        for (const auto& [a, b] : table.joins) {
+            body[a] = body[b] = std::min(body[a], body[b]);
+        }
+    }
+    return body;
+}
+
+/** @brief Every part of the body that part i is in, in their order. */
+std::vector<size_t> carried(const Table& table, size_t i)
+{
+    const auto body = bodies(table);
+    return table.order
+        | std::views::filter([&body, i](size_t j) { return body[j] == body[i]; })
+        | std::ranges::to<std::vector>();
+}
+
+/** @brief The place in the row, grown by one, that is nearest x. */
+size_t place_in_row(const Table& table, float x)
+{
+    const float spacing = row_spacing(table, table.docked.size() + 1);
+    const float nearest = std::round((x - table.frame.min.x - rail.inset) / spacing);
+    const float last = table.docked.size();
+    return std::clamp(nearest, 0.0F, last);
+}
+
+/** @brief What the frame shows: its row, and whatever is being held over it. */
+std::vector<size_t> chain_of(const Table& table)
+{
+    auto chain = table.docked;
+    if (table.held && table.frame.contains(table.at[*table.held])) {
+        const auto more = carried(table, *table.held);
+        const auto at = chain.begin() + place_in_row(table, table.at[*table.held].x);
+        chain.insert(at, more.begin(), more.end());
+    }
+    return chain;
+}
+
+/** @brief Take a part in hand, out of the frame's row if it was there. */
+void pick_up(Table& table, size_t i, glm::vec2 point)
+{
+    table.held = i;
+    if (std::ranges::contains(table.docked, i)) {
+        std::erase(table.docked, i);
+        table.at[i] = point;
+    }
+    table.grip = table.at[i] - point;
+}
+
+/** @brief Let go. Over the frame, the whole body goes into its row. */
+void drop(Table& table)
+{
+    if (!table.held) {
+        return;
+    }
+    const size_t i = *table.held;
+    table.held.reset();
+    if (!table.frame.contains(table.at[i])) {
+        return;
+    }
+    const auto members = carried(table, i);
+    std::erase_if(table.joins, [&members](const auto& joint) {
+        return std::ranges::contains(members, joint.first);
+    });
+    const auto at = table.docked.begin() + place_in_row(table, table.at[i].x);
+    table.docked.insert(at, members.begin(), members.end());
+}
+
+/** @brief Join two bodies. The one in the hand goes to the end of the order. */
+void join(Table& table, size_t a, size_t b)
+{
+    const auto body = bodies(table);
+    const bool a_held = table.held && body[*table.held] == body[a];
+    const size_t brought = a_held ? body[a] : body[b];
+    std::ranges::stable_partition(table.order, [&](size_t i) { return body[i] != brought; });
+    table.joins.emplace_back(a, b);
+}
+
+/** @brief Move a part, unless it is the one in the hand. */
+void nudge(Table& table, size_t i, glm::vec2 by)
+{
+    if (table.held != i) {
+        table.at[i] += by;
+    }
+}
+
+/** @brief Tear the joins stretched too far and draw in the ones that hold. */
+void pull(Table& table)
+{
+    std::erase_if(table.joins, [&table](const auto& joint) {
+        return glm::distance(table.at[joint.first], table.at[joint.second]) > feel.snap;
+    });
+
+    for (const auto& [a, b] : table.joins) {
+        const glm::vec2 apart = table.at[b] - table.at[a];
+        const float length = glm::length(apart);
+        if (length <= feel.rest) {
+            continue;
+        }
+        const float share = table.held == a || table.held == b ? 1.0F : 0.5F;
+        const glm::vec2 taken = apart * (share * feel.draw_in * (length - feel.rest) / length);
+        nudge(table, a, taken);
+        nudge(table, b, -taken);
+    }
+}
+
+/** @brief Join the bodies that have met, and keep the parts of one body apart. */
+void meet(Table& table)
+{
+    auto body = bodies(table);
+    for (size_t i = 0; i < parts; ++i) {
+        for (size_t j = i + 1; j < parts; ++j) {
+            if (std::ranges::contains(table.docked, i) || std::ranges::contains(table.docked, j)) {
+                continue;
+            }
+            const glm::vec2 apart = table.at[j] - table.at[i];
+            const float length = glm::length(apart);
+            if (body[i] != body[j]) {
+                if (length < feel.meet) {
+                    join(table, i, j);
+                    body = bodies(table);
+                }
+            } else if (length < feel.rest && length > 0.001F) {
+                const glm::vec2 give = apart * (feel.make_room * (feel.rest - length) / length);
+                nudge(table, i, -give);
+                nudge(table, j, give);
+            }
+        }
+    }
+}
+
+/** @brief One frame of the parts' own movement, kept inside the window. */
+void advance(Table& table)
+{
+    table.clock += 1.0F / 60.0F;
+    pull(table);
+    meet(table);
+
+    const glm::vec2 reach = half_window - feel.radius;
+    for (auto& at : table.at) {
+        at = glm::clamp(at, -reach, reach);
+    }
+}
+
+/** @brief A chain as one number, its first step in the lowest place. */
+float coded(std::span<const size_t> chain)
+{
+    float code = 0.0F;
+    for (const size_t i : chain | std::views::reverse) {
+        code = code * (parts + 1) + i + 1;
+    }
+    return code;
+}
+
+/** @brief The words for a number coded() made. */
+std::string spoken(float code)
+{
+    std::string said;
+    for (uint32_t left = code; left > 0; left /= parts + 1) {
+        if (!said.empty()) {
+            said += ", then ";
+        }
+        said += words[left % (parts + 1) - 1];
+    }
+    return said;
+}
+
+/** @brief The table as join.frag reads it: frame, clock, the parts in order, the joins. */
+std::vector<glm::vec4> pack(const Table& table)
+{
+    const auto body = bodies(table);
+    const auto whole = Kinesis::AABB2D::from_ndc({}, half_window);
+    const auto& frame = table.whole ? whole : table.frame;
+    const float joined = table.whole ? 0.0F : table.joins.size();
+
+    std::vector<glm::vec4> shown {
+        glm::vec4(frame.min, frame.max),
+        glm::vec4(coded(chain_of(table)), joined, table.clock, 0.0F),
+    };
+
+    std::array<size_t, parts> place {};
+    for (size_t k = 0; k < parts; ++k) {
+        const size_t i = table.order[k];
+        place[i] = k;
+        float in_body = -1.0F;
+        if (!table.whole && !std::ranges::contains(table.docked, i)) {
+            in_body = body[i];
+        }
+        shown.emplace_back(table.at[i], i, in_body);
+    }
+
+    if (!table.whole) {
+        for (const auto& [a, b] : table.joins) {
+            shown.emplace_back(place[a], place[b], 0.0F, 0.0F);
+        }
+    }
+    return shown;
+}
+
+/** @brief The ringed dot that stands for part i, on the table or in the frame's row. */
+Dot dot_of(const Table& table, size_t i)
+{
+    if (table.whole) {
+        return {};
+    }
+    const bool lit = marked(table) == i;
+    Dot dot { .at = spot(table, i), .inner = lit ? look.dot_lit : look.dot, .reach = feel.radius };
+    dot.outer = dot.inner + look.rim;
+    if (std::ranges::contains(table.docked, i)) {
+        dot.outer = lit ? look.token_lit : look.token;
+        dot.inner = dot.outer - look.token_rim;
+        dot.reach = rail.grab;
+    }
+    return dot;
+}
+
+/** @brief The places the line through the frame's row joins. */
+std::vector<glm::vec2> row_of(const Table& table)
+{
+    std::vector<glm::vec2> places;
+    for (size_t k = 0; k < table.docked.size(); ++k) {
+        places.push_back(token_at(table, k));
+    }
+    if (table.whole || places.size() < 2) {
+        places.assign(2, glm::vec2(-9.0F));
+    }
+    return places;
+}
+
+/** @brief A colour written as it should look, as a vertex takes it. */
+glm::vec4 vertex_colour(glm::vec3 colour)
+{
+    return { Kinesis::srgb_to_linear(colour), 1.0F };
+}
+
+/** @brief A part's dot, drawn, taken hold of and let go as one element. */
+Forma::Geometry::Form<Dot> dot_form(const std::shared_ptr<Table>& table, size_t i)
+{
+    const auto draw = [rim = vertex_colour(glm::vec3(0.02F)), hue = vertex_colour(hues[i])](
+                          const Dot& dot, std::vector<uint8_t>& out, Forma::Element& element) {
+        auto verts = Kinesis::filled_circle(dot.at, dot.outer, look.round, rim);
+        const auto core = Kinesis::filled_circle(dot.at, dot.inner, look.round, hue);
+        verts.insert(verts.end(), core.begin(), core.end());
+        Forma::Geometry::write_verts(out, Kakshya::to_mesh_vertices(verts, { 0.0F, 0.0F }));
+        element.contains = Kinesis::circular_bounds(dot.at, dot.reach);
+    };
+    const auto wire = [table, i](Forma::Context& pointer, uint32_t id, const auto&) {
+        pointer.subscribe_drag(id, IO::MouseButtons::Left,
+            [table, i](uint32_t, glm::vec2 at) { table->at[i] = at + table->grip; },
+            [table, i](uint32_t, glm::vec2 at) { pick_up(*table, i, at); },
+            [table](uint32_t, glm::vec2) { drop(*table); });
+        pointer.on_enter(id, [table, i](uint32_t) { table->under = i; });
+        pointer.on_leave(id, [table](uint32_t) { table->under.reset(); });
+    };
+    return { draw, Portal::Graphics::PrimitiveTopology::TRIANGLE_LIST, 0, wire };
+}
+
+/** @brief The row's line, on an element that also takes drags over the bare film. */
+Forma::Geometry::Form<std::vector<glm::vec2>> row_form(const std::shared_ptr<Table>& table)
+{
+    const auto draw = [table, grey = vertex_colour(glm::vec3(0.9F))](
+                          const std::vector<glm::vec2>& places, std::vector<uint8_t>& out,
+                          Forma::Element& element) {
+        Forma::Geometry::write_verts(out, Kinesis::polyline(places, grey, look.line));
+        element.contains = [table](glm::vec2) { return !table->whole; };
+    };
+    const auto stretch = [table](uint32_t, glm::vec2 to) {
+        const Kinesis::AABB2D drawn {
+            .min = glm::min(table->corner, to), .max = glm::max(table->corner, to)
+        };
+        if (drawn.width() > rail.least_frame && drawn.height() > rail.least_frame) {
+            table->frame = drawn;
+        }
+    };
+    const auto wire = [table, stretch](Forma::Context& pointer, uint32_t id, const auto&) {
+        pointer.subscribe_drag(id, IO::MouseButtons::Left, stretch,
+            [table](uint32_t, glm::vec2 at) { table->corner = at; });
+    };
+    return { draw, Portal::Graphics::PrimitiveTopology::LINE_LIST, 0, wire };
+}
+
+/** @brief Write a readout's state only when it differs, so its text is drawn only then. */
+void hold_at(Forma::MappedState<float>& state, float value)
+{
+    if (state.value != value) {
+        state.write(value);
+    }
+}
+
+/** The states behind everything drawn over the film. Writing one draws it again. */
+struct Views {
+    std::shared_ptr<Forma::MappedState<std::vector<glm::vec2>>> row;
+    std::array<std::shared_ptr<Forma::MappedState<Dot>>, parts> dots;
+    std::shared_ptr<Forma::MappedState<float>> in_frame;
+    std::shared_ptr<Forma::MappedState<float>> in_hand;
+};
+
+/**
+ * @brief The film and its earlier moments as the layers join.frag reads.
+ *
+ * Each layer also carries one vec4 of the table, so every layer that has one is
+ * given its first value here.
+ */
+Kriya::ChimeraBuilder film_layers(const std::shared_ptr<Core::Window>& window,
+    const std::shared_ptr<Buffers::VideoContainerBuffer>& frames, const Table& table)
+{
+    auto past = std::make_shared<Kakshya::TextureCollection>(
+        Kakshya::TextureCollectionSpec {
+            .width = reel.width, .height = reel.height, .ring_layers = reel.kept });
+
+    auto builder = create_chimera(
+        { .width = reel.width, .height = reel.height, .ring_frames = reel.moments },
+        { .target_window = window, .fragment_shader = "join.frag.spv" });
+    builder.record(Kriya::BufferOperation::capture_to_collection(frames, past));
+
+    const auto first = pack(table);
+    for (size_t i = 0; i < reel.moments; ++i) {
+        builder.layer().from(past).lag(reel.moment_gap * i);
+        if (i < first.size()) {
+            builder.params(first[i]);
+        }
+    }
+    return builder;
+}
+
+/**
+ * @brief Put the dots, the row and the two lines of words over the film.
+ *
+ * The dots and the row are on a surface seen in the shader's units. The words
+ * are on a plain one, since a view that scales would stretch text.
+ */
+Views place_views(const std::shared_ptr<Core::Window>& window, const std::shared_ptr<Table>& table)
+{
+    Views views {
+        .in_frame = std::make_shared<Forma::MappedState<float>>(),
+        .in_hand = std::make_shared<Forma::MappedState<float>>(),
+    };
+
+    auto marks = Forma::create_surface({ .window = window, .name = "join" });
+    marks.set_view(Kinesis::ortho(-half_window.x, half_window.x, -1.0F, 1.0F));
+    views.row = Forma::create<std::vector<glm::vec2>>(marks, row_form(table), row_of(*table)).state;
+    for (size_t i = 0; i < parts; ++i) {
+        views.dots[i] = Forma::create<Dot>(marks, dot_form(table, i), dot_of(*table, i)).state;
+    }
+
+    auto captions = Forma::create_surface({ .window = window, .name = "join_captions" });
+    Forma::readout(captions, captions.bottom_strip(0.12F, 0.01F), views.in_frame, [](float code) {
+        if (code > 0.0F) {
+            return "in the frame: the film, " + spoken(code);
+        }
+        return std::string("drop a part in the frame. drag the film to draw one, "
+                           "space fills the window");
+    });
+    Forma::readout(captions, captions.top_strip(0.12F, 0.01F), views.in_hand,
+        [](float code) { return code > 0.0F ? "this one: " + spoken(code) : std::string(" "); });
+
+    return views;
+}
+
+/** @brief Write every view from the table as it now is. */
+void show(const Views& views, const Table& table)
+{
+    views.row->write(row_of(table));
+    for (size_t i = 0; i < parts; ++i) {
+        views.dots[i]->write(dot_of(table, i));
+    }
+
+    float named = 0.0F;
+    if (const auto one = marked(table); one && !table.whole) {
+        named = coded(carried(table, *one));
+    }
+    hold_at(*views.in_frame, coded(chain_of(table)));
+    hold_at(*views.in_hand, named);
+}
+
+}
+
+/**
+ * @brief Six parts, a film, and a frame in the middle of it.
+ *
+ * Drop a part in the frame and the frame shows what it does. Drop more and they
+ * are done one after another, left to right along the row at the frame's foot.
+ * Drag along the row to reorder, drag out of the frame to take one back. Parts
+ * outside still join on touch and tear when pulled, and a joined body dropped in
+ * arrives with its order. Drag on the film to draw another frame, Space shows it
+ * on the whole window, R lays everything out again.
+ */
+void compose()
+{
+    auto window = create_window({ "Touch to join", 1920, 1080 });
+    auto [film, sound] = choose_video({ .target_width = reel.width, .target_height = reel.height });
+    if (!film) {
+        return;
+    }
+    film->set_looping(true);
+
+    auto table = std::make_shared<Table>();
+    auto builder = film_layers(window, get_associated_buffer(film | Graphics), *table);
+    const auto views = place_views(window, table);
+
+    builder.every(1.0 / 60.0, [table, views](auto& set) {
+        advance(*table);
+        const auto shown = pack(*table);
+        for (size_t i = 0; i < shown.size(); ++i) {
+            set.params(i, shown[i]);
+        }
+        show(views, *table);
+    });
+
+    on_key_pressed(window, IO::Keys::R, [table] { *table = {}; });
+    on_key_pressed(window, IO::Keys::Space, [table] { table->whole = !table->whole; });
+
+    store(builder.start());
+    window->show();
+}
+```
+
+</div>
+
+<div slot="after-variations">
+
+What you took hold of here were regions, and a region can be any shape, drawn or not. The six parts are one choice among very many. The film is one too.
+
+Some places to go next:
+
+- Give a part a shape of its own: a star, a stroke along a path, the outline of something in the film.
+- Write a new thing to do in `join.frag` and hand it to one of the parts.
+- Let a sound move a part, or let the place of a part set a sound.
+- Open a second window, keep your parts on one screen and the work on the other.
+- Put the whole surface on a plane beside a model, or on the model itself, and reach it there.
+
+Pick the one that sounds least like a control, and try it.
+
+</div>
+
+</StudyReading>
