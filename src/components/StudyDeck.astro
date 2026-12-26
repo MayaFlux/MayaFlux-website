@@ -46,7 +46,7 @@ const { study } = Astro.props;
   for (const deck of document.querySelectorAll<HTMLElement>('[data-study-deck]')) {
     const windows = [...deck.querySelectorAll<HTMLElement>(':scope > .study-window')];
     windows.forEach(shelve);
-    if (windows.length < 2) continue;
+    if (windows.length === 0) continue;
 
     const deckId = deck.dataset.deckId ?? 'deck';
     const parts = windows.map((win, index) => {
