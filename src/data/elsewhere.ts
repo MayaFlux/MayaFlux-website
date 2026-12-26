@@ -34,6 +34,7 @@ const form = 'personas/visual/form';
 const influence = 'personas/visual/influence';
 const motion = 'personas/visual/motion';
 const living = 'personas/visual/living';
+const touch = 'personas/visual/touch';
 
 const familiar = (anchor: string, title: string, does: string): Place => ({
   href: `/personas/musician_starting/familiar/#${anchor}`, title, guide: 'Musician guide', accent: 'mint', does,
@@ -72,6 +73,7 @@ export const threads: Thread[] = [
       { page: influence, section: 'lattice', does: 'Five functions sense each other and borrow one another’s colour.' },
       { page: influence, section: 'company', does: 'Six bodies light, pattern, voice and reshape one another.' },
       { page: vision, section: 'fireflies', does: 'Lights close to each other pull each other’s flash into step.' },
+      { page: touch, does: 'Parts join when they meet and tear when pulled, and each works on what the one before it made.' },
     ],
   },
   {
@@ -132,6 +134,7 @@ export const threads: Thread[] = [
       { page: vision, section: 'data', does: 'Your outline comes back as points you own, and is drawn again as lines.' },
       { page: pictures, section: 'patches', does: 'Regions of one colour are found in a still picture, and each is given a voice.' },
       { page: ghosts, section: 'voice', does: 'The same poem, cut and laid out by likeness, chooses the moments of two dances.' },
+      { page: touch, section: 'voice', does: 'A reading is cut into grains, and how loud, high and rough each one is shapes a body you can pull.' },
       { page: motion, section: 'family', does: 'The tissue a body faces is read as a note, and the note goes into its sentence.' },
     ],
   },
@@ -187,6 +190,7 @@ export const threads: Thread[] = [
       { page: past, does: 'A ring holds the last few seconds of sound, and taps read it from different distances.' },
       { page: motion, does: 'A movement is a list of transformations, and five readers ask it for different moments.' },
       { page: motion, section: 'times', does: 'A creature is computed for whatever moment of its growth and its movement you ask for.' },
+      { page: touch, section: 'cut', does: 'Carry a piece away from its hole, or slide its mark, and it shows another time.' },
       { page: motion, section: 'family', does: 'Each body says its sentence forward or back, and the middle one returns through its own past.' },
     ],
   },
