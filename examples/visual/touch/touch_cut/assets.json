@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "nasa_aerosols_2017",
+      "description": "2017 Hurricanes and Aerosols Simulation: sea salt, dust and smoke carried across the Atlantic. NASA Goddard Space Flight Center. A US government work.",
+      "tags": [
+        "video"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://images-assets.nasa.gov/video/GSFC_20171113_Hurricanes_m12772_Aerosols/GSFC_20171113_Hurricanes_m12772_Aerosols~large.mp4",
+          "to": "films/nasa_aerosols_2017.mp4",
+          "sha256": "a034b1df0544068ad5aac205536f33970c466d950251b1e0b6d22a61e25f1dba",
+          "size_bytes": 80767032
+        },
+        {
+          "url": "https://commons.wikimedia.org/w/index.php?title=Template%3APD-USGov-NASA%2Fen&action=raw&oldid=608097748",
+          "to": "licenses/nasa_aerosols_2017.txt",
+          "sha256": "1eeeddcec9598c13858d6f0d2f225bbf2391d7e206e87eddf464ed804a71e42a",
+          "size_bytes": 2155
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-US-Government-Public-Domain",
+        "notice": "licenses/nasa_aerosols_2017.txt"
+      }
+    }
+  ]
+}
