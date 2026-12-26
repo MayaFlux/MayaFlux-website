@@ -29,6 +29,16 @@ study:
           poster: "/images/visual/touch-cut.jpg"
           label: "A moving map of the Atlantic with its dust, smoke and storms. Shapes are cut out of it and carried, leaving dark holes. In a second window they are turned, resized and set to different moments along a strip, then cut again out of the collage itself and laid back over it and over the film"
           caption: "Played by a script. You play it by hand. The loop trims the legend along the bottom of the film."
+    voice:
+      title: "Shape a voice"
+      accent: amber
+      media:
+        - kind: loop
+          sound: true
+          src: "/video/visual/touch-voice.mp4"
+          poster: "/images/visual/touch-voice.jpg"
+          label: "Four panes under the sound of a reading of Jabberwocky. The grain editor's list of grains, the Voiced editor with the reading's waveform, spectrogram, pitch and measures, the grains as points in their space, and one smooth body of many short limbs in red, orange, yellow and magenta. The body turns, a line of gain is drawn, limbs are carried out of it, runs of grains are connected and fuse into a pierced shell, and it bursts into limbs again as the grains are rearranged. A white ring is the pointer, passing over the points and sounding them"
+          caption: "A script plays most of it and a hand runs over the grains. It has sound."
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
@@ -1023,15 +1033,15 @@ void compose()
 
 <div slot="before-variations">
 
-In the opening you took hold of parts the program had laid out for you. A variation here has none waiting. You make the parts yourself, out of the film.
-
-Its film is the [2017 Hurricanes and Aerosols Simulation](https://images.nasa.gov/details/GSFC_20171113_Hurricanes_m12772_Aerosols) by NASA's Goddard Space Flight Center, in the public domain: dust, smoke and sea salt crossing the Atlantic. Every place in it has a past worth carrying. The download brings it into `data/films`. Choose it when the program asks, or choose a film of your own in which things travel.
+In the opening you took hold of parts the program had laid out for you. The variations here have none waiting. In one you cut them yourself, out of a film. In the other they grow out of a voice.
 
 </div>
 
 <StudyVariation study={frontmatter.study} variation="cut">
 
 Draw round anything in the film and it comes away in your hand, still running. A non-linear editor, an NLE with its clips and timeline, cuts a film across its length. Here you cut it along a shape, and where you carry the piece decides when it is.
+
+The film is the [2017 Hurricanes and Aerosols Simulation](https://images.nasa.gov/details/GSFC_20171113_Hurricanes_m12772_Aerosols) by NASA's Goddard Space Flight Center, in the public domain: dust, smoke and sea salt crossing the Atlantic. Every place in it has a past worth carrying. The download brings it into `data/films`. Choose it when the program asks, or choose a film of your own in which things travel.
 
 <div slot="observation">
 
@@ -1883,19 +1893,747 @@ void compose()
 
 </StudyVariation>
 
+<StudyVariation study={frontmatter.study} variation="voice">
+
+Here a reading becomes a body you can take hold of. Two editors that ship with MayaFlux do the work: Voiced listens to the recording, and the grain editor cuts it into pieces and places each one to be heard. The program reads both, draws one surface from what they hold, and writes your hand back into them.
+
+The voice is Lewis Carroll's *Jabberwocky*, read for [LibriVox](https://librivox.org/jabberwocky-by-lewis-carroll/) and in the public domain. The download brings it into `data/sound`. Choose it when the program asks, or choose a recording of your own. The first 45 seconds are used.
+
+<div slot="observation">
+
+#### What you see
+
+A grain is a short piece of the reading, about a sixth of a second, and each one stands as a limb, thick where that piece is loud. Where it stands is where the grain editor hears it from:
+
+- **Round the middle** is the speaker it plays from. The quietest grains start the circle and the loudest end it.
+- **Out from the middle** is how strongly it plays there, drawn by chance for each grain.
+- **Up** is how long it waits after the grain before it. All wait the same at first, so the body starts flat.
+
+Limbs that are close melt into one skin, and grains you connect are joined. The pitch Voiced heard leans each limb, breath and noise fray it, and a sudden change in the sound kinks it. The colour goes round with the circle.
+
+#### What your hands do
+
+- **Press `hear`** in the grain editor and the arrangement sounds, round and round.
+- **Point at the dots** in the grain space to hear one grain at a time.
+- **Left drag a limb** to carry its grain. Round the middle changes its speaker, outward makes it stronger, upward makes it wait. The grain space moves with it, and Voiced marks where it was cut from.
+- **Right drag** to turn the form.
+- **Select some grains** and press `connect nearest`, and their limbs join. `disconnect` parts them.
+- **Shift and left drag on Voiced's waveform** to draw gain. The limbs there swell or thin.
+- **Change the scatter** in the grain editor and the whole body rearranges.
+
+#### Two editors that were already there
+
+Voiced and the grain editor were written for their own work and compiled into MayaFlux before this program existed. That does not close them. What they hear and arrange stays open to a program, which can ask for it, draw with it and change it.
+
+- **From Voiced** it takes the recording, the pitch, two of its measures and the gain you draw.
+- **From the grain editor** it takes the grains, where each is heard, which are selected and which are connected.
+- **Into them** it writes a grain's new place, what is selected, and at the start the cut and the recipe that arranges them.
+
+Their windows stay live. What you do there changes the form, and what you do to the form is done there. Something compiled earlier, or written by someone else, is still material for your work.
+
+#### Who does what
+
+- **Voiced** listens to the recording and plots what it finds. The form reads two of its five measures. The other three are yours to read.
+- **The grain editor** cuts the reading, places the grains, connects them and sounds them.
+- **The program** writes a small table of the grains each frame and takes your hand on the form.
+- **The graphics card** turns that table into a field filling a box, and draws the smooth surface through it. Nothing is read back.
+
+#### Shape it your own
+
+- **Another voice.** A song, birds, a door, your own speech.
+- **Another order.** In `arrange`, the grains go round by loudness. Measure them by brightness instead.
+- **Another body.** `sculpt.comp` decides what a limb is. Make it a bead, a blade or a ribbon.
+- **Another reading.** Give a measure the program only plots something to shape.
+
+<Disclosure title={"The shader, sculpt.comp"}>
+
+```glsl
+#version 460
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0, std430) writeonly buffer Grid {
+    float grid[];
+};
+/** One header holding the count, then four for each grain. */
+layout(set = 0, binding = 1, std430) readonly buffer Grains {
+    vec4 grains[];
+};
+layout(push_constant) uniform PC {
+    float low_x;
+    float low_y;
+    float low_z;
+    float time;
+    float step_x;
+    float step_y;
+    float step_z;
+    uint res_x;
+    uint res_y;
+    uint res_z;
+    uint spare0;
+    uint spare1;
+} pc;
+
+const float WELD = 0.05;
+const float REACH = 0.42;
+
+float smin(float a, float b, float k)
+{
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+/** A capsule whose two ends have radii of their own. */
+float limb(vec3 p, vec3 a, vec3 b, float ra, float rb)
+{
+    vec3 ab = b - a;
+    float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1.0e-8), 0.0, 1.0);
+    return length(p - a - ab * t) - mix(ra, rb, t);
+}
+
+/**
+ * The distance to the nearest skin. A grain's four rows hold its place and
+ * whether it is selected; its pitch, one unused, its harmonicity and flux; the
+ * row it is connected to, its drawn gain and whether it is in use; and its
+ * loudness in each quarter, which become the limb's four radii.
+ */
+float body(vec3 p)
+{
+    float d = 10.0;
+    uint count = uint(grains[0].x);
+    for (uint g = 0u; g < count; ++g) {
+        uint at = 1u + 4u * g;
+        vec4 place = grains[at];
+        vec4 tie = grains[at + 2u];
+        vec3 away = p - place.xyz;
+        bool sewn = tie.x >= 0.0;
+        if (tie.z < 0.5 || (!sewn && dot(away, away) > REACH * REACH)) {
+            continue;
+        }
+
+        vec4 heard = grains[at + 1u];
+        vec4 env = grains[at + 3u] * tie.y * (1.0 + 0.9 * place.w);
+        vec3 outward = normalize(vec3(place.x, 0.0, place.z) + vec3(1.0e-4, 0.0, 0.0));
+        vec3 round_ = cross(vec3(0.0, 1.0, 0.0), outward);
+        float turn = 6.2831853 * heard.x;
+        vec3 lean = outward * 0.07 + 0.09 * (cos(turn) * vec3(0.0, 1.0, 0.0) + sin(turn) * round_);
+        vec3 rough = sin(90.0 * away);
+        float fray = (1.0 - heard.z) * 0.007 * rough.x * rough.y * rough.z;
+
+        if (dot(away, away) <= REACH * REACH) {
+            vec3 a = place.xyz - lean * 1.5;
+            vec3 b = place.xyz - lean * 0.4;
+            vec3 c = place.xyz + lean * 0.6 + round_ * 0.05 * heard.w;
+            vec3 e = place.xyz + lean * 1.7;
+            float one = limb(p, a, b, 0.006 + 0.07 * env.x, 0.006 + 0.07 * env.y);
+            one = min(one, limb(p, b, c, 0.006 + 0.07 * env.y, 0.006 + 0.07 * env.z));
+            one = min(one, limb(p, c, e, 0.006 + 0.07 * env.z, 0.006 + 0.07 * env.w));
+            d = smin(d, one + fray, WELD);
+        }
+        if (sewn) {
+            vec3 other = grains[1u + 4u * uint(tie.x)].xyz;
+            d = smin(d, limb(p, place.xyz, other, 0.014, 0.014), WELD);
+        }
+    }
+    return d;
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    uint nx = pc.res_x + 1u;
+    uint ny = pc.res_y + 1u;
+    if (i >= nx * ny * (pc.res_z + 1u)) {
+        return;
+    }
+    vec3 cell = vec3(i % nx, (i / nx) % ny, i / (nx * ny));
+    vec3 low = vec3(pc.low_x, pc.low_y, pc.low_z);
+    grid[i] = body(low + cell * vec3(pc.step_x, pc.step_y, pc.step_z));
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The shader, form.vert"}>
+
+```glsl
+#version 460
+layout(location = 0) in vec3 in_position;
+layout(location = 4) in vec3 in_normal;
+
+layout(set = 0, binding = 0) uniform RenderTransformBlock {
+    mat4 view;
+    mat4 projection;
+    mat4 geometry;
+} pc;
+
+layout(location = 0) out vec3 out_position;
+layout(location = 1) out vec3 out_normal;
+layout(location = 2) flat out vec3 out_eye;
+
+void main()
+{
+    gl_Position = pc.projection * pc.view * pc.geometry * vec4(in_position, 1.0);
+    out_position = in_position;
+    out_normal = in_normal;
+    vec4 eye = inverse(pc.view * pc.geometry) * vec4(0.0, 0.0, 0.0, 1.0);
+    out_eye = eye.xyz / eye.w;
+}
+```
+
+</Disclosure>
+
+<Disclosure title={"The shader, form.frag"}>
+
+```glsl
+#version 460
+layout(location = 0) in vec3 in_position;
+layout(location = 1) in vec3 in_normal;
+layout(location = 2) flat in vec3 in_eye;
+
+/** The pitch along the voice and the stretch Voiced has selected, both laid along the height. */
+layout(push_constant) uniform Tones {
+    vec4 pitch[7];
+    vec4 chosen;
+} tones;
+
+layout(location = 0) out vec4 out_color;
+
+const float HEIGHT = 1.35;
+
+float pitch_at(float up)
+{
+    float row = clamp(0.5 + 0.5 * up / HEIGHT, 0.0, 1.0) * 27.0;
+    uint i = uint(row);
+    uint j = min(i + 1u, 27u);
+    return mix(tones.pitch[i / 4u][i % 4u], tones.pitch[j / 4u][j % 4u], fract(row));
+}
+
+void main()
+{
+    vec3 seen = normalize(in_eye - in_position);
+    vec3 n = normalize(in_normal);
+    n = dot(n, seen) < 0.0 ? -n : n;
+    vec3 lamp = normalize(vec3(0.45, 0.8, 0.5));
+
+    float note = pitch_at(in_position.y);
+    float round_ = atan(in_position.z, in_position.x) / 6.2831853;
+    vec3 hue = 0.5 + 0.5 * cos(6.2831853 * (note * 1.8 + round_ * 0.35 + vec3(0.0, 0.33, 0.67)));
+    vec3 colour = pow(hue, vec3(2.2)) * (0.22 + 0.9 * max(dot(n, lamp), 0.0));
+    colour += 0.45 * pow(max(dot(n, normalize(lamp + seen)), 0.0), 50.0);
+    colour += 0.55 * hue * pow(1.0 - max(dot(n, seen), 0.0), 3.0);
+
+    float up = 0.5 + 0.5 * in_position.y / HEIGHT;
+    if (up >= tones.chosen.x && up <= tones.chosen.y) {
+        colour = mix(colour, vec3(1.0, 0.78, 0.35), 0.55);
+    }
+    out_color = vec4(colour, 1.0);
+}
+```
+
+</Disclosure>
+
+</div>
+
+<div slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+#include "MayaFlux/Yantra/Workflows/Common/Audio/AudioEditor.hpp"
+
+void settings()
+{
+}
+
+namespace {
+
+namespace Forma = MayaFlux::Portal::Forma;
+using namespace MayaFlux::Yantra;
+using Material = std::shared_ptr<Common::AudioSource>;
+
+/** The form: how finely its surface is marched and how it lies in the sound field. */
+constexpr struct {
+    uint32_t most = 512; ///< Grains given to the card at once
+    uint32_t cells = 88; ///< Cells along each side of the marched volume
+    double grain = 0.16; ///< Seconds of the voice in a grain
+    double hop = 0.12; ///< Seconds from one grain's start to the next in the voice
+    float width = 1.2F; ///< World reach of the sound field round the middle
+    float height = 1.35F; ///< World reach of a grain's wait, up and down; form.frag holds it
+    float ease = 0.14F; ///< Share of the way a grain travels each frame
+    float touch = 0.14F; ///< How near the pointer's ray takes a grain
+    uint32_t arranged = 3; ///< Frame the grains are laid out on
+    uint32_t drawn = 8; ///< Frame the form is first given to the card
+} form;
+
+/** One measure along the voice, between 0 and 1. */
+struct Track {
+    std::vector<uint64_t> at;
+    std::vector<float> value;
+
+    [[nodiscard]] float operator()(uint64_t frame) const
+    {
+        if (value.empty()) {
+            return 0.0F;
+        }
+        const size_t next = std::ranges::lower_bound(at, frame) - at.begin();
+        if (next == 0 || next >= value.size()) {
+            return value[std::min(next, value.size() - 1)];
+        }
+        const float into = frame - at[next - 1];
+        const float between = at[next] - at[next - 1];
+        return std::lerp(value[next - 1], value[next], into / between);
+    }
+};
+
+/** A measure's curve, scaled between its own least and most. */
+Track scaled(const Common::AudioCurves& curves)
+{
+    Track track { .at = curves.positions, .value = {} };
+    if (curves.lines.empty() || curves.lines.front().empty()) {
+        return track;
+    }
+    const auto [low, high] = std::ranges::minmax(curves.lines.front());
+    const double span = std::max(high - low, 1.0e-12);
+    for (const double v : curves.lines.front()) {
+        track.value.push_back((v - low) / span);
+    }
+    return track;
+}
+
+/** @brief Ask Voiced for one of its measures, which it then also draws under its plots. */
+Track measure(Voiced::VoicedWorkflow& voiced, const Material& source,
+    std::string_view analyzer, std::string_view method)
+{
+    const auto same = [](std::string_view a, std::string_view b) {
+        const auto letter = [](char x, char y) { return std::tolower(x) == std::tolower(y); };
+        return std::ranges::equal(a, b, letter);
+    };
+    const auto offered = voiced.measures();
+    for (size_t i = 0; i < offered.size(); ++i) {
+        if (same(offered[i].first, analyzer) && same(offered[i].second, method)) {
+            if (const auto curves = voiced.add_measure(source, i)) {
+                return scaled(*curves);
+            }
+        }
+    }
+    MF_WARN(Journal::Component::USER, Journal::Context::Runtime,
+        "No measure {} {}", analyzer, method);
+    return {};
+}
+
+/** @brief The pitch Voiced heard, in octaves above 55 Hz over six, zero where unsure. */
+Track heard_pitch(const Common::AudioSource& source)
+{
+    Track track { .at = source.pitch_at, .value = {} };
+    for (size_t i = 0; i < source.pitch_hz.size(); ++i) {
+        const float hz = source.pitch_hz[i];
+        const bool sure = source.pitch_sure[i] >= Common::k_pitch_sure && hz > 55.0F;
+        const float octaves = sure ? std::log2(hz / 55.0F) : 0.0F;
+        track.value.push_back(std::min(octaves / 6.0F, 1.0F));
+    }
+    return track;
+}
+
+/** @brief The frame a grain begins at. */
+uint64_t start_of(const Kakshya::RegionSegment& grain)
+{
+    const uint64_t within = grain.offset_in_region.empty() ? 0 : grain.offset_in_region.front();
+    return grain.source_region.start_coordinates.front() + within;
+}
+
+/** The eye on the form. It turns slowly, and a right drag turns it by hand. */
+struct Eye {
+    float around { 0.6F };
+    float above { 0.25F };
+    glm::vec2 last {};
+    bool held {};
+
+    [[nodiscard]] Kinesis::ViewTransform view() const
+    {
+        const float level = std::cos(above);
+        const glm::vec3 from = 3.9F
+            * glm::vec3(level * std::sin(around), std::sin(above), level * std::cos(around));
+        return Kinesis::look_at_perspective(from, glm::vec3(0.0F), glm::radians(42.0F),
+            16.0F / 9.0F, 0.05F, 40.0F);
+    }
+};
+
+/** The pitch along the voice and the selected stretch, as form.frag reads them. */
+struct Tones {
+    std::array<glm::vec4, 7> pitch {};
+    glm::vec4 chosen { 2.0F, 2.0F, 0.0F, 0.0F };
+};
+
+/** Both editors, what is read from them, and what the card is given. */
+struct Sculpture {
+    std::shared_ptr<Voiced::VoicedWorkflow> voiced;
+    std::shared_ptr<Granular::GrainView> grains;
+    Material source;
+    Track harmonicity; ///< Frays a limb where low
+    Track flux; ///< Kinks a limb where the sound changes
+    Track pitch; ///< Leans a limb
+    std::vector<double> sound;
+    std::vector<glm::vec4> table = std::vector<glm::vec4>(1 + size_t { form.most } * 4);
+    std::vector<glm::vec3> where = std::vector<glm::vec3>(form.most); ///< As drawn now
+    std::shared_ptr<Buffers::ComputeMeshBuffer> body;
+    std::map<uint64_t, size_t> starting; ///< Which grain starts at a frame
+    std::optional<size_t> pulled;
+    float depth {};
+    Eye eye;
+    uint32_t frame {};
+};
+
+/** @brief Where the sound field puts a grain, in the world. */
+glm::vec3 to_world(glm::vec3 spot)
+{
+    return { spot.x * form.width, spot.z * form.height, spot.y * form.width };
+}
+
+/** @brief The place of the sound field a point of the world stands for. */
+glm::vec3 to_field(glm::vec3 at)
+{
+    const glm::vec3 spot(at.x / form.width, at.z / form.width, at.y / form.height);
+    return glm::clamp(spot, glm::vec3(-1.0F), glm::vec3(1.0F));
+}
+
+/** @brief Lay the grains out to be heard: spread round four outputs, weighed by level. */
+void arrange(Granular::GrainView& grains)
+{
+    Granular::ScatterStep spaced;
+    spaced.values = { 0.03 };
+
+    Granular::ScatterStep round;
+    round.quantity = Granular::ScatterQuantity::SPREAD;
+    round.field = Granular::ScatterField::PERCENTILE;
+    round.map = Granular::ScatterMap::LINEAR;
+    round.measures = { RegionMeasure {} };
+
+    Granular::ScatterStep weigh;
+    weigh.quantity = Granular::ScatterQuantity::WEIGHED;
+    weigh.field = Granular::ScatterField::DRAWN;
+    weigh.map = Granular::ScatterMap::LINEAR;
+    weigh.low = 0.4;
+    weigh.high = 1.7;
+
+    grains.set_grain(form.grain, form.hop);
+    grains.cut();
+    grains.scatter()->outputs = 4;
+    grains.scatter()->steps = { spaced, round, weigh };
+    grains.as_stage(true);
+}
+
+/** @brief How loud a grain is in each quarter of it, from its own samples. */
+glm::vec4 envelope(const Sculpture& art, uint64_t start)
+{
+    const uint64_t quarter = form.grain * art.source->rate / 4.0;
+    glm::vec4 out(0.0F);
+    for (int q = 0; q < 4; ++q) {
+        const uint64_t from = std::min<uint64_t>(start + q * quarter, art.sound.size());
+        const uint64_t to = std::min<uint64_t>(from + quarter, art.sound.size());
+        double peak = 0.0;
+        for (uint64_t i = from; i < to; ++i) {
+            peak = std::max(peak, std::abs(art.sound[i]));
+        }
+        out[q] = std::sqrt(peak / art.source->peak);
+    }
+    return out;
+}
+
+/** @brief The row of the grain that this one is connected to, or -1. */
+float joined_to(const Sculpture& art, const Kakshya::RegionSegment& grain)
+{
+    const auto* stretches = grain.get(connected_to());
+    if (!stretches || stretches->empty()) {
+        return -1.0F;
+    }
+    const auto other = art.starting.find(stretches->front().first);
+    return other == art.starting.end() ? -1.0F : other->second;
+}
+
+/**
+ * @brief Give the card what both editors hold, and march the form again if it moved.
+ *
+ * Each grain travels toward its place a share of the way each frame, so what an
+ * edit changes is seen changing.
+ */
+void tabulate(Sculpture& art)
+{
+    const auto list = art.grains->grains();
+    if (!list || list->empty()) {
+        return;
+    }
+    const size_t count = std::min<size_t>(list->size(), form.most);
+    art.starting.clear();
+    for (size_t g = 0; g < count; ++g) {
+        art.starting[start_of((*list)[g])] = g;
+    }
+
+    const auto chosen = art.grains->selected();
+    std::vector<glm::vec4> next(art.table.size());
+    next[0].x = count;
+    for (size_t g = 0; g < count; ++g) {
+        const auto spot = art.grains->spot(g);
+        if (!spot) {
+            continue;
+        }
+        const auto& grain = (*list)[g];
+        const uint64_t start = start_of(grain);
+        const glm::vec3 to = to_world(*spot);
+        const bool there = glm::distance(art.where[g], to) < 0.002F;
+        art.where[g] = there ? to : glm::mix(art.where[g], to, form.ease);
+
+        const size_t at = 1 + 4 * g;
+        next[at] = glm::vec4(art.where[g], std::ranges::contains(chosen, g) ? 1.0F : 0.0F);
+        next[at + 1] = glm::vec4(art.pitch(start), 0.0F, art.harmonicity(start), art.flux(start));
+        next[at + 2] = glm::vec4(joined_to(art, grain),
+            art.source->level.at(start).value_or(1.0F), 1.0F, 0.0F);
+        next[at + 3] = envelope(art, start);
+    }
+
+    if (next != art.table) {
+        art.table = std::move(next);
+        art.body->set_dirty();
+    }
+}
+
+/** @brief Take the grain the pointer's ray passes nearest, in both editors. */
+void take_grain(Sculpture& art, glm::vec2 at)
+{
+    const auto ray = Kinesis::ray_through(at, art.eye.view());
+    const auto list = art.grains->grains();
+    float nearest = form.touch;
+    art.pulled.reset();
+
+    for (size_t g = 0; list && g < std::min<size_t>(list->size(), form.most); ++g) {
+        const glm::vec3 to = art.where[g] - ray.origin;
+        const float along = glm::dot(to, ray.direction);
+        const float away = glm::length(to - ray.direction * along);
+        if (away < nearest) {
+            nearest = away;
+            art.depth = along;
+            art.pulled = g;
+        }
+    }
+
+    if (art.pulled) {
+        const uint64_t start = start_of((*list)[*art.pulled]);
+        const uint64_t length = form.grain * art.source->rate;
+        art.grains->select({ *art.pulled });
+        art.voiced->select(start, start + length);
+    }
+}
+
+/** @brief Carry the taken grain under the pointer, which writes its place in the sound field. */
+void pull_grain(Sculpture& art, glm::vec2 at)
+{
+    if (!art.pulled) {
+        return;
+    }
+    const auto ray = Kinesis::ray_through(at, art.eye.view());
+    art.grains->move(*art.pulled, to_field(ray.origin + ray.direction * art.depth), true);
+}
+
+/** @brief The window's one region: the left button takes and carries a grain, the right turns. */
+void take_hands(Forma::Surface& surface, const std::shared_ptr<Sculpture>& art)
+{
+    const uint32_t all = surface.layer()
+                             .add(Forma::Element {}.with_rect({ -1.0F, -1.0F }, { 1.0F, 1.0F }))
+                             .id();
+
+    surface.ctx().subscribe_drag(all, IO::MouseButtons::Left,
+        [art](uint32_t, glm::vec2 at) { pull_grain(*art, at); },
+        [art](uint32_t, glm::vec2 at) { take_grain(*art, at); },
+        [art](uint32_t, glm::vec2) { art->pulled.reset(); });
+
+    surface.ctx().subscribe_drag(all, IO::MouseButtons::Right,
+        [art](uint32_t, glm::vec2 at) {
+            art->eye.around -= (at.x - art->eye.last.x) * 2.5F;
+            const float tilted = art->eye.above - (at.y - art->eye.last.y) * 1.5F;
+            art->eye.above = glm::clamp(tilted, -1.3F, 1.3F);
+            art->eye.last = at;
+        },
+        [art](uint32_t, glm::vec2 at) {
+            art->eye.last = at;
+            art->eye.held = true;
+        },
+        [art](uint32_t, glm::vec2) { art->eye.held = false; });
+}
+
+/** @brief Each frame: turn the eye, hand the card what the editors hold, and tint. */
+void tick(Sculpture& art)
+{
+    if (!art.eye.held) {
+        art.eye.around += 0.0022F;
+    }
+    if (++art.frame == form.arranged) {
+        arrange(*art.grains);
+    }
+    if (art.frame < form.drawn) {
+        return;
+    }
+    tabulate(art);
+
+    Tones tones;
+    const uint64_t length = art.source->length;
+    const size_t rows = tones.pitch.size() * 4;
+    for (size_t i = 0; i < rows; ++i) {
+        tones.pitch[i / 4][i % 4] = art.pitch(length * i / rows);
+    }
+    if (art.source->selected) {
+        const double whole = length;
+        tones.chosen.x = art.source->selected->first / whole;
+        tones.chosen.y = art.source->selected->second / whole;
+    }
+    art.body->get_render_processor()->set_push_constant_data(tones);
+}
+
+/** @brief The surface marched on the card from the table of grains, lit and tinted. */
+std::shared_ptr<Buffers::ComputeMeshBuffer> march(const std::shared_ptr<Sculpture>& art,
+    const std::shared_ptr<Core::Window>& window)
+{
+    auto body = vega.mint(StructureConfig::Isosurface {
+        .config = Buffers::ComputeMeshBuffer::Config {
+            .source = std::filesystem::path { "sculpt.comp.spv" },
+            .bounds_min = glm::vec3(-1.6F),
+            .bounds_max = glm::vec3(1.6F),
+            .resolution_x = form.cells,
+            .resolution_y = form.cells,
+            .resolution_z = form.cells,
+        },
+        .render = { .target_window = window,
+            .vertex_shader = "form.vert.spv",
+            .fragment_shader = "form.frag.spv" },
+    });
+
+    const auto field = body->get_field_processor();
+    field->add_binding("grains", { 0, 1 });
+    field->feed("grains", [art] { return Kakshya::DataVariant(art->table); });
+
+    const auto surface = body->get_render_processor();
+    surface->set_push_constant_size<Tones>();
+    surface->set_view_transform_source(
+        [art] { return art->eye.view(); }, true, Portal::Graphics::CullMode::NONE);
+    return body;
+}
+
+}
+
+/**
+ * @brief Two editors that ship with MayaFlux, and a form marched on the card from both.
+ *
+ * Every grain the grain editor cuts is a limb as thick as its own samples are
+ * loud. It stands where the grain editor's sound field has it: the angle is the
+ * speaker it plays from, the distance out its weight, the height how long it
+ * waits after the grain before. Limbs near one another melt into one body, and
+ * grains you connect are joined. Voiced's pitch leans each limb, what is not
+ * harmonic frays it, a change in the sound kinks it, and the gain you draw
+ * there swells it. Press hear in the grain editor to hear the arrangement. Left
+ * drag carries a grain, right drag turns the form.
+ */
+void compose()
+{
+    auto recording = choose_audio_bounded(48000 * 45, true);
+    if (!recording) {
+        return;
+    }
+
+    auto art = store(std::make_shared<Sculpture>());
+    art->voiced = std::make_shared<Voiced::VoicedWorkflow>(get_scheduler(), get_buffer_manager(),
+        Voiced::VoicedOptions { .io = get_io_manager() });
+    art->source = art->voiced->add(recording, "voice");
+    art->sound = std::get<std::vector<double>>(art->voiced->samples(art->source).data.front());
+
+    /** Voiced draws every measure asked of it. The form takes two, and its pitch. */
+    const auto measured = [&art](std::string_view analyzer, std::string_view method) {
+        return measure(*art->voiced, art->source, analyzer, method);
+    };
+    art->harmonicity = measured("waveform", "harmonicity");
+    measured("spectral", "centroid");
+    art->flux = measured("spectral", "flux");
+    measured("waveform", "crest_factor");
+    measured("waveform", "crossing_rate");
+    art->pitch = heard_pitch(*art->source);
+    art->voiced->set_editing(art->source, true);
+    art->voiced->show();
+
+    art->grains = std::make_shared<Granular::GrainView>(
+        get_scheduler(), get_buffer_manager(), art->source,
+        [voiced = art->voiced](
+            std::shared_ptr<Kakshya::DynamicSoundStream> made, std::string name) {
+            voiced->add(std::move(made), std::move(name));
+        });
+
+    auto window = create_window({ "Form", 1280, 720 });
+    art->body = march(art, window);
+
+    auto surface = Forma::create_surface({ .window = window, .name = "form" });
+    take_hands(surface, art);
+    surface.each_frame("form", [art] { tick(*art); });
+
+    window->show();
+}
+```
+
+</div>
+
+</StudyVariation>
+
 <div slot="after-variations">
 
-What you took hold of here were regions, and a region can be any shape, drawn or not. Six parts laid out for you and pieces you drew yourself are two choices among very many. The films are two more.
+### Things you can take hold of
 
-Some places to go next:
+A disc on a film, a shape cut out of a map and a limb grown from a voice look like three different things. Each is a place with values behind it, and a hand that can reach it. In the opening the program laid the parts out for you. In the first variation you drew them yourself. In the second, two editors had already made them, and the program gave them a body.
+
+No control on this card stands apart from what it changes.
+
+### What carries across
+
+#### The thing is the control
+
+A disc does to the frame what it shows. A cut piece shows an older moment by where it lies. A limb sounds different by where it stands.
+
+#### A region can be anything you can point at
+
+A disc, an outline you drew, or a whole window that asks which limb your pointer passes nearest.
+
+#### Values travel both ways
+
+Your hand writes them, and so can a clock, a sound or an editor. What you change in one window is seen in another.
+
+#### What already exists is material
+
+A film someone else made, and editors compiled before your program was written, are both open to it.
+
+### Next experiments
+
+#### Other parts
 
 - Give a part a shape of its own: a star, a stroke along a path, the outline of something in the film.
 - Write a new thing to do in `join.frag` and hand it to one of the parts.
-- Let a sound move a part, or let the place of a part set a sound.
+
+#### Other cuts
+
+- Let a sound decide how far back each cut piece reads.
+- Cut along the outline a vision model finds, in place of the line you draw.
+
+#### Other bodies
+
+- Measure the grains by brightness in place of loudness, and watch the circle take a new order.
+- Fill the limbs with a film in place of colour.
+
+#### Between the pieces
+
+- Let the parts from the opening act on the body, so that a ripple or a twist bends its limbs.
+- Draw the body into an image and cut shapes out of it as it turns.
+- Let where a piece lies on the board decide where a grain is heard from.
+
+#### Other places
+
 - Open a second window, keep your parts on one screen and the work on the other.
 - Put the whole surface on a plane beside a model, or on the model itself, and reach it there.
 
-Pick the one that sounds least like a control, and try it.
+Pick the one that sounds least like a control, and try it. [Grains](/personas/musician_starting/grains/) in the musician guide goes further into cutting a voice and hearing its pieces.
 
 </div>
 

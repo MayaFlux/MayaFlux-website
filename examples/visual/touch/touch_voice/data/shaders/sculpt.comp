@@ -1,0 +1,101 @@
+#version 460
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0, std430) writeonly buffer Grid {
+    float grid[];
+};
+/** One header holding the count, then four for each grain. */
+layout(set = 0, binding = 1, std430) readonly buffer Grains {
+    vec4 grains[];
+};
+layout(push_constant) uniform PC {
+    float low_x;
+    float low_y;
+    float low_z;
+    float time;
+    float step_x;
+    float step_y;
+    float step_z;
+    uint res_x;
+    uint res_y;
+    uint res_z;
+    uint spare0;
+    uint spare1;
+} pc;
+
+const float WELD = 0.05;
+const float REACH = 0.42;
+
+float smin(float a, float b, float k)
+{
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+/** A capsule whose two ends have radii of their own. */
+float limb(vec3 p, vec3 a, vec3 b, float ra, float rb)
+{
+    vec3 ab = b - a;
+    float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1.0e-8), 0.0, 1.0);
+    return length(p - a - ab * t) - mix(ra, rb, t);
+}
+
+/**
+ * The distance to the nearest skin. A grain's four rows hold its place and
+ * whether it is selected; its pitch, one unused, its harmonicity and flux; the
+ * row it is connected to, its drawn gain and whether it is in use; and its
+ * loudness in each quarter, which become the limb's four radii.
+ */
+float body(vec3 p)
+{
+    float d = 10.0;
+    uint count = uint(grains[0].x);
+    for (uint g = 0u; g < count; ++g) {
+        uint at = 1u + 4u * g;
+        vec4 place = grains[at];
+        vec4 tie = grains[at + 2u];
+        vec3 away = p - place.xyz;
+        bool sewn = tie.x >= 0.0;
+        if (tie.z < 0.5 || (!sewn && dot(away, away) > REACH * REACH)) {
+            continue;
+        }
+
+        vec4 heard = grains[at + 1u];
+        vec4 env = grains[at + 3u] * tie.y * (1.0 + 0.9 * place.w);
+        vec3 outward = normalize(vec3(place.x, 0.0, place.z) + vec3(1.0e-4, 0.0, 0.0));
+        vec3 round_ = cross(vec3(0.0, 1.0, 0.0), outward);
+        float turn = 6.2831853 * heard.x;
+        vec3 lean = outward * 0.07 + 0.09 * (cos(turn) * vec3(0.0, 1.0, 0.0) + sin(turn) * round_);
+        vec3 rough = sin(90.0 * away);
+        float fray = (1.0 - heard.z) * 0.007 * rough.x * rough.y * rough.z;
+
+        if (dot(away, away) <= REACH * REACH) {
+            vec3 a = place.xyz - lean * 1.5;
+            vec3 b = place.xyz - lean * 0.4;
+            vec3 c = place.xyz + lean * 0.6 + round_ * 0.05 * heard.w;
+            vec3 e = place.xyz + lean * 1.7;
+            float one = limb(p, a, b, 0.006 + 0.07 * env.x, 0.006 + 0.07 * env.y);
+            one = min(one, limb(p, b, c, 0.006 + 0.07 * env.y, 0.006 + 0.07 * env.z));
+            one = min(one, limb(p, c, e, 0.006 + 0.07 * env.z, 0.006 + 0.07 * env.w));
+            d = smin(d, one + fray, WELD);
+        }
+        if (sewn) {
+            vec3 other = grains[1u + 4u * uint(tie.x)].xyz;
+            d = smin(d, limb(p, place.xyz, other, 0.014, 0.014), WELD);
+        }
+    }
+    return d;
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    uint nx = pc.res_x + 1u;
+    uint ny = pc.res_y + 1u;
+    if (i >= nx * ny * (pc.res_z + 1u)) {
+        return;
+    }
+    vec3 cell = vec3(i % nx, (i / nx) % ny, i / (nx * ny));
+    vec3 low = vec3(pc.low_x, pc.low_y, pc.low_z);
+    grid[i] = body(low + cell * vec3(pc.step_x, pc.step_y, pc.step_z));
+}
