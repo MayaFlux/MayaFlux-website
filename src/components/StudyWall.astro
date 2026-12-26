@@ -63,6 +63,10 @@ const poster = (media: (typeof entries)[number][1]['media']) => {
     list-style: none;
   }
 
+  .study-wall ul:has(> li:only-child) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+
   .study-wall li {
     min-width: 0;
   }
