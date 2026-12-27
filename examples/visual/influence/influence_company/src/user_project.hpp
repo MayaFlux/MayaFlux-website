@@ -1,6 +1,5 @@
 #include "MayaFlux/MayaFlux.hpp"
 #include "MayaFlux/Kakshya/NDData/MeshInsertion.hpp"
-#include "MayaFlux/Nexus/Pheme/InfluenceList.hpp"
 
 void settings() { }
 
@@ -442,10 +441,17 @@ inline Kakshya::MeshData flesh(const Faces& faces, float scale, float kind)
 // The score: where the company gathers, where you look from, and what is due when.
 // ---------------------------------------------------------------------------
 
-constexpr uint32_t count = 6;
-constexpr float length = 168.0F;
-/** The piece begins this far in, which shortens the time the first body is alone. */
-constexpr float opens = 2.0F;
+/** @brief Who is in the piece and how long it runs. */
+constexpr struct {
+    uint32_t count = 6;
+    float length = 168.0F;
+    /** The piece begins this far in, which shortens the time the first body is alone. */
+    float opens = 2.0F;
+    uint32_t others = count + 1; // the other bodies, and you
+    float step_time = 1.0F / 60.0F;
+    float body_radius = 0.36F;
+    size_t remembered = 3;
+} troupe;
 
 using Road = Kinesis::TimedValues<glm::vec3>;
 
@@ -491,7 +497,7 @@ struct Place {
 /** Behind the membrane, far enough apart that nothing is near anything. */
 glm::vec3 wings(uint32_t i)
 {
-    const std::array<glm::vec2, count> spot { { { -4.0F, 2.0F }, { 0.0F, 2.8F }, { 4.0F, 2.0F },
+    const std::array<glm::vec2, troupe.count> spot { { { -4.0F, 2.0F }, { 0.0F, 2.8F }, { 4.0F, 2.0F },
         { -4.0F, -2.0F }, { 0.0F, -2.8F }, { 4.0F, -2.0F } } };
     return { spot[i], -4.6F };
 }
@@ -524,10 +530,10 @@ Place place(uint32_t i, float t)
         return i < 3 ? round(0.56F, -0.3F, 3) : away;
     }
     if (t < 130.0F) {
-        return round(i % 2 == 0 ? 0.75F : 1.3F, 0.2F, count);
+        return round(i % 2 == 0 ? 0.75F : 1.3F, 0.2F, troupe.count);
     }
     if (t < 146.0F) {
-        return round(2.5F, 0.07F, count);
+        return round(2.5F, 0.07F, troupe.count);
     }
     return i == 2 ? Place { true, glm::vec3(0.0F) } : away;
 }
@@ -566,17 +572,12 @@ const std::vector<Lesson> lessons { { 32, 1, 0 }, { 75, 2, 1 }, { 81, 0, 2 }, { 
 // The company
 // ---------------------------------------------------------------------------
 
-constexpr uint32_t others = count + 1; // the other bodies, and you
-constexpr float step_time = 1.0F / 60.0F;
-constexpr float body_radius = 0.36F;
-constexpr size_t remembered = 3;
-
-constexpr uint32_t near_of(uint32_t i, uint32_t j) { return i * others + j; }
-constexpr uint32_t gives_of(uint32_t i, uint32_t j) { return count * others + i * others + j; }
-constexpr uint32_t trio_of(uint32_t i) { return 2 * count * others + i; }
-constexpr uint32_t breath_of(uint32_t i) { return 2 * count * others + count + i; }
-constexpr uint32_t murmur_of(uint32_t i) { return 2 * count * others + 2 * count + i; }
-constexpr uint32_t slot_total = 2 * count * others + 3 * count;
+constexpr uint32_t near_of(uint32_t i, uint32_t j) { return i * troupe.others + j; }
+constexpr uint32_t gives_of(uint32_t i, uint32_t j) { return troupe.count * troupe.others + i * troupe.others + j; }
+constexpr uint32_t trio_of(uint32_t i) { return 2 * troupe.count * troupe.others + i; }
+constexpr uint32_t breath_of(uint32_t i) { return 2 * troupe.count * troupe.others + troupe.count + i; }
+constexpr uint32_t murmur_of(uint32_t i) { return 2 * troupe.count * troupe.others + 2 * troupe.count + i; }
+constexpr uint32_t slot_total = 2 * troupe.count * troupe.others + 3 * troupe.count;
 
 struct Taught {
     char word;
@@ -605,13 +606,16 @@ struct Body {
     char born;
 };
 
-constexpr uint32_t wide = 144;
-constexpr uint32_t tall = 84;
-constexpr glm::vec2 span { 24.0F, 15.0F };
-constexpr float depth = -2.4F;
+/** @brief The membrane behind them. */
+constexpr struct {
+    uint32_t wide = 144;
+    uint32_t tall = 84;
+    glm::vec2 span { 24.0F, 15.0F };
+    float depth = -2.4F;
+} sheet;
 
 struct World {
-    std::array<Body, count> bodies;
+    std::array<Body, troupe.count> bodies;
     std::shared_ptr<RelationNetwork> relation;
     std::shared_ptr<Nexus::Locus> eye;
     std::shared_ptr<Nexus::Expanse> stage;
@@ -630,7 +634,7 @@ struct World {
     Kinesis::Stochastic::Stochastic chance { Kinesis::Stochastic::Algorithm::UNIFORM, 7 };
     glm::vec3 gaze { 0.0F };
     double started = 0.0;
-    float played = opens;
+    float played = troupe.opens;
     uint32_t frame = 0;
 };
 
@@ -672,14 +676,14 @@ void reshape(Body& b) { b.mesh->write_frame(std::make_shared<const Kakshya::Mesh
 /** Press into the membrane where something is, seen from the front. */
 void strike(World& w, const glm::vec3& at, float force)
 {
-    const glm::vec2 on((at.x / span.x + 0.5F) * wide, (0.5F - at.y / span.y) * tall);
+    const glm::vec2 on((at.x / sheet.span.x + 0.5F) * sheet.wide, (0.5F - at.y / sheet.span.y) * sheet.tall);
     for (int y = int(on.y) - 3; y <= int(on.y) + 3; ++y) {
         for (int x = int(on.x) - 3; x <= int(on.x) + 3; ++x) {
-            if (x < 1 || y < 1 || x >= int(wide) - 1 || y >= int(tall) - 1) {
+            if (x < 1 || y < 1 || x >= int(sheet.wide) - 1 || y >= int(sheet.tall) - 1) {
                 continue;
             }
             const float d = glm::distance(on, glm::vec2(x, y)) / 3.0F;
-            w.speed[y * wide + x] += force * std::max(0.0F, 1.0F - d * d);
+            w.speed[y * sheet.wide + x] += force * std::max(0.0F, 1.0F - d * d);
         }
     }
 }
@@ -688,11 +692,11 @@ void strike(World& w, const glm::vec3& at, float force)
 Kakshya::MeshData ripple(World& w)
 {
     for (int pass = 0; pass < 2; ++pass) {
-        for (uint32_t y = 1; y < tall - 1; ++y) {
-            for (uint32_t x = 1; x < wide - 1; ++x) {
-                const uint32_t i = y * wide + x;
+        for (uint32_t y = 1; y < sheet.tall - 1; ++y) {
+            for (uint32_t x = 1; x < sheet.wide - 1; ++x) {
+                const uint32_t i = y * sheet.wide + x;
                 const float around
-                    = w.height[i - 1] + w.height[i + 1] + w.height[i - wide] + w.height[i + wide];
+                    = w.height[i - 1] + w.height[i + 1] + w.height[i - sheet.wide] + w.height[i + sheet.wide];
                 w.speed[i] = 0.994F * (w.speed[i] + 0.24F * (around - 4.0F * w.height[i]));
             }
         }
@@ -700,7 +704,7 @@ Kakshya::MeshData ripple(World& w)
             w.height[i] = 0.999F * (w.height[i] + w.speed[i]);
         }
     }
-    return Kinesis::generate_explicit_surface(w.height, wide, tall, span, 0.6F);
+    return Kinesis::generate_explicit_surface(w.height, sheet.wide, sheet.tall, sheet.span, 0.6F);
 }
 
 /** Chance with a seed, so every performance takes the same turns. */
@@ -749,7 +753,7 @@ void learn(World& w, uint32_t i, uint32_t j)
     if (fresh == std::string::npos) {
         return;
     }
-    if (pupil.taught.size() == remembered) {
+    if (pupil.taught.size() == troupe.remembered) {
         pupil.taught.erase(pupil.taught.begin());
     }
     pupil.taught.push_back({ offered[fresh], glm::normalize(giver.at - pupil.at), 0.04F });
@@ -771,7 +775,7 @@ void perform(World& w)
     }
     std::ranges::stable_sort(timed, {}, [](const auto& step) { return step.first; });
 
-    double before = opens;
+    double before = troupe.opens;
     for (auto& [at, action] : timed) {
         const double gap = std::max(at - before, 0.0);
         before = std::max(at, before);
@@ -784,7 +788,7 @@ void perform(World& w)
 /** Back to the beginning: everyone forgets, and the same things happen again. */
 void begin(World& w)
 {
-    w.played = opens;
+    w.played = troupe.opens;
     w.chance.seed(7);
     for (auto& b : w.bodies) {
         b.taught.clear();
@@ -801,7 +805,7 @@ void move(World& w)
 {
     const float t = w.played;
     const glm::vec3 stage = *w.stage_road->sample(t);
-    for (uint32_t i = 0; i < count; ++i) {
+    for (uint32_t i = 0; i < troupe.count; ++i) {
         Body& b = w.bodies[i];
         const Place here = place(i, t);
         const glm::vec3 target = here.present ? stage + here.offset : wings(i);
@@ -817,7 +821,7 @@ void move(World& w)
                 std::sin(2.1F * p.z + 1.1F * t) + std::cos(1.9F * p.x + 0.9F * t + 2.0F * i),
                 0.6F * (std::sin(1.6F * p.x - 1.3F * t) + std::cos(2.6F * p.y + 0.8F * t)));
 
-        for (uint32_t j = 0; j < count; ++j) {
+        for (uint32_t j = 0; j < troupe.count; ++j) {
             if (i == j) {
                 continue;
             }
@@ -834,12 +838,12 @@ void move(World& w)
         }
 
         const float damping = b.temper == Hold ? 0.93F : (b.temper == Dart ? 0.972F : 0.958F);
-        b.velocity = damping * b.velocity + step_time * push;
+        b.velocity = damping * b.velocity + troupe.step_time * push;
         const float speed = glm::length(b.velocity);
         if (speed > 2.6F) {
             b.velocity *= 2.6F / speed;
         }
-        b.at += step_time * b.velocity;
+        b.at += troupe.step_time * b.velocity;
 
         if (i == 0 && t < 11.0F) {
             b.spin = glm::vec3(0.0F);
@@ -848,12 +852,12 @@ void move(World& w)
         b.spin *= b.temper == Hold ? 0.9F : 0.965F;
         const float turn = glm::length(b.spin);
         if (turn > 1e-3F) {
-            b.facing = glm::normalize(glm::angleAxis(turn * step_time, b.spin / turn) * b.facing);
+            b.facing = glm::normalize(glm::angleAxis(turn * troupe.step_time, b.spin / turn) * b.facing);
         }
         b.agent->set(Nexus::PlacementControls { .position = b.at, .orientation = b.facing });
 
-        if ((p.z - depth) * (b.at.z - depth) < 0.0F) {
-            strike(w, b.at, b.at.z > depth ? 0.6F : -0.5F);
+        if ((p.z - sheet.depth) * (b.at.z - sheet.depth) < 0.0F) {
+            strike(w, b.at, b.at.z > sheet.depth ? 0.6F : -0.5F);
         }
         if (speed > 0.9F) {
             strike(w, b.at, -0.02F * speed);
@@ -874,7 +878,7 @@ void look(World& w)
     const glm::vec3 stage = *w.stage_road->sample(w.played);
     glm::vec3 centre(0.0F);
     float held = 0.0F;
-    for (uint32_t i = 0; i < count; ++i) {
+    for (uint32_t i = 0; i < troupe.count; ++i) {
         if (place(i, w.played).present) {
             centre += w.bodies[i].at;
             held += 1.0F;
@@ -884,7 +888,7 @@ void look(World& w)
     const float close = *w.close->sample(w.played);
     const size_t turn = w.played / 2.6F;
     glm::vec3 wanted = held > 0.0F ? centre / held : stage;
-    wanted = glm::mix(wanted, w.bodies[turn % count].at, 0.65F * close);
+    wanted = glm::mix(wanted, w.bodies[turn % troupe.count].at, 0.65F * close);
     w.gaze = glm::mix(w.gaze, wanted, glm::mix(0.035F, 0.06F, close));
 
     const glm::vec3 wide_eye = 1.5F * *w.eye_road->sample(w.played);
@@ -906,9 +910,9 @@ void look(World& w)
 /** Once a frame: the company moves, the camera follows, and what changed is drawn again. */
 void live(World& w)
 {
-    w.played = opens + seconds_now() - w.started;
+    w.played = troupe.opens + seconds_now() - w.started;
     ++w.frame;
-    if (w.played >= length) {
+    if (w.played >= troupe.length) {
         begin(w);
     }
 
@@ -917,10 +921,10 @@ void live(World& w)
     if (w.frame % 2 == 0) {
         w.membrane->write_frame(std::make_shared<const Kakshya::MeshData>(ripple(w)));
     }
-    for (uint32_t i = 0; i < count; ++i) {
+    for (uint32_t i = 0; i < troupe.count; ++i) {
         Body& b = w.bodies[i];
-        if (!b.taught.empty() && b.taught.back().grown < 1.0F && w.frame % count == i) {
-            const float grown = b.taught.back().grown + count * step_time / 4.0F;
+        if (!b.taught.empty() && b.taught.back().grown < 1.0F && w.frame % troupe.count == i) {
+            const float grown = b.taught.back().grown + troupe.count * troupe.step_time / 4.0F;
             b.taught.back().grown = std::min(1.0F, grown);
             reshape(b);
         }
@@ -938,9 +942,9 @@ void relate(World& w)
         n->add_slot({ .active = false });
     }
 
-    for (uint32_t i = 0; i < count; ++i) {
+    for (uint32_t i = 0; i < troupe.count; ++i) {
         std::vector<size_t> company;
-        for (uint32_t j = 0; j < others; ++j) {
+        for (uint32_t j = 0; j < troupe.others; ++j) {
             if (i == j) {
                 continue;
             }
@@ -989,7 +993,7 @@ void sound(World& w)
             const double rate_hz = Config::get_sample_rate();
             const double passed = frames / rate_hz;
             time += passed;
-            for (uint32_t i = 0; i < count; ++i) {
+            for (uint32_t i = 0; i < troupe.count; ++i) {
                 Body& b = w.bodies[i];
                 const double trio = self->parameter("breath" + std::to_string(i));
                 const double murmur = self->parameter("murmur" + std::to_string(i));
@@ -1022,7 +1026,7 @@ void sound(World& w)
                 }
             }
         });
-    for (uint32_t i = 0; i < count; ++i) {
+    for (uint32_t i = 0; i < troupe.count; ++i) {
         step->map("breath" + std::to_string(i), Source(w.relation, breath_of(i)));
         step->map("murmur" + std::to_string(i), Source(w.relation, murmur_of(i)));
     }
@@ -1035,17 +1039,17 @@ void sound(World& w)
 /** Whoever has left the reach is no longer near: a Presence only speaks of those still in it. */
 void forget(World& w, uint32_t i, const Nexus::PerceptionContext& ctx)
 {
-    std::array<bool, others> here {};
+    std::array<bool, troupe.others> here {};
     for (const auto& hit : ctx.spatial_results) {
         if (hit.distance_sq > 4.0F) {
             continue;
         }
-        here[count] = here[count] || hit.id == w.eye->id();
-        for (uint32_t j = 0; j < count; ++j) {
+        here[troupe.count] = here[troupe.count] || hit.id == w.eye->id();
+        for (uint32_t j = 0; j < troupe.count; ++j) {
             here[j] = here[j] || w.bodies[j].agent->id() == hit.id;
         }
     }
-    for (uint32_t j = 0; j < others; ++j) {
+    for (uint32_t j = 0; j < troupe.others; ++j) {
         if (!here[j]) {
             w.relation->get_slot(near_of(i, j)).level = 0.0;
         }
@@ -1056,9 +1060,9 @@ void feel(World& w, uint32_t i, uint32_t id, float weight)
 {
     const double near = std::min(1.0F, 1.7F * weight);
     if (id == w.eye->id()) {
-        w.relation->get_slot(near_of(i, count)).level = near;
+        w.relation->get_slot(near_of(i, troupe.count)).level = near;
     }
-    for (uint32_t j = 0; j < count; ++j) {
+    for (uint32_t j = 0; j < troupe.count; ++j) {
         if (j != i && w.bodies[j].agent->id() == id) {
             if (near > 0.4 && w.relation->get_slot(near_of(i, j)).level <= 0.4) {
                 w.bodies[i].spin += 1.5F * somewhere(w);
@@ -1073,19 +1077,19 @@ void feel(World& w, uint32_t i, uint32_t id, float weight)
 /** Six instruments: each its own colour, gesture, pipe and size. */
 void found(World& w)
 {
-    const std::array<glm::vec3, count> colours { { { 1.0F, 0.45F, 0.18F }, { 0.2F, 0.7F, 1.0F },
+    const std::array<glm::vec3, troupe.count> colours { { { 1.0F, 0.45F, 0.18F }, { 0.2F, 0.7F, 1.0F },
         { 1.0F, 0.22F, 0.55F }, { 0.35F, 1.0F, 0.5F }, { 1.0F, 0.82F, 0.28F },
         { 0.58F, 0.38F, 1.0F } } };
-    const std::array<char, count> born { 'P', 'M', 'R', 'K', 'H', 'B' };
-    const std::array<double, count> pitch { 196.0, 220.0, 261.6, 293.7, 329.6, 392.0 };
-    const std::array<double, count> tube { 0.44, 0.39, 0.33, 0.29, 0.26, 0.22 };
-    const std::array<float, count> size { 0.36F, 0.25F, 0.31F, 0.22F, 0.4F, 0.27F };
-    const std::array<std::vector<double>, count> bore { { { 0.0075, 0.0075 }, { 0.006, 0.019 },
+    const std::array<char, troupe.count> born { 'P', 'M', 'R', 'K', 'H', 'B' };
+    const std::array<double, troupe.count> pitch { 196.0, 220.0, 261.6, 293.7, 329.6, 392.0 };
+    const std::array<double, troupe.count> tube { 0.44, 0.39, 0.33, 0.29, 0.26, 0.22 };
+    const std::array<float, troupe.count> size { 0.36F, 0.25F, 0.31F, 0.22F, 0.4F, 0.27F };
+    const std::array<std::vector<double>, troupe.count> bore { { { 0.0075, 0.0075 }, { 0.006, 0.019 },
         { 0.0075, 0.008, 0.012, 0.03 }, { 0.0075, 0.0075, 0.015, 0.015, 0.0075 },
         { 0.0075, 0.011 }, { 0.009, 0.006, 0.014 } } };
     const double rate = Config::get_sample_rate();
 
-    for (uint32_t i = 0; i < count; ++i) {
+    for (uint32_t i = 0; i < troupe.count; ++i) {
         Body& b = w.bodies[i];
         b.colour = colours[i];
         b.born = born[i];
@@ -1138,13 +1142,13 @@ void dress(World& w, const std::shared_ptr<Core::Window>& window)
         w.night.back()(faint);
     }
 
-    w.height.assign(wide * tall, 0.0F);
-    w.speed.assign(wide * tall, 0.0F);
+    w.height.assign(sheet.wide * sheet.tall, 0.0F);
+    w.speed.assign(sheet.wide * sheet.tall, 0.0F);
     w.membrane = vega.MeshBuffer(ripple(w)) | Graphics;
     w.membrane->setup_rendering(
         { .target_window = window, .fragment_shader = "membrane.frag.spv" });
     w.membrane->get_render_processor()->set_geometry_transform(
-        glm::translate(glm::mat4(1.0F), glm::vec3(0.0F, 0.0F, depth))
+        glm::translate(glm::mat4(1.0F), glm::vec3(0.0F, 0.0F, sheet.depth))
         * glm::rotate(glm::mat4(1.0F), glm::half_pi<float>(), glm::vec3(1.0F, 0.0F, 0.0F)));
     w.behind = make_persistent_shared<Nexus::InfluenceList>();
     w.behind->bind(w.membrane->get_render_processor());
@@ -1211,7 +1215,7 @@ void compose()
     w.eye->follow(view);
     fabric->wire(w.eye).finalise();
 
-    for (uint32_t i = 0; i < count; ++i) {
+    for (uint32_t i = 0; i < troupe.count; ++i) {
         Body& b = w.bodies[i];
         b.agent = make_persistent_shared<Nexus::Presence>(
             8.0F, [&w, i](const Nexus::PerceptionContext& ctx) { forget(w, i, ctx); },
@@ -1239,8 +1243,8 @@ void compose()
     fabric->add_expanse(w.stage);
 
     /* What one is to another: a light from its facing side, as strong as the relation says. */
-    for (uint32_t to = 0; to < count; ++to) {
-        for (uint32_t from = 0; from < count; ++from) {
+    for (uint32_t to = 0; to < troupe.count; ++to) {
+        for (uint32_t from = 0; from < troupe.count; ++from) {
             if (from == to) {
                 continue;
             }
@@ -1249,7 +1253,7 @@ void compose()
                     const Body& giver = w.bodies[from];
                     Nexus::InfluenceBlock block;
                     block.position
-                        = giver.at + body_radius * glm::normalize(w.bodies[to].at - giver.at);
+                        = giver.at + troupe.body_radius * glm::normalize(w.bodies[to].at - giver.at);
                     block.color = giver.colour;
                     block.intensity = 2.6F * level(w, gives_of(to, from));
                     block.radius = 2.4F;
@@ -1262,7 +1266,7 @@ void compose()
                 Nexus::InfluenceBlock block;
                 block.position = ctx.position;
                 block.color = glm::vec3(0.92F, 0.95F, 1.0F);
-                block.intensity = 0.8F * level(w, gives_of(to, count));
+                block.intensity = 0.8F * level(w, gives_of(to, troupe.count));
                 block.radius = 3.0F;
                 return block;
             });
@@ -1286,7 +1290,7 @@ void compose()
     perform(w);
     w.relation | Graphics;
     sound(w);
-    fabric->commit_every(step_time, Vruta::ProcessingToken::FRAME_ACCURATE);
+    fabric->commit_every(troupe.step_time, Vruta::ProcessingToken::FRAME_ACCURATE);
 
     window->show();
 }

@@ -1,5 +1,4 @@
 #include "MayaFlux/MayaFlux.hpp"
-#include "MayaFlux/Nexus/Pheme/InfluenceList.hpp"
 
 void settings()
 {
@@ -41,22 +40,36 @@ using Modal = Nodes::Network::ModalNetwork;
 using Waveguide = Nodes::Network::WaveguideNetwork;
 using Breath = Nodes::Generator::Random;
 
-constexpr uint32_t columns = 3;
-constexpr uint32_t layers = 2;
-constexpr uint32_t depth = 2;
-constexpr size_t modes = columns * layers * depth;
-constexpr glm::vec3 room { 2.8F };
-constexpr float hearing = 1.6F;
+/** @brief The resonators, laid out through the room. */
+constexpr struct {
+    uint32_t columns = 3;
+    uint32_t layers = 2;
+    uint32_t depth = 2;
+    size_t modes = columns * layers * depth;
+} bank;
 
-/** The block of space round the viewer in which the walls are built. */
-constexpr uint32_t cells = 72;
-constexpr float half_span = 2.8F;
-constexpr float cell = 2.0F * half_span / cells;
-constexpr float block_ahead = 0.4F;
-constexpr float light_ahead = 0.65F;
+/** @brief The room and how far the ear carries. */
+constexpr struct {
+    glm::vec3 half { 2.8F };
+    float hearing = 1.6F;
+} space;
 
-constexpr glm::vec3 start { -1.26F, 1.75F, 0.0F };
-constexpr glm::vec3 heading { -0.95F, 0.0F, -0.33F };
+/** @brief The cells the walls are drawn on. */
+constexpr struct {
+    /** The block of space round the viewer in which the walls are built. */
+    uint32_t cells = 72;
+    float half_span = 2.8F;
+    float cell = 2.0F * half_span / cells;
+    float block_ahead = 0.4F;
+    float light_ahead = 0.65F;
+} grid;
+
+/** @brief Where the camera starts and faces. */
+constexpr struct {
+    glm::vec3 start { -1.26F, 1.75F, 0.0F };
+    glm::vec3 heading { -0.95F, 0.0F, -0.33F };
+} flight;
+
 const glm::vec3 soft { 0.6F, 0.0F, 1.0F };
 
 /** Everything that sounds and shines, and what the light last heard of it. */
@@ -66,29 +79,29 @@ struct Hall {
     std::shared_ptr<Nexus::Agent> light;
     std::vector<std::shared_ptr<Nexus::Emitter>> lamps;
     std::vector<std::shared_ptr<Breath>> breaths;
-    std::array<float, modes> heard {};
+    std::array<float, bank.modes> heard {};
     size_t region {};
 };
 
 /** The colour of one bell. */
 glm::vec3 hue(size_t mode)
 {
-    return Kinesis::hsv_to_rgb({ mode * (1.0F / modes), 0.7F, 1.0F });
+    return Kinesis::hsv_to_rgb({ mode * (1.0F / bank.modes), 0.7F, 1.0F });
 }
 
 /** The middle of the region a bell belongs to. */
 glm::vec3 centre_of(size_t mode)
 {
-    const glm::vec3 slot(mode % columns, mode / columns % layers, mode / (columns * layers));
-    return room * (2.0F * (slot + 0.5F) / glm::vec3(columns, layers, depth) - 1.0F);
+    const glm::vec3 slot(mode % bank.columns, mode / bank.columns % bank.layers, mode / (bank.columns * bank.layers));
+    return space.half * (2.0F * (slot + 0.5F) / glm::vec3(bank.columns, bank.layers, bank.depth) - 1.0F);
 }
 
 /** The region a place is in, which is the bell it strikes. */
 size_t region_of(const glm::vec3& at)
 {
-    const glm::vec3 unit = glm::clamp((at / room + 1.0F) * 0.5F, 0.0F, 0.999F);
-    const glm::uvec3 found(unit * glm::vec3(columns, layers, depth));
-    return found.x + columns * (found.y + layers * found.z);
+    const glm::vec3 unit = glm::clamp((at / space.half + 1.0F) * 0.5F, 0.0F, 0.999F);
+    const glm::uvec3 found(unit * glm::vec3(bank.columns, bank.layers, bank.depth));
+    return found.x + bank.columns * (found.y + bank.layers * found.z);
 }
 
 /**
@@ -99,7 +112,7 @@ void listen(const ViewportBinding& eye, Hall& hall, float time)
     const glm::mat4 placement = eye.first->read().first;
     const glm::vec3 from(placement[3]);
     const glm::vec3 forward(-placement[2]);
-    const glm::vec3 at = from + light_ahead * forward;
+    const glm::vec3 at = from + grid.light_ahead * forward;
     hall.region = region_of(at);
 
     glm::vec3 ringing(0.0F);
@@ -109,7 +122,7 @@ void listen(const ViewportBinding& eye, Hall& hall, float time)
         float& level = hall.heard[mode.index];
         level = glm::mix(level, sounding, 0.08F);
 
-        const float away = glm::distance(at, centre_of(mode.index)) / hearing;
+        const float away = glm::distance(at, centre_of(mode.index)) / space.hearing;
         const float near = std::max(0.0F, 1.0F - away);
         hall.breaths[mode.index]->set_range(-0.05 * near * near, 0.05 * near * near);
         hall.lamps[mode.index]->set(Nexus::EmitterControls { .intensity = 12.0F * level });
@@ -126,8 +139,8 @@ void listen(const ViewportBinding& eye, Hall& hall, float time)
         .attenuation = soft,
     });
 
-    const glm::vec3 block = glm::floor((from + block_ahead * forward) / cell) * cell;
-    hall.walls->set_bounds(block - half_span, block + half_span);
+    const glm::vec3 block = glm::floor((from + grid.block_ahead * forward) / grid.cell) * grid.cell;
+    hall.walls->set_bounds(block - grid.half_span, block + grid.half_span);
     auto field = hall.walls->get_field_processor();
     field->set_params(glm::vec4(at, std::min(energy, 1.0F)));
     field->set_time(time);
@@ -144,11 +157,11 @@ void compose()
     hall.walls = vega.mint(StructureConfig::Isosurface {
         .config = Buffers::ComputeMeshBuffer::Config {
             .source = Fields::cavern,
-            .bounds_min = glm::vec3(-half_span),
-            .bounds_max = glm::vec3(half_span),
-            .resolution_x = cells,
-            .resolution_y = cells,
-            .resolution_z = cells,
+            .bounds_min = glm::vec3(-grid.half_span),
+            .bounds_max = glm::vec3(grid.half_span),
+            .resolution_x = grid.cells,
+            .resolution_y = grid.cells,
+            .resolution_z = grid.cells,
         },
         .textures = { IO::ImageReader::load_texture("data/surface.jpg", photograph) },
         .render = { .target_window = window, .fragment_shader = "cavern.frag.spv" },
@@ -158,15 +171,15 @@ void compose()
     auto& lights = make_persistent(Nexus::InfluenceList(24));
     lights.bind(renderer);
     auto& eye = make_persistent(bind_fly_preset(window, {
-        .initial_eye = start,
-        .initial_target = start + heading,
+        .initial_eye = flight.start,
+        .initial_target = flight.start + flight.heading,
         .fov_radians = glm::radians(75.0F),
         .near_plane = 0.05F,
         .move_speed = 0.7F,
     }));
     renderer->set_cull_mode(Portal::Graphics::CullMode::NONE);
 
-    hall.bells = vega.ModalNetwork(modes, 130.0, Modal::Spectrum::STRETCHED, 3.0) | Audio[{ 0, 1 }];
+    hall.bells = vega.ModalNetwork(bank.modes, 130.0, Modal::Spectrum::STRETCHED, 3.0) | Audio[{ 0, 1 }];
     hall.bells->set_output_scale(0.15);
 
     for (const auto& mode : hall.bells->get_modes()) {
@@ -182,7 +195,7 @@ void compose()
     }
 
     auto fabric = store(create_fabric("influence"));
-    for (size_t mode = 0; mode < modes; ++mode) {
+    for (size_t mode = 0; mode < bank.modes; ++mode) {
         auto lamp = make_persistent_shared<Nexus::Emitter>();
         lamp->set(Nexus::PlacementControls { .position = centre_of(mode) });
         lamp->set(Nexus::EmitterControls {

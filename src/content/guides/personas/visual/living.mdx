@@ -337,7 +337,6 @@ void main()
 #include "MayaFlux/SimulationIncludes.hpp"
 
 #include "MayaFlux/Kinesis/Discrete/Analysis.hpp"
-#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
 #include "MayaFlux/Kinesis/Vision/PixelOps.hpp"
 
 void settings()
@@ -347,10 +346,13 @@ void settings()
 using Grid = Buffers::RelaxationGridBuffer;
 using Step = Buffers::RelaxationStepProcessor;
 
-constexpr uint32_t columns = 420;
-constexpr uint32_t rows = 282;
-constexpr uint32_t steps_per_frame = 4;
-constexpr float half_width = 1.6F;
+/** @brief The grid of cells and how fast it runs. */
+constexpr struct {
+    uint32_t columns = 420;
+    uint32_t rows = 282;
+    uint32_t steps_per_frame = 4;
+    float half_width = 1.6F;
+} sheet;
 
 /** Seconds a picture is given to become a body before the next one is let in. */
 constexpr size_t hold_seconds = 22;
@@ -391,13 +393,13 @@ std::vector<float> fitted(std::shared_ptr<Buffers::TextureBuffer> picture)
 
     const auto whole = loom.create_2d(
         width, height, ImageFormat::RGBA8, picture->get_pixel_data().data());
-    const auto small = loom.create_2d(columns, rows, ImageFormat::RGBA32F);
-    const auto plan = SamplerForge::plan_fit(width, height, columns, rows, FitMode::COVER);
+    const auto small = loom.create_2d(sheet.columns, sheet.rows, ImageFormat::RGBA32F);
+    const auto plan = SamplerForge::plan_fit(width, height, sheet.columns, sheet.rows, FitMode::COVER);
     for (const auto& blit : plan.blits) {
         loom.blit_layer(whole, small, blit);
     }
 
-    std::vector<float> inks(size_t { 4 } * columns * rows);
+    std::vector<float> inks(size_t { 4 } * sheet.columns * sheet.rows);
     loom.download_data(small, inks.data(), inks.size() * sizeof(float));
     loom.release_image(whole);
     loom.release_image(small);
@@ -408,9 +410,9 @@ std::vector<float> fitted(std::shared_ptr<Buffers::TextureBuffer> picture)
 Picture read_picture(std::shared_ptr<Buffers::TextureBuffer> image)
 {
     const auto inks = fitted(image);
-    const auto lights = Kinesis::Vision::rgba_to_gray(inks, columns, rows);
+    const auto lights = Kinesis::Vision::rgba_to_gray(inks, sheet.columns, sheet.rows);
     const std::vector<double> ranked(lights.begin(), lights.end());
-    constexpr uint32_t all = columns * rows;
+    constexpr uint32_t all = sheet.columns * sheet.rows;
     const float middle = Kinesis::Discrete::percentile(ranked, 1, all, all, 55.0).front();
 
     Picture picture;
@@ -427,12 +429,12 @@ Picture read_picture(std::shared_ptr<Buffers::TextureBuffer> image)
 std::vector<glm::mat4> sheet_from(const Picture& picture)
 {
     std::vector<glm::mat4> cells;
-    for (uint32_t y = 0; y < rows; ++y) {
-        for (uint32_t x = 0; x < columns; ++x) {
+    for (uint32_t y = 0; y < sheet.rows; ++y) {
+        for (uint32_t x = 0; x < sheet.columns; ++x) {
             const float* ask = picture.data() + 4 * cells.size();
             const float grain = Kinesis::Stochastic::hashed_unit(cells.size()) - 0.5F;
             cells.emplace_back(
-                glm::vec4(x - columns * 0.5F, rows * 0.5F - y, ask[3] + 0.2F * grain, 1.0F),
+                glm::vec4(x - sheet.columns * 0.5F, sheet.rows * 0.5F - y, ask[3] + 0.2F * grain, 1.0F),
                 glm::vec4(0.0F, 0.0F, 0.0F, ask[3]),
                 glm::vec4(ask[0], ask[1], ask[2], 1.0F),
                 glm::vec4(0.0F));
@@ -464,8 +466,8 @@ void compose()
 
     auto grid = vega.evolve(
         Grid::GridConfig {
-            .width = columns,
-            .height = rows,
+            .width = sheet.columns,
+            .height = sheet.rows,
             .rule = {
                 .state = Kakshya::GpuDataFormat::MAT4_F32,
                 .shader = "grow.comp.spv",
@@ -475,7 +477,7 @@ void compose()
                 .state = Kakshya::GpuDataFormat::MAT4_F32,
                 .shader = "grow_emit.comp.spv",
             },
-            .extent = half_width,
+            .extent = sheet.half_width,
             .point_size = 8.0F,
         },
         { .target_window = window });
@@ -507,7 +509,7 @@ void compose()
             return Kakshya::DataVariant(station.pictures[station.showing]);
         });
         step->feed("from", [&, aim] {
-            const glm::vec3 at = aim().origin * (columns / (2.0F * half_width));
+            const glm::vec3 at = aim().origin * (sheet.columns / (2.0F * sheet.half_width));
             return Kakshya::GpuValue { glm::vec4(at, held ? 1.0F : 0.0F) };
         }, 16);
         step->feed("towards", [aim] {
@@ -520,7 +522,7 @@ void compose()
     const auto first = sheet_from(station.pictures.front());
     grid->seed_state(first.data(), grid->get_state_bytes());
 
-    for (uint32_t more = 1; more < steps_per_frame; ++more) {
+    for (uint32_t more = 1; more < sheet.steps_per_frame; ++more) {
         auto step = create_processor<Step>(grid, "grow.comp.spv");
         wire(step);
         step->set_push_constant_size(48);
@@ -836,7 +838,6 @@ void main()
 #include "MayaFlux/SimulationIncludes.hpp"
 
 #include "MayaFlux/Kinesis/Geometry2D.hpp"
-#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
 
 void settings()
 {
@@ -845,10 +846,13 @@ void settings()
 using Grid = Buffers::RelaxationGridBuffer;
 using Step = Buffers::RelaxationStepProcessor;
 
-constexpr uint32_t columns = 420;
-constexpr uint32_t rows = 282;
-constexpr uint32_t steps_per_frame = 4;
-constexpr float half_width = 1.6F;
+/** @brief The grid of cells and how fast it runs. */
+constexpr struct {
+    uint32_t columns = 420;
+    uint32_t rows = 282;
+    uint32_t steps_per_frame = 4;
+    float half_width = 1.6F;
+} sheet;
 
 using Pairs = std::vector<std::pair<uint32_t, uint32_t>>;
 
@@ -903,7 +907,7 @@ Run arc(uint32_t piece, glm::vec2 centre, float radius, float from, float to)
 
 /** The table: which piece owns each cell, and who each cell is sewn to. */
 struct Cloth {
-    std::vector<uint32_t> piece = std::vector<uint32_t>(size_t { columns } * rows, 0);
+    std::vector<uint32_t> piece = std::vector<uint32_t>(size_t { sheet.columns } * sheet.rows, 0);
     std::vector<Pairs> seams;
     std::map<uint32_t, std::shared_ptr<Kinesis::SpatialIndex3D>> members;
     std::map<uint32_t, std::vector<uint32_t>> cells_of;
@@ -912,7 +916,7 @@ struct Cloth {
     {
         std::shared_ptr<Kinesis::SpatialIndex3D> index = Kinesis::make_spatial_index_3d(3.0F);
         for (uint32_t i = 0; i < piece.size(); ++i) {
-            const glm::vec2 p(i % columns, i / columns);
+            const glm::vec2 p(i % sheet.columns, i / sheet.columns);
             if (piece[i] == 0 && inside(p)) {
                 piece[i] = id;
                 index->insert(glm::vec3(p, 0.0F));
@@ -1040,13 +1044,13 @@ std::vector<glm::mat4> laid_flat(const Cloth& cloth)
     std::vector<glm::mat4> cells;
     cells.reserve(cloth.piece.size());
     for (uint32_t i = 0; i < cloth.piece.size(); ++i) {
-        const float x = i % columns;
-        const float y = i / columns;
+        const float x = i % sheet.columns;
+        const float y = i / sheet.columns;
         const uint32_t piece = cloth.piece[i];
         const float grain = Kinesis::Stochastic::hashed_unit(i) - 0.5F;
         const float bow = 7.0F * std::sin(x * 0.021F + piece) * std::cos(y * 0.027F);
         cells.emplace_back(
-            glm::vec4(x - columns * 0.5F, rows * 0.5F - y,
+            glm::vec4(x - sheet.columns * 0.5F, sheet.rows * 0.5F - y,
                 piece ? bow + 0.3F * grain : 0.0F, piece),
             glm::vec4(0.0F),
             glm::vec4(dyes[piece], 1.0F),
@@ -1067,7 +1071,7 @@ void compose()
     auto window = create_window({ "Cut and sewn", 1280, 720 });
 
     auto& studies = make_persistent(std::vector<Cloth> { flower(), dome(), vessel() });
-    auto& links = make_persistent(std::vector<glm::vec4>(size_t { columns } * rows));
+    auto& links = make_persistent(std::vector<glm::vec4>(size_t { sheet.columns } * sheet.rows));
     auto& pending = make_persistent(std::deque<std::pair<uint32_t, uint32_t>> {});
     auto& study = make_persistent(size_t {});
     auto& generation = make_persistent(0U);
@@ -1076,11 +1080,11 @@ void compose()
 
     auto grid = vega.evolve(
         Grid::GridConfig {
-            .width = columns,
-            .height = rows,
+            .width = sheet.columns,
+            .height = sheet.rows,
             .rule = { .state = Kakshya::GpuDataFormat::MAT4_F32, .shader = "sewn.comp.spv" },
             .emit = { .state = Kakshya::GpuDataFormat::MAT4_F32, .shader = "sewn_emit.comp.spv" },
-            .extent = half_width,
+            .extent = sheet.half_width,
             .point_size = 8.0F,
         },
         { .target_window = window });
@@ -1117,7 +1121,7 @@ void compose()
     };
     lay(0);
 
-    for (uint32_t more = 1; more < steps_per_frame; ++more) {
+    for (uint32_t more = 1; more < sheet.steps_per_frame; ++more) {
         wire(create_processor<Step>(grid, "sewn.comp.spv"));
     }
 
@@ -1458,10 +1462,13 @@ void settings()
 using Grid = Buffers::RelaxationGridBuffer;
 using Step = Buffers::RelaxationStepProcessor;
 
-constexpr uint32_t columns = 420;
-constexpr uint32_t rows = 282;
-constexpr uint32_t steps_per_frame = 4;
-constexpr float half_width = 1.6F;
+/** @brief The grid of cells and how fast it runs. */
+constexpr struct {
+    uint32_t columns = 420;
+    uint32_t rows = 282;
+    uint32_t steps_per_frame = 4;
+    float half_width = 1.6F;
+} sheet;
 
 using Chart = Nodes::Network::RewriteOperator;
 
@@ -1502,14 +1509,14 @@ using Path = Memory::RingBuffer<Waypoint,
 struct Yarn {
     static constexpr uint32_t wide = 20;
     static constexpr uint32_t long_rows = 13;
-    static constexpr uint32_t sections = long_rows * columns;
+    static constexpr uint32_t sections = long_rows * sheet.columns;
     static constexpr float reach = 20.0F;
     static constexpr float hooking = 9.0F;
     static constexpr uint32_t too_recent = 36;
     static constexpr uint32_t per_symbol = 10;
 
-    std::vector<glm::vec4> made = std::vector<glm::vec4>(size_t { columns } * rows);
-    std::vector<glm::vec4> links = std::vector<glm::vec4>(size_t { columns } * rows);
+    std::vector<glm::vec4> made = std::vector<glm::vec4>(size_t { sheet.columns } * sheet.rows);
+    std::vector<glm::vec4> links = std::vector<glm::vec4>(size_t { sheet.columns } * sheet.rows);
     std::vector<std::shared_ptr<Chart>> charts;
     std::unique_ptr<Kinesis::SpatialIndex3D> near;
     std::vector<uint32_t> cell_of;
@@ -1524,7 +1531,7 @@ struct Yarn {
 
     static uint32_t cell(uint32_t section, uint32_t k)
     {
-        return (section / columns * wide + k) * columns + section % columns;
+        return (section / sheet.columns * wide + k) * sheet.columns + section % sheet.columns;
     }
 
     void clear()
@@ -1626,8 +1633,8 @@ struct Yarn {
     /** The middle of the stitch a cell belongs to. */
     glm::vec3 middle(uint32_t c) const
     {
-        const uint32_t row = c / columns;
-        const uint32_t section = row / wide * columns + c % columns;
+        const uint32_t row = c / sheet.columns;
+        const uint32_t section = row / wide * sheet.columns + c % sheet.columns;
         return glm::vec3(made[cell(section, wide / 2)]);
     }
 
@@ -1648,13 +1655,13 @@ struct Yarn {
         }
 
         const int kind = stitch();
-        const float code = (next / columns + 1) * 4 + kind;
+        const float code = (next / sheet.columns + 1) * 4 + kind;
         for (uint32_t k = 0; k < wide; ++k) {
             const uint32_t c = cell(next, k);
             const float out = k - 0.5F * (wide - 1);
             made[c] = glm::vec4(last + across * out, code);
             links[c] = glm::vec4(0.0F);
-            if (!fresh && next > 0 && next % columns == 0) {
+            if (!fresh && next > 0 && next % sheet.columns == 0) {
                 join(links, c, cell(next - 1, k));
             }
         }
@@ -1683,7 +1690,7 @@ void compose()
 {
     auto window = create_window({ "Crochet", 1280, 720 });
 
-    static const float cell_size = 2.0F * half_width / columns;
+    static const float cell_size = 2.0F * sheet.half_width / sheet.columns;
     static Path path;
     static Path dropped;
     static std::atomic<int> wanted { -1 };
@@ -1713,12 +1720,12 @@ void compose()
 
     auto grid = vega.evolve(
         Grid::GridConfig {
-            .width = columns,
-            .height = rows,
+            .width = sheet.columns,
+            .height = sheet.rows,
             .rule = { .state = Kakshya::GpuDataFormat::MAT4_F32, .shader = "crochet.comp.spv" },
             .emit = { .state = Kakshya::GpuDataFormat::MAT4_F32,
                 .shader = "crochet_emit.comp.spv" },
-            .extent = half_width,
+            .extent = sheet.half_width,
             .point_size = 8.0F,
         },
         { .target_window = window });
@@ -1733,13 +1740,13 @@ void compose()
     wire(grid->step_processor());
 
     const auto bare = [grid] {
-        const std::vector<glm::mat4> cells(size_t { columns } * rows, glm::mat4(0.0F));
+        const std::vector<glm::mat4> cells(size_t { sheet.columns } * sheet.rows, glm::mat4(0.0F));
         grid->seed_state(cells.data(), grid->get_state_bytes());
     };
     yarn.clear();
     bare();
 
-    for (uint32_t more = 1; more < steps_per_frame; ++more) {
+    for (uint32_t more = 1; more < sheet.steps_per_frame; ++more) {
         wire(create_processor<Step>(grid, "crochet.comp.spv"));
     }
 

@@ -8,17 +8,36 @@ void settings()
 
 namespace {
 
-constexpr size_t arms = 5, segments = 9, most = 12, turn_over_every = 3;
-constexpr size_t joints = 1 + arms * segments;
-constexpr float segment = 0.13F;
-constexpr double grown_at = 14.0, move_start = 1000.0;
-constexpr float step = 1.6F, slowest = 0.25F, fastest = 4.0F;
-constexpr double backward = -1.5, parting_seconds = 4.0, first_age = 0.6;
-constexpr float unfocused = 0.55F;
+/** @brief The arms and how they are built. */
+constexpr struct {
+    size_t arms = 5;
+    size_t segments = 9;
+    size_t most = 12;
+    size_t turn_over_every = 3;
+    size_t joints = 1 + arms * segments;
+    float segment = 0.13F;
+} rig;
+
+/** @brief When things happen. */
+constexpr struct {
+    double grown_at = 14.0;
+    double move_start = 1000.0;
+    double parting_seconds = 4.0;
+    double first_age = 0.6;
+    float unfocused = 0.55F;
+} story;
+
+/** @brief How fast and which way time is read. */
+constexpr struct {
+    float step = 1.6F;
+    float slowest = 0.25F;
+    float fastest = 4.0F;
+    double backward = -1.5;
+} reading;
 
 using Palette = std::vector<glm::mat4>;
 
-size_t joint_of(size_t arm, size_t s) { return 1 + arm * segments + s; }
+size_t joint_of(size_t arm, size_t s) { return 1 + arm * rig.segments + s; }
 
 glm::mat4 turned(float angle, const glm::vec3& about)
 {
@@ -31,7 +50,7 @@ glm::mat4 sized(const glm::vec3& by) { return glm::scale(glm::mat4(1.0F), by); }
 
 glm::mat4 heading(size_t arm)
 {
-    const float share = float(arm) / arms;
+    const float share = float(arm) / rig.arms;
     return turned(glm::two_pi<float>() * share, { 0, 1, 0 });
 }
 
@@ -45,9 +64,9 @@ struct Authored {
 /** Adds one beaded, flattened arm along its heading, coloured from hub to tip. */
 void author_arm(size_t arm, Authored& body)
 {
-    constexpr size_t rings = segments * 8;
+    constexpr size_t rings = rig.segments * 8;
     constexpr uint32_t around = 20;
-    constexpr float reach = segment * segments, girth = 0.115F, taper = 0.65F;
+    constexpr float reach = rig.segment * rig.segments, girth = 0.115F, taper = 0.65F;
     constexpr float bead = 0.22F, flat = 0.72F, lean = 0.12F;
     const glm::vec3 hub(0.10F, 0.05F, 0.09F), bone(0.75F, 0.62F, 0.45F);
     const glm::vec3 tip(0.62F, 0.09F, 0.07F), belly(0.55F, 0.20F, 0.16F);
@@ -58,7 +77,7 @@ void author_arm(size_t arm, Authored& body)
     }
     auto tube = vega.MeshWriterNode();
     tube->set_mesh(Kinesis::generate_tube(path, [](float t) {
-        const float beads = 1.0F + bead * std::cos(glm::two_pi<float>() * t * segments);
+        const float beads = 1.0F + bead * std::cos(glm::two_pi<float>() * t * rig.segments);
         return girth * std::pow(1.0F - t, taper) * beads + 0.002F;
     }, around));
 
@@ -80,9 +99,9 @@ void author_arm(size_t arm, Authored& body)
         vertex.position = turn * glm::vec4(spot, 1.0F);
         vertex.normal = glm::mat3(turn) * glm::normalize(glm::vec3(lean, out.y, out.z));
 
-        const float along = t * reach / segment;
-        const size_t lower = std::min<size_t>(along, segments - 1);
-        const size_t upper = std::min(lower + 1, segments - 1);
+        const float along = t * reach / rig.segment;
+        const size_t lower = std::min<size_t>(along, rig.segments - 1);
+        const size_t upper = std::min(lower + 1, rig.segments - 1);
         const float share = std::clamp(along - lower, 0.0F, 1.0F);
         const std::array<std::pair<uint32_t, float>, 2> held { {
             { joint_of(arm, lower), 1.0F - share },
@@ -98,13 +117,13 @@ Authored author_body()
 {
     Authored body;
     body.skin.inverse_bind.emplace_back(1.0F);
-    for (size_t arm = 0; arm < arms; ++arm) {
-        for (size_t s = 0; s < segments; ++s) {
-            const glm::mat4 bound = heading(arm) * moved({ segment * s, 0, 0 });
+    for (size_t arm = 0; arm < rig.arms; ++arm) {
+        for (size_t s = 0; s < rig.segments; ++s) {
+            const glm::mat4 bound = heading(arm) * moved({ rig.segment * s, 0, 0 });
             body.skin.inverse_bind.push_back(glm::inverse(bound));
         }
     }
-    for (size_t arm = 0; arm < arms; ++arm) {
+    for (size_t arm = 0; arm < rig.arms; ++arm) {
         author_arm(arm, body);
     }
     return body;
@@ -112,7 +131,7 @@ Authored author_body()
 
 /** What makes one body unlike another, drawn once from its seed. */
 struct Lineage {
-    using PerArm = std::array<float, arms>;
+    using PerArm = std::array<float, rig.arms>;
 
     PerArm onset {}, reach {}, girth {}, curl {}, sweep {}, phase {};
     float tempo {}, wave {}, field {};
@@ -121,7 +140,7 @@ struct Lineage {
     {
         Kinesis::Stochastic::Stochastic draw(Kinesis::Stochastic::Algorithm::UNIFORM, seed);
         Lineage made;
-        for (size_t a = 0; a < arms; ++a) {
+        for (size_t a = 0; a < rig.arms; ++a) {
             made.onset[a] = draw(0.0, 0.3);
             made.reach[a] = draw(0.65, 1.35);
             made.girth[a] = draw(0.7, 1.3);
@@ -140,7 +159,7 @@ struct Lineage {
     {
         for (auto part : { &Lineage::onset, &Lineage::reach, &Lineage::girth,
                  &Lineage::curl, &Lineage::sweep, &Lineage::phase }) {
-            for (size_t a = 0; a < arms; ++a) {
+            for (size_t a = 0; a < rig.arms; ++a) {
                 (to.*part)[a] = glm::mix((from.*part)[a], (to.*part)[a], along);
             }
         }
@@ -153,7 +172,7 @@ struct Lineage {
 
 /** How far each part of a body has grown, and the shape it grew into. */
 struct Anatomy {
-    std::array<std::array<float, segments>, arms> born {};
+    std::array<std::array<float, rig.segments>, rig.arms> born {};
     Lineage::PerArm reach {}, girth {}, curl {}, sweep {};
 };
 
@@ -174,13 +193,13 @@ Anatomy grown(const Lineage& line, double age, double returned)
     const double drift = returned * drift_rate;
 
     Anatomy out;
-    for (size_t a = 0; a < arms; ++a) {
+    for (size_t a = 0; a < rig.arms; ++a) {
         const double at = line.field + a * arm_apart;
         out.reach[a] = line.reach[a] * (1.0F + longer * field(at, drift, of_reach));
         out.girth[a] = line.girth[a] * (1.0F + thicker * field(at, drift, of_girth));
         out.curl[a] = line.curl[a] + curled * field(at, drift, of_curl);
         out.sweep[a] = line.sweep[a] + swept * field(at, drift, of_sweep);
-        for (size_t s = 0; s < segments; ++s) {
+        for (size_t s = 0; s < rig.segments; ++s) {
             const float starts = line.onset[a] + gap * s;
             out.born[a][s] = glm::smoothstep(starts - before, starts + after, float(age));
         }
@@ -192,36 +211,58 @@ Anatomy grown(const Lineage& line, double age, double returned)
 Palette posed(const Lineage& line, const Anatomy& body, const Kakshya::MeshSkin& skin,
     double moment, double returned)
 {
-    constexpr float lift = 0.07F, roam = 0.5F;
-    constexpr float pitch_wave = 0.26F, pitch_stray = 0.3F, yaw_wave = 0.14F, yaw_stray = 0.26F;
-    constexpr double remembered = 0.09, roam_rate = 0.11, roam_memory = 0.6;
-    constexpr double arm_apart = 5.3, joint_apart = 0.17, stray_memory = 0.8;
-    constexpr double pitch_rate = 0.23, yaw_rate = 0.19;
-    constexpr double yaw_apart = 40.0, yaw_beat = 0.5, yaw_lag = 1.7;
+    /** @brief How far an arm lifts, roams and turns. */
+    constexpr struct {
+        float lift = 0.07F;
+        float roam = 0.5F;
+        float pitch_wave = 0.26F;
+        float pitch_stray = 0.3F;
+        float yaw_wave = 0.14F;
+        float yaw_stray = 0.26F;
+    } sway;
 
-    Palette palette(joints, glm::mat4(1.0F));
-    const double beat = moment * line.tempo + returned * remembered;
-    const float bob = lift * std::sin(glm::two_pi<double>() * beat);
-    const float facing = roam * field(line.field, moment * roam_rate, returned * roam_memory);
+    /** @brief How fast it wanders and what it remembers. */
+    constexpr struct {
+        double remembered = 0.09;
+        double roam_rate = 0.11;
+        double roam_memory = 0.6;
+        double stray_memory = 0.8;
+        double pitch_rate = 0.23;
+        double yaw_rate = 0.19;
+    } drift;
+
+    /** @brief How far apart arms and joints are in time. */
+    constexpr struct {
+        double arm_apart = 5.3;
+        double joint_apart = 0.17;
+        double yaw_apart = 40.0;
+        double yaw_beat = 0.5;
+        double yaw_lag = 1.7;
+    } offset;
+
+    Palette palette(rig.joints, glm::mat4(1.0F));
+    const double beat = moment * line.tempo + returned * drift.remembered;
+    const float bob = sway.lift * std::sin(glm::two_pi<double>() * beat);
+    const float facing = sway.roam * field(line.field, moment * drift.roam_rate, returned * drift.roam_memory);
     const glm::mat4 root = moved({ 0, bob, 0 }) * turned(facing, { 0, 1, 0 });
     palette[0] = root * sized(glm::vec3(body.born[0][0])) * skin.inverse_bind[0];
 
-    for (size_t a = 0; a < arms; ++a) {
+    for (size_t a = 0; a < rig.arms; ++a) {
         glm::mat4 world = root * heading(a);
-        for (size_t s = 0; s < segments; ++s) {
+        for (size_t s = 0; s < rig.segments; ++s) {
             const size_t j = joint_of(a, s);
             const double travel = glm::two_pi<double>()
                 * (beat + line.phase[a] - line.wave * double(s));
-            const double at = line.field + a * arm_apart + s * joint_apart;
-            const double back = returned * stray_memory;
-            const float stray = field(at, moment * pitch_rate, back);
-            const float twist = field(at, moment * yaw_rate + yaw_apart, back);
+            const double at = line.field + a * offset.arm_apart + s * offset.joint_apart;
+            const double back = returned * drift.stray_memory;
+            const float stray = field(at, moment * drift.pitch_rate, back);
+            const float twist = field(at, moment * drift.yaw_rate + offset.yaw_apart, back);
             const float pitch = body.curl[a]
-                + pitch_wave * float(std::sin(travel)) + pitch_stray * stray;
+                + sway.pitch_wave * float(std::sin(travel)) + sway.pitch_stray * stray;
             const float yaw = body.sweep[a]
-                + yaw_wave * float(std::sin(travel * yaw_beat + yaw_lag)) + yaw_stray * twist;
+                + sway.yaw_wave * float(std::sin(travel * offset.yaw_beat + offset.yaw_lag)) + sway.yaw_stray * twist;
             const float born = body.born[a][s];
-            const float length = s == 0 ? 0.0F : segment * body.reach[a] * born;
+            const float length = s == 0 ? 0.0F : rig.segment * body.reach[a] * born;
             const float thick = body.girth[a] * born;
 
             world = world * moved({ length, 0, 0 })
@@ -294,7 +335,7 @@ struct Body {
 };
 
 struct World {
-    std::array<Body, most> bodies;
+    std::array<Body, rig.most> bodies;
     size_t count { 1 };
     size_t focus {};
     Axis axis { Grow };
@@ -325,14 +366,14 @@ void begin(World& world)
     for (auto& time : first.times) {
         time.returned = 0.0;
     }
-    first.times[Grow].put(first_age);
-    first.times[Move].put(move_start);
+    first.times[Grow].put(story.first_age);
+    first.times[Move].put(story.move_start);
 }
 
 /** A copy of the focused body at the same two times, easing into its own way of doing both. */
 void sidestep(World& world)
 {
-    if (world.count == most) {
+    if (world.count == rig.most) {
         MF_PRINT("[times] no room for another copy\n");
         return;
     }
@@ -341,7 +382,7 @@ void sidestep(World& world)
     made.was = source.line();
     made.own = Lineage::drawn(++world.seed);
     made.eased = 0.0;
-    made.turned_over = world.count % turn_over_every == turn_over_every - 1;
+    made.turned_over = world.count % rig.turn_over_every == rig.turn_over_every - 1;
     made.anatomy = source.anatomy;
     made.from = source.place;
     made.place = place_of(world.count);
@@ -373,9 +414,9 @@ void compose()
     shape->compute_frame();
 
     auto many = vega.InstanceNetwork();
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < rig.most; ++i) {
         many->add_slot("body" + std::to_string(i), shape);
-        many->get_slot(i).palette.assign(joints, glm::mat4(1.0F));
+        many->get_slot(i).palette.assign(rig.joints, glm::mat4(1.0F));
         many->get_slot(i).visible = false;
     }
     many->get_slot(0).skin = skin;
@@ -395,19 +436,19 @@ void compose()
     Kriya::ReflowBuilder<Anatomy> growth(nullptr, {}, 0.0, get_scheduler());
     Kriya::ReflowBuilder<Palette> movement(nullptr, {}, 0.0, get_scheduler());
 
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < rig.most; ++i) {
         Body& body = world.bodies[i];
 
         growth.route(computed<Anatomy>(
-            grown_at,
+            story.grown_at,
             [&body](double seconds) {
                 const double returned = body.times[Grow].reached(seconds);
-                return grown(body.line(), seconds / grown_at, returned / grown_at);
+                return grown(body.line(), seconds / story.grown_at, returned / story.grown_at);
             },
             [&body](const auto& made, const auto&) { body.anatomy = *made; }));
 
         movement.route(computed<Palette>(
-            2.0 * move_start,
+            2.0 * story.move_start,
             [&body, skin](double seconds) {
                 const double returned = body.times[Move].reached(seconds);
                 return posed(body.line(), body.anatomy, *skin, seconds, returned);
@@ -417,7 +458,7 @@ void compose()
 
     const auto growing = store(growth.start());
     const auto moving = store(movement.start());
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < rig.most; ++i) {
         world.bodies[i].times[Grow].course = growing->courses()[i];
         world.bodies[i].times[Move].course = moving->courses()[i];
     }
@@ -431,10 +472,10 @@ void compose()
     on_key_pressed(window, IO::Keys::Space, [&world] { world.held = !world.held; }, "hold");
     on_key_pressed(window, IO::Keys::R, [&world] { world.again = true; }, "again");
     const auto pace = [&world](float by) {
-        world.pace = std::clamp(world.pace * by, slowest, fastest);
+        world.pace = std::clamp(world.pace * by, reading.slowest, reading.fastest);
     };
-    on_key_pressed(window, IO::Keys::Up, [pace] { pace(step); }, "faster");
-    on_key_pressed(window, IO::Keys::Down, [pace] { pace(1.0F / step); }, "slower");
+    on_key_pressed(window, IO::Keys::Up, [pace] { pace(reading.step); }, "faster");
+    on_key_pressed(window, IO::Keys::Down, [pace] { pace(1.0F / reading.step); }, "slower");
 
     schedule_metro(1.0 / 60.0, [&world, many] {
         if (world.again.exchange(false)) {
@@ -451,20 +492,20 @@ void compose()
             world.focus = (world.focus + 1) % world.count;
         }
 
-        for (size_t i = 0; i < most; ++i) {
+        for (size_t i = 0; i < rig.most; ++i) {
             Body& body = world.bodies[i];
             const bool live = i < world.count;
             const bool back = i == world.focus && world.back;
-            const double speed = !live || world.held ? 0.0 : (back ? backward : 1.0);
+            const double speed = !live || world.held ? 0.0 : (back ? reading.backward : 1.0);
             for (size_t axis : { Grow, Move }) {
                 body.times[axis].course->speed(world.axis == axis ? speed * world.pace : 0.0);
             }
-            body.eased = std::min(1.0, body.eased + 1.0 / (60.0 * parting_seconds));
+            body.eased = std::min(1.0, body.eased + 1.0 / (60.0 * story.parting_seconds));
 
             auto& slot = many->get_slot(i);
             slot.visible = live;
             slot.transform = body.bearing();
-            slot.tint = glm::vec3(i == world.focus ? 1.0F : unfocused);
+            slot.tint = glm::vec3(i == world.focus ? 1.0F : story.unfocused);
             slot.dirty = true;
         }
     }, "axes", Vruta::ProcessingToken::FRAME_ACCURATE);

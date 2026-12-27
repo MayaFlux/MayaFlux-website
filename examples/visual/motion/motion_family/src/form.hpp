@@ -2,7 +2,6 @@
 
 #include "MayaFlux/MayaFlux.hpp"
 
-#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
 #include "MayaFlux/Nexus/Expanses/Hull.hpp"
 
 /**
@@ -13,14 +12,21 @@
 
 namespace {
 
-constexpr size_t arms = 5, segments = 9, most = 5;
-constexpr size_t joints = 1 + arms * segments, longest = arms * segments;
-constexpr float segment = 0.13F;
+/** @brief The shape of a body. */
+constexpr struct {
+    size_t arms = 5;
+    size_t segments = 9;
+    size_t most = 5;
+    size_t joints = 1 + arms * segments;
+    size_t longest = arms * segments;
+    float segment = 0.13F;
+} limb;
+
 constexpr float frame_time = 1.0F / 60.0F;
 
 using Palette = std::vector<glm::mat4>;
 
-size_t joint_of(size_t arm, size_t s) { return 1 + arm * segments + s; }
+size_t joint_of(size_t arm, size_t s) { return 1 + arm * limb.segments + s; }
 
 glm::mat4 turned(float angle, const glm::vec3& about)
 {
@@ -33,7 +39,7 @@ glm::mat4 sized(const glm::vec3& by) { return glm::scale(glm::mat4(1.0F), by); }
 
 glm::mat4 heading(size_t arm)
 {
-    return turned(glm::two_pi<float>() * arm / arms, { 0, 1, 0 });
+    return turned(glm::two_pi<float>() * arm / limb.arms, { 0, 1, 0 });
 }
 
 /** The body as bound: its vertices, triangles and skin. */
@@ -46,9 +52,9 @@ struct Authored {
 /** Adds one beaded, flattened arm along its heading, coloured from hub to tip. */
 void author_arm(size_t arm, Authored& body)
 {
-    constexpr size_t rings = segments * 8;
+    constexpr size_t rings = limb.segments * 8;
     constexpr uint32_t around = 20;
-    constexpr float reach = segment * segments, girth = 0.115F, taper = 0.65F;
+    constexpr float reach = limb.segment * limb.segments, girth = 0.115F, taper = 0.65F;
     constexpr float bead = 0.22F, flat = 0.72F, lean = 0.12F;
     const glm::vec3 hub(0.10F, 0.05F, 0.09F), bone(0.75F, 0.62F, 0.45F);
     const glm::vec3 tip(0.62F, 0.09F, 0.07F), belly(0.55F, 0.20F, 0.16F);
@@ -59,7 +65,7 @@ void author_arm(size_t arm, Authored& body)
     }
     auto tube = vega.MeshWriterNode();
     tube->set_mesh(Kinesis::generate_tube(path, [](float t) {
-        const float beads = 1.0F + bead * std::cos(glm::two_pi<float>() * t * segments);
+        const float beads = 1.0F + bead * std::cos(glm::two_pi<float>() * t * limb.segments);
         return girth * std::pow(1.0F - t, taper) * beads + 0.002F;
     }, around));
 
@@ -81,9 +87,9 @@ void author_arm(size_t arm, Authored& body)
         vertex.position = turn * glm::vec4(spot, 1.0F);
         vertex.normal = glm::mat3(turn) * glm::normalize(glm::vec3(lean, out.y, out.z));
 
-        const float along = t * reach / segment;
-        const size_t lower = std::min<size_t>(along, segments - 1);
-        const size_t upper = std::min(lower + 1, segments - 1);
+        const float along = t * reach / limb.segment;
+        const size_t lower = std::min<size_t>(along, limb.segments - 1);
+        const size_t upper = std::min(lower + 1, limb.segments - 1);
         const float share = std::clamp(along - lower, 0.0F, 1.0F);
         const std::array<std::pair<uint32_t, float>, 2> held { {
             { joint_of(arm, lower), 1.0F - share },
@@ -99,13 +105,13 @@ Authored author_body()
 {
     Authored body;
     body.skin.inverse_bind.emplace_back(1.0F);
-    for (size_t arm = 0; arm < arms; ++arm) {
-        for (size_t s = 0; s < segments; ++s) {
-            const glm::mat4 bound = heading(arm) * moved({ segment * s, 0, 0 });
+    for (size_t arm = 0; arm < limb.arms; ++arm) {
+        for (size_t s = 0; s < limb.segments; ++s) {
+            const glm::mat4 bound = heading(arm) * moved({ limb.segment * s, 0, 0 });
             body.skin.inverse_bind.push_back(glm::inverse(bound));
         }
     }
-    for (size_t arm = 0; arm < arms; ++arm) {
+    for (size_t arm = 0; arm < limb.arms; ++arm) {
         author_arm(arm, body);
     }
     return body;

@@ -3,8 +3,6 @@
 #include "MayaFlux/MayaFlux.hpp"
 #include "MayaFlux/SimulationIncludes.hpp"
 #include "MayaFlux/Kinesis/MatrixTransforms.hpp"
-#include "MayaFlux/Kinesis/Stochastic/Directions.hpp"
-#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
 
 /** A garden made from functions: a leaf is a function, a plant is a rule that calls itself, a garden is a list of places. */
 
@@ -14,33 +12,47 @@ void settings()
 
 // The numbers that shape the garden
 
-constexpr float stem_length = 0.9F;
-constexpr float child_scale = 0.68F; ///< each level of a plant is this much smaller
-constexpr float child_lean = 0.5F; ///< how far a child leans out from its parent, in radians
-constexpr float level_twist = 0.7F; ///< how far each level is turned from the one below, in radians
+/** @brief How a plant grows from itself. */
+constexpr struct {
+    float stem_length = 0.9F;
+    float child_scale = 0.68F; ///< each level of a plant is this much smaller
+    float child_lean = 0.5F; ///< how far a child leans out from its parent, in radians
+    float level_twist = 0.7F; ///< how far each level is turned from the one below, in radians
+} branching;
 
-constexpr int plant_count = 20;
-constexpr int cluster_count = 5;
-constexpr float ring_radius = 2.4F; ///< how far the smaller plants stand from the big one
-constexpr float ring_spread = 2.0F;
-constexpr glm::vec2 small_plant_size { 1.2F, 1.9F };
-constexpr glm::vec2 big_plant_size { 2.6F, 3.2F };
+/** @brief Where the plants stand. */
+constexpr struct {
+    int plants = 20;
+    int clusters = 5;
+    float ring_radius = 2.4F; ///< how far the smaller plants stand from the big one
+    float ring_spread = 2.0F;
+    glm::vec2 small_plant { 1.2F, 1.9F };
+    glm::vec2 big_plant { 2.6F, 3.2F };
+} layout;
 
-constexpr uint32_t blade_count = 6800;
-constexpr float garden_radius = 14.0F; ///< garden.frag fades the ground out from 10 to 15
-constexpr float blade_lean = 0.3F;
-constexpr glm::vec2 blade_height { 0.15F, 0.38F };
+/** @brief The blades and the ground they cover. */
+constexpr struct {
+    uint32_t blades = 6800;
+    float radius = 14.0F; ///< garden.frag fades the ground out from 10 to 15
+    float lean = 0.3F;
+    glm::vec2 height { 0.15F, 0.38F };
+} grass;
 
-constexpr float gust_rate = 0.24F; ///< gusts a second
-constexpr glm::vec2 gust_drift { 0.02F, 0.015F }; ///< how the gust lags across the ground, per unit of x and of z
+/** @brief The gusts and the clock that moves them. */
+constexpr struct {
+    float rate = 0.24F; ///< gusts a second
+    glm::vec2 drift { 0.02F, 0.015F }; ///< how the gust lags across the ground, per unit of x and of z
+    float frame = 1.0F / 60.0F;
+} wind;
 
-constexpr float shade_with_height = 0.08F;
-constexpr float shade_by_chance = 0.5F;
-constexpr float base_brightness = 0.5F;
-constexpr float brightness_with_height = 0.06F;
-constexpr float max_brightness = 1.1F;
-
-constexpr float frame = 1.0F / 60.0F;
+/** @brief How light or dark a copy is. */
+constexpr struct {
+    float with_height = 0.08F;
+    float by_chance = 0.5F;
+    float base = 0.5F;
+    float lift = 0.06F;
+    float most = 1.1F;
+} shading;
 
 const glm::vec3 up_axis { 0.0F, 1.0F, 0.0F };
 const glm::vec3 out_axis { 1.0F, 0.0F, 0.0F };
@@ -105,7 +117,7 @@ Surface stem()
     return [=](float u, float v) {
         const float radius = foot - (foot - top) * v;
         const float round = glm::two_pi<float>() * u;
-        return glm::vec3(radius * std::cos(round), stem_length * v, radius * std::sin(round));
+        return glm::vec3(radius * std::cos(round), branching.stem_length * v, radius * std::sin(round));
     };
 }
 
@@ -153,15 +165,15 @@ float unit(float lo = 0.0F, float hi = 1.0F)
 /** Where child k of a copy stands: from the tip, spread round the stem and leaning out. */
 glm::mat4 child(const glm::mat4& tip, const Species& s, int k, int level)
 {
-    const float spread = glm::two_pi<float>() * k / s.fan + level_twist * level;
-    const glm::quat turn = glm::angleAxis(spread, up_axis) * glm::angleAxis(child_lean, out_axis);
-    return tip * Kinesis::compose_transform({}, turn, glm::vec3(child_scale));
+    const float spread = glm::two_pi<float>() * k / s.fan + branching.level_twist * level;
+    const glm::quat turn = glm::angleAxis(spread, up_axis) * glm::angleAxis(branching.child_lean, out_axis);
+    return tip * Kinesis::compose_transform({}, turn, glm::vec3(branching.child_scale));
 }
 
 /** Grow a plant by calling itself: a stem, a leaf on its tip, then children from the tip. */
 void grow(std::vector<glm::mat4>& leaves, std::vector<glm::mat4>& stem_places, const Species& s, const glm::mat4& at, int level)
 {
-    const glm::mat4 tip = glm::translate(at, { 0.0F, stem_length, 0.0F });
+    const glm::mat4 tip = glm::translate(at, { 0.0F, branching.stem_length, 0.0F });
     leaves.push_back(tip);
     stem_places.push_back(at);
     for (int k = 0; level < s.depth && k < s.fan; ++k) {
@@ -172,15 +184,15 @@ void grow(std::vector<glm::mat4>& leaves, std::vector<glm::mat4>& stem_places, c
 /** Twenty plants in five clusters. Each cluster has one big plant at its centre and three smaller ones round it. */
 void plant_clusters(const std::array<Species, KindCount>& species, std::array<std::vector<glm::mat4>, KindCount>& mats)
 {
-    const std::array<glm::vec2, cluster_count> centres { { { -7.0F, -3.0F }, { -1.0F, -8.0F }, { 6.0F, -4.0F }, { 3.0F, 4.5F }, { -6.0F, 5.5F } } }; // placed unevenly
-    for (int plant = 0; plant < plant_count; ++plant) {
-        const int cluster = plant % cluster_count;
-        const int rank = plant / cluster_count; // rank 0 is the big one
+    const std::array<glm::vec2, layout.clusters> centres { { { -7.0F, -3.0F }, { -1.0F, -8.0F }, { 6.0F, -4.0F }, { 3.0F, 4.5F }, { -6.0F, 5.5F } } }; // placed unevenly
+    for (int plant = 0; plant < layout.plants; ++plant) {
+        const int cluster = plant % layout.clusters;
+        const int rank = plant / layout.clusters; // rank 0 is the big one
         const bool big = rank == 0;
         const float facing = unit(0.0F, glm::two_pi<float>());
-        const float away = big ? 0.0F : ring_radius + ring_spread * unit();
+        const float away = big ? 0.0F : layout.ring_radius + layout.ring_spread * unit();
         const glm::vec2 at = centres[cluster] + away * glm::vec2(std::cos(facing), std::sin(facing));
-        const float size = big ? unit(big_plant_size.x, big_plant_size.y) : unit(small_plant_size.x, small_plant_size.y);
+        const float size = big ? unit(layout.big_plant.x, layout.big_plant.y) : unit(layout.small_plant.x, layout.small_plant.y);
         const size_t kind = (cluster + rank) % plant_kinds;
         grow(mats[kind], mats[Stems], species[kind], Kinesis::compose_transform({ at.x, 0.0F, at.y }, glm::angleAxis(facing, up_axis), glm::vec3(size)), 0);
     }
@@ -189,11 +201,11 @@ void plant_clusters(const std::array<Species, KindCount>& species, std::array<st
 /** Grass: blade_count blades spread evenly over a disk of garden_radius. */
 void grass_field(std::vector<glm::mat4>& blades)
 {
-    for (uint32_t i = 0; i < blade_count; ++i) {
-        const glm::vec2 p = garden_radius * Kinesis::Stochastic::square_to_disk(Kinesis::Stochastic::hammersley_point(i, blade_count));
+    for (uint32_t i = 0; i < grass.blades; ++i) {
+        const glm::vec2 p = grass.radius * Kinesis::Stochastic::square_to_disk(Kinesis::Stochastic::hammersley_point(i, grass.blades));
         const float facing = unit(0.0F, glm::two_pi<float>());
-        const float lean = unit(0.0F, blade_lean);
-        const float height = unit(blade_height.x, blade_height.y);
+        const float lean = unit(0.0F, grass.lean);
+        const float height = unit(grass.height.x, grass.height.y);
         const glm::quat turn = glm::angleAxis(facing, up_axis) * glm::angleAxis(lean, out_axis);
         blades.push_back(Kinesis::compose_transform({ p.x, 0.0F, p.y }, turn, { 1.0F, height, 1.0F }));
     }
@@ -217,7 +229,7 @@ std::shared_ptr<Nodes::Network::InstanceNetwork> make_kind(const std::shared_ptr
 float lean(float sway, const glm::mat4& base, float seconds)
 {
     const glm::vec3 at(base[3]);
-    const float phase = gust_rate * seconds + gust_drift.x * at.x + gust_drift.y * at.z;
+    const float phase = wind.rate * seconds + wind.drift.x * at.x + wind.drift.y * at.z;
     return sway * (1.0F + at.y) * std::sin(glm::two_pi<float>() * phase);
 }
 
@@ -230,9 +242,9 @@ void dress(const std::shared_ptr<Nodes::Network::InstanceNetwork>& net, const Sp
         const glm::vec3 at(base[3]);
         const glm::vec3 foot(at.x, 0.0F, at.z); // the point on the ground below it
         const float sway = s.sway;
-        const float shade = glm::clamp(shade_with_height * at.y + shade_by_chance * unit(), 0.0F, 1.0F);
+        const float shade = glm::clamp(shading.with_height * at.y + shading.by_chance * unit(), 0.0F, 1.0F);
         net->get_slot(i).tint = glm::mix(s.colour, s.alt, shade); // shades with height
-        net->get_slot(i).scalar = std::min(base_brightness + brightness_with_height * at.y, max_brightness); // higher is brighter
+        net->get_slot(i).scalar = std::min(shading.base + shading.lift * at.y, shading.most); // higher is brighter
         field->bind_transform(i, [=](const glm::mat4&) {
             return Kinesis::pivot_transform(foot, foot, glm::angleAxis(lean(sway, base, *clock), wind_axis)) * base; // turn about the foot
         });
@@ -249,7 +261,7 @@ void compose()
     grass_field(mats[Grass]);
 
     auto clock = std::make_shared<float>(0.0F); // seconds
-    schedule_metro(frame, [clock] { *clock += frame; }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
+    schedule_metro(wind.frame, [clock] { *clock += wind.frame; }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
     for (size_t k = 0; k < KindCount; ++k) {
         dress(make_kind(window, species[k], mats[k]), species[k], mats[k], clock);
     }

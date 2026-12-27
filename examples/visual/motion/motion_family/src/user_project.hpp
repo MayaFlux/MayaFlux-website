@@ -25,7 +25,7 @@ void teach(RewriteOperator& word)
         word.replace({
             .predecessor = 'S',
             .predicate = [answering](const Symbol&, const Env& env) {
-                return env.position + 1 == env.word.size() && env.word.size() < longest
+                return env.position + 1 == env.word.size() && env.word.size() < limb.longest
                     && (!answering || !env.inputs.empty());
             },
             .weight = weight,
@@ -54,11 +54,11 @@ void teach(RewriteOperator& word)
     word.replace({
         .predecessor = 'S',
         .predicate = [](const Symbol&, const Env& env) {
-            if (env.word.size() != longest || env.inputs.empty()) {
+            if (env.word.size() != limb.longest || env.inputs.empty()) {
                 return false;
             }
             const size_t heard = env.inputs.back();
-            return env.position == heard % longest;
+            return env.position == heard % limb.longest;
         },
         .successor = [](const Symbol& s, const Env& env, const Emit& emit) {
             Symbol changed = s;
@@ -89,7 +89,7 @@ Palette posed(const Body& body, std::span<const Symbol> phrase,
     constexpr float cupping = 0.11F;
     constexpr double beat = 0.45, lag = 0.055, root_turn = 0.12;
 
-    Palette palette(joints, glm::mat4(1.0F));
+    Palette palette(limb.joints, glm::mat4(1.0F));
     const float facing = moment * root_turn;
     const glm::mat4 root = turned(facing, { 0, 1, 0 });
     palette[0] = root * skin.inverse_bind[0];
@@ -99,13 +99,13 @@ Palette posed(const Body& body, std::span<const Symbol> phrase,
     const float drawn = std::max(body.bond, 0.0F);
     const float repelled = std::max(-body.bond, 0.0F);
 
-    for (size_t a = 0; a < arms; ++a) {
+    for (size_t a = 0; a < limb.arms; ++a) {
         glm::mat4 family = root * heading(a);
-        const float arm_at = glm::two_pi<float>() * a / arms + facing;
+        const float arm_at = glm::two_pi<float>() * a / limb.arms + facing;
         const float off = Kinesis::angular_delta(bearing, arm_at);
         const float facing_it = std::pow(std::max(std::cos(off), 0.0F), 2.0F);
-        for (size_t s = 0; s < segments; ++s) {
-            const size_t k = s * arms + a;
+        for (size_t s = 0; s < limb.segments; ++s) {
+            const size_t k = s * limb.arms + a;
             const size_t j = joint_of(a, s);
             const bool written = k < phrase.size();
             const float born = !written ? 0.0F : (k + 1 == phrase.size() ? body.unfolding : 1.0F);
@@ -118,7 +118,7 @@ Palette posed(const Body& body, std::span<const Symbol> phrase,
                 + cupping * body.rally * (1.0F + facing_it);
             const float yaw = twist * std::cos(travel * 0.5) + (s < 3 ? lean : wind);
             const float length = s == 0 ? 0.0F
-                                        : segment * letter[Length] * born
+                                        : limb.segment * letter[Length] * born
                     * (1.0F + shorter * facing_it * (drawn - repelled));
             const bool sounds = written && k == voiced && body.open;
             const float thick = born * (1.0F + (sounds ? swell : 0.0F) + shudder * body.jolt);
@@ -179,9 +179,9 @@ Shoal make_shoal(const std::shared_ptr<Core::Window>& window)
         .drawn = {},
         .skin = std::make_shared<const Kakshya::MeshSkin>(std::move(authored.skin)),
     };
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < limb.most; ++i) {
         shoal.many->add_slot("body" + std::to_string(i), shape);
-        shoal.many->get_slot(i).palette.assign(joints, glm::mat4(1.0F));
+        shoal.many->get_slot(i).palette.assign(limb.joints, glm::mat4(1.0F));
         shoal.many->get_slot(i).visible = false;
     }
     shoal.many->get_slot(0).skin = shoal.skin;
@@ -207,7 +207,7 @@ std::shared_ptr<MeshBuffer> make_heart(const std::shared_ptr<Core::Window>& wind
 void found(Family& family, RelationNetwork& relations)
 {
     constexpr float golden = 2.399963F, spread = 2.4F;
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < limb.most; ++i) {
         Body& body = family.bodies[i];
         const float turn = golden * i;
         const float out = spread * std::sqrt(i);
@@ -217,7 +217,7 @@ void found(Family& family, RelationNetwork& relations)
         const double opening = i * 3 % degrees;
         body.word = relations.add<RewriteOperator>(RewriteOperator::Config {
             .axiom = { Symbol { 'S', opening, 1.0, 0.12, 0.3 } },
-            .max_word_length = longest,
+            .max_word_length = limb.longest,
             .max_generations = 100000,
         });
         body.word->generator().seed(41 + i);
@@ -247,7 +247,7 @@ void drive(Family& family, const Shoal& shoal)
 {
     Kriya::ReflowBuilder<double> ages(nullptr, {}, 0.0, get_scheduler());
     Kriya::ReflowBuilder<Palette> poses(nullptr, {}, 0.0, get_scheduler());
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < limb.most; ++i) {
         Body& body = family.bodies[i];
         ages.route(computed(
             600.0, [](double age) { return age; },
@@ -269,7 +269,7 @@ void drive(Family& family, const Shoal& shoal)
 
     const auto ageing = store(ages.start());
     const auto posing = store(poses.start());
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < limb.most; ++i) {
         family.bodies[i].age = ageing->courses()[i];
         family.bodies[i].moment = posing->courses()[i];
     }
@@ -312,7 +312,7 @@ void move_body(Family& family, Body& body, size_t i)
 {
     constexpr float fade = 0.16F, gather_in = 0.006F, dip = 0.3F;
     constexpr float close_ring = 1.6F, seat_ring = 3.0F, wait_ring = 4.8F;
-    constexpr float seat = glm::two_pi<float>() / most;
+    constexpr float seat = glm::two_pi<float>() / limb.most;
 
     body.loudness = Kinesis::damp_asymmetric(
         body.loudness, body.open ? 1.0F : 0.0F, 0.0F, fade, frame_time);
@@ -341,7 +341,7 @@ void move_body(Family& family, Body& body, size_t i)
 void meet(Family& family, Body& body, size_t i, uint32_t id, float weight)
 {
     constexpr float pull = 0.006F, closest = 2.3F, apart_at_most = 3.4F;
-    for (size_t j = 0; j < most; ++j) {
+    for (size_t j = 0; j < limb.most; ++j) {
         Body& other = family.bodies[j];
         if (j == i || !body.live || !other.live || other.agent->id() != id) {
             continue;
@@ -366,7 +366,7 @@ void meet(Family& family, Body& body, size_t i, uint32_t id, float weight)
 void gather(Family& family, Nexus::StateOrchestrator& orchestrator, const Shoal& shoal)
 {
     constexpr float reach = 6.0F;
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < limb.most; ++i) {
         Body& body = family.bodies[i];
         const uint32_t slot = i;
         body.agent = orchestrator.agent_from<Nexus::Presence>(shoal.drawn, slot, reach,
@@ -415,7 +415,7 @@ void embrace(Family& family, Body& mine, uint32_t id)
         }
         other.heard = { mine.degree.load(), 0.0 };
         other.jolt = mine.jolt = 1.0F;
-        if (other.written >= longest) {
+        if (other.written >= limb.longest) {
             (void)other.word->rewrite(1, other.heard);
             (void)other.word->submit();
         }
@@ -426,7 +426,7 @@ void embrace(Family& family, Body& mine, uint32_t id)
 void mark_bodies(Family& family, Nexus::Tapestry& tapestry, Nexus::Fabric& fabric,
     const Shoal& shoal, const std::shared_ptr<MeshBuffer>& heart)
 {
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < limb.most; ++i) {
         const uint32_t slot = i;
         Body& body = family.bodies[i];
         body.hull = tapestry.create_expanse<Nexus::Hull>("hull" + std::to_string(i), shoal.drawn,
@@ -452,7 +452,7 @@ void call_nearest(Family& family, const Nexus::Fabric& fabric)
     if (!family.centre.here()) {
         return;
     }
-    for (const auto& found : fabric.k_nearest(glm::vec3(0.0F), most)) {
+    for (const auto& found : fabric.k_nearest(glm::vec3(0.0F), limb.most)) {
         for (Body& body : family.bodies) {
             if (body.live && !body.called && body.agent->id() == found.id) {
                 body.called = true;
@@ -471,7 +471,7 @@ void send_in(Family& family, const Nexus::Expanse& circle, uint32_t fabric_id, s
     }
     const auto* inside = circle.occupants(fabric_id);
     std::vector<size_t> around;
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < limb.most; ++i) {
         const Body& body = family.bodies[i];
         if (!body.live) {
             continue;
@@ -530,7 +530,7 @@ void pace(Family& family, const std::shared_ptr<Nexus::Fabric>& fabric,
     every(calls,
         [&family, fabric](const Nexus::InfluenceContext&) { call_nearest(family, *fabric); });
     every(visits,
-        [&family, fabric, circle, last = size_t { most }](const Nexus::InfluenceContext&) mutable {
+        [&family, fabric, circle, last = size_t { limb.most }](const Nexus::InfluenceContext&) mutable {
             send_in(family, *circle, fabric->id(), last);
         });
     every(refits, [&family](const Nexus::InfluenceContext&) { refit(family); });
@@ -592,16 +592,16 @@ void walk(Family& family, size_t born)
     if (!family.next.exchange(false)) {
         return;
     }
-    const bool past_family = family.focus != most && family.focus + 1 >= born;
-    family.focus = family.focus == most ? 0
-        : (past_family ? (family.centre.here() ? most : 0) : family.focus + 1);
+    const bool past_family = family.focus != limb.most && family.focus + 1 >= born;
+    family.focus = family.focus == limb.most ? 0
+        : (past_family ? (family.centre.here() ? limb.most : 0) : family.focus + 1);
 }
 
 /** A child, born beside its parent at the parent's moment. The parent plays while it grows. */
 void bear(Family& family, size_t born)
 {
     constexpr double settle = 2.5;
-    if (!family.birth.exchange(false) || born >= most || family.nursing.is_pending()) {
+    if (!family.birth.exchange(false) || born >= limb.most || family.nursing.is_pending()) {
         return;
     }
     family.nursing.execute([] {}, [] {}, settle);
@@ -648,7 +648,7 @@ std::vector<Tissue::Song> pose_bodies(Family& family, InstanceNetwork& many, con
 {
     constexpr float unfocused = 0.6F, lit = 0.5F;
     std::vector<Tissue::Song> songs;
-    for (size_t i = 0; i < most; ++i) {
+    for (size_t i = 0; i < limb.most; ++i) {
         Body& body = family.bodies[i];
         run_courses(body, i == family.focus && family.back);
         body.bond = Kinesis::damp(body.bond, body.wanted, 0.55F, frame_time);
@@ -676,7 +676,7 @@ void tend_middle(Family& family, std::vector<Tissue::Song> songs, uint64_t ticks
         return;
     }
     Centre& centre = family.centre;
-    const bool back = family.focus == most && family.back && !family.middle.moving;
+    const bool back = family.focus == limb.most && family.back && !family.middle.moving;
     const float radius = centre.tissue->radius();
     centre.tissue->hear(std::move(songs));
     centre.run(back, !family.middle.moving && !family.middle.held, ticks % 2 == 0);
@@ -739,7 +739,7 @@ void compose()
         if (blocks < 3 && ++blocks == 3) {
             place_voices(family);
         }
-        for (size_t i = 0; i < most; ++i) {
+        for (size_t i = 0; i < limb.most; ++i) {
             sing(family.bodies[i], slots[i], frames / rate);
         }
     });

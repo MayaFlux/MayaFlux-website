@@ -1,6 +1,4 @@
-#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
 #include "MayaFlux/MayaFlux.hpp"
-#include "MayaFlux/Portal/Graphics/SamplerForge.hpp"
 
 void settings()
 {

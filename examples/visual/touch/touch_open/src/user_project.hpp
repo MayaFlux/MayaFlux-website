@@ -1,4 +1,3 @@
-#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
 #include "MayaFlux/Kinesis/Geometry2D.hpp"
 #include "MayaFlux/MayaFlux.hpp"
 
@@ -11,19 +10,20 @@ namespace {
 namespace Forma = MayaFlux::Portal::Forma;
 
 constexpr size_t parts = 6;
-constexpr glm::vec2 half_window(16.0F / 9.0F, 1.0F); ///< Lengths count its height as one
-
-/** The colour of each part, as join.frag holds them. */
-constexpr std::array<glm::vec3, parts> hues {
+/** @brief The window and what each part is called and coloured. */
+constexpr struct {
+    glm::vec2 half_window { 16.0F / 9.0F, 1.0F }; ///< Lengths count its height as one
+    /** The colour of each part, as join.frag holds them. */
+    std::array<glm::vec3, parts> hues {
     glm::vec3(0.98F, 0.72F, 0.25F), glm::vec3(0.93F, 0.38F, 0.45F),
     glm::vec3(0.66F, 0.55F, 0.98F), glm::vec3(0.30F, 0.78F, 0.95F),
     glm::vec3(0.95F, 0.92F, 0.84F), glm::vec3(0.45F, 0.90F, 0.55F)
 };
-
-constexpr std::array<std::string_view, parts> words {
+    std::array<std::string_view, parts> words {
     "later to the right", "twisted", "folded into petals",
     "rippled", "printed in two inks", "only what moved"
 };
+} board;
 
 /** The film as it is kept for join.frag to look back into. */
 constexpr struct {
@@ -261,7 +261,7 @@ void advance(Table& table)
     pull(table);
     meet(table);
 
-    const glm::vec2 reach = half_window - feel.radius;
+    const glm::vec2 reach = board.half_window - feel.radius;
     for (auto& at : table.at) {
         at = glm::clamp(at, -reach, reach);
     }
@@ -285,7 +285,7 @@ std::string spoken(float code)
         if (!said.empty()) {
             said += ", then ";
         }
-        said += words[left % (parts + 1) - 1];
+        said += board.words[left % (parts + 1) - 1];
     }
     return said;
 }
@@ -294,7 +294,7 @@ std::string spoken(float code)
 std::vector<glm::vec4> pack(const Table& table)
 {
     const auto body = bodies(table);
-    const auto whole = Kinesis::AABB2D::from_ndc({}, half_window);
+    const auto whole = Kinesis::AABB2D::from_ndc({}, board.half_window);
     const auto& frame = table.whole ? whole : table.frame;
     const float joined = table.whole ? 0.0F : table.joins.size();
 
@@ -361,7 +361,7 @@ glm::vec4 vertex_colour(glm::vec3 colour)
 /** @brief A part's dot, drawn, taken hold of and let go as one element. */
 Forma::Geometry::Form<Dot> dot_form(const std::shared_ptr<Table>& table, size_t i)
 {
-    const auto draw = [rim = vertex_colour(glm::vec3(0.02F)), hue = vertex_colour(hues[i])](
+    const auto draw = [rim = vertex_colour(glm::vec3(0.02F)), hue = vertex_colour(board.hues[i])](
                           const Dot& dot, std::vector<uint8_t>& out, Forma::Element& element) {
         auto verts = Kinesis::filled_circle(dot.at, dot.outer, look.round, rim);
         const auto core = Kinesis::filled_circle(dot.at, dot.inner, look.round, hue);
@@ -462,7 +462,7 @@ Views place_views(const std::shared_ptr<Core::Window>& window, const std::shared
     };
 
     auto marks = Forma::create_surface({ .window = window, .name = "join" });
-    marks.set_view(Kinesis::ortho(-half_window.x, half_window.x, -1.0F, 1.0F));
+    marks.set_view(Kinesis::ortho(-board.half_window.x, board.half_window.x, -1.0F, 1.0F));
     views.row = Forma::create<std::vector<glm::vec2>>(marks, row_form(table), row_of(*table)).state;
     for (size_t i = 0; i < parts; ++i) {
         views.dots[i] = Forma::create<Dot>(marks, dot_form(table, i), dot_of(*table, i)).state;

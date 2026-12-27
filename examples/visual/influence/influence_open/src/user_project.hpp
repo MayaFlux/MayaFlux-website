@@ -25,14 +25,21 @@ struct Reads {
 
 void compose()
 {
-    constexpr uint32_t width = 960;
-    constexpr uint32_t height = 540;
-    constexpr float strength = 8.0F;
-    constexpr float reach = 1.3F;
-    constexpr float speed = 0.02F;
-    constexpr float hover = 0.55F;
+    /** @brief The size of the window. */
+    constexpr struct {
+        uint32_t width = 960;
+        uint32_t height = 540;
+    } frame_size;
 
-    auto window = create_window({ "Influence", width, height });
+    /** @brief The one function: how strong, how far it reaches and how it moves. */
+    constexpr struct {
+        float strength = 8.0F;
+        float reach = 1.3F;
+        float speed = 0.02F;
+        float hover = 0.55F;
+    } drive;
+
+    auto window = create_window({ "Influence", frame_size.width, frame_size.height });
 
     auto& pictures = make_persistent(std::vector<Picture> {});
     auto& readers = make_persistent(std::vector<Reader> {});
@@ -58,7 +65,7 @@ void compose()
     auto& mouse = make_persistent(glm::vec2(0.0F));
     auto& follow = make_persistent(false);
     on_mouse_move(window, [&](double x, double y) {
-        mouse = glm::vec2(2 * x / width - 1, 1 - 2 * y / height);
+        mouse = glm::vec2(2 * x / frame_size.width - 1, 1 - 2 * y / frame_size.height);
     });
     on_key_pressed(window, IO::Keys::Space, [&] { follow = !follow; });
 
@@ -70,12 +77,12 @@ void compose()
 
     auto& turn = make_persistent(0.0F);
     schedule_metro(1.0 / 60.0, [&] {
-        turn += speed;
+        turn += drive.speed;
         const glm::vec3 warm { 1.0F, 0.55F, 0.3F };
         const auto influence = Nexus::InfluenceBlock::from({
-            .position = follow ? glm::vec3(mouse, hover) : wander(turn),
-            .intensity = strength * reads.shade,
-            .radius = reach,
+            .position = follow ? glm::vec3(mouse, drive.hover) : wander(turn),
+            .intensity = drive.strength * reads.shade,
+            .radius = drive.reach,
             .color = glm::mix(glm::vec3(1.0F), warm, reads.tint),
             .size = reads.bulge,
             .extent = glm::vec2(reads.depth, 0.0F),

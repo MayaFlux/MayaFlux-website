@@ -1,4 +1,3 @@
-#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
 #include "MayaFlux/Kriya/Course.hpp"
 #include "MayaFlux/MayaFlux.hpp"
 
@@ -9,24 +8,31 @@ void settings()
 namespace {
 
 constexpr size_t modes = 8; ///< modes of the plate, and so readers of the film
-constexpr double reference_root = 98.0; ///< the root at which the film plays at its own pace
-constexpr double brightness = 2.0; ///< the plate's lit levels run to about a half, and a reader is fully drawn at one
-constexpr double strike = 0.6; ///< how hard a reader that turns round at full light strikes its mode
-constexpr double ring_seconds = 0.25; ///< how long a strike takes to die away
-constexpr double plain_seconds = 4.0; ///< seconds of plain film before the readers enter
-constexpr double frame_rate = 60.0;
-constexpr uint32_t width = 480;
-constexpr uint32_t height = 270;
-constexpr uint64_t memory_ceiling = 1ULL << 30; ///< the most graphics memory the film may take
+/** @brief The modes of the plate and the reader each one has. */
+constexpr struct {
+    double reference_root = 98.0; ///< the root at which the film plays at its own pace
+    double strike = 0.6; ///< how hard a reader that turns round at full light strikes its mode
+    double ring_seconds = 0.25; ///< how long a strike takes to die away
+    std::array<double, modes> window_of { 2.4, 1.8, 1.35, 1.0, 0.75, 0.56, 0.42, 0.32 };
+    std::array<double, modes> pace_of { 0.3, 0.38, 0.48, 0.6, 0.76, 0.95, 1.2, 1.5 };
+    std::array<double, modes> place_of { 0.5, 0.15, 0.85, 0.3, 0.7, 0.0, 1.0, 0.55 };
+} voicing;
+
+/** @brief How the film is kept and shown. */
+constexpr struct {
+    double brightness = 2.0; ///< the plate's lit levels run to about a half, and a reader is fully drawn at one
+    double plain_seconds = 4.0; ///< seconds of plain film before the readers enter
+    double frame_rate = 60.0;
+    uint32_t width = 480;
+    uint32_t height = 270;
+    uint64_t memory_ceiling = 1ULL << 30; ///< the most graphics memory the film may take
+} reel;
 
 /// Seconds of film each reader turns round in.
-constexpr std::array<double, modes> window_of { 2.4, 1.8, 1.35, 1.0, 0.75, 0.56, 0.42, 0.32 };
 
 /// Each reader's own speed, before the root scales it.
-constexpr std::array<double, modes> pace_of { 0.3, 0.38, 0.48, 0.6, 0.76, 0.95, 1.2, 1.5 };
 
 /// Where each window sits in the film, from the first frame to the last.
-constexpr std::array<double, modes> place_of { 0.5, 0.15, 0.85, 0.3, 0.7, 0.0, 1.0, 0.55 };
 
 /** @brief The film's own reader first, then one reader for each mode of the plate. */
 using Readers = std::array<std::shared_ptr<Kriya::Course>, modes + 1>;
@@ -35,10 +41,10 @@ using Readers = std::array<std::shared_ptr<Kriya::Course>, modes + 1>;
 Readers make_readers(double duration)
 {
     Readers readers;
-    readers[0] = Kriya::Course::create(frame_rate, { .in = 0.0, .out = duration, .edge = Kriya::CourseEdge::Loop });
+    readers[0] = Kriya::Course::create(reel.frame_rate, { .in = 0.0, .out = duration, .edge = Kriya::CourseEdge::Loop });
     for (size_t i = 0; i < modes; ++i) {
-        readers[i + 1] = Kriya::Course::create(frame_rate,
-            { .speed = pace_of[i], .in = 0.0, .out = window_of[i], .edge = Kriya::CourseEdge::PingPong });
+        readers[i + 1] = Kriya::Course::create(reel.frame_rate,
+            { .speed = voicing.pace_of[i], .in = 0.0, .out = voicing.window_of[i], .edge = Kriya::CourseEdge::PingPong });
     }
     return readers;
 }
@@ -227,17 +233,17 @@ void play_drone(const Readers& readers)
                                  ringing = std::array<double, modes> {}](
                                  const std::shared_ptr<StepOperator>&, std::span<RelationSlot> slots,
                                  uint32_t frames) mutable {
-        const double pace = slots[2 * modes + 1].level / reference_root;
+        const double pace = slots[2 * modes + 1].level / voicing.reference_root;
         readers[0]->speed(pace);
         for (size_t i = 0; i < modes; ++i) {
             const auto& reader = readers[i + 1];
-            reader->weight(std::min(1.0, brightness * slots[modes + i].level));
-            reader->speed(pace_of[i] * pace);
+            reader->weight(std::min(1.0, reel.brightness * slots[modes + i].level));
+            reader->speed(voicing.pace_of[i] * pace);
             if (reader->crossings() != turns[i]) {
                 turns[i] = reader->crossings();
-                ringing[i] = strike * reader->weight();
+                ringing[i] = voicing.strike * reader->weight();
             }
-            ringing[i] *= std::exp(-(frames / (rate * ring_seconds)));
+            ringing[i] *= std::exp(-(frames / (rate * voicing.ring_seconds)));
             plate->excite_mode(i, slots[modes + i].level + ringing[i]);
         }
         plate->set({ .frequency = slots[2 * modes + 1].level });
@@ -250,46 +256,46 @@ void show_film(const auto& window, const auto& video, const Readers& readers)
     auto frames = get_associated_buffer(video | Graphics);
 
     const double duration = video->get_duration_seconds();
-    const uint64_t layer_bytes = 4ULL * width * height;
-    const uint64_t layers = std::ceil((duration + 1.0) * frame_rate);
+    const uint64_t layer_bytes = 4ULL * reel.width * reel.height;
+    const uint64_t layers = std::ceil((duration + 1.0) * reel.frame_rate);
     Kakshya::TextureCollectionSpec spec {
-        .width = width,
-        .height = height,
-        .max_bytes = std::min(layers * layer_bytes, memory_ceiling),
+        .width = reel.width,
+        .height = reel.height,
+        .max_bytes = std::min(layers * layer_bytes, reel.memory_ceiling),
     };
     auto whole = std::make_shared<Kakshya::TextureCollection>(spec);
     const double layers_held = spec.max_bytes / layer_bytes;
-    const double reach = std::min(layers_held / frame_rate, duration);
+    const double reach = std::min(layers_held / reel.frame_rate, duration);
 
     auto builder = create_chimera(
-        { .width = width, .height = height, .ring_frames = modes + 1 },
+        { .width = reel.width, .height = reel.height, .ring_frames = modes + 1 },
         { .target_window = window, .fragment_shader = "drone.frag" });
 
     builder.record(Kriya::BufferOperation::capture_to_collection(frames, whole));
 
     builder.layer().from(whole).speed(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
     for (size_t i = 0; i < modes; ++i) {
-        builder.layer().from(whole).speed(0.0).enters_after(plain_seconds).level(0.0);
+        builder.layer().from(whole).speed(0.0).enters_after(reel.plain_seconds).level(0.0);
     }
 
-    builder.every(1.0 / frame_rate, [=](auto& set) {
-        const double newest = whole->get_write_head() / frame_rate;
+    builder.every(1.0 / reel.frame_rate, [=](auto& set) {
+        const double newest = whole->get_write_head() / reel.frame_rate;
         const double span = std::min(newest, reach);
 
-        set.params(0, glm::vec4(0.0, span * frame_rate, 0.0, 0.0));
-        if (span < plain_seconds) {
+        set.params(0, glm::vec4(0.0, span * reel.frame_rate, 0.0, 0.0));
+        if (span < reel.plain_seconds) {
             set.cut(0, 0.0);
             return;
         }
 
         readers[0]->range(0.0, span);
         for (size_t i = 0; i < modes; ++i) {
-            const double in = place_of[i] * (span - window_of[i]);
-            readers[i + 1]->range(in, in + window_of[i]);
+            const double in = voicing.place_of[i] * (span - voicing.window_of[i]);
+            readers[i + 1]->range(in, in + voicing.window_of[i]);
         }
         for (size_t i = 0; i < readers.size(); ++i) {
             if (const auto step = readers[i]->advance()) {
-                set.cut(i, std::max(newest - step->time, 2.0 / frame_rate));
+                set.cut(i, std::max(newest - step->time, 2.0 / reel.frame_rate));
             }
             set.level(i, readers[i]->weight());
         }
@@ -304,7 +310,7 @@ void show_film(const auto& window, const auto& video, const Readers& readers)
 void compose()
 {
     auto window = create_window({ "Two ways at once", 1280, 720 });
-    auto [video, sound] = choose_video({ .target_width = width, .target_height = height });
+    auto [video, sound] = choose_video({ .target_width = reel.width, .target_height = reel.height });
     if (!video) {
         return;
     }

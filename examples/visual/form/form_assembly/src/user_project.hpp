@@ -2,7 +2,6 @@
 
 #include "MayaFlux/MayaFlux.hpp"
 #include "MayaFlux/SimulationIncludes.hpp"
-#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
 
 /**
  * Six bodies of points: two lumpy cells, three wandering vines and a ruffled sheet. A weak pull brings them together,
@@ -27,10 +26,13 @@ const auto boil = MF_FIELD_T(boil, [](vec3 p, float t) -> vec3 {
 
 // The room and how things move in it
 
-constexpr float room = 16.0F; ///< the bodies live in a box from -room to room
-constexpr float pull = 1.2F; ///< the weak pull toward the middle
-constexpr float touch_grid = 0.33F; ///< the grid the graphics card sorts points into
-constexpr float touching = 0.12F; ///< closer than this, two points bond
+/** @brief The box the bodies live in and how they bond. */
+constexpr struct {
+    float room = 16.0F; ///< the bodies live in a box from -room to room
+    float pull = 1.2F; ///< the weak pull toward the middle
+    float grid = 0.33F; ///< the grid the graphics card sorts points into
+    float touching = 0.12F; ///< closer than this, two points bond
+} world;
 
 // The colours, one pair per body, from one end to the other
 
@@ -133,12 +135,12 @@ std::vector<Kakshya::PointVertex> scatter(const Body& body)
 void compose()
 {
     auto window = create_window({ "Assembly", 1920, 1080 });
-    auto particles = vega.ParticleNetwork(0, glm::vec3(-room), glm::vec3(room)) | Graphics;
+    auto particles = vega.ParticleNetwork(0, glm::vec3(-world.room), glm::vec3(world.room)) | Graphics;
     auto physics = particles->create_operator<Nodes::Network::PhysicsOperator>();
     physics->set({ .gravity = glm::vec3(0.0F), .drag = 0.15F, .interaction_radius = 0.2F, .turbulence = 0.05F,
-        .bounds = Kinesis::SamplerBounds { glm::vec3(-room), glm::vec3(room) }, .bounds_mode = Nodes::Network::PhysicsOperator::BoundsMode::BOUNCE,
+        .bounds = Kinesis::SamplerBounds { glm::vec3(-world.room), glm::vec3(world.room) }, .bounds_mode = Nodes::Network::PhysicsOperator::BoundsMode::BOUNCE,
         .bond_stiffness = 3.0F, .bond_rest_length = 0.1F, .bonds_enabled = true });
-    physics->add_force_field(Kinesis::ForceFields::point_attractor(glm::vec3(0.0F), pull));
+    physics->add_force_field(Kinesis::ForceFields::point_attractor(glm::vec3(0.0F), world.pull));
 
     const std::array<Body, 6> bodies { {
         { .shape = amoeba, .at = { -7, 2, 0 }, .points = 9000, .fuzz = 0.05F, .from = orange, .to = cream, .point_size = 4.0F, .mass = 3.0F },
@@ -154,7 +156,7 @@ void compose()
 
     // the graphics card finds touching points, across bodies too, and hands them back as bonds
     auto field = particles->get_operator_chain()->emplace<Nodes::Network::GpuFieldOperator>(Kakshya::VertexLayout::for_points(),
-        Nodes::Network::SpatialFieldConfig { .cell_size = touch_grid, .absorb_radius = touching, .cosmetic_swallow = false, .cross_cluster = true });
+        Nodes::Network::SpatialFieldConfig { .cell_size = world.grid, .absorb_radius = world.touching, .cosmetic_swallow = false, .cross_cluster = true });
     field->bind(Nodes::Network::FieldTarget::POSITION, Fields::boil); // every point is moved by the boil on the card
 
     auto geometry = vega.NetworkGeometryBuffer(particles) | Graphics;

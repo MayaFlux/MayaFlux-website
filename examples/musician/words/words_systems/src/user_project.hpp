@@ -12,11 +12,15 @@ void compose()
 
     constexpr size_t bands = 6;
     constexpr Rewrite::SymbolId band = 'G';
-    static constexpr std::array<double, bands> onset { 0.0, 7.0, 11.0, 18.0, 4.0, 14.0 };
-    static constexpr std::array<double, bands> swell { 17.0, 23.0, 13.0, 19.0, 7.0, 11.0 };
-    static constexpr std::array<double, bands> floor_of { 1.0, 1.0, 0.35, 0.35, 0.0, 0.0 };
-    static constexpr std::array<double, bands> follow { 0.02, 0.02, 0.1, 0.1, 0.7, 0.7 };
-    static constexpr std::array<double, bands> output { 1.0, 1.0, 0.05, 0.05, 10.0, 10.0 };
+    /** @brief What each band does over the piece. */
+    static constexpr struct {
+        std::array<double, bands> onset { 0.0, 7.0, 11.0, 18.0, 4.0, 14.0 };
+        std::array<double, bands> swell { 17.0, 23.0, 13.0, 19.0, 7.0, 11.0 };
+        std::array<double, bands> floor_of { 1.0, 1.0, 0.35, 0.35, 0.0, 0.0 };
+        std::array<double, bands> follow { 0.02, 0.02, 0.1, 0.1, 0.7, 0.7 };
+        std::array<double, bands> output { 1.0, 1.0, 0.05, 0.05, 10.0, 10.0 };
+    } course;
+
     const double rate = Config::get_sample_rate();
 
     auto& shown = make_persistent(std::array<double, bands> {});
@@ -97,11 +101,11 @@ void compose()
             hit[at] = std::max(hit[at], symbol.parameters[1]);
         }
         for (size_t b = 0; b < bands; ++b) {
-            shown[b] += (hit[b] - shown[b]) * follow[b];
-            const double x = std::clamp((age - onset[b]) / 6.0, 0.0, 1.0);
+            shown[b] += (hit[b] - shown[b]) * course.follow[b];
+            const double x = std::clamp((age - course.onset[b]) / 6.0, 0.0, 1.0);
             const double present = x * x * (3.0 - 2.0 * x);
-            const double wave = 0.55 + 0.45 * std::sin(2.0 * std::numbers::pi * age / swell[b] + static_cast<double>(b));
-            gains[b] = output[b] * present * wave * (floor_of[b] + (1.0 - floor_of[b]) * shown[b]);
+            const double wave = 0.55 + 0.45 * std::sin(2.0 * std::numbers::pi * age / course.swell[b] + static_cast<double>(b));
+            gains[b] = course.output[b] * present * wave * (course.floor_of[b] + (1.0 - course.floor_of[b]) * shown[b]);
         }
         flock.second->set_resonator_gain(std::span<const double>(gains.data(), 2));
         chaos.second->set_resonator_gain(std::span<const double>(gains.data() + 2, 2));

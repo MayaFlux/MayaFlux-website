@@ -8,10 +8,13 @@ void settings()
 using Grid = Buffers::RelaxationGridBuffer;
 using Step = Buffers::RelaxationStepProcessor;
 
-constexpr uint32_t columns = 420;
-constexpr uint32_t rows = 282;
-constexpr uint32_t steps_per_frame = 4;
-constexpr float half_width = 1.6F;
+/** @brief The grid of cells and how fast it runs. */
+constexpr struct {
+    uint32_t columns = 420;
+    uint32_t rows = 282;
+    uint32_t steps_per_frame = 4;
+    float half_width = 1.6F;
+} sheet;
 
 using Chart = Nodes::Network::RewriteOperator;
 
@@ -52,14 +55,14 @@ using Path = Memory::RingBuffer<Waypoint,
 struct Yarn {
     static constexpr uint32_t wide = 20;
     static constexpr uint32_t long_rows = 13;
-    static constexpr uint32_t sections = long_rows * columns;
+    static constexpr uint32_t sections = long_rows * sheet.columns;
     static constexpr float reach = 20.0F;
     static constexpr float hooking = 9.0F;
     static constexpr uint32_t too_recent = 36;
     static constexpr uint32_t per_symbol = 10;
 
-    std::vector<glm::vec4> made = std::vector<glm::vec4>(size_t { columns } * rows);
-    std::vector<glm::vec4> links = std::vector<glm::vec4>(size_t { columns } * rows);
+    std::vector<glm::vec4> made = std::vector<glm::vec4>(size_t { sheet.columns } * sheet.rows);
+    std::vector<glm::vec4> links = std::vector<glm::vec4>(size_t { sheet.columns } * sheet.rows);
     std::vector<std::shared_ptr<Chart>> charts;
     std::unique_ptr<Kinesis::SpatialIndex3D> near;
     std::vector<uint32_t> cell_of;
@@ -74,7 +77,7 @@ struct Yarn {
 
     static uint32_t cell(uint32_t section, uint32_t k)
     {
-        return (section / columns * wide + k) * columns + section % columns;
+        return (section / sheet.columns * wide + k) * sheet.columns + section % sheet.columns;
     }
 
     void clear()
@@ -176,8 +179,8 @@ struct Yarn {
     /** The middle of the stitch a cell belongs to. */
     glm::vec3 middle(uint32_t c) const
     {
-        const uint32_t row = c / columns;
-        const uint32_t section = row / wide * columns + c % columns;
+        const uint32_t row = c / sheet.columns;
+        const uint32_t section = row / wide * sheet.columns + c % sheet.columns;
         return glm::vec3(made[cell(section, wide / 2)]);
     }
 
@@ -198,13 +201,13 @@ struct Yarn {
         }
 
         const int kind = stitch();
-        const float code = (next / columns + 1) * 4 + kind;
+        const float code = (next / sheet.columns + 1) * 4 + kind;
         for (uint32_t k = 0; k < wide; ++k) {
             const uint32_t c = cell(next, k);
             const float out = k - 0.5F * (wide - 1);
             made[c] = glm::vec4(last + across * out, code);
             links[c] = glm::vec4(0.0F);
-            if (!fresh && next > 0 && next % columns == 0) {
+            if (!fresh && next > 0 && next % sheet.columns == 0) {
                 join(links, c, cell(next - 1, k));
             }
         }
@@ -233,7 +236,7 @@ void compose()
 {
     auto window = create_window({ "Crochet", 1280, 720 });
 
-    static const float cell_size = 2.0F * half_width / columns;
+    static const float cell_size = 2.0F * sheet.half_width / sheet.columns;
     static Path path;
     static Path dropped;
     static std::atomic<int> wanted { -1 };
@@ -263,12 +266,12 @@ void compose()
 
     auto grid = vega.evolve(
         Grid::GridConfig {
-            .width = columns,
-            .height = rows,
+            .width = sheet.columns,
+            .height = sheet.rows,
             .rule = { .state = Kakshya::GpuDataFormat::MAT4_F32, .shader = "crochet.comp.spv" },
             .emit = { .state = Kakshya::GpuDataFormat::MAT4_F32,
                 .shader = "crochet_emit.comp.spv" },
-            .extent = half_width,
+            .extent = sheet.half_width,
             .point_size = 8.0F,
         },
         { .target_window = window });
@@ -283,13 +286,13 @@ void compose()
     wire(grid->step_processor());
 
     const auto bare = [grid] {
-        const std::vector<glm::mat4> cells(size_t { columns } * rows, glm::mat4(0.0F));
+        const std::vector<glm::mat4> cells(size_t { sheet.columns } * sheet.rows, glm::mat4(0.0F));
         grid->seed_state(cells.data(), grid->get_state_bytes());
     };
     yarn.clear();
     bare();
 
-    for (uint32_t more = 1; more < steps_per_frame; ++more) {
+    for (uint32_t more = 1; more < sheet.steps_per_frame; ++more) {
         wire(create_processor<Step>(grid, "crochet.comp.spv"));
     }
 

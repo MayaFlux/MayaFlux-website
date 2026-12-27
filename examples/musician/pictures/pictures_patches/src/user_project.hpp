@@ -1,5 +1,3 @@
-#include "MayaFlux/Kinesis/Discrete/Kernels.hpp"
-#include "MayaFlux/Kinesis/Discrete/Series.hpp"
 #include "MayaFlux/Kinesis/Discrete/Taper.hpp"
 #include "MayaFlux/Kinesis/Discrete/Transform.hpp"
 #include "MayaFlux/Kinesis/Vision/ConnectedComponents.hpp"

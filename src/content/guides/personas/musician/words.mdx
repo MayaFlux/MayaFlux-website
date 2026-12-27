@@ -487,14 +487,22 @@ void compose()
 
     constexpr size_t modes = 8;
     constexpr size_t voices = 3;
-    constexpr Rewrite::SymbolId branch = 'P';
-    constexpr Rewrite::SymbolId strike = 'S';
-    constexpr Rewrite::SymbolId rest = '.';
+    /** @brief The letters of the score. */
+    constexpr struct {
+        Rewrite::SymbolId branch = 'P';
+        Rewrite::SymbolId strike = 'S';
+        Rewrite::SymbolId rest = '.';
+    } letter;
+
     constexpr std::array<double, modes> tuned { 180.0, 275.0, 410.0, 620.0, 905.0, 1350.0, 2050.0, 3100.0 };
-    static constexpr std::array<double, voices> register_of { 1.0, 0.5, 2.0 };
-    static constexpr std::array<double, voices> pace_of { 0.30, 0.45, 0.75 };
-    static constexpr std::array<double, voices> chance_of { 0.5, 0.45, 0.6 };
-    static constexpr std::array<double, voices> breath_of { 31.0, 47.0, 73.0 };
+    /** @brief What sets each voice apart. */
+    static constexpr struct {
+        std::array<double, voices> register_of { 1.0, 0.5, 2.0 };
+        std::array<double, voices> pace_of { 0.30, 0.45, 0.75 };
+        std::array<double, voices> chance_of { 0.5, 0.45, 0.6 };
+        std::array<double, voices> breath_of { 31.0, 47.0, 73.0 };
+    } manner;
+
     const double rate = Config::get_sample_rate();
 
     struct Plate {
@@ -568,23 +576,23 @@ void compose()
 
     auto net = vega.RelationNetwork() | Audio[0];
     auto score = net->add<Rewrite>(Rewrite::Config {
-        .axiom = { Rewrite::Symbol { branch, 4.0, 0.38, 110.0 } },
+        .axiom = { Rewrite::Symbol { letter.branch, 4.0, 0.38, 110.0 } },
         .max_word_length = 512,
         .max_generations = 6 });
 
     const auto spread = [=](double by, double ratio, double weight, bool pause) {
         return Rewrite::Replacement {
-            .predecessor = branch,
+            .predecessor = letter.branch,
             .predicate = [](const Rewrite::Symbol& s, Rewrite::Environment) { return s.parameters[0] > 0.0; },
             .weight = weight,
             .successor = [=](const Rewrite::Symbol& s, Rewrite::Environment, const Rewrite::EmitSymbol& emit) {
                 const double depth = s.parameters[0] - 1.0;
-                emit(Rewrite::Symbol { branch, depth, s.parameters[1], s.parameters[2] });
-                emit(Rewrite::Symbol { strike, s.parameters[1], 0.3 + 0.13 * s.parameters[0], s.parameters[2] });
+                emit(Rewrite::Symbol { letter.branch, depth, s.parameters[1], s.parameters[2] });
+                emit(Rewrite::Symbol { letter.strike, s.parameters[1], 0.3 + 0.13 * s.parameters[0], s.parameters[2] });
                 if (pause) {
-                    emit(Rewrite::Symbol { rest });
+                    emit(Rewrite::Symbol { letter.rest });
                 }
-                emit(Rewrite::Symbol { branch, depth, wrap(s.parameters[1] + by), fold(s.parameters[2] * ratio) });
+                emit(Rewrite::Symbol { letter.branch, depth, wrap(s.parameters[1] + by), fold(s.parameters[2] * ratio) });
             }
         };
     };
@@ -594,8 +602,8 @@ void compose()
     score->replace(spread(0.47, 6.0 / 5.0, 1.5, true));
     score->replace(spread(-0.09, 3.0 / 4.0, 2.0, true));
     score->replace(spread(0.27, 9.0 / 8.0, 1.0, false));
-    score->replace(branch, [](const Rewrite::Symbol& s, Rewrite::Environment, const Rewrite::EmitSymbol& emit) {
-        emit(Rewrite::Symbol { strike, s.parameters[1], 0.3, s.parameters[2] });
+    score->replace(letter.branch, [](const Rewrite::Symbol& s, Rewrite::Environment, const Rewrite::EmitSymbol& emit) {
+        emit(Rewrite::Symbol { letter.strike, s.parameters[1], 0.3, s.parameters[2] });
     });
 
     (void)score->grow(5);
@@ -611,7 +619,7 @@ void compose()
         age += step;
         for (size_t v = 0; v < voices; ++v) {
             due[v] += step;
-            const double pace = pace_of[v] * (1.0 + 0.3 * std::sin(2.0 * std::numbers::pi * age / breath_of[v] + static_cast<double>(v)));
+            const double pace = manner.pace_of[v] * (1.0 + 0.3 * std::sin(2.0 * std::numbers::pi * age / manner.breath_of[v] + static_cast<double>(v)));
             if (due[v] < pace) {
                 continue;
             }
@@ -620,10 +628,10 @@ void compose()
                 cursor[v] = 0;
             }
             const auto& symbol = word[cursor[v]++];
-            if (symbol.id != strike || get_uniform_random() > chance_of[v]) {
+            if (symbol.id != letter.strike || get_uniform_random() > manner.chance_of[v]) {
                 continue;
             }
-            const double hz = symbol.parameters[2] * register_of[v];
+            const double hz = symbol.parameters[2] * manner.register_of[v];
             const double follow = hz / 98.0 * (0.9 + 0.2 * symbol.parameters[0]);
             for (size_t i = 0; i < modes; ++i) {
                 now[i] = tuned[i] * follow;
@@ -677,11 +685,15 @@ void compose()
 
     constexpr size_t bands = 6;
     constexpr Rewrite::SymbolId band = 'G';
-    static constexpr std::array<double, bands> onset { 0.0, 7.0, 11.0, 18.0, 4.0, 14.0 };
-    static constexpr std::array<double, bands> swell { 17.0, 23.0, 13.0, 19.0, 7.0, 11.0 };
-    static constexpr std::array<double, bands> floor_of { 1.0, 1.0, 0.35, 0.35, 0.0, 0.0 };
-    static constexpr std::array<double, bands> follow { 0.02, 0.02, 0.1, 0.1, 0.7, 0.7 };
-    static constexpr std::array<double, bands> output { 1.0, 1.0, 0.05, 0.05, 10.0, 10.0 };
+    /** @brief What each band does over the piece. */
+    static constexpr struct {
+        std::array<double, bands> onset { 0.0, 7.0, 11.0, 18.0, 4.0, 14.0 };
+        std::array<double, bands> swell { 17.0, 23.0, 13.0, 19.0, 7.0, 11.0 };
+        std::array<double, bands> floor_of { 1.0, 1.0, 0.35, 0.35, 0.0, 0.0 };
+        std::array<double, bands> follow { 0.02, 0.02, 0.1, 0.1, 0.7, 0.7 };
+        std::array<double, bands> output { 1.0, 1.0, 0.05, 0.05, 10.0, 10.0 };
+    } course;
+
     const double rate = Config::get_sample_rate();
 
     auto& shown = make_persistent(std::array<double, bands> {});
@@ -762,11 +774,11 @@ void compose()
             hit[at] = std::max(hit[at], symbol.parameters[1]);
         }
         for (size_t b = 0; b < bands; ++b) {
-            shown[b] += (hit[b] - shown[b]) * follow[b];
-            const double x = std::clamp((age - onset[b]) / 6.0, 0.0, 1.0);
+            shown[b] += (hit[b] - shown[b]) * course.follow[b];
+            const double x = std::clamp((age - course.onset[b]) / 6.0, 0.0, 1.0);
             const double present = x * x * (3.0 - 2.0 * x);
-            const double wave = 0.55 + 0.45 * std::sin(2.0 * std::numbers::pi * age / swell[b] + static_cast<double>(b));
-            gains[b] = output[b] * present * wave * (floor_of[b] + (1.0 - floor_of[b]) * shown[b]);
+            const double wave = 0.55 + 0.45 * std::sin(2.0 * std::numbers::pi * age / course.swell[b] + static_cast<double>(b));
+            gains[b] = course.output[b] * present * wave * (course.floor_of[b] + (1.0 - course.floor_of[b]) * shown[b]);
         }
         flock.second->set_resonator_gain(std::span<const double>(gains.data(), 2));
         chaos.second->set_resonator_gain(std::span<const double>(gains.data() + 2, 2));

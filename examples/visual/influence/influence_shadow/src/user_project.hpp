@@ -1,33 +1,41 @@
 #pragma once
 
-#include "MayaFlux/Kinesis/Stochastic/Directions.hpp"
 #include "MayaFlux/MayaFlux.hpp"
-#include "MayaFlux/Nexus/Pheme/InfluenceList.hpp"
 
 void settings()
 {
 }
 
 /** The handles of the piece. */
-/** The cloud keeps a slow time of its own, the same on every machine. */
-constexpr float tempo = 0.23F;
-/** How many samples in a row the noise must stay above zero to call a gust. */
-constexpr size_t agreement = 16;
-/** The least time, on the cloud's clock, between one gust and the next. */
-constexpr float patience = 3.0F;
+/** @brief How readily the cloud agrees. */
+constexpr struct {
+    /** The cloud keeps a slow time of its own, the same on every machine. */
+    float tempo = 0.23F;
+    /** How many samples in a row the noise must stay above zero to call a gust. */
+    size_t agreement = 16;
+    /** The least time, on the cloud's clock, between one gust and the next. */
+    float patience = 3.0F;
+} temper;
 
-/** The wall, the two places from which a picture is whole, and the grain of the pictures. */
-constexpr glm::vec2 wall { 10.667F, 6.0F };
-constexpr glm::vec3 first { -3.2F, 4.7F, 6.0F };
-constexpr glm::vec3 second { 3.2F, 4.7F, 6.0F };
-constexpr float picture_height = 3.9F;
-constexpr float picture_foot = -2.5F;
-constexpr float picture_aside = 2.5F;
-constexpr int rows = 92;
-constexpr float cell = picture_height / rows;
-constexpr uint32_t rim = 6;
-/** A scrap only one picture wants lies close to its place, so its other shadow misses the wall. */
-constexpr float alone = 0.26F;
+/** @brief The wall and the two places light comes from. */
+constexpr struct {
+    /** The wall, the two places from which a picture is whole, and the grain of the pictures. */
+    glm::vec2 wall { 10.667F, 6.0F };
+    glm::vec3 first { -3.2F, 4.7F, 6.0F };
+    glm::vec3 second { 3.2F, 4.7F, 6.0F };
+} stage;
+
+/** @brief The picture the cloud is cut to and the scraps it is made of. */
+constexpr struct {
+    float height = 3.9F;
+    float foot = -2.5F;
+    float aside = 2.5F;
+    int rows = 92;
+    float cell = height / rows;
+    uint32_t rim = 6;
+    /** A scrap only one picture wants lies close to its place, so its other shadow misses the wall. */
+    float alone = 0.26F;
+} cutout;
 
 using Chance = Kinesis::Stochastic::Stochastic;
 using Rows = std::vector<std::vector<float>>;
@@ -42,8 +50,8 @@ struct Scrap {
     float spin = 0.0F;
     float phase;
     float rate;
-    std::array<glm::vec3, rim> shape;
-    std::array<glm::vec2, rim> uv;
+    std::array<glm::vec3, cutout.rim> shape;
+    std::array<glm::vec2, cutout.rim> uv;
 };
 
 /** The pointer in the window, and how far it has moved since the cloud last felt it. */
@@ -71,12 +79,12 @@ using Figure = std::function<bool(glm::vec2)>;
 Rows ink_of(const std::string& path, const Figure& figure, float centre)
 {
     const auto image = IO::ImageReader::load(path);
-    const int columns = image ? rows * image->width / image->height : rows;
+    const int columns = image ? cutout.rows * image->width / image->height : cutout.rows;
 
-    std::vector<float> want(columns * rows);
-    for (int i = 0; i < columns * rows; ++i) {
+    std::vector<float> want(columns * cutout.rows);
+    for (int i = 0; i < columns * cutout.rows; ++i) {
         const float x = (i % columns + 0.5F) / columns;
-        const float y = (i / columns + 0.5F) / rows;
+        const float y = (i / columns + 0.5F) / cutout.rows;
         if (!image) {
             want[i] = figure({ 2.0F * x - 1.0F, 1.0F - 2.0F * y }) ? 1.0F : 0.0F;
             continue;
@@ -90,13 +98,13 @@ Rows ink_of(const std::string& path, const Figure& figure, float centre)
         want[i] = glm::smoothstep(0.3F, 0.9F, luma);
     }
 
-    Rows ink(rows);
+    Rows ink(cutout.rows);
     const auto carry = [&](int x, int y, float error) {
-        if (x >= 0 && x < columns && y < rows) {
+        if (x >= 0 && x < columns && y < cutout.rows) {
             want[y * columns + x] += error;
         }
     };
-    for (int y = 0; y < rows; ++y) {
+    for (int y = 0; y < cutout.rows; ++y) {
         for (int x = 0; x < columns; ++x) {
             const float value = want[y * columns + x];
             const bool dark = value > 0.5F;
@@ -106,7 +114,7 @@ Rows ink_of(const std::string& path, const Figure& figure, float centre)
             carry(x, y + 1, 5.0F * error);
             carry(x + 1, y + 1, error);
             if (dark) {
-                ink[y].push_back(centre + (x + 0.5F - 0.5F * columns) * cell);
+                ink[y].push_back(centre + (x + 0.5F - 0.5F * columns) * cutout.cell);
             }
         }
     }
@@ -159,10 +167,10 @@ Scrap cut(const glm::vec3& from, const glm::vec2& spot, float share, const glm::
 
     const glm::vec2 lean { chance(-1.0, 1.0), chance(-1.0, 1.0) };
     const glm::quat spun = glm::angleAxis<float>(chance(0.0, 6.28), glm::vec3(0.0F, 0.0F, 1.0F));
-    const auto outline = Kinesis::generate_ellipse(glm::vec3(0.0F), 1.5F * cell, 0.7F * cell, rim);
+    const auto outline = Kinesis::generate_ellipse(glm::vec3(0.0F), 1.5F * cutout.cell, 0.7F * cutout.cell, cutout.rim);
 
     scrap.home = from + share * (glm::vec3(spot, 0.0F) - from);
-    for (uint32_t k = 0; k < rim; ++k) {
+    for (uint32_t k = 0; k < cutout.rim; ++k) {
         const float torn = chance(0.5, 0.9);
         const glm::vec2 offset(spun * outline[k] * torn);
         const float along = share * (1.0F + glm::dot(offset, lean) / from.z);
@@ -181,11 +189,11 @@ std::vector<Scrap> cloud_of(Rows one, Rows other, Chance& chance)
 {
     const std::string picture = "data/scraps.jpg";
     const auto plate = IO::ImageReader::load(picture);
-    const float apart = second.x - first.x;
+    const float apart = stage.second.x - stage.first.x;
 
     std::vector<Scrap> cloud;
-    for (int row = 0; row < rows; ++row) {
-        const float y = picture_foot + picture_height - (row + 0.5F) * cell;
+    for (int row = 0; row < cutout.rows; ++row) {
+        const float y = cutout.foot + cutout.height - (row + 0.5F) * cutout.cell;
         auto& a = one[row];
         auto& b = other[row];
         chance.shuffle(std::span(a));
@@ -194,12 +202,12 @@ std::vector<Scrap> cloud_of(Rows one, Rows other, Chance& chance)
         for (size_t i = 0; i < std::max(a.size(), b.size()); ++i) {
             const glm::vec2 patch = patch_of(*plate, chance);
             if (a.empty()) {
-                cloud.push_back(cut(second, { b[i], y }, alone, patch, chance));
+                cloud.push_back(cut(stage.second, { b[i], y }, cutout.alone, patch, chance));
                 continue;
             }
             const float xa = a[i % a.size()];
-            const float share = b.empty() ? alone : apart / (apart + xa - b[i % b.size()]);
-            cloud.push_back(cut(first, { xa, y }, share, patch, chance));
+            const float share = b.empty() ? cutout.alone : apart / (apart + xa - b[i % b.size()]);
+            cloud.push_back(cut(stage.first, { xa, y }, share, patch, chance));
         }
     }
     return cloud;
@@ -268,14 +276,14 @@ void settle(std::vector<Scrap>& cloud, float dt)
 std::vector<MeshVertex> corners_of(const std::vector<Scrap>& cloud, float time)
 {
     std::vector<MeshVertex> vertices;
-    vertices.reserve(cloud.size() * rim);
+    vertices.reserve(cloud.size() * cutout.rim);
     for (const Scrap& scrap : cloud) {
         const float tremble = 0.28F * std::sin(time * scrap.rate + scrap.phase);
         const glm::quat turn = glm::angleAxis(scrap.angle + tremble, scrap.axis);
         const glm::vec3 face = glm::normalize(
             glm::cross(scrap.shape[1] - scrap.shape[0], scrap.shape[2] - scrap.shape[0]));
         const glm::vec3 normal = turn * (face.z < 0.0F ? -face : face);
-        for (uint32_t k = 0; k < rim; ++k) {
+        for (uint32_t k = 0; k < cutout.rim; ++k) {
             vertices.push_back({
                 .position = scrap.home + scrap.offset + turn * scrap.shape[k],
                 .uv = scrap.uv[k],
@@ -290,8 +298,8 @@ std::vector<MeshVertex> corners_of(const std::vector<Scrap>& cloud, float time)
 FaceList faces_of(size_t scraps)
 {
     FaceList faces;
-    faces.sizes.assign(scraps, rim);
-    faces.corners.resize(scraps * rim);
+    faces.sizes.assign(scraps, cutout.rim);
+    faces.corners.resize(scraps * cutout.rim);
     std::iota(faces.corners.begin(), faces.corners.end(), 0U);
     return faces;
 }
@@ -320,7 +328,7 @@ void hear(Ear& ear, uint32_t channel)
 
     std::shared_ptr<Logic> run = vega.Logic(
         [](std::span<bool> heard) { return std::ranges::all_of(heard, std::identity {}); },
-        agreement);
+        temper.agreement);
     run->set_threshold(0.0);
     run->on_change_to(true, [&ear](auto&) { ++ear.gusts; });
     auto listen = create_processor<LogicProcessor>(voice, run);
@@ -373,12 +381,12 @@ std::shared_ptr<Nexus::Emitter> function_at(const glm::vec3& at, const glm::vec3
 Kinesis::ViewTransform looking_from(const glm::vec3& at)
 {
     const Kinesis::Frustum frustum {
-        .window = { .min = (-wall - glm::vec2(at)) / at.z, .max = (wall - glm::vec2(at)) / at.z },
+        .window = { .min = (-stage.wall - glm::vec2(at)) / at.z, .max = (stage.wall - glm::vec2(at)) / at.z },
         .near = 0.1,
         .far = 20.0,
     };
     const glm::mat4 placed = glm::translate(glm::mat4(1.0F), at);
-    return Kinesis::view_from_frustum(placed, frustum, wall.x / wall.y);
+    return Kinesis::view_from_frustum(placed, frustum, stage.wall.x / stage.wall.y);
 }
 
 void compose()
@@ -395,7 +403,7 @@ void compose()
         { .width = 2400, .height = 1350, .depth = true, .continuous = true });
 
     auto haze = loom.create_image_target({ .width = 640, .height = 360, .continuous = true });
-    const auto slab = Kinesis::generate_box({ 0.0F, 0.0F, -0.01F }, { wall, 0.01F });
+    const auto slab = Kinesis::generate_box({ 0.0F, 0.0F, -0.01F }, { stage.wall, 0.01F });
 
     auto murk = vega.mint(StructureConfig::Object {
         .mesh = slab,
@@ -424,8 +432,8 @@ void compose()
     });
 
     auto& chance = make_persistent<Chance>(Kinesis::Stochastic::Algorithm::UNIFORM, 11);
-    auto& cloud = make_persistent(cloud_of(ink_of("data/first.png", spiral, picture_aside),
-        ink_of("data/second.png", flower, -picture_aside), chance));
+    auto& cloud = make_persistent(cloud_of(ink_of("data/first.png", spiral, cutout.aside),
+        ink_of("data/second.png", flower, -cutout.aside), chance));
 
     IO::ImageDecodeOptions photograph;
     photograph.encoding = IO::ColorEncoding::Srgb;
@@ -443,8 +451,8 @@ void compose()
     lights.bind(murk->get_render_processor());
     lights.bind(caster);
 
-    auto warm = function_at(first, { 1.0F, 0.66F, 0.38F }, lights);
-    auto cool = function_at(second, { 0.4F, 0.68F, 1.0F }, lights);
+    auto warm = function_at(stage.first, { 1.0F, 0.66F, 0.38F }, lights);
+    auto cool = function_at(stage.second, { 0.4F, 0.68F, 1.0F }, lights);
     auto fabric = store(create_fabric("influence"));
     fabric->wire(warm).finalise();
     fabric->wire(cool).finalise();
@@ -457,8 +465,8 @@ void compose()
         .move_speed = 2.0F,
     }));
 
-    auto& warm_at = make_persistent(first);
-    auto& cool_at = make_persistent(second);
+    auto& warm_at = make_persistent(stage.first);
+    auto& cool_at = make_persistent(stage.second);
     const auto cast_from = [&](const auto& shade, const glm::vec3& from) {
         caster->add_target_image(shade, scraps);
         caster->set_destination_shader(shade, "cast.frag.spv");
@@ -502,7 +510,7 @@ void compose()
     schedule_metro(1.0 / 60.0, [&, scraps, warm, cool] {
         const auto now = std::chrono::steady_clock::now();
         const float passed
-            = tempo * std::min(0.25F, std::chrono::duration<float>(now - last).count());
+            = temper.tempo * std::min(0.25F, std::chrono::duration<float>(now - last).count());
         last = now;
         clock += passed;
         since += passed;
@@ -513,7 +521,7 @@ void compose()
             called[side] = std::exchange(ears[side].answered, gusts) != gusts;
         }
         const bool overdue = !gusted && clock > 1.0F;
-        if (overdue || ((called[0] || called[1]) && since > patience)) {
+        if (overdue || ((called[0] || called[1]) && since > temper.patience)) {
             const size_t side = called[0] == called[1] ? chance.index(2) : (called[0] ? 0 : 1);
             gusted = true;
             burst(cloud, side == 0 ? warm_at : cool_at, chance);
@@ -539,7 +547,7 @@ void compose()
         }
 
         const std::array<std::pair<glm::vec3, glm::vec3>, 2> strayed {
-            { { warm_at, first }, { cool_at, second } }
+            { { warm_at, stage.first }, { cool_at, stage.second } }
         };
         for (size_t side = 0; side < 2; ++side) {
             const auto& [at, place] = strayed[side];
@@ -549,13 +557,13 @@ void compose()
             ears[side].focus = glm::mix(11.0F, 1.6F, away_by);
         }
 
-        const glm::vec3 carried(6.4F * hand.at.x, 4.7F + 1.7F * hand.at.y, first.z + near);
+        const glm::vec3 carried(6.4F * hand.at.x, 4.7F + 1.7F * hand.at.y, stage.first.z + near);
         const glm::vec3 warm_aim = held == 1
             ? carried
-            : first + away(clock, 8.0F) * glm::vec3(3.2F, -2.2F, -1.2F);
+            : stage.first + away(clock, 8.0F) * glm::vec3(3.2F, -2.2F, -1.2F);
         const glm::vec3 cool_aim = held == 2
             ? carried
-            : second + away(clock, 16.0F) * glm::vec3(-3.2F, -2.2F, -1.2F);
+            : stage.second + away(clock, 16.0F) * glm::vec3(-3.2F, -2.2F, -1.2F);
         const float follow = 1.0F - std::pow(0.88F, 60.0F * passed);
         warm_at = glm::mix(warm_at, warm_aim, follow);
         cool_at = glm::mix(cool_at, cool_aim, follow);

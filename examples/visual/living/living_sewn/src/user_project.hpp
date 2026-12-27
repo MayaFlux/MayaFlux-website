@@ -2,7 +2,6 @@
 #include "MayaFlux/SimulationIncludes.hpp"
 
 #include "MayaFlux/Kinesis/Geometry2D.hpp"
-#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
 
 void settings()
 {
@@ -11,10 +10,13 @@ void settings()
 using Grid = Buffers::RelaxationGridBuffer;
 using Step = Buffers::RelaxationStepProcessor;
 
-constexpr uint32_t columns = 420;
-constexpr uint32_t rows = 282;
-constexpr uint32_t steps_per_frame = 4;
-constexpr float half_width = 1.6F;
+/** @brief The grid of cells and how fast it runs. */
+constexpr struct {
+    uint32_t columns = 420;
+    uint32_t rows = 282;
+    uint32_t steps_per_frame = 4;
+    float half_width = 1.6F;
+} sheet;
 
 using Pairs = std::vector<std::pair<uint32_t, uint32_t>>;
 
@@ -69,7 +71,7 @@ Run arc(uint32_t piece, glm::vec2 centre, float radius, float from, float to)
 
 /** The table: which piece owns each cell, and who each cell is sewn to. */
 struct Cloth {
-    std::vector<uint32_t> piece = std::vector<uint32_t>(size_t { columns } * rows, 0);
+    std::vector<uint32_t> piece = std::vector<uint32_t>(size_t { sheet.columns } * sheet.rows, 0);
     std::vector<Pairs> seams;
     std::map<uint32_t, std::shared_ptr<Kinesis::SpatialIndex3D>> members;
     std::map<uint32_t, std::vector<uint32_t>> cells_of;
@@ -78,7 +80,7 @@ struct Cloth {
     {
         std::shared_ptr<Kinesis::SpatialIndex3D> index = Kinesis::make_spatial_index_3d(3.0F);
         for (uint32_t i = 0; i < piece.size(); ++i) {
-            const glm::vec2 p(i % columns, i / columns);
+            const glm::vec2 p(i % sheet.columns, i / sheet.columns);
             if (piece[i] == 0 && inside(p)) {
                 piece[i] = id;
                 index->insert(glm::vec3(p, 0.0F));
@@ -206,13 +208,13 @@ std::vector<glm::mat4> laid_flat(const Cloth& cloth)
     std::vector<glm::mat4> cells;
     cells.reserve(cloth.piece.size());
     for (uint32_t i = 0; i < cloth.piece.size(); ++i) {
-        const float x = i % columns;
-        const float y = i / columns;
+        const float x = i % sheet.columns;
+        const float y = i / sheet.columns;
         const uint32_t piece = cloth.piece[i];
         const float grain = Kinesis::Stochastic::hashed_unit(i) - 0.5F;
         const float bow = 7.0F * std::sin(x * 0.021F + piece) * std::cos(y * 0.027F);
         cells.emplace_back(
-            glm::vec4(x - columns * 0.5F, rows * 0.5F - y,
+            glm::vec4(x - sheet.columns * 0.5F, sheet.rows * 0.5F - y,
                 piece ? bow + 0.3F * grain : 0.0F, piece),
             glm::vec4(0.0F),
             glm::vec4(dyes[piece], 1.0F),
@@ -233,7 +235,7 @@ void compose()
     auto window = create_window({ "Cut and sewn", 1280, 720 });
 
     auto& studies = make_persistent(std::vector<Cloth> { flower(), dome(), vessel() });
-    auto& links = make_persistent(std::vector<glm::vec4>(size_t { columns } * rows));
+    auto& links = make_persistent(std::vector<glm::vec4>(size_t { sheet.columns } * sheet.rows));
     auto& pending = make_persistent(std::deque<std::pair<uint32_t, uint32_t>> {});
     auto& study = make_persistent(size_t {});
     auto& generation = make_persistent(0U);
@@ -242,11 +244,11 @@ void compose()
 
     auto grid = vega.evolve(
         Grid::GridConfig {
-            .width = columns,
-            .height = rows,
+            .width = sheet.columns,
+            .height = sheet.rows,
             .rule = { .state = Kakshya::GpuDataFormat::MAT4_F32, .shader = "sewn.comp.spv" },
             .emit = { .state = Kakshya::GpuDataFormat::MAT4_F32, .shader = "sewn_emit.comp.spv" },
-            .extent = half_width,
+            .extent = sheet.half_width,
             .point_size = 8.0F,
         },
         { .target_window = window });
@@ -283,7 +285,7 @@ void compose()
     };
     lay(0);
 
-    for (uint32_t more = 1; more < steps_per_frame; ++more) {
+    for (uint32_t more = 1; more < sheet.steps_per_frame; ++more) {
         wire(create_processor<Step>(grid, "sewn.comp.spv"));
     }
 

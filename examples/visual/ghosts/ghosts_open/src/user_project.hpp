@@ -1,4 +1,3 @@
-#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
 #include "MayaFlux/MayaFlux.hpp"
 
 void settings()

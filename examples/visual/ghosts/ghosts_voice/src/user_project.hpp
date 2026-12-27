@@ -1,4 +1,3 @@
-#include "MayaFlux/Kakshya/Source/TextureCollection.hpp"
 #include "MayaFlux/Kriya/Course.hpp"
 #include "MayaFlux/MayaFlux.hpp"
 #include "MayaFlux/WorkflowIncludes.hpp"
@@ -9,11 +8,14 @@ void settings()
 
 namespace {
 
-constexpr uint32_t width = 512;
-constexpr uint32_t height = 288;
-constexpr double frame_rate = 60.0;
-constexpr double longest = 20.0; ///< seconds of a film that are kept
-constexpr double blend_seconds = 0.35; ///< how long the two films take to change places
+/** @brief How the films are kept and exchanged. */
+constexpr struct {
+    uint32_t width = 512;
+    uint32_t height = 288;
+    double frame_rate = 60.0;
+    double longest = 20.0; ///< seconds of a film that are kept
+    double blend_seconds = 0.35; ///< how long the two films take to change places
+} reel;
 
 /** @brief One film held whole on the graphics card, and the reader that walks through it. */
 struct Film {
@@ -36,18 +38,18 @@ struct Piece {
 Film add_film(auto& builder, const auto& video, double weight)
 {
     auto frames = get_associated_buffer(video | Graphics);
-    const uint64_t layers = longest * frame_rate;
+    const uint64_t layers = reel.longest * reel.frame_rate;
     Kakshya::TextureCollectionSpec spec {
-        .width = width,
-        .height = height,
-        .max_bytes = 4ULL * width * height * layers,
+        .width = reel.width,
+        .height = reel.height,
+        .max_bytes = 4ULL * reel.width * reel.height * layers,
     };
     auto held = std::make_shared<Kakshya::TextureCollection>(spec);
 
     builder.record(Kriya::BufferOperation::capture_to_collection(frames, held));
     builder.layer().from(held).speed(0.0).params({ 0.0F, 0.0F, 0.0F, 0.0F });
 
-    auto reader = Kriya::Course::create(frame_rate, { .in = 0.0, .out = longest, .edge = Kriya::CourseEdge::Loop });
+    auto reader = Kriya::Course::create(reel.frame_rate, { .in = 0.0, .out = reel.longest, .edge = Kriya::CourseEdge::Loop });
     reader->weight(weight);
     return { held, reader };
 }
@@ -121,9 +123,9 @@ void tell_poem(const std::array<Film, 2>& films)
         last = now;
 
         films[0].reader->seek_normalized(pieces[now].poem);
-        films[0].reader->fade_weight(1.0 - pieces[now].along, blend_seconds);
+        films[0].reader->fade_weight(1.0 - pieces[now].along, reel.blend_seconds);
         films[1].reader->seek_normalized(pieces[now].along);
-        films[1].reader->fade_weight(pieces[now].along, blend_seconds);
+        films[1].reader->fade_weight(pieces[now].along, reel.blend_seconds);
     });
 }
 
@@ -134,7 +136,7 @@ void compose()
 {
     auto window = create_window({ "Two dances at once", 1280, 720 });
 
-    const IO::VideoLoadConfig size { .target_width = width, .target_height = height };
+    const IO::VideoLoadConfig size { .target_width = reel.width, .target_height = reel.height };
     const auto dancers = choose_video(size).first;
     const auto ring = choose_video(size).first;
     if (!dancers || !ring) {
@@ -142,21 +144,21 @@ void compose()
     }
 
     auto builder = create_chimera(
-        { .width = width, .height = height, .ring_frames = 3 },
+        { .width = reel.width, .height = reel.height, .ring_frames = 3 },
         { .target_window = window, .fragment_shader = "plate.frag" });
 
     const std::array<Film, 2> films { add_film(builder, dancers, 1.0), add_film(builder, ring, 0.0) };
     builder.layer().from("data/textures/backdrop.jpg").fit(Portal::Graphics::FitMode::COVER);
 
-    builder.every(1.0 / frame_rate, [films](auto& set) {
+    builder.every(1.0 / reel.frame_rate, [films](auto& set) {
         for (size_t i = 0; i < films.size(); ++i) {
-            const double newest = films[i].held->get_write_head() / frame_rate;
+            const double newest = films[i].held->get_write_head() / reel.frame_rate;
             films[i].reader->range(0.0, newest);
             if (const auto step = films[i].reader->advance()) {
-                set.cut(i, std::max(newest - step->time, 2.0 / frame_rate));
+                set.cut(i, std::max(newest - step->time, 2.0 / reel.frame_rate));
             }
             set.level(i, films[i].reader->weight());
-            set.params(i, glm::vec4(newest * frame_rate, 0.0, 0.0, 0.0));
+            set.params(i, glm::vec4(newest * reel.frame_rate, 0.0, 0.0, 0.0));
         }
     });
 

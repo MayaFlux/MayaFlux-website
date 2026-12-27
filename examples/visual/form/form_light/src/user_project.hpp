@@ -2,11 +2,8 @@
 
 #include "MayaFlux/MayaFlux.hpp"
 #include "MayaFlux/SimulationIncludes.hpp"
-#include "MayaFlux/Buffers/Textures/LayerTable.hpp"
 #include "MayaFlux/IO/Detail/IOTransitions.hpp"
 #include "MayaFlux/Kinesis/Radiometry/Prefilter.hpp"
-#include "MayaFlux/Kinesis/Stochastic/Sequences.hpp"
-#include "MayaFlux/Nexus/Pheme/InfluenceList.hpp"
 
 /** A cabinet of cut stones. Every one is made of something else, and the light and what surrounds them keep changing. */
 
@@ -16,48 +13,71 @@ void settings()
 
 // The scene
 
-constexpr float period = 12.0F; ///< the scene repeats every twelve seconds: everything that moves turns a whole number of times in it
-constexpr float beat = glm::two_pi<float>() / period;
-constexpr float frame = 1.0F / 60.0F;
+/** @brief The repeating time of the scene. */
+constexpr struct {
+    float period = 12.0F; ///< the scene repeats every twelve seconds: everything that moves turns a whole number of times in it
+    float beat = glm::two_pi<float>() / period;
+    float frame = 1.0F / 60.0F;
+} turn;
 
-constexpr float camera_distance = 17.0F; ///< also how the placement judges what overlaps on screen
-constexpr float wall_depth = -11.0F;
-constexpr glm::vec2 wall_size { 64.0F, 36.0F };
+/** @brief Where the eye stands and the wall behind. */
+constexpr struct {
+    float camera_distance = 17.0F; ///< also how the placement judges what overlaps on screen
+    float wall_depth = -11.0F;
+    glm::vec2 wall_size { 64.0F, 36.0F };
+} stage;
 
-constexpr int stone_count = 30;
-constexpr int placement_tries = 4000;
-constexpr glm::vec2 cabinet_reach { 12.0F, 6.0F }; ///< how far out the stones are placed, across and up
-constexpr float cabinet_front = 4.5F; ///< the middle of the cabinet comes forward to here
-constexpr float cabinet_depth = 11.0F; ///< and the edges go this far back
-constexpr float edge_bias = 0.55F; ///< below 1, more stones sit toward the edges
-constexpr float stone_scale = 1.15F;
-constexpr glm::vec2 stone_size { 0.9F, 1.4F };
-constexpr float centre_size = 1.3F; ///< stones in the middle are this much bigger
-constexpr float edge_shrink = 0.5F; ///< and shrink by this toward the edges
-constexpr float screen_spacing = 0.8F * 1.1F; ///< how close two stones may sit on screen, as a share of their sizes
+/** @brief How the stones are placed. */
+constexpr struct {
+    int stones = 30;
+    int tries = 4000;
+    glm::vec2 reach { 12.0F, 6.0F }; ///< how far out the stones are placed, across and up
+    float front = 4.5F; ///< the middle of the cabinet comes forward to here
+    float depth = 11.0F; ///< and the edges go this far back
+    float edge_bias = 0.55F; ///< below 1, more stones sit toward the edges
+    float spacing = 0.8F * 1.1F; ///< how close two stones may sit on screen, as a share of their sizes
+} cabinet;
+
+/** @brief How big a stone is, by where it sits. */
+constexpr struct {
+    float scale = 1.15F;
+    glm::vec2 size { 0.9F, 1.4F };
+    float at_centre = 1.3F; ///< stones in the middle are this much bigger
+    float edge_shrink = 0.5F; ///< and shrink by this toward the edges
+} sizing;
 
 // The lamp
 
-constexpr glm::vec3 lamp_path { 11.0F, 4.0F, 6.0F }; ///< how far it swings across, up and toward you
-constexpr float lamp_front = 4.0F;
+/** @brief The swinging lamp. */
+constexpr struct {
+    glm::vec3 path { 11.0F, 4.0F, 6.0F }; ///< how far it swings across, up and toward you
+    float front = 4.0F;
+    float strength = 1600.0F;
+    float reach = 70.0F;
+} swing;
+
 const glm::vec3 lamp_colour { 1.0F, 0.95F, 0.85F };
-constexpr float lamp_strength = 1600.0F;
-constexpr float lamp_reach = 70.0F;
 
 // What the program rewrites every frame
 
-constexpr float least_refraction = 1.2F; ///< how strongly the glasses bend light, from this
-constexpr float refraction_swing = 0.6F; ///< up by this much
-constexpr float thinnest_film = 150.0F; ///< the colour film's thickness in nanometres, from this
-constexpr float film_swing = 250.0F; ///< up by this much
-constexpr float film_spread = 400.0F; ///< and its thickest part this much thicker again
+/** @brief What the glasses do to light, and how that changes. */
+constexpr struct {
+    float least_refraction = 1.2F; ///< how strongly the glasses bend light, from this
+    float refraction_swing = 0.6F; ///< up by this much
+    float thinnest_film = 150.0F; ///< the colour film's thickness in nanometres, from this
+    float film_swing = 250.0F; ///< up by this much
+    float film_spread = 400.0F; ///< and its thickest part this much thicker again
+} glazing;
 
-/**
- * Where make_layer_table keeps two numbers of a material, for writing them while the scene runs:
- * value 16 holds the index of refraction in x, value 21 the film's least and most thickness in y and z.
- */
-constexpr size_t refraction_value = 16;
-constexpr size_t film_value = 21;
+/** @brief Where two numbers sit in a material. */
+constexpr struct {
+    /**
+     * Where make_layer_table keeps two numbers of a material, for writing them while the scene runs:
+     * value 16 holds the index of refraction in x, value 21 the film's least and most thickness in y and z.
+     */
+    size_t refraction = 16;
+    size_t film = 21;
+} material_value;
 
 // The shapes
 
@@ -320,25 +340,25 @@ struct Stone {
 /** How much bigger a stone at this depth looks than one at the wall's plane. */
 float seen_from_camera(float depth)
 {
-    return camera_distance / (camera_distance - depth);
+    return stage.camera_distance / (stage.camera_distance - depth);
 }
 
 /** Up to stone_count stones, each far enough from the others on screen, each made of one of the table's entries. */
 std::vector<Stone> place_stones(uint32_t entries)
 {
     std::vector<Stone> placed;
-    for (int tries = 0; placed.size() < stone_count && tries < placement_tries; ++tries) {
+    for (int tries = 0; placed.size() < cabinet.stones && tries < cabinet.tries; ++tries) {
         const float angle = unit(0.0F, glm::two_pi<float>());
-        const float edge = std::pow(unit(), edge_bias);
-        const float size = stone_scale * unit(stone_size.x, stone_size.y) * (centre_size - edge_shrink * edge);
+        const float edge = std::pow(unit(), cabinet.edge_bias);
+        const float size = sizing.scale * unit(sizing.size.x, sizing.size.y) * (sizing.at_centre - sizing.edge_shrink * edge);
         const float jiggle = unit(-1.0F, 1.0F);
-        const glm::vec3 home { cabinet_reach.x * edge * std::cos(angle), cabinet_reach.y * edge * std::sin(angle), cabinet_front - cabinet_depth * edge * edge + jiggle };
+        const glm::vec3 home { cabinet.reach.x * edge * std::cos(angle), cabinet.reach.y * edge * std::sin(angle), cabinet.front - cabinet.depth * edge * edge + jiggle };
         const float seen = seen_from_camera(home.z);
         bool crowded = false;
         for (const auto& other : placed) {
             const float other_seen = seen_from_camera(other.home.z);
             const float apart = glm::distance(glm::vec2(home) * seen, glm::vec2(other.home) * other_seen);
-            crowded = crowded || apart < screen_spacing * (size * seen + other.size * other_seen);
+            crowded = crowded || apart < cabinet.spacing * (size * seen + other.size * other_seen);
         }
         if (crowded) {
             continue;
@@ -362,9 +382,9 @@ std::vector<Stone> place_stones(uint32_t entries)
 /** Where a stone is at a moment: home plus its drift, spinning about its axis. */
 glm::mat4 stone_at(const Stone& stone, float t)
 {
-    const glm::vec3 wave = glm::sin(beat * glm::vec3(stone.beats) * t + stone.phase);
+    const glm::vec3 wave = glm::sin(turn.beat * glm::vec3(stone.beats) * t + stone.phase);
     const glm::vec3 at = stone.home + stone.drift * wave;
-    const float spin = beat * stone.turns * t + stone.phase.x;
+    const float spin = turn.beat * stone.turns * t + stone.phase.x;
     return glm::translate(glm::mat4(1.0F), at) * glm::rotate(glm::mat4(1.0F), spin, stone.axis) * glm::scale(glm::mat4(1.0F), glm::vec3(stone.size));
 }
 
@@ -413,36 +433,36 @@ void compose()
     IO::ImageDecodeOptions photograph; // four channels by default
     photograph.encoding = IO::ColorEncoding::Srgb; // how a photograph or a scan is stored
     auto wall = vega.mint(StructureConfig::Object {
-        .mesh = Kinesis::generate_parametric_surface([](float u, float v) { return glm::vec3(wall_size.x * (u - 0.5F), wall_size.y * (v - 0.5F), wall_depth); }, 2, 2),
+        .mesh = Kinesis::generate_parametric_surface([](float u, float v) { return glm::vec3(stage.wall_size.x * (u - 0.5F), stage.wall_size.y * (v - 0.5F), stage.wall_depth); }, 2, 2),
         .textures = { IO::ImageReader::load_texture("data/backdrop.jpg", photograph) },
         .render = { .target_window = window },
     });
     renderers.push_back(wall->get_render_processor());
 
-    schedule_metro(frame, [clock, lamps, table] {
-        *clock += frame;
+    schedule_metro(turn.frame, [clock, lamps, table] {
+        *clock += turn.frame;
         const float t = *clock;
 
         Nexus::InfluenceBlock lamp;
-        lamp.position = { lamp_path.x * std::cos(beat * t), lamp_path.y * std::sin(2.0F * beat * t), lamp_front + lamp_path.z * std::sin(beat * t) };
+        lamp.position = { swing.path.x * std::cos(turn.beat * t), swing.path.y * std::sin(2.0F * turn.beat * t), swing.front + swing.path.z * std::sin(turn.beat * t) };
         lamp.color = lamp_colour;
-        lamp.intensity = lamp_strength;
-        lamp.radius = lamp_reach;
+        lamp.intensity = swing.strength;
+        lamp.radius = swing.reach;
         for (const auto& send : lamps) {
             send(lamp);
         }
 
         for (uint32_t glass = 0; glass < glass_count; ++glass) {
             auto values = table->get_values(glass);
-            values[refraction_value].x = least_refraction + refraction_swing * (0.5F + 0.5F * std::sin(beat * t + glass));
+            values[material_value.refraction].x = glazing.least_refraction + glazing.refraction_swing * (0.5F + 0.5F * std::sin(turn.beat * t + glass));
             table->set_values(glass, values);
         }
         auto film = table->get_values(ColourFilm);
-        film[film_value].y = thinnest_film + film_swing * (0.5F + 0.5F * std::sin(2.0F * beat * t));
-        film[film_value].z = film[film_value].y + film_spread;
+        film[material_value.film].y = glazing.thinnest_film + glazing.film_swing * (0.5F + 0.5F * std::sin(2.0F * turn.beat * t));
+        film[material_value.film].z = film[material_value.film].y + glazing.film_spread;
         table->set_values(ColourFilm, film); }, "clock", Vruta::ProcessingToken::FRAME_ACCURATE);
 
-    const auto view = Kinesis::look_at_perspective({ 0.0F, 0.5F, camera_distance }, { 0.0F, 0.0F, -2.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 150.0F);
+    const auto view = Kinesis::look_at_perspective({ 0.0F, 0.5F, stage.camera_distance }, { 0.0F, 0.0F, -2.0F }, glm::radians(45.0F), 16.0F / 9.0F, 0.1F, 150.0F);
     for (const auto& renderer : renderers) {
         renderer->set_view_transform(view);
     }

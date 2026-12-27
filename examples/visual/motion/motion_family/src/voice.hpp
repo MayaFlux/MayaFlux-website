@@ -55,7 +55,7 @@ std::vector<double> spectrum(size_t count, size_t stride, double share)
  * The same five notes for all, so none clash: each voice rests elsewhere in them
  * and sounds its own way.
  */
-const std::array<Voice, most> voices { {
+const std::array<Voice, limb.most> voices { {
     { 1.0, 0, 1.0F, spectrum(2, 2, 0.11), 0.006, 0.03, 0.45F, 0.0, 0.0 },
     { 2.0, 0, 1.0F, spectrum(2, 3, 0.54), 0.002, 0.12, 0.6F, 0.0, 0.0 },
     { 1.0, 4, 0.7F, spectrum(3, 2, 0.42), 0.08, 0.2, 0.35F, 5.5, 0.35 },
@@ -165,7 +165,7 @@ struct Body {
 };
 
 struct Family {
-    std::array<Body, most> bodies;
+    std::array<Body, limb.most> bodies;
     Centre centre;
     Tempo middle;
     std::atomic<size_t> focus {};
@@ -175,7 +175,7 @@ struct Family {
     std::atomic<bool> back {}, birth {}, next {};
 
     /** The time the keys hold: a body's, or the middle one's past the last of them. */
-    Tempo& tempo(size_t at) { return at == most ? middle : bodies[at].tempo; }
+    Tempo& tempo(size_t at) { return at == limb.most ? middle : bodies[at].tempo; }
 };
 
 /**

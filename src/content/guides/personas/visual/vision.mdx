@@ -3469,9 +3469,12 @@ void settings()
 /** How many analyses of a wrist are kept, a few seconds' worth. */
 constexpr size_t memory = 48;
 
-/** The size the film is read at. */
-constexpr uint32_t film_width = 480;
-constexpr uint32_t film_height = 270;
+/** @brief The size the film is read at. */
+constexpr struct {
+    /** The size the film is read at. */
+    uint32_t width = 480;
+    uint32_t height = 270;
+} film_size;
 
 /** Everything known about one wrist. Filled in by watch(). */
 struct Wrist {
@@ -3738,7 +3741,7 @@ void start_film(const std::shared_ptr<Kakshya::VideoFileContainer>& film, const 
     const auto playing = get_io_manager()->hook_video_container_to_buffer(film);
     const double native = static_cast<double>(film->get_num_frames()) / film->get_duration_seconds();
 
-    auto clip = std::make_shared<Kakshya::TextureCollection>(Kakshya::TextureCollectionSpec { .width = film_width, .height = film_height });
+    auto clip = std::make_shared<Kakshya::TextureCollection>(Kakshya::TextureCollectionSpec { .width = film_size.width, .height = film_size.height });
     auto playhead = Kriya::Course::create(
         60.0,
         { .speed = 0.0, .out = film->get_duration_seconds(), .edge = Kriya::CourseEdge::Loop },
@@ -3933,7 +3936,7 @@ void compose()
         return;
     }
 
-    auto [film, sound] = choose_video({ .target_width = film_width, .target_height = film_height });
+    auto [film, sound] = choose_video({ .target_width = film_size.width, .target_height = film_size.height });
     if (!film) {
         return;
     }
