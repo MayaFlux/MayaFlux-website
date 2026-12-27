@@ -1,0 +1,142 @@
+---
+title: "Patch Notes 0.6.1"
+url: "/releases/patch/06/"
+release:
+  category: patch
+  version: "0.6"
+  landingLabel: "0.6.1"
+summary: "v0.6.1: audio and frame timing, sound and video writers that no longer block, safer capture, buffer and network changes, and GPU passes that stop waiting on the host."
+---
+
+## MayaFlux 0.6.1
+
+**27th December 2026**
+
+Targets crashes, leaks, stalls and timing errors in audio, capture, file writing and GPU work.
+
+#### Fixes
+
+##### `AUDIO_PARALLEL` plays every block once
+
+The parallel root kept only its newest block, so an audio callback with no new block repeated the last one, and two blocks produced between callbacks lost the first. It now holds a ring of blocks, each stamped with its sample position. Output starts late by a lead that `BufferManager::set_parallel_lead_blocks` sets, and a block that has not landed in time is silent.
+
+##### The frame clock keeps wall time
+
+The frame clock dropped the part of a frame left over on every tick. A loop held by the display instead of by its own sleep fell behind and never caught up, so frame accurate metros, sequences and delays ran slow.
+
+##### Audio buffer processors run once
+
+`add_buffer` copied a buffer's processors into the channel chain, and both copies ran. `connect_node_to_buffer` did the same, and its second run could wipe processors attached later. The buffer's own list is now the only one.
+
+##### Sound and video writers no longer block
+
+No call waits for the file, including `close()` and the destructor. Stopping, closing and reopening a video writer is safe, and reopening no longer ends the program. The sound writer no longer loses a close on a full queue or hangs on a slow file.
+
+##### Changing networks and buffers while they run
+
+Adding a network while audio was processing could free the list under the audio thread and crash. Network lists are now published as snapshots. Queued additions and removals of buffers and processors apply in the order they were made.
+
+##### Channel lists and random helpers
+
+`Audio[{2, 3}]` on an audio buffer now puts it on exactly the listed channels. Each `get_*_random` helper draws from a generator the calling thread owns, so one gaussian call no longer turns every later uniform draw gaussian.
+
+##### GPU work
+
+- A moving skinned mesh, and the refine, displace and normal passes, no longer stop the host waiting on the GPU.
+- GPU field operators and GPU audio blocks no longer leak a fence and a command buffer on every dispatch.
+- Integer GPU bindings receive converted channel values instead of the bits of doubles.
+- Cluster ids follow the operator's clusters, and the field grows with its paths.
+- A pipeline over the device's push constant limit is refused and logged.
+
+##### Capture, video and files
+
+- Captured frames arrive in the order they were presented, from reused buffers, with fewer copies.
+- A looping film plays across its loop point and follows the loop flag and region while playing.
+- A failed window capture no longer hangs window cleanup.
+- An installed package writes relative paths to the working directory, not to folders of the machine that built it.
+
+##### Smaller fixes
+
+- A stored `PickImage` destroyed at exit no longer segfaults.
+- Audio observers and tick sources can be dropped during a notification or held past shutdown.
+- Ring buffer queues release popped items, a refused push claims nothing, and history drops the oldest when full.
+- Output capture takes only the frames the engine delivered, and takes all of them.
+- An SDF node that loses its surface clears it, and a new mesh node no longer has its skin rejected.
+- The swallow stage accepts a line layout, and chain render processors no longer draw widths in position units as hairlines.
+- A missing shader file is reported by name, with the directories searched.
+- macOS builds with current Vulkan headers, and `MayaFlux_SCHEMA_DIR` points at the installed schema.
+
+#### Also in this release
+
+- `MayaFlux.hpp` now includes layer tables, texture collections, influence lists and the stochastic sequences and directions.
+- An asset's licence can cite the page that states it, with `license.url`.
+- The API documentation says what settings, limits and timings do.
+
+#### Upgrade Notes
+
+Rebuild your programs against 0.6.1, since the layout of several exported classes changed.
+
+Some corrections change how a program behaves:
+
+- A program that attached processors before adding a buffer now hears them applied once, so its level or tone changes.
+- A program that needs the file of a writer it owns takes the future from `close()` before it exits.
+- Loops recorded from a frame clock that ran slow now play faster.
+- `get_random_engine().seed(n)` no longer reaches the `get_*_random` helpers. A seeded program owns its own `Stochastic`.
+- A program that tagged `AUDIO_PARALLEL` blocks from the sample clock can read the sequence instead, with a depth above the number of blocks one frame makes.
+
+<details class="release-history">
+<summary>
+
+#### Commit Summary
+
+</summary>
+
+<p>See full diff: <a href="https://github.com/MayaFlux/MayaFlux/compare/v0.6.0...v0.6.1">Github</a></p>
+
+
+```text
+bb58b5a28 chore(release): prepare for 0.6.1
+00c05bf0c chore(submodules): point tests at the runner timing fixes
+8fd6b66e2 chore(submodules): point tests at the libx264 gate for the ring clip
+1ffd1d13c chore(submodules): point tests at the 0.6 video and shutdown coverage
+a86c29075 fix(io,kakshya): keep a looping film playing
+b4a1a45a2 fix(portal): drop releases once the shader foundry is shut down
+9a70f3cf8 feat: include five headers programs add by hand in Convenience.hpp
+43cba587d docs: state what settings, limits and timings do
+f834f2e37 fix(buffers): name the type when sizing cluster id growth
+8c0c85248 fix(io): make the sound and video writers asynchronous
+3224852e1 fix(core): wait only for a submitted capture at window cleanup
+d8ed81b4e fix(buffers): apply queued changes before a new one
+8263df203 fix(io): write to the working directory without a build tree
+e494799ac fix(buffers): compute an instance template before reading it
+38d9b70f5 fix(portal,core): refuse pipelines over the push constant limit
+de425f383 fix(kakshya): take only the frames the output snapshot holds
+f44a4c76d fix(buffers): run an audio buffer's processors once per cycle
+ba54c92fd perf(yantra): copy back only the points of the contours that are kept
+a9cf554e1 fix(buffers,nodes): keep cluster ids in step with the operator
+1350687ea perf(buffers): stop the refine, displace and normal passes waiting on the host
+ea972785e refactor: stop calling deprecated functions
+a867ba49f fix(io): make stopping, closing and reopening a video writer safe
+6d3f6311a fix(core): deliver captured frames in order and reuse their buffers
+ea3bb3653 fix(nodes): publish the network lists as snapshots
+bd8f412a9 fix(api): put a channel list's buffers on exactly the listed channels
+b10fe3df5 fix(nodes,kinesis): clear a lost SDF surface and widen the capacity products
+c0c2fbbda fix(buffers): tune chain render processors for unit extents
+c815a52c8 fix(buffers): accept a line layout in the swallow stage
+64519162e fix(portal): report a missing shader file instead of compiling its name
+f3f78bf50 fix(vruta): drop the per-frame print in CrossRoutine::next_execution
+e4ea9fa43 fix(yantra): convert channel values for integer GPU bindings
+140a7e04d fix(core): create the Metal surface without discarding a pointer qualifier
+f08171208 fix(cmake): point MayaFlux_SCHEMA_DIR at where the schema is installed
+3678985e7 fix(core,kriya): hold audio observers in a SnapshotCell and make tick sources safe to drop
+b07709d13 fix(core,io): read captured frames from cached memory and stop copying them
+54373f28d fix(transitive,vruta): repair the ring buffer queues and release popped items
+14255db32 fix(api): draw each random helper from the calling thread's own generator
+eb11ee1fb fix(nodes,buffers): release async compute fences once their results are collected
+7f767500a fix(vruta): keep the frame clock on wall time instead of losing the frame remainder each tick
+4c3c4f8ed fix(buffers,core): start AUDIO_PARALLEL late and play every block once at its position
+661798b43 feat(assets): let an asset cite the page that states its licence
+b8489e8b2 perf(buffers): record the skin palette into the dispatch and stop waiting on the skin pass
+```
+
+</details>

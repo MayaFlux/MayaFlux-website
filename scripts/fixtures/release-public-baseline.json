@@ -12,6 +12,7 @@
       ["0.1.0", "/releases/release/010/"]
     ]],
     ["Patch Releases", [
+      ["0.6", "/releases/patch/06/"],
       ["0.4", "/releases/patch/04/"],
       ["0.3", "/releases/patch/03/"],
       ["0.2", "/releases/patch/02/"],
@@ -30,6 +31,7 @@
     ["Patch Notes 0.1.1 and 0.1.2", "/releases/patch/01/"],
     ["Patch Notes 0.2.1", "/releases/patch/02/"],
     ["Patch Notes 0.3.1 to 0.3.4", "/releases/patch/03/"],
-    ["Patch Notes 0.4.1", "/releases/patch/04/"]
+    ["Patch Notes 0.4.1", "/releases/patch/04/"],
+    ["Patch Notes 0.6.1", "/releases/patch/06/"]
   ]
 }
