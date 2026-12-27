@@ -2,31 +2,25 @@
   "schema_version": 1,
   "assets": [
     {
-      "id": "lantern_maps",
-      "description": "Colour maps of the glTF sample model Lantern, CC0.",
+      "id": "haeckel_ascidiae",
+      "description": "Ernst Haeckel, Ascidiae, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/Lantern/glTF/Lantern_baseColor.png",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Ernst-Haeckel-Zeichnung-Meerestiere.jpg/1280px-Ernst-Haeckel-Zeichnung-Meerestiere.jpg",
           "to": "scraps.jpg",
-          "sha256": "a2d6aa660f0b9ce46b3863e955248454e73be96063218b799af9f750e0f7be71",
-          "size_bytes": 4461532
-        },
-        {
-          "from": "Models/Lantern/LICENSE.md",
-          "to": "licenses/Lantern/LICENSE.md"
+          "sha256": "9669ad7f129040e7bc7aac16a7951994300dd690cfe6e6ae2f3a3bd813c33e13",
+          "size_bytes": 1063837
         }
       ],
       "license": {
-        "spdx": "CC0-1.0",
-        "notice": "licenses/Lantern/LICENSE.md"
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Ernst-Haeckel-Zeichnung-Meerestiere.jpg"
       }
     }
   ]

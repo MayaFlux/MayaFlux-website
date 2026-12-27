@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "deer_dance_film",
+      "description": "Performance of Mayan Deer Dance in Coban, Guatemala, by Rtgarcia. CC0.",
+      "tags": [
+        "video"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Performance_of_Mayan_Deer_Dance_in_Coban%2C_Guatemala.webm",
+          "to": "films/deer-dance.webm",
+          "sha256": "a1432f968af1e16b9430527d3acd301077a9f9913821ff1e33c148e60ff50f56",
+          "size_bytes": 68955640
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Performance_of_Mayan_Deer_Dance_in_Coban,_Guatemala.webm"
+      }
+    }
+  ]
+}

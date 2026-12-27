@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "ella_lola_film",
+      "description": "Ella Lola, a la Trilby (1898), Thomas A. Edison, Inc., Library of Congress copy. Public domain.",
+      "tags": [
+        "video"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Ella_Lola%2C_a_la_Trilby.webm",
+          "to": "films/ella-lola.webm",
+          "sha256": "e03f297e8afe31ad4e5684eb61b836685ecd32a4f0b60410f4701452f209bf37",
+          "size_bytes": 5011987
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Ella_Lola,_a_la_Trilby.webm"
+      }
+    }
+  ]
+}

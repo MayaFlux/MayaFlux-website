@@ -2,263 +2,377 @@
   "schema_version": 1,
   "assets": [
     {
-      "id": "antique_camera_maps",
-      "description": "Colour maps of the glTF sample model AntiqueCamera, CC0.",
+      "id": "haeckel_acephala",
+      "description": "Ernst Haeckel, Acephala, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/AntiqueCamera/glTF/camera_camera_BaseColor.png",
-          "to": "textures/AntiqueCamera_camera_camera_BaseColor.png",
-          "sha256": "06def92ef51ce4034906f32a6d2e994423a775b4b310e2f6751c699d214154b8",
-          "size_bytes": 1551223
-        },
-        {
-          "from": "Models/AntiqueCamera/glTF/camera_tripod_BaseColor.png",
-          "to": "textures/AntiqueCamera_camera_tripod_BaseColor.png",
-          "sha256": "3b7027564cf5bd231a09ec07cd9e5c09e1af8ede062c6c6236bba4234dd55b95",
-          "size_bytes": 4427688
-        },
-        {
-          "from": "Models/AntiqueCamera/LICENSE.md",
-          "to": "licenses/AntiqueCamera/LICENSE.md"
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Acephala._-_Muscheln_LCCN2014645038.jpg/1280px-Acephala._-_Muscheln_LCCN2014645038.jpg",
+          "to": "textures/01.jpg",
+          "sha256": "800a69d85f95b6ba03e828b27c67229f44dde5f4f934559521208836ba80f51d",
+          "size_bytes": 697592
         }
       ],
       "license": {
-        "spdx": "CC0-1.0",
-        "notice": "licenses/AntiqueCamera/LICENSE.md"
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Acephala._-_Muscheln_LCCN2014645038.jpg"
       }
     },
     {
-      "id": "avocado_maps",
-      "description": "Colour maps of the glTF sample model Avocado, CC0.",
+      "id": "haeckel_amphoridea",
+      "description": "Ernst Haeckel, Amphoridea, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/Avocado/glTF/Avocado_baseColor.png",
-          "to": "textures/Avocado_Avocado_baseColor.png",
-          "sha256": "385dce948c3b9e8bc93e1c930d796e72b02cbd474b121a160d577de95ebbb48f",
-          "size_bytes": 3158729
-        },
-        {
-          "from": "Models/Avocado/LICENSE.md",
-          "to": "licenses/Avocado/LICENSE.md"
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Amphoridea._-_Urnensterne_LCCN2015648975.jpg/1280px-Amphoridea._-_Urnensterne_LCCN2015648975.jpg",
+          "to": "textures/02.jpg",
+          "sha256": "eb47bcf649a8ea3b49995af6bb946182330c8be031c3ad54c356f28de9e1fdf8",
+          "size_bytes": 640359
         }
       ],
       "license": {
-        "spdx": "CC0-1.0",
-        "notice": "licenses/Avocado/LICENSE.md"
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Amphoridea._-_Urnensterne_LCCN2015648975.jpg"
       }
     },
     {
-      "id": "boom_box_maps",
-      "description": "Colour maps of the glTF sample model BoomBox, CC0.",
+      "id": "haeckel_basimycetes",
+      "description": "Ernst Haeckel, Basimycetes, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/BoomBox/glTF/BoomBox_baseColor.png",
-          "to": "textures/BoomBox_BoomBox_baseColor.png",
-          "sha256": "099816a7afc5f6690494313ac8039806fd6d5b84179126a808b2678aaab3563a",
-          "size_bytes": 3285844
-        },
-        {
-          "from": "Models/BoomBox/LICENSE.md",
-          "to": "licenses/BoomBox/LICENSE.md"
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Basimycetes._-_Schwammpilze_LCCN2015648945.jpg/1280px-Basimycetes._-_Schwammpilze_LCCN2015648945.jpg",
+          "to": "textures/03.jpg",
+          "sha256": "43a73f922d21f5c4fec9e494a75cf98e977d0376369517a86f84cd61cf8a9b21",
+          "size_bytes": 568085
         }
       ],
       "license": {
-        "spdx": "CC0-1.0",
-        "notice": "licenses/BoomBox/LICENSE.md"
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Basimycetes._-_Schwammpilze_LCCN2015648945.jpg"
       }
     },
     {
-      "id": "corset_maps",
-      "description": "Colour maps of the glTF sample model Corset, CC0.",
+      "id": "haeckel_blastoidea",
+      "description": "Ernst Haeckel, Blastoidea, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/Corset/glTF/Corset_baseColor.png",
-          "to": "textures/Corset_Corset_baseColor.png",
-          "sha256": "76a4c45762a26e3bc8a62ea72cf791bd376d310b7bb0856daecac2278c00e626",
-          "size_bytes": 4501246
-        },
-        {
-          "from": "Models/Corset/LICENSE.md",
-          "to": "licenses/Corset/LICENSE.md"
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Blasto%C3%AFdea._-_Knospensterne_LCCN2015648961.jpg",
+          "to": "textures/04.jpg",
+          "sha256": "2393484775b6e112b96f85e6ce72555054e1eccd3d6012cec32a3d864ff0acec",
+          "size_bytes": 450206
         }
       ],
       "license": {
-        "spdx": "CC0-1.0",
-        "notice": "licenses/Corset/LICENSE.md"
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Blasto%C3%AFdea._-_Knospensterne_LCCN2015648961.jpg"
       }
     },
     {
-      "id": "flight_helmet_maps",
-      "description": "Colour maps of the glTF sample model FlightHelmet, CC0.",
+      "id": "haeckel_bryozoa",
+      "description": "Ernst Haeckel, Bryozoa, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_GlassPlasticMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_GlassPlasticMat_BaseColor.png",
-          "sha256": "0914544aabe161046f417274051e34ecc85163cfce6698581b3e1e18c96fe4f1",
-          "size_bytes": 2306649
-        },
-        {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_LeatherPartsMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_LeatherPartsMat_BaseColor.png",
-          "sha256": "c9346ac6daa3ad34d0b36c1e7cf311ccbcc298710ea453cdf3b6ad40dc60013f",
-          "size_bytes": 5478748
-        },
-        {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_LensesMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_LensesMat_BaseColor.png",
-          "sha256": "b55f6561f8adabc907360443aab010f3effaf05074fdccea46d8c2d66247cf16",
-          "size_bytes": 696304
-        },
-        {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_MetalPartsMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_MetalPartsMat_BaseColor.png",
-          "sha256": "8e26add3ad1b2398d58638580bb1fe56f2fbae3572b4a682b6595a5a26fb1b40",
-          "size_bytes": 2680488
-        },
-        {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_RubberWoodMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_RubberWoodMat_BaseColor.png",
-          "sha256": "f751d643d1f220b300705d9ad57ed284a883eb7d3788469199b752f4381dcc37",
-          "size_bytes": 3594300
-        },
-        {
-          "from": "Models/FlightHelmet/LICENSE.md",
-          "to": "licenses/FlightHelmet/LICENSE.md"
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Bryozoa._-_Woostiere_LCCN2015648919.jpg/1280px-Bryozoa._-_Woostiere_LCCN2015648919.jpg",
+          "to": "textures/05.jpg",
+          "sha256": "972f3fb66c887c94881219190c741ea585d9a61c0a1fd3c055296459b6c612f6",
+          "size_bytes": 623202
         }
       ],
       "license": {
-        "spdx": "CC0-1.0",
-        "notice": "licenses/FlightHelmet/LICENSE.md"
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Bryozoa._-_Woostiere_LCCN2015648919.jpg"
       }
     },
     {
-      "id": "lantern_maps",
-      "description": "Colour maps of the glTF sample model Lantern, CC0.",
+      "id": "haeckel_cyrtoidea",
+      "description": "Ernst Haeckel, Cyrtoidea, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/Lantern/glTF/Lantern_baseColor.png",
-          "to": "textures/Lantern_Lantern_baseColor.png",
-          "sha256": "a2d6aa660f0b9ce46b3863e955248454e73be96063218b799af9f750e0f7be71",
-          "size_bytes": 4461532
-        },
-        {
-          "from": "Models/Lantern/LICENSE.md",
-          "to": "licenses/Lantern/LICENSE.md"
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Crytoidea._-_Flaschenstrahlinge_LCCN2015648917.jpg/1280px-Crytoidea._-_Flaschenstrahlinge_LCCN2015648917.jpg",
+          "to": "textures/06.jpg",
+          "sha256": "8d32f392b5f14f33e3072c82e819a8cd87146b6243d84f63381ee07a82c3cc3d",
+          "size_bytes": 647595
         }
       ],
       "license": {
-        "spdx": "CC0-1.0",
-        "notice": "licenses/Lantern/LICENSE.md"
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Crytoidea._-_Flaschenstrahlinge_LCCN2015648917.jpg"
       }
     },
     {
-      "id": "sheen_chair_maps",
-      "description": "Colour maps of the glTF sample model SheenChair, CC0.",
+      "id": "haeckel_desmidiea",
+      "description": "Ernst Haeckel, Desmidiea, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/SheenChair/glTF/chair_fabric_albedo.png",
-          "to": "textures/SheenChair_chair_fabric_albedo.png",
-          "sha256": "f70cffab27db1c53211d3882354adf25752096e17e4f02dced5fc48c4b042b28",
-          "size_bytes": 133702
-        },
-        {
-          "from": "Models/SheenChair/glTF/chair_wood_albedo.png",
-          "to": "textures/SheenChair_chair_wood_albedo.png",
-          "sha256": "b090fa7da19eb6553c70dd7e355a198961740f81d834135b70f51f0589e0f133",
-          "size_bytes": 181170
-        },
-        {
-          "from": "Models/SheenChair/LICENSE.md",
-          "to": "licenses/SheenChair/LICENSE.md"
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Desmidiea._-_Bierdinge_LCCN2015648911.jpg/1280px-Desmidiea._-_Bierdinge_LCCN2015648911.jpg",
+          "to": "textures/07.jpg",
+          "sha256": "42464b43f5dc8987b4b87d4d2797c5ecb0099f58574ff742f79c47840fb8e93f",
+          "size_bytes": 557395
         }
       ],
       "license": {
-        "spdx": "CC0-1.0",
-        "notice": "licenses/SheenChair/LICENSE.md"
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Desmidiea._-_Bierdinge_LCCN2015648911.jpg"
       }
     },
     {
-      "id": "water_bottle_maps",
-      "description": "Colour maps of the glTF sample model WaterBottle, CC0.",
+      "id": "haeckel_discoidea",
+      "description": "Ernst Haeckel, Discoidea, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/WaterBottle/glTF/WaterBottle_baseColor.png",
-          "to": "textures/WaterBottle_WaterBottle_baseColor.png",
-          "sha256": "62d0ad9b4e2c75e9bc7d67644a50d697563000ffa586d2e185ea38f5000e0a63",
-          "size_bytes": 2165850
-        },
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Discoidea._-_Scheiben-Strahlinge_LCCN2015647741.jpg/1280px-Discoidea._-_Scheiben-Strahlinge_LCCN2015647741.jpg",
+          "to": "textures/08.jpg",
+          "sha256": "0ea14d3d4739016924ebd751aa654687b14663113657571054fe9a4b776fb073",
+          "size_bytes": 656784
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Discoidea._-_Scheiben-Strahlinge_LCCN2015647741.jpg"
+      }
+    },
+    {
+      "id": "haeckel_echinidea",
+      "description": "Ernst Haeckel, Echinidea, from Kunstformen der Natur (1899 to 1904). Public domain.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
         {
-          "from": "Models/WaterBottle/LICENSE.md",
-          "to": "licenses/WaterBottle/LICENSE.md"
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Echinidea._-_Igelsterne_LCCN2015648942.jpg/1280px-Echinidea._-_Igelsterne_LCCN2015648942.jpg",
+          "to": "textures/09.jpg",
+          "sha256": "cc96953cd24684111348629d796355d5d476ba3b5c51ffa0aaf6300fd35fd882",
+          "size_bytes": 690819
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Echinidea._-_Igelsterne_LCCN2015648942.jpg"
+      }
+    },
+    {
+      "id": "haeckel_ascidiae",
+      "description": "Ernst Haeckel, Ascidiae, from Kunstformen der Natur (1899 to 1904). Public domain.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Ernst-Haeckel-Zeichnung-Meerestiere.jpg/1280px-Ernst-Haeckel-Zeichnung-Meerestiere.jpg",
+          "to": "textures/10.jpg",
+          "sha256": "9669ad7f129040e7bc7aac16a7951994300dd690cfe6e6ae2f3a3bd813c33e13",
+          "size_bytes": 1063837
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Ernst-Haeckel-Zeichnung-Meerestiere.jpg"
+      }
+    },
+    {
+      "id": "haeckel_filicinae",
+      "description": "Ernst Haeckel, Filicinae, from Kunstformen der Natur (1899 to 1904). Public domain.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Filicinae._-_Laubfarne_LCCN2015648972.jpg/1280px-Filicinae._-_Laubfarne_LCCN2015648972.jpg",
+          "to": "textures/11.jpg",
+          "sha256": "fc5b795e5a90a51802098a94e246b55bf177ed5648e08945f748d2b33cd3fc08",
+          "size_bytes": 656824
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Filicinae._-_Laubfarne_LCCN2015648972.jpg"
+      }
+    },
+    {
+      "id": "haeckel_ciliata",
+      "description": "Ernst Haeckel, Ciliata, from Kunstformen der Natur (1899 to 1904). Public domain.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Ciliata._-_Wimperlinge_LCCN2015647734.jpg/1280px-Ciliata._-_Wimperlinge_LCCN2015647734.jpg",
+          "to": "textures/12.jpg",
+          "sha256": "fbd480b27e113bf982da31f0dee319c8c3dcb2d50e69540794e5fb24f55827da",
+          "size_bytes": 564188
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Ciliata._-_Wimperlinge_LCCN2015647734.jpg"
+      }
+    },
+    {
+      "id": "met_paper_823757",
+      "description": "The Metropolitan Museum of Art Open Access, CC0: Sheet with marbled pattern, object 823757.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP886478.jpg",
+          "to": "textures/13.jpg",
+          "sha256": "fc626c709adab15905f4a6f6a7e5fdec6fae90cad84acae73d3c447edc816720",
+          "size_bytes": 178310
         }
       ],
       "license": {
         "spdx": "CC0-1.0",
-        "notice": "licenses/WaterBottle/LICENSE.md"
+        "url": "https://www.metmuseum.org/art/collection/search/823757"
+      }
+    },
+    {
+      "id": "met_paper_823755",
+      "description": "The Metropolitan Museum of Art Open Access, CC0: Book cover with marbled pattern, object 823755.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP886489.jpg",
+          "to": "textures/14.jpg",
+          "sha256": "872cea989bacd1a74d2f144816d206a0b6f98a64158f90a92cc01bf0e8a89bcd",
+          "size_bytes": 209715
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://www.metmuseum.org/art/collection/search/823755"
+      }
+    },
+    {
+      "id": "met_paper_823756",
+      "description": "The Metropolitan Museum of Art Open Access, CC0: Book cover with marbled pattern, object 823756.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP886490.jpg",
+          "to": "textures/15.jpg",
+          "sha256": "054b3ed94610a1f22e90c6c64c70106d0166a7a2a8ddbff18d808eec5d86b291",
+          "size_bytes": 244900
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://www.metmuseum.org/art/collection/search/823756"
+      }
+    },
+    {
+      "id": "met_paper_824468",
+      "description": "The Metropolitan Museum of Art Open Access, CC0: Decorative paper with an overall floral pattern, object 824468.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP887119.jpg",
+          "to": "textures/16.jpg",
+          "sha256": "dc6e08f7b2e4873fe0013dd2ae37e2362ff7ab40e50edec01d07cfd74dcec5a2",
+          "size_bytes": 245826
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://www.metmuseum.org/art/collection/search/824468"
+      }
+    },
+    {
+      "id": "met_paper_823390",
+      "description": "The Metropolitan Museum of Art Open Access, CC0: Decorative Paper with an Overall Scallop and Palmette Pattern in Black and Blue, object 823390.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP886806.jpg",
+          "to": "textures/17.jpg",
+          "sha256": "36fb92abbe29009ee6f5e05b1b1311bb63039fb0993600b4cba9418d9b26ca53",
+          "size_bytes": 267206
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://www.metmuseum.org/art/collection/search/823390"
       }
     }
   ]

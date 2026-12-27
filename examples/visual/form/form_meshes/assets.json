@@ -2,167 +2,237 @@
   "schema_version": 1,
   "assets": [
     {
-      "id": "antique_camera_maps",
-      "description": "Colour maps of the glTF sample model AntiqueCamera, CC0.",
+      "id": "ambientcg_lava001",
+      "description": "ambientCG Lava001, 1K colour map. CC0.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Lava001_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
       },
       "files": [
         {
-          "from": "Models/AntiqueCamera/glTF/camera_tripod_BaseColor.png",
-          "to": "textures/AntiqueCamera_camera_tripod_BaseColor.png",
-          "sha256": "3b7027564cf5bd231a09ec07cd9e5c09e1af8ede062c6c6236bba4234dd55b95",
-          "size_bytes": 4427688
-        },
-        {
-          "from": "Models/AntiqueCamera/LICENSE.md",
-          "to": "licenses/AntiqueCamera/LICENSE.md"
+          "from": "Lava001_1K-JPG_Color.jpg",
+          "to": "textures/Lava001.jpg",
+          "sha256": "534c6875728bbd5fdc7b7d3555f9b673dc562d42c63916c723eb5abb64c074ea",
+          "size_bytes": 1700176
         }
       ],
       "license": {
         "spdx": "CC0-1.0",
-        "notice": "licenses/AntiqueCamera/LICENSE.md"
+        "url": "https://docs.ambientcg.com/license/"
       }
     },
     {
-      "id": "avocado_maps",
-      "description": "Colour maps of the glTF sample model Avocado, CC0.",
+      "id": "ambientcg_lava004",
+      "description": "ambientCG Lava004, 1K colour map. CC0.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Lava004_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
       },
       "files": [
         {
-          "from": "Models/Avocado/glTF/Avocado_baseColor.png",
-          "to": "textures/Avocado_Avocado_baseColor.png",
-          "sha256": "385dce948c3b9e8bc93e1c930d796e72b02cbd474b121a160d577de95ebbb48f",
-          "size_bytes": 3158729
-        },
-        {
-          "from": "Models/Avocado/LICENSE.md",
-          "to": "licenses/Avocado/LICENSE.md"
+          "from": "Lava004_1K-JPG_Color.jpg",
+          "to": "textures/Lava004.jpg",
+          "sha256": "ed619f8b336fb3c4c1dec40e3447ad437a1c06eea0e74d12c5ac4a8f87919eab",
+          "size_bytes": 1483553
         }
       ],
       "license": {
         "spdx": "CC0-1.0",
-        "notice": "licenses/Avocado/LICENSE.md"
+        "url": "https://docs.ambientcg.com/license/"
       }
     },
     {
-      "id": "corset_maps",
-      "description": "Colour maps of the glTF sample model Corset, CC0.",
+      "id": "ambientcg_lava005",
+      "description": "ambientCG Lava005, 1K colour map. CC0.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Lava005_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
       },
       "files": [
         {
-          "from": "Models/Corset/glTF/Corset_baseColor.png",
-          "to": "textures/Corset_Corset_baseColor.png",
-          "sha256": "76a4c45762a26e3bc8a62ea72cf791bd376d310b7bb0856daecac2278c00e626",
-          "size_bytes": 4501246
-        },
-        {
-          "from": "Models/Corset/LICENSE.md",
-          "to": "licenses/Corset/LICENSE.md"
+          "from": "Lava005_1K-JPG_Color.jpg",
+          "to": "textures/Lava005.jpg",
+          "sha256": "c72b11bc649fa859c527a39e7a3af202a9ef114ba58244882b966dfb1e69c965",
+          "size_bytes": 1754573
         }
       ],
       "license": {
         "spdx": "CC0-1.0",
-        "notice": "licenses/Corset/LICENSE.md"
+        "url": "https://docs.ambientcg.com/license/"
       }
     },
     {
-      "id": "flight_helmet_maps",
-      "description": "Colour maps of the glTF sample model FlightHelmet, CC0.",
+      "id": "ambientcg_ice003",
+      "description": "ambientCG Ice003, 1K colour map. CC0.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Ice003_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
       },
       "files": [
         {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_LeatherPartsMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_LeatherPartsMat_BaseColor.png",
-          "sha256": "c9346ac6daa3ad34d0b36c1e7cf311ccbcc298710ea453cdf3b6ad40dc60013f",
-          "size_bytes": 5478748
-        },
-        {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_LensesMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_LensesMat_BaseColor.png",
-          "sha256": "b55f6561f8adabc907360443aab010f3effaf05074fdccea46d8c2d66247cf16",
-          "size_bytes": 696304
-        },
-        {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_MetalPartsMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_MetalPartsMat_BaseColor.png",
-          "sha256": "8e26add3ad1b2398d58638580bb1fe56f2fbae3572b4a682b6595a5a26fb1b40",
-          "size_bytes": 2680488
-        },
-        {
-          "from": "Models/FlightHelmet/glTF/FlightHelmet_Materials_RubberWoodMat_BaseColor.png",
-          "to": "textures/FlightHelmet_FlightHelmet_Materials_RubberWoodMat_BaseColor.png",
-          "sha256": "f751d643d1f220b300705d9ad57ed284a883eb7d3788469199b752f4381dcc37",
-          "size_bytes": 3594300
-        },
-        {
-          "from": "Models/FlightHelmet/LICENSE.md",
-          "to": "licenses/FlightHelmet/LICENSE.md"
+          "from": "Ice003_1K-JPG_Color.jpg",
+          "to": "textures/Ice003.jpg",
+          "sha256": "faee9ddb462d05bc96ebd3a4d412d229381e1d188abf777102e08aa4e696740a",
+          "size_bytes": 974261
         }
       ],
       "license": {
         "spdx": "CC0-1.0",
-        "notice": "licenses/FlightHelmet/LICENSE.md"
+        "url": "https://docs.ambientcg.com/license/"
       }
     },
     {
-      "id": "sheen_chair_maps",
-      "description": "Colour maps of the glTF sample model SheenChair, CC0.",
+      "id": "ambientcg_onyx015",
+      "description": "ambientCG Onyx015, 1K colour map. CC0.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Onyx015_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
       },
       "files": [
         {
-          "from": "Models/SheenChair/glTF/chair_fabric_albedo.png",
-          "to": "textures/SheenChair_chair_fabric_albedo.png",
-          "sha256": "f70cffab27db1c53211d3882354adf25752096e17e4f02dced5fc48c4b042b28",
-          "size_bytes": 133702
-        },
-        {
-          "from": "Models/SheenChair/glTF/chair_wood_albedo.png",
-          "to": "textures/SheenChair_chair_wood_albedo.png",
-          "sha256": "b090fa7da19eb6553c70dd7e355a198961740f81d834135b70f51f0589e0f133",
-          "size_bytes": 181170
-        },
-        {
-          "from": "Models/SheenChair/LICENSE.md",
-          "to": "licenses/SheenChair/LICENSE.md"
+          "from": "Onyx015_1K-JPG_Color.jpg",
+          "to": "textures/Onyx015.jpg",
+          "sha256": "882064c8f3a5aaa9813213894db12b8e1799f0f4398ecb731297613cc4fdfab0",
+          "size_bytes": 1033136
         }
       ],
       "license": {
         "spdx": "CC0-1.0",
-        "notice": "licenses/SheenChair/LICENSE.md"
+        "url": "https://docs.ambientcg.com/license/"
+      }
+    },
+    {
+      "id": "ambientcg_onyx006",
+      "description": "ambientCG Onyx006, 1K colour map. CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Onyx006_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
+      },
+      "files": [
+        {
+          "from": "Onyx006_1K-JPG_Color.jpg",
+          "to": "textures/Onyx006.jpg",
+          "sha256": "783590a1e3963fab079aba55710fda61e8809a944a92c93e9ee9eed632199fa7",
+          "size_bytes": 1392814
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://docs.ambientcg.com/license/"
+      }
+    },
+    {
+      "id": "ambientcg_travertine009",
+      "description": "ambientCG Travertine009, 1K colour map. CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Travertine009_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
+      },
+      "files": [
+        {
+          "from": "Travertine009_1K-JPG_Color.jpg",
+          "to": "textures/Travertine009.jpg",
+          "sha256": "6561c87d92aef321aef4095fbcc5518cec4d711e642be6beaa90d13829e6cd2b",
+          "size_bytes": 922573
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://docs.ambientcg.com/license/"
+      }
+    },
+    {
+      "id": "ambientcg_marble012",
+      "description": "ambientCG Marble012, 1K colour map. CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Marble012_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
+      },
+      "files": [
+        {
+          "from": "Marble012_1K-JPG_Color.jpg",
+          "to": "textures/Marble012.jpg",
+          "sha256": "a34b55c889c6b3819d2c351b6409bfd0baf0a0a55b073441850627dfebcdcd1e",
+          "size_bytes": 1220876
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://docs.ambientcg.com/license/"
+      }
+    },
+    {
+      "id": "ambientcg_rock064",
+      "description": "ambientCG Rock064, 1K colour map. CC0.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url",
+        "url": "https://ambientcg.com/get?file=Rock064_1K-JPG.zip",
+        "archive": "zip",
+        "max_extracted_size_bytes": 33554432,
+        "max_files": 24
+      },
+      "files": [
+        {
+          "from": "Rock064_1K-JPG_Color.jpg",
+          "to": "textures/Rock064.jpg",
+          "sha256": "36004663a3ca91346591b51bb0e4f5803badec92560d64bcd030b2322333b813",
+          "size_bytes": 1674986
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://docs.ambientcg.com/license/"
       }
     }
   ]

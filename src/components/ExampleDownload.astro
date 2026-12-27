@@ -1,5 +1,7 @@
 ---
 // A download of a study's programs as ready-to-make MayaFlux projects. The button sits at the side; how to run it opens in a small popup. The zips are built from examples/ by scripts/build-example-bundles.py.
+import examples from '../../examples/bundles.json';
+
 interface Props {
   bundle: string;
   label?: string;
@@ -10,19 +12,30 @@ const { bundle, label = 'Download the programs', float = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = `${base}/downloads/examples/${bundle}-examples.zip`;
 const popup = `run-${bundle}`;
+const folder = `/examples/${examples.bundles.find((entry) => entry.id === bundle)?.folder}/`;
+const prepared = Object.keys(import.meta.glob('/examples/**/prepare.mjs', { query: '?raw' }))
+  .filter((path) => path.startsWith(folder))
+  .map((path) => path.split('/').at(-2));
 ---
 <div class:list={['example-download', { 'example-download--float': float }]}>
   <a class="example-download__button" href={href} download>{label} <span aria-hidden="true">↓</span></a>
   <button type="button" class="example-download__help" popovertarget={popup}>How to run</button>
   <dialog id={popup} popover class="example-download__popup" aria-label="How to run the programs">
     <ol class="example-download__steps">
-      <li><strong>Get ready.</strong> Make sure you have <a href={`${base}/download/`}>downloaded Weave</a> and installed MayaFlux.</li>
+      <li><strong>Get ready.</strong> You need <a href={`${base}/download/`}>Weave</a> 0.6.2 or later with MayaFlux 0.6.1 or later installed.</li>
       <li><strong>Unzip</strong> the download.</li>
-      <li><strong>Double-click</strong> the launcher for your system: <code>make_projects.command</code> on macOS, <code>make_projects.bat</code> on Windows, <code>make_projects.sh</code> on Linux. Or open a terminal in the folder and run:
-        <span class="example-download__command"><code>./make_projects.py</code></span>
+      <li><strong>Make the projects.</strong> In Weave, choose <strong>Create Project</strong>, then under <strong>Start from a folder</strong> choose the unzipped folder. Or in a terminal:
+        <span class="example-download__command"><code>Weave new --from &lt;folder&gt; &lt;destination&gt;</code></span>
       </li>
+      {prepared.length > 0 && (
+        <li><strong>One more step</strong> for {prepared.map((name, index) => <>{index > 0 && ', '}<code>{name}</code></>)}. With <a href="https://nodejs.org">Node</a> installed, run this in that example's unzipped folder:
+          <span class="example-download__command"><code>node prepare.mjs &lt;project folder&gt;</code></span>
+        </li>
+      )}
+      <li><strong>Run.</strong> Open a project in VS Code, or build it with its CMake presets.</li>
     </ol>
-    <p class="example-download__then">You can choose to download the assets used in the examples, or bring your own.</p>
+    <p class="example-download__then">Weave also fetches the pictures, films, sounds and models the programs use. Unticking that skips all of them, models included, and you can bring your own.</p>
+    <p class="example-download__then">The MayaFlux skill is added only if you ask: <code>--with-skill claude</code>, <code>codex</code> or <code>copilot</code> on the command line.</p>
     <button type="button" class="example-download__close" popovertarget={popup} popovertargetaction="hide">Close</button>
   </dialog>
 </div>

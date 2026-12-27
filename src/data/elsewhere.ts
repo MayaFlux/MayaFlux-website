@@ -55,7 +55,7 @@ export const threads: Thread[] = [
       { page: ghosts, section: 'voice', does: 'A step watches where a poem is playing and writes where two films are cut.' },
       { page: influence, section: 'company', does: 'A relation network works out what each body is to each, and Nexus carries it out.' },
       {
-        href: 'https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Relations.md',
+        href: 'https://github.com/MayaFlux/MayaFlux/blob/v0.6.1/docs/Relations.md',
         title: 'Relations: tables that decide', guide: 'Relations guide', accent: 'amber',
         does: 'How slots, operators, grammars and events fit together, with pieces built from them.',
       },
@@ -156,7 +156,7 @@ export const threads: Thread[] = [
       { page: vision, section: 'liquid', does: 'Pieces held by springs tear, heal and fuse under one rule.' },
       { page: motion, section: 'family', does: 'A grammar writes each body a sentence that is never finished, and what it hears steers it.' },
       {
-        href: 'https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Relations.md#110-rewriteoperator',
+        href: 'https://github.com/MayaFlux/MayaFlux/blob/v0.6.1/docs/Relations.md#110-rewriteoperator',
         title: 'The grammar on its own', guide: 'Relations guide', accent: 'mint',
         does: 'How a word and its replacements sit inside a relation network, and how other rules read it.',
       },
@@ -202,7 +202,7 @@ export const threads: Thread[] = [
     places: [
       { page: form, section: 'instances', does: 'A score, a hand and you write the few numbers that shape three hundred cards.' },
       {
-        href: 'https://github.com/MayaFlux/MayaFlux/blob/v0.6.0/docs/Getting_Started.md#a-first-program',
+        href: 'https://github.com/MayaFlux/MayaFlux/blob/v0.6.1/docs/Getting_Started.md#a-first-program',
         title: 'The first program', guide: 'Getting Started', accent: 'blue',
         does: 'Four voices of noise shape a form and draw two hundred thousand particles to it, and the form plays back into them.',
       },

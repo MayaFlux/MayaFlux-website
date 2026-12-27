@@ -1,4 +1,4 @@
-// Run once from the project folder: node prepare.mjs
+// Run once, naming the project Weave made: node prepare.mjs <project folder>
 // Fetches NASA's Perseverance rover unless it is already there, and writes a copy MayaFlux can read
 // to data/models/perseverance.glb. NASA's file is Draco compressed.
 import { execSync } from 'node:child_process';
@@ -15,6 +15,12 @@ const PACKAGES = '@gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 dr
 const FETCHED = 'data/draco/perseverance.glb';
 const PLAIN = 'data/models/perseverance.glb';
 const TOOLS = '.prepare';
+
+const project = process.argv[2] ?? '.';
+if (!existsSync(join(project, 'CMakeLists.txt'))) {
+    throw new Error('Name the project Weave made: node prepare.mjs <project folder>');
+}
+process.chdir(project);
 
 if (!existsSync(FETCHED)) {
     const response = await fetch(SOURCE);

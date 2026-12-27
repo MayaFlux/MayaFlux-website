@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "deer_dance_film",
+      "description": "Performance of Mayan Deer Dance in Coban, Guatemala, by Rtgarcia. CC0.",
+      "tags": [
+        "video"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Performance_of_Mayan_Deer_Dance_in_Coban%2C_Guatemala.webm",
+          "to": "films/deer-dance.webm",
+          "sha256": "a1432f968af1e16b9430527d3acd301077a9f9913821ff1e33c148e60ff50f56",
+          "size_bytes": 68955640
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Performance_of_Mayan_Deer_Dance_in_Coban,_Guatemala.webm"
+      }
+    },
+    {
+      "id": "lantern_festival_film",
+      "description": "1000 Lanterns Festival in Emukae, a U.S. Navy video by Petty Officer 2nd Class Grant Gorzocoski. Public domain.",
+      "tags": [
+        "video"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/1000_Lanterns_Festival_%28Emukae_Sentourou%29_%28975183%29.webm",
+          "to": "films/lantern-festival.webm",
+          "sha256": "a94b02cc2619656472314b4759f7ecca38cf0ba59b0c4a00d915cb0dd3b9e915",
+          "size_bytes": 40838910
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:1000_Lanterns_Festival_(Emukae_Sentourou)_(975183).webm"
+      }
+    }
+  ]
+}

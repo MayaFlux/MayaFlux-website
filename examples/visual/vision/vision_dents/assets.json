@@ -35,6 +35,28 @@
         "spdx": "Apache-2.0",
         "notice": "tensors/vitpose_plus_small/MODEL_CARD.md"
       }
+    },
+    {
+      "id": "iss_promo_film",
+      "description": "NASA, International Space Station 4K promo, the 720 line copy. A US government work, public domain.",
+      "tags": [
+        "video"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://archive.org/download/NASA-Ultra-High-Definition/4K%20YouTube%20Promo.mp4",
+          "to": "films/space-station.mp4",
+          "sha256": "115d428377c582f2c039dc5c802676455dc0bb34620ba3d597954cc1ff7aa2ee",
+          "size_bytes": 23983212
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://archive.org/details/NASA-Ultra-High-Definition"
+      }
     }
   ]
 }

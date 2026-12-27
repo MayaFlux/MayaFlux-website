@@ -4,7 +4,7 @@
 For every bundle in examples/bundles.json: each C++ and GLSL code block on its cards
 is one of the bundle's files (blocks in a variation marked programKind="patch" are changes, not programs, and are skipped), each program and each shader is one of the code blocks
 (shaders copied from the library are listed in from_library instead), and each
-assets.json is a Weave project asset list whose licence notices are among its files.
+assets.json is a Weave project asset list that cites a licence page or carries its notice.
 """
 
 import json
@@ -57,9 +57,12 @@ def check(bundle):
         if data.get("schema_version") != 1 or not data.get("assets"):
             errors.append(f"{where}: not a schema_version 1 asset list")
         for asset in data.get("assets", []):
-            notice = asset.get("license", {}).get("notice")
-            if not notice or notice not in {f.get("to") for f in asset.get("files", [])}:
-                errors.append(f"{where}: {asset.get('id')} has no licence notice among its files")
+            licence = asset.get("license", {})
+            notice = licence.get("notice")
+            if notice is None and not licence.get("url", "").startswith("https://"):
+                errors.append(f"{where}: {asset.get('id')} has neither a licence notice nor a licence page")
+            if notice is not None and notice not in {f.get("to") for f in asset.get("files", [])}:
+                errors.append(f"{where}: {asset.get('id')} has a licence notice that is not among its files")
     return errors, len(examples), len(fences)
 
 

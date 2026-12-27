@@ -2,37 +2,59 @@
   "schema_version": 1,
   "assets": [
     {
-      "id": "antique_camera_maps",
-      "description": "Colour maps of the glTF sample model AntiqueCamera, CC0.",
+      "id": "haeckel_ascidiae",
+      "description": "Ernst Haeckel, Ascidiae, from Kunstformen der Natur (1899 to 1904). Public domain.",
       "tags": [
         "textures"
       ],
       "source": {
-        "kind": "git",
-        "repo": "https://github.com/KhronosGroup/glTF-Sample-Assets",
-        "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+        "kind": "url"
       },
       "files": [
         {
-          "from": "Models/AntiqueCamera/glTF/camera_camera_BaseColor.png",
-          "to": "textures/AntiqueCamera_camera_camera_BaseColor.png",
-          "sha256": "06def92ef51ce4034906f32a6d2e994423a775b4b310e2f6751c699d214154b8",
-          "size_bytes": 1551223
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Ernst-Haeckel-Zeichnung-Meerestiere.jpg/1280px-Ernst-Haeckel-Zeichnung-Meerestiere.jpg",
+          "to": "pictures/Ascidiae.jpg",
+          "sha256": "9669ad7f129040e7bc7aac16a7951994300dd690cfe6e6ae2f3a3bd813c33e13",
+          "size_bytes": 1063837
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-Public-Domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Ernst-Haeckel-Zeichnung-Meerestiere.jpg"
+      }
+    },
+    {
+      "id": "met_two_pictures",
+      "description": "The Metropolitan Museum of Art Open Access, CC0: Under the Wave off Kanagawa, Katsushika Hokusai, ca. 1830 to 32; Wheat Field with Cypresses, Vincent van Gogh, 1889.",
+      "tags": [
+        "textures"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://images.metmuseum.org/CRDImages/as/web-large/DP130155.jpg",
+          "to": "pictures/The Great Wave.jpg",
+          "sha256": "95d62c7d6a2a34ae8d55fd81ba5e33c649d673cf2f1ccfe9b309217c81a8c1f5",
+          "size_bytes": 187686
         },
         {
-          "from": "Models/AntiqueCamera/glTF/camera_tripod_BaseColor.png",
-          "to": "textures/AntiqueCamera_camera_tripod_BaseColor.png",
-          "sha256": "3b7027564cf5bd231a09ec07cd9e5c09e1af8ede062c6c6236bba4234dd55b95",
-          "size_bytes": 4427688
+          "url": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-42549-001.jpg",
+          "to": "pictures/Wheat Field with Cypresses.jpg",
+          "sha256": "e29bf264fef23c3529c0da15355507e21acf0085b3d2a94a765f56d44b3d5979",
+          "size_bytes": 272007
         },
         {
-          "from": "Models/AntiqueCamera/LICENSE.md",
-          "to": "licenses/AntiqueCamera/LICENSE.md"
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
+          "to": "licenses/CC0-1.0.txt",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "size_bytes": 7048
         }
       ],
       "license": {
         "spdx": "CC0-1.0",
-        "notice": "licenses/AntiqueCamera/LICENSE.md"
+        "notice": "licenses/CC0-1.0.txt"
       }
     }
   ]
