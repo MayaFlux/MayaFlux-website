@@ -1,6 +1,6 @@
 export function addCopyButton(pre: HTMLPreElement) {
   const code = pre.querySelector('code');
-  if (!code) return;
+  if (!code || pre.closest('.bench')) return;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'copy-btn';

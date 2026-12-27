@@ -1,0 +1,1397 @@
+---
+title: "The familiar things, in a few lines"
+url: "/personas/visual_artist_starting/familiar/"
+description: "Points, lines, circles and boxes, then turned and carved forms, lamps, particles, growth, loops, cuts, pictures, projectors and controls, each as a few lines of MayaFlux, for when you want the familiar thing first."
+navigation:
+  parent: "/personas/visual_artist_starting/"
+  unlisted: true
+compatibility: "0.6.1"
+---
+
+
+import FamiliarMake from '../../../../components/FamiliarMake.astro';
+import FamiliarWall from '../../../../components/FamiliarWall.astro';
+import FamiliarTile from '../../../../components/FamiliarTile.astro';
+
+export const stages = [
+  { id: 'marks', title: 'Marks', accent: 'lime', entries: [
+    { id: 'point', title: 'A point' },
+    { id: 'shapes', title: 'The usual shapes' },
+    { id: 'rule', title: 'A circle from a rule' },
+    { id: 'spiral', title: 'All of it' } ] },
+  { id: 'shape', title: 'Shape it', accent: 'mint', entries: [
+    { id: 'turned', title: 'Turned form' },
+    { id: 'pulled', title: 'Pulled form' },
+    { id: 'carved', title: 'Carved form' },
+    { id: 'relief', title: 'Relief' },
+    { id: 'words', title: 'Words' },
+    { id: 'repeat', title: 'A repeat' } ] },
+  { id: 'look', title: 'Light and look', accent: 'amber', entries: [
+    { id: 'round', title: 'Walk round it' },
+    { id: 'lamp', title: 'A lamp' },
+    { id: 'moving-lamp', title: 'A lamp that moves' },
+    { id: 'spot', title: 'A spot' } ] },
+  { id: 'run', title: 'Let it run', accent: 'lavender', entries: [
+    { id: 'particles', title: 'Particles' },
+    { id: 'swirl', title: 'Swirl' },
+    { id: 'connect', title: 'Points that connect' },
+    { id: 'cells', title: 'Cells' },
+    { id: 'reaction', title: 'Reaction and diffusion' },
+    { id: 'smoke', title: 'Smoke' } ] },
+  { id: 'time', title: 'Give it time', accent: 'coral', entries: [
+    { id: 'loop', title: 'Loop' },
+    { id: 'ease', title: 'Ease' },
+    { id: 'keys', title: 'Keys' },
+    { id: 'parts', title: 'Parts that follow' },
+    { id: 'character', title: 'A character' },
+    { id: 'clip', title: 'A clip' },
+    { id: 'cut', title: 'A cut' },
+    { id: 'dissolve', title: 'A dissolve' },
+    { id: 'echo', title: 'Echo' } ] },
+  { id: 'picture', title: 'Work a picture', accent: 'blue', entries: [
+    { id: 'photograph', title: 'A photograph' },
+    { id: 'sheet', title: 'Contact sheet' },
+    { id: 'grade', title: 'A grade' },
+    { id: 'halftone', title: 'Halftone' },
+    { id: 'edition', title: 'An edition' } ] },
+  { id: 'controls', title: 'Take hold of it', accent: 'mint', entries: [
+    { id: 'fader', title: 'A fader' },
+    { id: 'usual', title: 'The usual controls' },
+    { id: 'pad', title: 'A pad' },
+    { id: 'colour', title: 'Colour picker' },
+    { id: 'menu', title: 'A menu' },
+    { id: 'label', title: 'Words beside it' },
+    { id: 'typed', title: 'A place to type' },
+    { id: 'curve', title: 'A curve to pull' },
+    { id: 'chart', title: 'A live chart' } ] },
+  { id: 'room', title: 'Put it in the room', accent: 'rose', entries: [
+    { id: 'projector', title: 'A projector' },
+    { id: 'two', title: 'Two screens' },
+    { id: 'corner', title: 'Fit a corner' },
+    { id: 'moves', title: 'Only what moves' },
+    { id: 'sensor', title: 'A sensor' },
+    { id: 'print', title: 'Send it to print' } ] },
+];
+
+<aside class="familiar-only">
+
+**This page is only for quick swaps.** Use it when you already know a thing from somewhere else and want the same thing here, in a hurry.
+
+If something here takes more lines than you are used to, there is a reason. MayaFlux is most fluent in rules, in behaviour and in work that crosses between disciplines, and not in raw primitives like these.
+
+It does not show how simple MayaFlux is, how powerful it is, or what it makes possible. [The studies](/personas/visual_artist_starting/#visual-studies) do that, and they are where to begin if you have the time.
+
+</aside>
+
+Start with a mark, and carry it: give it a body, light, time and somebody’s hand. Swap any piece and the program below it changes with you.
+
+<FamiliarMake />
+
+## Everything else, by what it does
+
+Open a tile for its lines. Each one says what it leads to, so you can wander: a rule becomes a body, a body meets a lamp, a lamp starts to move, and the path it moves on becomes a fader.
+
+<div class="familiar-setup">
+
+These lines go inside `compose()`, after the two that open a window. Put the two includes at the top of the file, under `MayaFlux.hpp`.
+
+```cpp
+auto window = create_window({ "Familiar", 1280, 720 });
+window->show();
+```
+
+```cpp
+#include "MayaFlux/SimulationIncludes.hpp"
+#include "MayaFlux/WorkflowIncludes.hpp"
+```
+
+</div>
+
+<FamiliarWall id="marks" title="Marks" accent="lime">
+
+<div slot="lead">
+
+The marks above in full, and the usual shapes by name. They are always here. What we encourage more is a shape that comes from a rule.
+
+</div>
+
+<FamiliarTile id="point" title="A point" does="A place and a colour." next={['connect', 'colour']} stages={stages}>
+
+```cpp
+const glm::vec4 amber(1.0F, 0.6F, 0.2F, 1.0F);
+auto dots = vega.PointCollectionNode();
+dots->add_point({ .position = { 0.0F, 0.0F, 0.0F },
+    .color = amber,
+    .size = 20.0F });
+
+auto drawn = vega.GeometryBuffer(dots | Graphics) | Graphics;
+drawn->setup_rendering({ .target_window = window });
+```
+
+**You should see** one amber dot in the middle.
+
+`dots` holds the points, `drawn` puts them on the window. Nearly everything here comes in those two halves: what it is, and where it shows.
+
+**Change** the position, or call `add_point` again for another.
+
+</FamiliarTile>
+
+<FamiliarTile id="shapes" title="The usual shapes, flat and solid" does="Circle, ring, hexagon, box, ball, cone." next={['repeat', 'halftone', 'turned']} stages={stages}>
+
+```cpp
+const glm::vec4 amber(1.0F, 0.6F, 0.2F, 1.0F);
+const auto flat = [](std::vector<Kakshya::Vertex> shape) {
+    return AssemblyNetwork::VertexInput {
+        .values = shape,
+        .topology = Portal::Graphics::PrimitiveTopology::TRIANGLE_LIST };
+};
+
+auto shapes = vega.mint(StructureConfig::Assembly {
+    .sources = {
+        flat(Kinesis::filled_circle({ -0.5F, 0.5F }, 0.3F, 64, amber)),
+        flat(Kinesis::filled_ring({ 0.5F, 0.5F }, 0.2F, 0.3F, 64, amber)),
+        flat(Kinesis::filled_polygon({ -0.5F, -0.5F }, 0.3F, 6, 0.0F, amber)),
+        flat(Kinesis::filled_rounded_rect(
+            { .min = { 0.2F, -0.8F }, .max = { 0.8F, -0.2F } }, 0.1F, 12, amber)),
+    },
+    .render = { .target_window = window },
+});
+```
+
+**You should see** a circle, a ring, a hexagon and a rounded square. The flat shapes need `#include "MayaFlux/Kinesis/Geometry2D.hpp"` at the top.
+
+A box, a ball and a cone, drawn as wire so you can walk round them:
+
+```cpp
+const auto at = [](float x) {
+    return glm::translate(glm::mat4(1.0F), glm::vec3(x, 0.0F, 0.0F));
+};
+
+auto solids = vega.mint(StructureConfig::Model {
+    .components = {
+        { .mesh = Kinesis::generate_box(glm::vec3(0.0F), glm::vec3(0.25F)),
+            .local_transform = at(-0.8F) },
+        { .mesh = Kinesis::generate_revolution([](float t) {
+              const float a = glm::pi<float>() * t;
+              return 0.3F * glm::vec2(std::sin(a), std::cos(a));
+          }, 24, 24) },
+        { .mesh = Kinesis::generate_revolution([](float t) {
+              return glm::vec2(0.3F * t, 0.3F - 0.6F * t);
+          }, 12, 24),
+            .local_transform = at(0.8F) },
+    },
+    .render = { .target_window = window,
+        .polygon_mode = Portal::Graphics::PolygonMode::LINE },
+});
+
+bind_orbit_preset(window);
+```
+
+These are always here, and sometimes a circle is just a circle. What we encourage more is a shape that comes from a rule or a behaviour, because it has somewhere to go: it can grow, listen, and become something you had no name for. The ball above is already half way there. It is a curve, turned.
+
+</FamiliarTile>
+
+<FamiliarTile id="rule" title="A circle from a rule" does="A function says where the pen is." next={['pulled', 'curve']} stages={stages}>
+
+```cpp
+const glm::vec4 amber(1.0F, 0.6F, 0.2F, 1.0F);
+const auto curve = [](float t) {
+    const float a = glm::two_pi<float>() * t;
+    return glm::vec3(0.6F * std::cos(a), 0.6F * std::sin(a), 0.0F);
+};
+
+std::vector<Kakshya::LineVertex> stops;
+for (const auto& place : Kinesis::sample_parametric_curve(curve, 400)) {
+    stops.push_back({ .position = place, .color = amber });
+}
+
+auto path = vega.TopologyGeneratorNode(
+    Kinesis::ProximityMode::SEQUENTIAL, true, 2048);
+
+path->add_points(stops);
+
+auto trace = vega.GeometryBuffer(path | Graphics) | Graphics;
+trace->setup_rendering({ .target_window = window });
+```
+
+**You should see** a thin amber circle.
+
+`t` goes from 0 to 1 and the rule says where the pen is. Four hundred stops along the way are joined in order.
+
+**Change** `std::sin(a)` to `std::sin(2.0F * a)` for a figure of eight. Or make `a` eight times larger and both `0.6F` into `0.6F * t`, and the circle opens into a spiral. A [pulled form](#pulled) gives the same path a body.
+
+</FamiliarTile>
+
+<FamiliarTile id="spiral" title="All of it at once" does="A shell of fine lines, all from one rule." next={['turned', 'loop']} stages={stages}>
+
+```cpp
+std::vector<Kakshya::MeshVertex> fan { { .position = glm::vec3(0.0F) } };
+std::vector<uint32_t> order;
+
+for (uint32_t i = 0; i < 1500; ++i) {
+    const float a = glm::radians(1.0F * i);
+    const float reach = 0.9F * std::pow(0.9985F, 1.0F * i);
+
+    const auto wave = [a](float speed) {
+        return 0.5F * std::max(std::sin(speed * a), 0.0F);
+    };
+
+    fan.push_back({
+        .position = { reach * std::cos(a), reach * std::sin(a), 0.0F },
+        .color = { wave(1.0F), wave(5.0F), wave(9.0F), 1.0F } });
+
+    if (i > 0) {
+        order.insert(order.end(), { 0U, i, i + 1 });
+    }
+}
+
+auto shell = vega.MeshWriterNode();
+shell->set_mesh(fan, order);
+
+auto spiral = vega.mint(StructureConfig::Object {
+    .writer = shell,
+    .render = { .target_window = window,
+        .polygon_mode = Portal::Graphics::PolygonMode::LINE },
+});
+
+auto lap = vega.Phasor() | Graphics;
+lap->set_frequency(0.03F);
+
+spiral->get_render_processor()->set_geometry_transform_source([lap] {
+    const float a = 6.2832 * lap->get_last_output();
+    return glm::rotate(glm::mat4(1.0F), a, glm::vec3(0.0F, 0.0F, 1.0F));
+});
+```
+
+**You should see** a coloured shell of fine lines, slowly turning.
+
+A rule for the place, a rule for the colour, triangles that share the middle, and a phasor to turn it. Nothing here is new since the point.
+
+**Change** `0.9985F` to wind it tighter, or the three speeds for other bands of colour.
+
+</FamiliarTile>
+
+</FamiliarWall>
+
+<FamiliarWall id="shape" title="Shape it" accent="mint">
+
+<div slot="lead">
+
+A form is a function that returns a surface, and `vega.mint` puts it on screen. These are drawn as wire, so the shape shows before there is any light. [A lamp](#lamp) makes them solid.
+
+</div>
+
+<FamiliarTile id="turned" title="A turned form" does="One line for the wall, turned round." next={['lamp', 'print', 'two']} stages={stages}>
+
+```cpp
+const StructureConfig::RenderConfig wire {
+    .target_window = window,
+    .polygon_mode = Portal::Graphics::PolygonMode::LINE,
+};
+
+auto pot = vega.mint(StructureConfig::Object {
+    .mesh = Kinesis::generate_parametric_surface(
+        [](float round, float down) {
+            const float a = glm::two_pi<float>() * round;
+            const float belly = 0.4F + 0.2F * std::sin(5.0F * (1.0F - down));
+
+            return glm::vec3(belly * std::cos(a),
+                0.7F - 1.4F * down, belly * std::sin(a));
+        }, 48, 48),
+    .render = wire,
+});
+
+bind_orbit_preset(window);
+```
+
+The function goes round the pot and down it, each from 0 to 1, and says where the clay is. `belly` is the wall. Any function can be the wall: a drawn line, a waveform, the brightness down one column of a photograph.
+
+The last line is [walking round it](#round). The other forms in this stage want it too, after they are made.
+
+</FamiliarTile>
+
+<FamiliarTile id="pulled" title="A form pulled along a path" does="A thickness carried along a path." next={['lamp', 'curve']} stages={stages}>
+
+```cpp
+std::vector<glm::vec3> path;
+for (int i = 0; i < 200; ++i) {
+    const float a = 0.1F * i;
+    path.emplace_back(
+        0.5F * std::cos(a), 0.007F * i - 0.7F,
+        0.5F * std::sin(a));
+}
+
+auto coil = vega.mint(StructureConfig::Object {
+    .mesh = Kinesis::generate_tube(path, [](float t) {
+        return 0.02F + 0.08F * t;
+    }, 12),
+    .render = wire,
+});
+```
+
+The second function is the thickness along the way. The path can be a gesture, a route walked with a phone or the track of a particle.
+
+`wire` is from the [turned form](#turned).
+
+</FamiliarTile>
+
+<FamiliarTile id="carved" title="A form carved out of another" does="One solid taken out of another." next={['lamp', 'smoke']} stages={stages}>
+
+```cpp
+const Kinesis::SpatialField ball { [](glm::vec3 p) {
+    return glm::length(p) - 0.7F;
+} };
+
+const Kinesis::SpatialField bite { [](glm::vec3 p) {
+    return 0.5F - glm::length(p - glm::vec3(0.5F));
+} };
+
+const auto carved = Kinesis::combine(ball, bite,
+    [](float a, float b) { return std::max(a, b); });
+
+auto stone = vega.mint(StructureConfig::Object {
+    .mesh = Kinesis::generate_sdf_mesh(
+        carved, glm::vec3(-1.0F), glm::vec3(1.0F), 48, 48, 48),
+    .render = wire,
+});
+```
+
+Each function says how far a point is from a surface, below zero inside. The larger of the two carves, the smaller joins them, and a function of your own in that place can do something no chisel does.
+
+`wire` is from the [turned form](#turned).
+
+</FamiliarTile>
+
+<FamiliarTile id="relief" title="A relief" does="A list of heights becomes ground." next={['lamp', 'photograph']} stages={stages}>
+
+```cpp
+std::vector<float> heights;
+for (int i = 0; i < 64 * 64; ++i) {
+    const float x = 0.2F * (i % 64);
+    const float z = 0.2F * (i / 64);
+    heights.push_back(0.1F * std::sin(x) * std::cos(z));
+}
+
+auto ground = vega.mint(StructureConfig::Object {
+    .mesh = Kinesis::generate_explicit_surface(
+        heights, 64, 64, glm::vec2(2.0F)),
+    .render = wire,
+});
+```
+
+A list of heights, row by row. Terrain data, a scan or the pixels of a picture are lists of the same kind.
+
+`wire` is from the [turned form](#turned).
+
+</FamiliarTile>
+
+<FamiliarTile id="words" title="Words" does="Letters as outlines you can move." next={['typed', 'edition']} stages={stages}>
+
+```cpp
+auto word = vega.GlyphGeometryNode(
+    "edition", 0.0F, 0.0F, 0.02F) | Graphics;
+
+word->set_center(glm::vec2(80.0F, 45.0F));
+
+auto ink = vega.GeometryBuffer(word) | Graphics;
+
+ink->setup_rendering({ .target_window = window,
+    .topology = Portal::Graphics::PrimitiveTopology::LINE_LIST });
+
+ink->get_render_processor()->set_view_transform(
+    Kinesis::ortho(0.0F, 160.0F, 90.0F, 0.0F));
+```
+
+The letters arrive as outlines, in your system's own font until `Portal::Text::set_default_font` names another. `set_pen_offsets` gives every letter a place of its own, so a word can be scattered and gathered again.
+
+</FamiliarTile>
+
+<FamiliarTile id="repeat" title="A repeat" does="One shape, many places." next={['moving-lamp', 'parts']} stages={stages}>
+
+```cpp
+const glm::vec3 up(0.0F, 1.0F, 0.0F);
+std::vector<glm::mat4> places;
+
+for (int i = 0; i < 24; ++i) {
+    const auto turn = glm::rotate(
+        glm::mat4(1.0F), glm::radians(15.0F * i), up);
+
+    places.push_back(
+        glm::translate(turn, glm::vec3(0.0F, 0.0F, 1.2F)));
+}
+
+auto ring = vega.mint(StructureConfig::Instances {
+    .prototype_mesh = Kinesis::generate_box(
+        glm::vec3(0.0F), glm::vec3(0.1F, 0.4F, 0.02F)),
+    .transforms = places,
+    .render = wire,
+});
+```
+
+One shape and a list of places. The list can be a grid, a tiling or a spiral, and every copy can be moved on its own afterwards.
+
+`wire` is from the [turned form](#turned).
+
+</FamiliarTile>
+
+</FamiliarWall>
+
+<FamiliarWall id="look" title="Light and look" accent="amber">
+
+<div slot="lead">
+
+A lamp is a place, a colour, a strength and a reach, sent to whatever should feel it. A lit surface with no lamp is black, as a room would be.
+
+</div>
+
+<FamiliarTile id="round" title="Walking round it" does="Turn it, slide it, come closer." next={['two']} stages={stages}>
+
+```cpp
+bind_orbit_preset(window, { .initial_distance = 3.0F });
+```
+
+Drag with the middle button to turn, hold shift to slide and scroll to come closer. It takes hold of what the window already draws, so it goes last. `bind_fly_preset` walks through instead of round.
+
+</FamiliarTile>
+
+<FamiliarTile id="lamp" title="A lamp" does="A place, a colour and a reach." next={['moving-lamp', 'spot']} stages={stages}>
+
+```cpp
+auto ball = vega.mint(StructureConfig::Object {
+    .mesh = Kinesis::generate_parametric_surface(
+        [](float round, float down) {
+            const float a = glm::two_pi<float>() * round;
+            const float b = glm::pi<float>() * down;
+
+            return 0.6F * glm::vec3(std::sin(b) * std::cos(a),
+                std::cos(b), std::sin(b) * std::sin(a));
+        }, 64, 64),
+    .render = { .target_window = window,
+        .fragment_shader = "triangle_lit.frag.spv" },
+});
+
+auto shine = Nexus::bind_influence_block(
+    ball->get_render_processor());
+
+shine(Nexus::InfluenceBlock::from({
+    .position = { 1.0F, 1.2F, 1.5F },
+    .intensity = 8.0F,
+    .radius = 5.0F,
+    .color = glm::vec3(1.0F, 0.6F, 0.35F),
+}));
+
+bind_orbit_preset(window);
+```
+
+The name in `.fragment_shader` is what makes the surface answer to light. Give it to any form in [Shape it](#shape) in place of `wire`. The study [Influence](/personas/visual_artist_starting/influence/) reads this same block as a hill, a tint and a sound.
+
+</FamiliarTile>
+
+<FamiliarTile id="moving-lamp" title="A lamp that moves" does="The light goes round in five seconds." next={['pad', 'loop']} stages={stages}>
+
+```cpp
+auto lap = vega.Phasor() | Graphics;
+lap->set_frequency(0.2F);
+
+lap->on_tick([shine](auto& tick) {
+    const float a = 6.2832 * tick.value;
+    shine(Nexus::InfluenceBlock::from({
+        .position = { 1.8F * std::cos(a), 0.8F,
+            1.8F * std::sin(a) },
+        .intensity = 8.0F,
+        .radius = 5.0F,
+    }));
+});
+```
+
+One lap in five seconds. Whatever gives a number can carry the lamp: a hand, a recording, the level of a room.
+
+`shine` is from the [lamp](#lamp) above.
+
+</FamiliarTile>
+
+<FamiliarTile id="spot" title="A spot" does="A cone with a soft edge." next={['parts']} stages={stages}>
+
+```cpp
+shine(Nexus::InfluenceBlock::from({
+    .position = { 0.0F, 0.0F, 2.5F },
+    .intensity = 20.0F,
+    .radius = 5.0F,
+    .cone = glm::vec2(0.1F, 0.2F),
+}));
+```
+
+The cone is two angles in radians. Light is full inside the first and gone at the second. It points away from you until `.orientation` turns it.
+
+`shine` is from the [lamp](#lamp) above.
+
+</FamiliarTile>
+
+</FamiliarWall>
+
+<FamiliarWall id="run" title="Let it run" accent="lavender">
+
+<div slot="lead">
+
+You write the rule and it keeps going. Most of these run on the graphics card, where every cell or particle is worked out at once.
+
+</div>
+
+<FamiliarTile id="particles" title="Particles" does="Three thousand grains in slow weather." next={['swirl', 'connect']} stages={stages}>
+
+```cpp
+auto dust = vega.ParticleNetwork(
+    3000, glm::vec3(-1.0F), glm::vec3(1.0F)) | Graphics;
+
+auto physics = dust->create_operator<PhysicsOperator>();
+physics->set({ .gravity = glm::vec3(0.0F),
+    .drag = 0.02F,
+    .point_size = 3.0F,
+    .turbulence = 0.5F });
+
+auto grains = vega.NetworkGeometryBuffer(dust) | Graphics;
+grains->setup_rendering({ .target_window = window });
+```
+
+Leave `.gravity` out and they fall and bounce in their box. Every value here can be a node, so a slow wave can be the weather.
+
+</FamiliarTile>
+
+<FamiliarTile id="swirl" title="Attraction and swirl" does="One force pulls in, one pushes round." next={['pad', 'smoke']} stages={stages}>
+
+```cpp
+namespace Force = Kinesis::ForceFields;
+const glm::vec3 centre(0.0F);
+const glm::vec3 axis(0.0F, 0.0F, 1.0F);
+
+physics->add_force_field(
+    Force::point_attractor(centre, 2.0F));
+
+physics->add_force_field(
+    Force::orbital(centre, axis, 1.5F));
+```
+
+One pulls in and the other pushes round. A force is a function from a place to a direction, so yours can be wind, a drawing or a crowd.
+
+`physics` is from the [particles](#particles) above.
+
+</FamiliarTile>
+
+<FamiliarTile id="connect" title="Points that connect" does="Each point finds its nearest four." next={['curve', 'pulled']} stages={stages}>
+
+```cpp
+auto web = vega.PointCloudNetwork(
+    400, glm::vec3(-0.8F), glm::vec3(0.8F)) | Graphics;
+
+web->create_operator<TopologyOperator>(
+    Kinesis::ProximityMode::K_NEAREST);
+
+web->set({ .k_neighbors = 4, .line_thickness = 1.5F });
+
+auto threads = vega.NetworkGeometryBuffer(web) | Graphics;
+
+threads->setup_rendering({ .target_window = window,
+    .topology = Portal::Graphics::PrimitiveTopology::LINE_STRIP });
+```
+
+Each point is joined to its four nearest. Change the one word to `MINIMUM_SPANNING_TREE` or `RADIUS_THRESHOLD` and the same points make another drawing.
+
+</FamiliarTile>
+
+<FamiliarTile id="cells" title="Cells that live and die" does="Squares that answer their neighbours." next={['reaction', 'halftone']} stages={stages}>
+
+Squares switch on and off by how many neighbours they have, and patterns blink, travel and settle.
+
+```cpp
+using Kakshya::GpuDataFormat;
+auto life = vega.evolve(
+    Buffers::RelaxationGridBuffer::GridConfig {
+        .width = 256,
+        .height = 256,
+        .rule = { .state = GpuDataFormat::UINT32,
+            .shader = "relax_conway_rule.comp.spv" },
+        .emit = { .state = GpuDataFormat::UINT32,
+            .shader = "relax_vertex_emit.comp.spv" },
+    },
+    [](uint32_t x, uint32_t y) {
+        return (x ^ y) % 7U == 0U ? 1U : 0U;
+    },
+    { .target_window = window });
+```
+
+`rule` says how a cell answers its neighbours, `emit` how it looks, and the function is the first generation. The rule is a short shader, and you can write your own.
+
+
+</FamiliarTile>
+
+<FamiliarTile id="reaction" title="Reaction and diffusion" does="Two materials grow into coral." next={['relief', 'grade']} stages={stages}>
+
+Two materials feed on each other, and a few drops grow into coral.
+
+```cpp
+using Kakshya::GpuDataFormat;
+auto coral = vega.evolve(
+    Buffers::RelaxationGridBuffer::GridConfig {
+        .width = 256,
+        .height = 256,
+        .rule = { .state = GpuDataFormat::VEC2_F32,
+            .shader = "relax_gray_scott_rule.comp.spv",
+            .constants = { 0.060F, 0.062F } },
+        .emit = { .state = GpuDataFormat::VEC2_F32,
+            .shader = "relax_scalar_emit.comp.spv" },
+    },
+    [](uint32_t x, uint32_t y) {
+        const bool drop = x % 64 < 8 && y % 64 < 8;
+        return drop ? glm::vec2(0.5F, 0.25F)
+                    : glm::vec2(1.0F, 0.0F);
+    },
+    { .target_window = window });
+```
+
+The two constants are how fast the material is fed and how fast it is taken away. These grow coral, slowly. `0.030F, 0.062F` gives spots that divide.
+
+
+</FamiliarTile>
+
+<FamiliarTile id="smoke" title="Smoke" does="Heat lifts it out of a vent." next={['moving-lamp', 'sensor']} stages={stages}>
+
+Heat rises from a vent and carries smoke with it through a box of air.
+
+```cpp
+auto air = vega.VolumeGridBuffer(
+    Kinesis::Lattice3D { .resolution = glm::uvec3(48) },
+    Buffers::VolumeGridBuffer::SurfaceConfig {
+        .field_name = "density",
+        .resolution = glm::uvec3(48),
+        .threshold = 0.3F });
+
+auto density = air->declare_scalar("density");
+auto heat = air->declare_scalar("heat");
+
+vega.evolve(air,
+    { .carried = { { .field = density, .dissipation = 0.995F },
+            { .field = heat, .dissipation = 0.99F } },
+        .buoyancy = Buffers::VolumeGridBuffer::FlowConfig::Buoyancy {
+            .temperature = heat, .density = density } },
+    wire);
+
+const glm::vec3 vent(0.0F, -0.7F, 0.0F);
+air->influx("density", { .center = vent, .radius = 0.2F, .rate = 3.0F });
+air->influx("heat", { .center = vent, .radius = 0.2F, .rate = 3.0F });
+bind_orbit_preset(window);
+```
+
+Heat lifts it, and the smoke is drawn as the surface where it is thick enough. Move the vent, or let a sound set its rate. [Simulations you play](/tutorials/sculpting-data/foundations/07-simulations-you-play/) looks through the smoke instead, and lights a fire in it.
+
+`wire` is from the [turned form](#turned).
+
+
+</FamiliarTile>
+
+</FamiliarWall>
+
+<FamiliarWall id="time" title="Give it time" accent="coral">
+
+<div slot="lead">
+
+Time is a number too. A loop is a ramp that starts again, an ease is a curve laid over it, and a cut is a call that comes at its moment.
+
+</div>
+
+<FamiliarTile id="loop" title="A loop" does="A count that starts again." next={['moving-lamp', 'ease']} stages={stages}>
+
+```cpp
+auto round = vega.Phasor() | Graphics;
+round->set_frequency(0.25F);
+
+round->on_tick([picture](auto& tick) {
+    picture->set_rotation(6.2832 * tick.value);
+});
+```
+
+The phasor runs from 0 to 1 in four seconds and starts again. Set its frequency after `| Graphics`, so that it counts in frames. Two loops of different lengths take a long time to meet.
+
+`picture` is the [photograph](#photograph).
+
+</FamiliarTile>
+
+<FamiliarTile id="ease" title="An ease" does="A straight line, read by a curve." next={['keys', 'curve']} stages={stages}>
+
+```cpp
+auto rise = vega.Phasor() | Graphics;
+rise->set_frequency(0.5F);
+
+rise->on_tick([picture](auto& tick) {
+    const float eased = glm::smoothstep(0.0, 1.0, tick.value);
+    picture->set_scale(eased, eased);
+});
+```
+
+A straight climb from 0 to 1 every two seconds, and a curve that reads it. The curve is any function, so it can overshoot, stutter or change its mind.
+
+`picture` is the [photograph](#photograph).
+
+</FamiliarTile>
+
+<FamiliarTile id="keys" title="Keys at times" does="A place to be at each moment." next={['cut', 'dissolve']} stages={stages}>
+
+```cpp
+schedule_sequence({
+    { 0.0, [picture] { picture->set_position(-0.5F, 0.0F); } },
+    { 1.0, [picture] { picture->set_position(0.5F, 0.0F); } },
+    { 0.5, [picture] { picture->set_position(0.0F, 0.3F); } } },
+    "keys", Vruta::ProcessingToken::FRAME_ACCURATE);
+```
+
+Each number is the wait after the key before it. A key is a call, so it can start a sound or open a window as easily as move something.
+
+`picture` is the [photograph](#photograph).
+
+</FamiliarTile>
+
+<FamiliarTile id="parts" title="Parts that follow parts" does="An arm whose second half follows." next={['character']} stages={stages}>
+
+```cpp
+const auto bar = [] {
+    return Kinesis::generate_box(
+        glm::vec3(0.0F, -0.35F, 0.0F),
+        glm::vec3(0.05F, 0.35F, 0.05F));
+};
+
+auto arm = vega.mint(StructureConfig::Model {
+    .components = { { .expression = bar },
+        { .expression = bar, .parent_component = 0 } },
+    .render = wire,
+});
+
+const auto swing = [](float drop, float speed) {
+    return [=](float t) {
+        const auto at = glm::translate(
+            glm::mat4(1.0F), glm::vec3(0.0F, drop, 0.0F));
+
+        return glm::rotate(at, std::sin(speed * t),
+            glm::vec3(0.0F, 0.0F, 1.0F));
+    };
+};
+
+auto joints = arm->get_network()
+    ->create_operator<MeshTransformOperator>();
+
+joints->bind(0, swing(0.6F, 1.0F));
+joints->bind(1, swing(-0.7F, 2.3F));
+```
+
+This one needs `#include "MayaFlux/Nodes/Network/Operators/MeshTransformOperator.hpp"` at the top.
+
+The second bar hangs from the first and carries its swing. Each joint is a function of time, so no pose has to be drawn.
+
+`wire` is from the [turned form](#turned).
+
+</FamiliarTile>
+
+<FamiliarTile id="character" title="A character that moves" does="Your model, moving as animated." next={['two', 'lamp']} stages={stages}>
+
+A model you choose moves as it was animated, over and over.
+
+```cpp
+auto& crew = make_persistent(
+    create_orchestrator(create_tapestry()));
+
+auto& cast = make_persistent(orchestrate_chosen_model(crew));
+auto& body = std::get<1>(cast);
+
+present_realization(body, [window](const auto&, size_t) {
+    return StructureConfig::RenderConfig { .target_window = window };
+});
+
+auto& playing = make_persistent(crew->motion_from(body));
+bind_orbit_preset(window);
+```
+
+A dialog asks for the model, and its first animation plays and loops. The same handle that plays it can slow it, hold it or drop it anywhere in the movement:
+
+```cpp
+if (auto& steps = std::get<0>(playing)) {
+    steps->courses().front()->speed(0.5);
+}
+```
+
+The study [Motion](/personas/visual_artist_starting/motion/) reads one movement from five places at once.
+
+
+</FamiliarTile>
+
+<FamiliarTile id="clip" title="A clip" does="A film, played once." next={['cut', 'grade']} stages={stages}>
+
+```cpp
+auto film = choose_video({}).first;
+if (!film) {
+    return;
+}
+
+auto screen = get_associated_buffer(film);
+screen->setup_rendering({ .target_window = window });
+```
+
+A dialog asks for the film, and it plays once through. `screen` can be moved, scaled and shaded as the [photograph](#photograph) can.
+
+</FamiliarTile>
+
+<FamiliarTile id="cut" title="A cut" does="One picture gives way to another." next={['echo', 'menu']} stages={stages}>
+
+```cpp
+auto builder = create_chimera(
+    { .width = 1280, .height = 720 },
+    { .target_window = window },
+    Portal::Graphics::FitMode::COVER);
+
+builder.layer().from("one.jpg");
+builder.layer().from("two.jpg").level(0.0);
+
+auto& edit = make_persistent(builder.start());
+
+schedule_sequence({
+    { 2.0, [&edit] {
+        edit.level(0, 0.0);
+        edit.level(1, 1.0);
+    } } }, "cut", Vruta::ProcessingToken::FRAME_ACCURATE);
+```
+
+Two layers, and at two seconds one gives way to the other. A key, a beat or a face in the camera can call the cut instead of a clock.
+
+</FamiliarTile>
+
+<FamiliarTile id="dissolve" title="A dissolve" does="Two pictures trade places slowly." next={['fader', 'echo']} stages={stages}>
+
+```cpp
+auto builder = create_chimera(
+    { .width = 1280, .height = 720 },
+    { .target_window = window },
+    Portal::Graphics::FitMode::COVER);
+
+builder.layer().from("one.jpg");
+builder.layer().from("two.jpg").level(0.0);
+
+builder.every(1.0 / 60.0, [mix = 0.0](auto& set) mutable {
+    mix = std::min(mix + 0.005, 1.0);
+    set.level(0, 1.0 - mix);
+    set.level(1, mix);
+});
+
+store(builder.start());
+```
+
+The levels are weights. Leave them both part way and the two pictures stay in one frame. With forty layers it is no longer a dissolve.
+
+</FamiliarTile>
+
+<FamiliarTile id="echo" title="Echo and slow motion" does="The camera, and the camera a moment ago." next={['moves']} stages={stages}>
+
+```cpp
+auto builder = create_chimera(
+    { .width = 640, .height = 480 },
+    { .target_window = window },
+    Portal::Graphics::FitMode::COVER);
+
+builder.record(Kriya::BufferOperation::capture_to_stream(
+    get_io_manager(), vega.read_camera(), 300));
+
+builder.layer().from_pipeline();
+builder.layer().from_pipeline().lag(0.5).level(0.6);
+builder.layer().from_pipeline().lag(1.5).level(0.3);
+store(builder.start());
+```
+
+The camera is kept for five seconds, and each layer reads it at a moment of its own. Change `lag(0.5)` to `speed(0.5)` for slow motion, or `speed(0.0)` to hold a frame. The study [Ghosts](/personas/visual_artist_starting/ghosts/) begins here.
+
+</FamiliarTile>
+
+</FamiliarWall>
+
+<FamiliarWall id="picture" title="Work a picture" accent="blue">
+
+<div slot="lead">
+
+A picture is a surface you can place, and also a field of numbers. It may come from a camera, a plate or a rule.
+
+</div>
+
+<FamiliarTile id="photograph" title="A photograph" does="Open it, place it, crop it." next={['sheet', 'grade', 'corner']} stages={stages}>
+
+```cpp
+IO::ImageDecodeOptions colour;
+colour.encoding = IO::ColorEncoding::Srgb;
+
+auto picture = vega.read_image("photo.jpg", colour) | Graphics;
+picture->setup_rendering({ .target_window = window });
+picture->set_scale(0.6F, 0.8F);
+```
+
+`Srgb` keeps the tones as the camera saved them. The window runs from -1 to 1 both ways, so a scale of 1 fills it. To crop as it is read, give a region after `colour`: `Kakshya::Region::image_rect(200, 100, 1000, 700)`.
+
+</FamiliarTile>
+
+<FamiliarTile id="sheet" title="A contact sheet" does="Twelve frames, laid out by arithmetic." next={['edition']} stages={stages}>
+
+```cpp
+for (int i = 0; i < 12; ++i) {
+    const auto name = "roll/" + std::to_string(i) + ".jpg";
+    auto frame = vega.read_image(name, colour) | Graphics;
+    frame->setup_rendering({ .target_window = window });
+    frame->set_scale(0.23F, 0.3F);
+
+    frame->set_position(
+        0.5F * (i % 4) - 0.75F, 0.65F - 0.65F * (i / 4));
+}
+```
+
+Twelve frames in rows of four. Where a frame goes is arithmetic, so a sheet can also be laid out by brightness, by hour or by chance.
+
+`colour` is from the [photograph](#photograph) above.
+
+</FamiliarTile>
+
+<FamiliarTile id="grade" title="A grade" does="Exposure and colour, breathing." next={['fader', 'halftone']} stages={stages}>
+
+`data/shaders/grade.frag`
+
+```glsl
+#version 460
+
+layout(location = 0) in vec2 fragTexCoord;
+layout(location = 0) out vec4 outColor;
+layout(set = 0, binding = 1) uniform sampler2D texSampler;
+layout(push_constant) uniform Push { float stops; };
+
+void main()
+{
+    vec3 c = texture(texSampler, fragTexCoord).rgb * exp2(stops);
+    float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    outColor = vec4(mix(vec3(grey), c, 0.6), 1.0);
+}
+```
+
+```cpp
+auto print = vega.read_image("photo.jpg", colour) | Graphics;
+print->setup_rendering({ .target_window = window,
+    .fragment_shader = "grade.frag" });
+
+auto breath = vega.Sine(0.1F, 1.0) | Graphics;
+breath->set_frequency(0.1F);
+
+auto renderer = print->get_render_processor();
+renderer->set_push_constant_size(sizeof(float));
+
+renderer->feed("stops", [breath] {
+    return breath->get_last_output();
+}, 0);
+```
+
+The shader decides each pixel: exposure in stops, then colour pulled towards grey. A mask, a curve or a split tone is another line in it. The number it is fed is alive, so the exposure here breathes by a stop.
+
+`colour` is from the [photograph](#photograph) above.
+
+</FamiliarTile>
+
+<FamiliarTile id="halftone" title="A halftone" does="Dots that grow across the plate." next={['edition', 'repeat']} stages={stages}>
+
+```cpp
+auto dots = vega.ProceduralTextureNode(640, 360,
+    [](uint32_t x, uint32_t y, uint32_t w, uint32_t) {
+        const glm::vec2 at = glm::vec2(x, y) / 12.0F;
+        const float away = glm::length(glm::fract(at) - 0.5F);
+        const float tone = 0.7F * x / w;
+        return glm::vec4(glm::vec3(away > tone), 1.0F);
+    }) | Graphics;
+
+auto plate = vega.NodeTextureBuffer(dots) | Graphics;
+plate->setup_rendering({ .target_window = window });
+```
+
+The function gives every pixel its colour, and here a dot grows from left to right. Weaves, gradients and moiré are other functions.
+
+</FamiliarTile>
+
+<FamiliarTile id="edition" title="An edition" does="Each pull differs. Keep the ones you like." next={['print']} stages={stages}>
+
+```cpp
+auto sheet = vega.TextureBuffer(
+    640, 360, Portal::Graphics::ImageFormat::RGBA8) | Graphics;
+
+sheet->setup_rendering({ .target_window = window });
+
+const auto pull = [sheet] {
+    const float grain = get_uniform_random(4.0, 40.0);
+    std::vector<glm::u8vec4> ink;
+
+    for (int i = 0; i < 640 * 360; ++i) {
+        const glm::vec2 at(i % 640, i / 640);
+        const float away = glm::length(glm::fract(at / grain) - 0.5F);
+        const int tone = away > 0.7F * at.x / 640.0F ? 255 : 0;
+        ink.emplace_back(tone, tone, tone, 255);
+    }
+
+    sheet->set_pixel_data(ink.data(), ink.size() * sizeof(ink[0]));
+};
+
+pull();
+on_key_pressed(window, IO::Keys::Space, pull);
+
+on_key_pressed(window, IO::Keys::S, [sheet] {
+    save_image(sheet, "pull.png");
+});
+```
+
+Space pulls another from the same rule with a different grain, and S keeps the one you are looking at. What changes between pulls can be chance, the hour or whoever is standing nearby.
+
+</FamiliarTile>
+
+</FamiliarWall>
+
+<FamiliarWall id="controls" title="Take hold of it" accent="mint">
+
+<div slot="lead">
+
+A control is a region of the window that keeps a value. Something else reads the value, and that something can be a picture, a lamp, a rule or a sound.
+
+</div>
+
+<FamiliarTile id="fader" title="A fader" does="A number from 0 to 1, by hand." next={['usual', 'grade']} stages={stages}>
+
+```cpp
+namespace Forma = Portal::Forma;
+auto panel = Forma::create_surface(
+    { .window = window, .name = "panel" });
+
+auto fader = Forma::create(panel,
+    Forma::Geometry::horizontal_fader(
+        panel.bottom_strip(0.1F), 0.04F), 0.6F);
+
+Forma::bridge().at(fader.state).write(
+    [picture](auto size) {
+        picture->set_scale(size[0], size[0]);
+    });
+```
+
+`fader.state->value` is a number from 0 to 1 that anything can read.
+
+`picture` is the [photograph](#photograph).
+
+</FamiliarTile>
+
+<FamiliarTile id="usual" title="The usual controls" does="Dial, switch, button, tick box, meter." next={['label']} stages={stages}>
+
+```cpp
+namespace Forms = Portal::Forma::Geometry;
+auto size = Forma::create(panel, Forms::horizontal_fader(
+    { .min = { -0.9F, 0.75F }, .max = { -0.1F, 0.9F } }, 0.04F), 0.6F);
+
+auto turn = Forma::create(panel, Forms::radial(
+    { .min = { 0.1F, 0.4F }, .max = { 0.4F, 0.9F } },
+    glm::radians(225.0F), glm::radians(-45.0F)), 0.3F);
+
+auto span = Forma::create(panel, Forms::range_fader(
+    { .min = { -0.9F, 0.5F }, .max = { -0.1F, 0.65F } }), glm::vec2(0.2F, 0.7F));
+
+auto tap = Forma::create(panel, Forms::momentary(
+    { .min = { -0.9F, 0.1F }, .max = { -0.7F, 0.35F } }), false);
+
+auto lamp = Forma::create(panel, Forms::toggle(
+    { .min = { -0.6F, 0.1F }, .max = { -0.4F, 0.35F } }), true);
+
+auto tick = Forma::create(panel, Forms::tick_box(
+    { .min = { -0.3F, 0.15F }, .max = { -0.2F, 0.3F } }), true);
+
+auto meter = Forma::create(panel, Forms::level_meter(
+    { .min = { 0.6F, 0.4F }, .max = { 0.7F, 0.9F } }, false), 0.0F);
+```
+
+**You should see** a fader, a dial, a fader with two ends, a button, a switch, a tick box and a meter.
+
+Each one is a region, a shape and a value, and each keeps its value in `state->value`: a number, two numbers, or on and off. Coordinates are the window's, from -1 to 1.
+
+To run something at the moment of a press, or let a signal move a control:
+
+```cpp
+panel.ctx().on_press(tap.element.id, IO::MouseButtons::Left,
+    [turn](auto, auto) { turn.state->write(0.0F); });
+
+auto breath = vega.Sine(0.3F, 0.5, 0.5) | Graphics;
+breath->set_frequency(0.3F);
+Forma::bridge().at(meter.state).bind(breath);
+```
+
+These are here so you can start quickly. What we encourage more is a control that belongs to the work: the edge of a figure, a pebble, a line in the drawing. Any region can be taken hold of, and [Touch](/personas/visual_artist_starting/touch/) is made of nothing else.
+
+`Forma` and `panel` are from the [fader](#fader) above.
+
+</FamiliarTile>
+
+<FamiliarTile id="pad" title="A pad" does="One hand, two numbers." next={['moving-lamp', 'swirl']} stages={stages}>
+
+```cpp
+auto pad = Forma::create(panel,
+    Forma::Geometry::position_picker(
+        { .min = { -0.95F, 0.45F }, .max = { -0.65F, 0.95F } }),
+    glm::vec2(0.5F));
+
+Forma::bridge().at(pad.state).write(
+    [picture](auto at) {
+        picture->set_position(at[0] - 0.5F, at[1] - 0.5F);
+    });
+```
+
+One hand, two numbers. They need not be a place: one can be colour and the other time.
+
+`Forma` and `panel` are from the [fader](#fader) above, and `picture` is the [photograph](#photograph).
+
+</FamiliarTile>
+
+<FamiliarTile id="colour" title="A colour picker" does="Point at a colour and it is used." next={['lamp']} stages={stages}>
+
+```cpp
+Forma::LayoutCursor column(0.9F, 0.4F, 0.9F);
+auto pick = Forma::ColorPicker {}
+    .initial({ 0.9F, 0.4F, 0.1F })
+    .on_change([dots](glm::vec3 rgb) {
+        auto mark = dots->get_point(0);
+        mark.color = glm::vec4(rgb, 1.0F);
+        dots->update_point(0, mark);
+    })
+    .place(panel, column, 0.6F);
+```
+
+**You should see** the dot take the colour you point at. This one needs `#include "MayaFlux/Portal/Forma/Primitives/ColorPicker.hpp"` at the top.
+
+`column` is where to start and how wide to be. Whatever is placed next goes under it.
+
+`dots` is from the [point](#point), and `Forma` and `panel` from the [fader](#fader).
+
+</FamiliarTile>
+
+<FamiliarTile id="menu" title="A menu" does="Choose one of a few." next={['cut']} stages={stages}>
+
+```cpp
+Forma::LayoutCursor row(0.9F, -0.9F, -0.3F);
+auto menu = Forma::Dropdown {}
+    .options({ "upright", "leaning", "on its side" })
+    .initial(0)
+    .on_select([picture](size_t choice) {
+        picture->set_rotation(0.785F * choice);
+    })
+    .place(panel, row, 0.1F);
+```
+
+**You should see** the picture lean as you choose. This one needs `#include "MayaFlux/Portal/Forma/Primitives/Dropdown.hpp"` at the top.
+
+`picture` is the [photograph](#photograph), and `Forma` and `panel` are from the [fader](#fader).
+
+</FamiliarTile>
+
+<FamiliarTile id="label" title="Words beside a control" does="A value, said in words." next={['words']} stages={stages}>
+
+```cpp
+Forma::readout(panel, { .min = { -0.9F, -0.7F }, .max = { -0.3F, -0.55F } },
+    fader.state, [](float value) {
+        return std::format("size {:.2f}", value);
+    });
+```
+
+**You should see** the fader's value in words, following it.
+
+The function decides what is said, so it can be a unit, a name or a line of a poem.
+
+`fader`, `Forma` and `panel` are from the [fader](#fader).
+
+</FamiliarTile>
+
+<FamiliarTile id="typed" title="A place to type" does="Type, press Enter, and it changes." next={['words']} stages={stages}>
+
+```cpp
+auto field = Forma::create_text_field(panel,
+    { .min = { -0.9F, -0.5F }, .max = { 0.9F, -0.35F } }, nullptr, "edition");
+
+field.single_line().on_commit([word](const auto& said) {
+    word->set_text(said);
+});
+```
+
+**You should see** the outlined word change when you press Enter. Click the field first.
+
+`word` is from [Words](#words), and `Forma` and `panel` are from the [fader](#fader).
+
+</FamiliarTile>
+
+<FamiliarTile id="curve" title="A curve to pull along" does="Any line you draw can be a fader." next={['pulled']} stages={stages}>
+
+```cpp
+std::vector<glm::vec2> line;
+for (int i = 0; i <= 80; ++i) {
+    const float t = i / 80.0F;
+    line.emplace_back(1.6F * t - 0.8F, 0.3F * std::sin(9.0F * t));
+}
+
+auto pull = Forma::create(panel,
+    Forma::Geometry::stroke_slider(line,
+        Forma::slice(panel,
+            Portal::Graphics::PrimitiveTopology::POINT_LIST)),
+    0.0F);
+```
+
+A fader does not have to be straight. `line` can be the edge of a leaf, a signature or a coast, and `pull.state->value` is how far along it the hand has gone. In the study [Touch](/personas/visual_artist_starting/touch/) the control and the picture are the same thing.
+
+`Forma` and `panel` are from the [fader](#fader) above.
+
+</FamiliarTile>
+
+<FamiliarTile id="chart" title="A live chart" does="A signal, drawn as it runs." next={['loop']} stages={stages}>
+
+A signal is drawn as it runs, in a window of its own.
+
+```cpp
+namespace Plot = Portal::Forma::Plot;
+using Role = Kakshya::DataDimension::Role;
+auto tide = vega.Sine(2.0F, 0.8) | Audio[0];
+tide->exclude_output_from_graph();
+
+auto [chart, sheet] = Portal::Forma::plot("Tide", 1280, 720,
+    Plot::source()
+        .as("tide", 512, Role::SPATIAL_Y,
+            Kakshya::DataModality::AUDIO_1D)
+        .from(tide)
+        .build(),
+    Plot::series()
+        .y(Role::SPATIAL_Y, Plot::AxisRange {}.range(-1.0F, 1.0F))
+        .as_waveform()
+        .done());
+
+Portal::Forma::bridge().register_element(sheet.layer(), chart);
+```
+
+It opens its own window and draws the signal as it runs. Give `from` a function that fills a list and it charts readings of your own.
+
+
+</FamiliarTile>
+
+</FamiliarWall>
+
+<FamiliarWall id="room" title="Put it in the room" accent="rose">
+
+<div slot="lead">
+
+A window can be a wall, and a sensor or a passer-by can be what it listens to.
+
+</div>
+
+<FamiliarTile id="projector" title="A window for the projector" does="A second window for the wall." next={['corner', 'two']} stages={stages}>
+
+```cpp
+auto wall = create_window({ .title = "Wall",
+    .width = 1920,
+    .height = 1080 });
+
+wall->show();
+```
+
+Move it to the projector and fill the screen with your desktop's own key for that. Then use `wall` as the `target_window` of anything on this page, and keep the first window for yourself.
+
+</FamiliarTile>
+
+<FamiliarTile id="two" title="Two screens, one form" does="One form seen from two rooms." next={['round']} stages={stages}>
+
+```cpp
+pot->get_render_processor()->add_target_window(wall, pot);
+
+auto view = bind_orbit_preset(window);
+
+join_viewport_preset(
+    wall, view.first, ViewportPresetMode::Orbit);
+```
+
+The same pot stands in both windows, and turning it in either turns it in the other.
+
+`wall` is the [projector](#projector) above and `pot` the [turned form](#turned).
+
+</FamiliarTile>
+
+<FamiliarTile id="corner" title="Fitting the corners" does="Pull each corner to the wall’s own." next={['clip']} stages={stages}>
+
+```cpp
+picture->set_custom_vertices({
+    { .position = { -0.9F, -0.8F, 0.0F }, .texcoord = { 0.0F, 1.0F } },
+    { .position = { 0.8F, -0.9F, 0.0F }, .texcoord = { 1.0F, 1.0F } },
+    { .position = { -0.7F, 0.9F, 0.0F }, .texcoord = { 0.0F, 0.0F } },
+    { .position = { 0.9F, 0.7F, 0.0F }, .texcoord = { 1.0F, 0.0F } } });
+```
+
+Lower left, lower right, upper left, upper right: `.position` is where a corner lands and `.texcoord` which corner of the picture it is. Swap two `.texcoord`s and the picture folds or mirrors.
+
+`picture` is the [photograph](#photograph).
+
+</FamiliarTile>
+
+<FamiliarTile id="moves" title="Only what moves" does="Whoever stands still disappears." next={['particles', 'echo']} stages={stages}>
+
+The camera shows only what is moving.
+
+```cpp
+auto& watching = make_persistent(create_vision_workflow());
+auto figures = watching->process_to_buffer({
+    .source = vega.read_camera(),
+    .query = { .intents = Kinesis::Vision::VisionIntent::EstimateMotion },
+    .extract = Yantra::VisionExtractMode::MotionMask,
+    .render = { .target_window = window },
+    .live = Yantra::Vision::LiveConfig { .interval_seconds = 0.03 },
+});
+```
+
+Whoever stands still disappears. `figures` is a picture like any other, so it can be placed, graded and laid over something. The study [Vision](/personas/visual_artist_starting/vision/) builds from what is found in the frame.
+
+
+</FamiliarTile>
+
+<FamiliarTile id="sensor" title="A sensor" does="A distance in the room sets a size." next={['smoke', 'fader']} stages={stages}>
+
+```cpp
+auto distance = vega.read_osc(
+    OSCConfig::normalized(0.0, 200.0), bind_osc("/distance"));
+
+distance->on_input([picture](auto& tick) {
+    const float near = 1.0 - tick.value;
+    picture->set_scale(near, near);
+});
+```
+
+The closer someone comes, the larger the picture. `vega.read_serial` and `vega.read_midi` give the same kind of number from a board or a desk of knobs.
+
+OSC is off by default. Turn it on in `mayaflux.json` in the project folder, with no rebuild. It listens on port 8000:
+
+```json
+{ "input": { "osc": { "enabled": true } } }
+```
+
+`picture` is the [photograph](#photograph).
+
+</FamiliarTile>
+
+<FamiliarTile id="print" title="Sending it to print" does="Out to a 3D printer or another program." next={['carved']} stages={stages}>
+
+```cpp
+on_key_pressed(window, IO::Keys::P, [pot] {
+    save_mesh(pot, "pot.stl");
+});
+```
+
+A dialog asks where. The ending of the name picks the format: `stl` for a 3D printer, `obj`, `ply`, `gltf` or `fbx` for another program. Pictures leave through `save_image`, as in the [edition](#edition).
+
+`pot` is the [turned form](#turned).
+
+</FamiliarTile>
+
+</FamiliarWall>
+
+## Where these go next
+
+These lines are the studio's terms: a form, a lamp, a loop, a cut, a plate, a wall. Underneath, each is numbers that something else can read. The pot's profile can be a voice, the lamp can sit on a particle, the halftone can be the skin of the pot, and the fader can be a coastline.
+
+The [studies](/personas/visual_artist_starting/#visual-studies) start from this ground. In [Form](/personas/visual_artist_starting/form/) a rule makes the shape, in [Living Material](/personas/visual_artist_starting/living/) you reach into a rule while it runs, and in [Influence](/personas/visual_artist_starting/influence/) one function is a light, a hill and a room's sound. For the same kind of page about sound, see [the musician's familiar things](/personas/musician_starting/familiar/).

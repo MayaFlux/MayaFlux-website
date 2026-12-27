@@ -144,11 +144,11 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         url + "index.md" for url in [musician, *study_pages, familiar]
     ], "Missing or misordered musician studies"
     assert sorted(url for url in urls if url.startswith(visual)) == [
-        visual + "form/index.md", visual + "ghosts/index.md", visual + "index.md",
+        visual + "familiar/index.md", visual + "form/index.md", visual + "ghosts/index.md", visual + "index.md",
         visual + "influence/index.md", visual + "living/index.md", visual + "motion/index.md",
         visual + "touch/index.md",
         visual + "vision/index.md",
-    ], "The visual artist guide and its Form, Ghosts, Influence, Living, Motion, Touch and Vision cards are in discovery"
+    ], "The visual artist guide, its familiar page and its Form, Ghosts, Influence, Living, Motion, Touch and Vision cards are in discovery"
     assert visual in sitemap_urls
     assert all(url.startswith((releases, foundations, musician, visual)) for url in urls)
 

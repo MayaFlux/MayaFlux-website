@@ -1,0 +1,66 @@
+---
+import '../styles/study-colors.css';
+
+interface Props {
+  id: string;
+  title: string;
+  accent: string;
+}
+
+const { id, title, accent } = Astro.props;
+---
+<section class="familiar-wall" data-study-accent={accent} aria-labelledby={id}>
+  <div class="familiar-wall__head">
+    <h2 id={id}>{title}</h2>
+    <slot name="lead" />
+  </div>
+  <div class="familiar-wall__tiles"><slot /></div>
+</section>
+
+<style>
+  .familiar-wall {
+    --wall-width: min(100vw - 6rem, 88rem);
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1.6rem;
+    inline-size: var(--wall-width);
+    margin-inline: calc(50% - var(--wall-width) / 2);
+    margin-block: 2.6rem;
+    padding-block-start: 1rem;
+    border-block-start: 2px solid var(--study-accent);
+  }
+
+  .familiar-wall__head {
+    position: sticky;
+    inset-block-start: 8rem;
+    align-self: start;
+  }
+
+  .familiar-wall h2 {
+    margin: 0 0 0.5rem;
+    scroll-margin-block-start: 8.5rem;
+    color: var(--study-accent);
+    font-size: 1.55rem;
+    line-height: 1.25;
+  }
+
+  .familiar-wall__head :global(p) {
+    margin: 0;
+    color: var(--text-light);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .familiar-wall__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+    grid-auto-flow: dense;
+    gap: 0.7rem;
+  }
+
+  @media (max-width: 62rem) {
+    .familiar-wall { --wall-width: 100%; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .familiar-wall__head { position: static; }
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+interface Link { id: string; title: string; accent: string; }
+interface Stage { id: string; title: string; accent: string; entries: { id: string; title: string }[]; }
+
+interface Props {
+  id: string;
+  title: string;
+  /** One line on what it does, shown while the tile is closed. */
+  does: string;
+  /** Ids of the tiles this one leads to. */
+  next?: string[];
+  stages: Stage[];
+}
+
+const { id, title, does, next = [], stages } = Astro.props;
+const all = stages.flatMap(({ accent, entries }) => entries.map((entry): Link => ({ ...entry, accent })));
+const leads = next.map((to) => {
+  const link = all.find((entry) => entry.id === to);
+  if (!link) throw new Error(`${id} leads to ${to}, which is not on the page`);
+  return link;
+});
+---
+<details class="familiar-tile" name={stages.find(({ entries }) => entries.some((entry) => entry.id === id))?.id}>
+  <summary>
+    <h3 id={id}>{title}</h3>
+    <span>{does}</span>
+  </summary>
+  <div class="familiar-tile__body"><slot /></div>
+  {leads.length > 0 && <p class="familiar-tile__next">Leads to
+    {leads.map((link) => <a href={`#${link.id}`} data-study-accent={link.accent}>{link.title}</a>)}
+  </p>}
+</details>
+
+<script>
+  const open = () => {
+    const heading = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    const tile = heading?.closest<HTMLDetailsElement>('.familiar-tile');
+    if (!tile) return;
+    tile.open = true;
+    requestAnimationFrame(() => tile.scrollIntoView({ block: 'start' }));
+  };
+  window.addEventListener('hashchange', open);
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest?.('a[href^="#"]');
+    if (link?.getAttribute('href') === window.location.hash) open();
+  });
+  open();
+</script>
+
+<style>
+  .familiar-tile {
+    margin: 0;
+    padding: 0;
+    scroll-margin-block-start: 7.5rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 35%, var(--bg));
+    border-radius: 8px;
+    background: var(--bg-alt);
+  }
+
+  .familiar-tile[open] {
+    grid-column: 1 / -1;
+    border-color: var(--study-accent);
+  }
+
+  .familiar-tile summary {
+    padding: 0.7rem 0.9rem;
+    list-style: none;
+    opacity: 1;
+    cursor: pointer;
+  }
+
+  .familiar-tile summary::-webkit-details-marker { display: none; }
+
+  .familiar-tile:not([open]) summary { block-size: 100%; }
+
+  .familiar-tile summary:hover h3 { text-decoration: underline; }
+
+  .familiar-tile summary:focus-visible {
+    outline: 2px solid var(--study-accent);
+    outline-offset: 2px;
+  }
+
+  .familiar-tile h3 {
+    margin: 0 0 0.25rem;
+    color: color-mix(in srgb, var(--study-accent) 65%, #fff);
+    font: 600 1.1rem / 1.3 Georgia, "Times New Roman", serif;
+  }
+
+  .familiar-tile summary span {
+    color: var(--text-light);
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+
+  .familiar-tile__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    column-gap: 1.4rem;
+    padding: 0 0.9rem 0.4rem;
+    font: 1.04rem / 1.6 Georgia, "Times New Roman", serif;
+  }
+
+  .familiar-tile__body > :global(*) {
+    grid-column: 2;
+    margin-block: 0 0.7rem;
+  }
+
+  .familiar-tile__body > :global(pre) {
+    grid-column: 1;
+    grid-row: span 8;
+    align-self: start;
+    padding: 0.8rem 1rem;
+    overflow-x: auto;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 28%, #2a2a2a);
+    background-color: #0d0f12 !important;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .familiar-tile__body :global(p code) {
+    padding: 0.05rem 0.35rem;
+    border: 1px solid color-mix(in srgb, var(--study-accent) 30%, var(--border));
+    border-radius: 3px;
+    background: #0d0f12;
+    font-size: 0.82em;
+    overflow-wrap: anywhere;
+  }
+
+  .familiar-tile__next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.5rem 0.9rem 0.8rem;
+    color: var(--text-light);
+    font-size: 0.92rem;
+  }
+
+  .familiar-tile__next a {
+    padding: 0.1rem 0.7rem;
+    border: 1px solid var(--study-accent);
+    border-radius: 999px;
+    color: var(--study-accent);
+    text-decoration: none;
+  }
+
+  .familiar-tile__next a:hover { background: color-mix(in srgb, var(--study-accent) 18%, transparent); }
+
+  @media (max-width: 56rem) {
+    .familiar-tile__body { grid-template-columns: minmax(0, 1fr); }
+    .familiar-tile__body > :global(*), .familiar-tile__body > :global(pre) { grid-column: 1; grid-row: auto; }
+  }
+</style>

@@ -6,6 +6,8 @@ navigation:
 description: "Bring the eye and the practice you already have, and use them on material that can be anything you can compute."
 compatibility: "0.6.1"
 automatedDiscovery: true
+companions:
+  - personas/visual/familiar
 lessonSequence:
   - id: ghosts
     title: "Study 1: Ghosts"
@@ -104,7 +106,9 @@ export const pieces = [
 ];
 
 
-<StudyGuideIntro studiesId="visual-studies">
+<StudyGuideIntro studiesId="visual-studies"
+  companion={{ href: '/personas/visual_artist_starting/familiar/', label: 'The familiar things first',
+    hint: 'A turned form, a lamp, particles, growth, a loop, a cut, a photograph, a halftone, a second screen, a fader: each as a few lines of MayaFlux.' }}>
 
 <div slot="lead">
 
@@ -138,7 +142,7 @@ Visual work is many practices, and each brings its own habits. Find the nearest 
 
 <h2 id="visual-studies">Studies</h2>
 
-<p class="study-outline__note">The seven studies are written and still in progress, each with recordings. A page of the familiar things, each in a line or two, is planned beside the studies.</p>
+<p class="study-outline__note">The seven studies are written and still in progress, each with recordings. If you want the familiar things first, <a href="/personas/visual_artist_starting/familiar/">they have a page of their own</a>.</p>
 
 <TutorialCard lesson="ghosts" sequence={props.lessonSequence} />
 

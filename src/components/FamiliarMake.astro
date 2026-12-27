@@ -1,0 +1,17 @@
+---
+import { codeToHtml } from 'shiki';
+import FamiliarBench from './FamiliarBench.tsx';
+import { assemble, pieces } from '../data/familiarBench';
+import '../styles/study-colors.css';
+import '../styles/familiar-bench.css';
+
+const lit: Record<string, string> = {};
+for (const start of pieces.start) for (const look of pieces.look) for (const time of pieces.time) for (const hand of pieces.hand) {
+  for (const { code } of assemble({ start: start.id, look: look.id, time: time.id, hand: hand.id })) {
+    lit[code] ??= (await codeToHtml(code.trimEnd(), { lang: 'cpp', theme: 'github-dark-dimmed' }))
+      .replace('class="shiki', 'data-language="cpp" class="astro-code').replace(/(<pre[^>]*?) style="[^"]*"/, '$1')
+      .replace('</code></pre>', '\n</code></pre>');
+  }
+}
+---
+<FamiliarBench client:load lit={lit} />
