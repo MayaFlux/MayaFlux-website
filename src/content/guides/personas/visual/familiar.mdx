@@ -9,6 +9,7 @@ compatibility: "0.6.1"
 ---
 
 
+import FamiliarMap from '../../../../components/FamiliarMap.astro';
 import FamiliarMake from '../../../../components/FamiliarMake.astro';
 import FamiliarWall from '../../../../components/FamiliarWall.astro';
 import FamiliarTile from '../../../../components/FamiliarTile.astro';
@@ -77,13 +78,21 @@ export const stages = [
 
 **This page is only for quick swaps.** Use it when you already know a thing from somewhere else and want the same thing here, in a hurry.
 
-If something here takes more lines than you are used to, there is a reason. MayaFlux is most fluent in rules, in behaviour and in work that crosses between disciplines, and not in raw primitives like these.
+If something here takes more lines than you are used to, there is a reason. MayaFlux is most fluent in behaviour, in rules, in influence and in work that crosses between disciplines, and not in raw primitives like these.
 
 It does not show how simple MayaFlux is, how powerful it is, or what it makes possible. [The studies](/personas/visual_artist_starting/#visual-studies) do that, and they are where to begin if you have the time.
 
 </aside>
 
-Start with a mark, and carry it: give it a body, light, time and somebody’s hand. Swap any piece and the program below it changes with you.
+Looking for one thing? Jump to it here, and it opens.
+
+<div class="familiar-jump">
+
+<FamiliarMap stages={stages} />
+
+</div>
+
+Or start with a mark, and carry it: give it a body, light, time and somebody’s hand. Swap any piece and the program below it changes with you.
 
 <FamiliarMake />
 

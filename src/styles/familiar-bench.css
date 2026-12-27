@@ -19,6 +19,28 @@
 
 .content .familiar-only strong { color: #e5b96e; }
 
+/* The musician page's map, across the width of the bench so that every group is seen at once. */
+.familiar-jump {
+  --jump-width: min(100vw - 6rem, 88rem);
+  inline-size: var(--jump-width);
+  margin-inline: calc(50% - var(--jump-width) / 2);
+}
+
+.content .familiar-jump .familiar-map {
+  margin-block: 0.9rem 1.8rem;
+}
+
+@media (min-width: 75rem) {
+  .content .familiar-jump .familiar-map ol {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+}
+
+@media (max-width: 62rem) {
+  .familiar-jump { --jump-width: 100%; }
+}
+
 .bench {
   --bench-width: min(100vw - 6rem, 88rem);
   inline-size: var(--bench-width);
