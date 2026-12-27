@@ -6,7 +6,7 @@ const release = z.strictObject({
   linux: z.string().regex(/^[\w.-]+\.AppImage$/),
   windows: z.string().regex(/^[\w.-]+\.exe$/),
 }).parse({
-  version: '0.6.1',
+  version: '0.6.2',
   macos: 'Weave-macos.dmg',
   linux: 'Weave-linux.AppImage',
   windows: 'Weave-windows.exe',
@@ -16,7 +16,7 @@ const labels = { macos: 'macOS', linux: 'Linux', windows: 'Windows' };
 export type WeavePlatform = keyof typeof labels;
 export const weaveVersion = release.version.replace(/\.0$/, '');
 export const weaveFragment = 'download-weave-' + weaveVersion.replaceAll('.', '');
-export const weaveInstallerFragments = ['download-weave-05', 'download-weave-06'];
+export const weaveInstallerFragments = ['download-weave-05', 'download-weave-06', 'download-weave-061'];
 
 export function weaveInstaller(platform: WeavePlatform) {
   const filename = release[platform];

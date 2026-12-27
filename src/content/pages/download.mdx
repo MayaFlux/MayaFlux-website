@@ -3,23 +3,33 @@ title: "Download"
 url: "/download/"
 ---
 
+import '../../styles/download.css';
 import WeaveDownloadCard from '../../components/WeaveDownloadCard.astro';
 import { weaveFragment, weaveInstaller, weaveInstallerFragments, weaveVersion } from '../../data/weave';
 
+<div class="download-hero">
 {weaveInstallerFragments.filter((id) => id !== weaveFragment).map((id) => <span id={id} aria-hidden="true"></span>)}
-<h1 id={weaveFragment}>Download Weave {weaveVersion}</h1>
+<h2 id={weaveFragment}>Weave {weaveVersion}</h2>
 
 Download Weave for your operating system, open it, and choose **Install MayaFlux**. Weave installs MayaFlux and everything the framework needs. You can then choose **Create Project** to make a project with CMake presets. Use any editor or IDE you prefer.
 
----
+<nav aria-label="On this page">
+<ul>
+<li data-study-accent="amber"><a href="#get-macos">macOS</a></li>
+<li data-study-accent="mint"><a href="#get-linux">Linux</a></li>
+<li data-study-accent="blue"><a href="#get-windows">Windows</a></li>
+<li data-study-accent="coral"><a href="#install-stops">If the install stops</a></li>
+<li data-study-accent="lavender"><a href="#skill">Skill</a></li>
+</ul>
+</nav>
+</div>
 
+<div class="weave-platforms">
 
+<WeaveDownloadCard platform="macos" accent="amber" requires="macOS 26 (Tahoe) or later on Apple silicon (arm64)." class="download-details-card">
 
-
-
-<WeaveDownloadCard platform="macos" class="download-details-card">
-
-**Requires:** macOS 26 (Tahoe) or later on Apple silicon (arm64).
+<div class="weave-columns">
+<div>
 
 ### Install
 
@@ -33,6 +43,9 @@ Download Weave for your operating system, open it, and choose **Install MayaFlux
 <p>Many independent open-source projects make the same choice for financial and principled reasons. MayaFlux is part of that broader community. Because Apple has not notarized this build, macOS may say it cannot check Weave for malicious software. This warning does not mean macOS found malware.</p>
 </details>
 
+</div>
+<div>
+
 ### Create and build a project
 
 **GUI:** Open **Weave.app**, choose **Create Project**, enter a name, and select a destination.
@@ -40,7 +53,7 @@ Download Weave for your operating system, open it, and choose **Install MayaFlux
 **Optional CLI:** You can create the same project from a terminal:
 
 ```bash
-weave new MyProject ~/Projects/
+Weave new MyProject ~/Projects/
 ```
 
 **Build either way:** Open a terminal in the new project folder and run:
@@ -52,24 +65,21 @@ cmake --build --preset release
 
 Run the executable named after your project from the `build/` folder.
 
-📘 [macOS Documentation](https://github.com/MayaFlux/Weave/tree/main/docs/MACOS.md)
 
 <details>
 <summary>Homebrew reports missing or outdated Xcode Command Line Tools</summary>
 <p>If the tools are missing, run <code>xcode-select --install</code> and retry. If Homebrew says they are outdated, follow its update instructions and retry.</p>
 </details>
 
+</div>
+</div>
+
 </WeaveDownloadCard>
 
+<WeaveDownloadCard platform="linux" accent="mint" requires="Linux x86_64 on Arch Linux, Fedora 43+, or Ubuntu 25+.">
 
-
-
-
-
-
-<WeaveDownloadCard platform="linux">
-
-**Requires:** Linux x86_64 on Arch Linux, Fedora 43+, or Ubuntu 25+.
+<div class="weave-columns">
+<div>
 
 ### Install
 
@@ -80,6 +90,9 @@ chmod +x Weave-linux.AppImage
 
 Choose **Install MayaFlux** and follow the prompts. Weave uses your distribution's package manager to install MayaFlux and its dependencies. Enter your sudo password when prompted; Weave does not store it.
 
+</div>
+<div>
+
 ### Create and build a project
 
 **GUI:** Open Weave, choose **Create Project**, enter a name, and select a destination.
@@ -87,7 +100,7 @@ Choose **Install MayaFlux** and follow the prompts. Weave uses your distribution
 **Optional CLI:** You can create the same project from a terminal:
 
 ```bash
-weave new MyProject ~/Projects/
+Weave new MyProject ~/Projects/
 ```
 
 **Build either way:** Open a terminal in the new project folder and run:
@@ -99,19 +112,15 @@ cmake --build --preset release
 
 Run the executable named after your project from the `build/` folder.
 
-📘 [Linux Documentation](https://github.com/MayaFlux/Weave/tree/main/docs/LINUX.md)
+</div>
+</div>
 
 </WeaveDownloadCard>
 
+<WeaveDownloadCard platform="windows" accent="blue" requires="Windows 10 or 11 (64-bit)." class="download-details-card">
 
-
-
-
-
-
-<WeaveDownloadCard platform="windows" class="download-details-card">
-
-**Requires:** Windows 10 or 11 (64-bit).
+<div class="weave-columns">
+<div>
 
 ### Install
 
@@ -126,9 +135,20 @@ Weave installs the required Microsoft C++ components if they are missing. You **
 <p>MayaFlux uses native Windows backends, including WASAPI, Win32 windowing, WinMM, and COM, to maximize compatibility and performance. Building against these platform APIs needs Windows SDK files and Microsoft C++ build tools. Weave requests only the components its workflow needs: x64 C++ tools, the Windows SDK, and the current VC++ Redistributable. It does not download the full Visual Studio IDE or its roughly 10 GB default installation. These components can still take time and disk space to install.</p>
 </details>
 
+</div>
+<div>
+
 ### Create and build a project
 
-Open `Weave.exe`, choose **Create Project**, enter a name, and select a destination. Project creation on Windows is handled in the Weave GUI. Open PowerShell in the new project folder to build it:
+**GUI:** Open `Weave.exe`, choose **Create Project**, enter a name, and select a destination.
+
+**Optional CLI:** You can create the same project from PowerShell:
+
+```powershell
+Weave new MyProject C:\Projects
+```
+
+**Build either way:** Open PowerShell in the new project folder and run:
 
 ```powershell
 cmake --preset release
@@ -137,25 +157,207 @@ cmake --build --preset release
 
 Run the executable named after your project from the `build\` folder.
 
-📘 [Windows Documentation](https://github.com/MayaFlux/Weave/tree/main/docs/WINDOWS.md)
+</div>
+</div>
 
 </WeaveDownloadCard>
 
----
+</div>
 
-## Check a new project
+<section class="weave-stops" id="install-stops" data-study-accent="coral">
 
-Each project created with Weave {weaveVersion} includes a validation script. Run `./validate.sh` on macOS or Linux, or `.\validate.bat` on Windows, from the project folder to check its files, tools, and MayaFlux installation. After building, use `./run-report.sh` or `.\run-report.bat` to collect logs when reporting a problem. These scripts are included in newly created projects; existing projects keep their files.
+## If the install stops
 
----
+<div class="weave-stops__grid">
+<div>
 
-# Documentation
+- Weave sets up its command line before installing.
+- Every install is logged.
+- Open a new terminal and run:
 
-- **macOS Guide:** installation, troubleshooting, uninstall
-- **Linux Guide:** distro notes, troubleshooting, uninstall
-- **Windows Guide:** step-by-step walk-through
-- **Package Overview:** FAQ, architecture
-- **Development Guide:** build Weave from source
+```bash
+Weave assist           # where it stopped and what to do next
+Weave assist report    # the same, with the end of the log for a bug report
+```
 
-View all at:
-➡️ [Weave Docs](https://github.com/MayaFlux/Weave/tree/main/docs)
+- These are ordinary Weave commands and use no AI tool.
+- In the app, use **Copy report** or **Open log**.
+- If `Weave` is not found, use the full path to the download:
+  - macOS: `/Applications/Weave.app/Contents/MacOS/Weave`
+  - Linux: `./Weave-linux.AppImage`
+  - Windows: `.\Weave-windows.exe`
+
+</div>
+<div>
+
+| System | Install log |
+| --- | --- |
+| macOS | `~/Library/Logs/Weave/install.log` |
+| Linux | `~/.local/state/weave/install.log`, or under `XDG_STATE_HOME` if set |
+| Windows | `%LOCALAPPDATA%\weave_install.log` |
+
+</div>
+</div>
+
+</section>
+
+## After installing
+
+<div class="weave-after weave-after--install">
+<section class="is-check">
+
+### Check a new project
+
+- Every project made with Weave {weaveVersion} has a validation script.
+- From the project folder, run `./validate.sh` on macOS or Linux, or `.\validate.bat` on Windows.
+- It checks the project's files, your tools and the MayaFlux installation.
+- After building, `./run-report.sh` or `.\run-report.bat` collects logs for a problem report.
+- In the app, the same two are **Validate Project** and **Run & Report** in **Manage Project**.
+
+</section>
+<section class="is-editor">
+
+### Your editor
+
+- Any editor or IDE that works with C++ is fine.
+- One that reads CMake presets can use the project's `debug` and `release` presets directly.
+- Popular ones: CLion, Visual Studio 2022, Qt Creator and VS Code.
+
+#### In VS Code
+
+- New projects get the C/C++ and CMake Tools extensions and settings.
+- With those settings you build and run without picking a preset.
+- Pass `--no-vscode` to skip this.
+- For an existing project, choose **VS Code Setup** in **Manage Project**.
+
+</section>
+<section class="is-folder">
+
+### Start from a folder of examples
+
+- Choose **Start from a folder** on the Create screen,
+- or run `Weave new --from <folder> <destination>`.
+
+</section>
+<section class="is-manage">
+
+### Manage Project
+
+Choose **Manage Project** in Weave and select your project folder. Everything here is also on the command line, under `Weave manage`.
+
+<div class="weave-split">
+<div>
+
+#### Add to it
+
+- Community modules from the registry.
+- Lila live coding.
+- MayaFlux shader sources.
+- Models, fonts and other assets.
+- The installed guides and website pages, with **Fetch Docs**.
+
+</div>
+<div>
+
+#### Put it right
+
+- Changed a file Weave supplied and broke the build? **Refresh Project Files** lists what differs and restores what you choose.
+- Every listed file starts ticked, so untick any you want to keep.
+- Replaced files are backed up, and `src/user_project.hpp` is never touched.
+- A damaged or missing MayaFlux asset can be fetched again. Files that differ are replaced and matching ones are skipped.
+- Shader sources you edited can be replaced too, after you review the conflicts.
+- Older projects get newer scripts through the same refresh.
+
+</div>
+</div>
+
+</section>
+</div>
+
+<details class="weave-skill" id="skill" data-study-accent="lavender">
+<summary>
+<span class="weave-skill__title">Skill</span>
+<span class="weave-skill__lede">Optional help with setup and first steps, for those who want it.</span>
+</summary>
+<div class="weave-skill__body">
+
+### Where MayaFlux stands
+
+<div class="weave-stance">
+<div>
+
+#### We take no side
+
+People work in different ways. Some use AI coding tools, many do not, and some have strong reasons not to. All of them are welcome here. MayaFlux does not argue for these tools or against them, we respect what each person chooses, and nothing in the framework, in Weave or on this site requires one.
+
+</div>
+<div>
+
+#### Setup should not stop you
+
+We also do not want setup to be where someone new gives up. Installing tools, choosing a preset and finding out why a build stopped is plumbing, and it stands between a person and what they came to make. A tool that can read the error on your screen works much like an interactive setup script: you show it where you are and it helps with the next step. That takes away a good deal of plumbing and makes a first project far more approachable. It can also be wrong, so read what it does and ask it why.
+
+</div>
+<div>
+
+#### If you want that help
+
+If that is the help you need to get started, we would rather give it properly than leave you to guess.
+
+</div>
+</div>
+
+### The skill
+
+<div class="weave-after weave-after--skill">
+<section>
+
+### What it is
+
+- Two folders of text, one about Weave and one about MayaFlux.
+- For Claude Code, Codex, Copilot and other tools that read `SKILL.md` skills.
+- It is not an AI tool and it installs none.
+- Weave adds it only when you ask.
+
+</section>
+<section>
+
+### Add it
+
+```bash
+Weave assist skill claude
+Weave assist skill codex
+Weave assist skill copilot
+```
+
+- Run the one for your tool. It covers every project on your machine.
+- It works before MayaFlux is installed, and without a network.
+- For one project only, pass `--with-skill claude` to `Weave new` or `Weave manage`.
+
+</section>
+<section>
+
+### Keep or remove it
+
+- Weave keeps the copy up to date, checking for a newer guide at most once a day.
+- It leaves alone any file you have edited.
+- To remove it, delete both the `mayaflux` and `mayaflux-weave` folders from your tool's skills folder.
+- Weave then stops updating it.
+
+</section>
+</div>
+
+</div>
+</details>
+
+<h2 class="weave-read-title">Read more</h2>
+
+<ul class="weave-read">
+<li><a href="https://github.com/MayaFlux/Weave#install-mayaflux">Installing MayaFlux</a></li>
+<li><a href="https://github.com/MayaFlux/Weave#create-a-project">Creating a project</a></li>
+<li><a href="https://github.com/MayaFlux/Weave#manage-a-project">Managing a project</a></li>
+<li><a href="https://github.com/MayaFlux/Weave#command-line">Command line</a></li>
+<li><a href="https://github.com/MayaFlux/Weave#diagnostics-and-bug-reports">Diagnostics and bug reports</a></li>
+<li><a href="https://github.com/MayaFlux/Weave/blob/main/docs/advanced.md">Guide for experienced developers</a></li>
+<li><a href="https://github.com/MayaFlux/Weave/blob/main/docs/develop.md">Building Weave from source</a></li>
+</ul>
