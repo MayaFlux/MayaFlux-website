@@ -25,7 +25,7 @@ const tutorials = defineCollection({
     description: z.string().optional(),
     navigation,
     automatedDiscovery: z.literal(true).optional(),
-    compatibility: z.enum(['0.5', '0.6', 'nightly']).default('0.5'),
+    compatibility: z.enum(['0.5', '0.6.1', 'nightly']).default('0.5'),
     lessonSequence: z.array(z.union([
       lesson.extend({ page: reference('tutorials').optional() }),
       z.strictObject({
@@ -136,7 +136,7 @@ const guides = defineCollection({
       }).refine(hasRecording, needsRecording)),
     }).optional(),
     navigation,
-    compatibility: z.enum(['0.5', '0.6', 'nightly']).optional(),
+    compatibility: z.enum(['0.5', '0.6.1', 'nightly']).optional(),
     lessonSequence: z.array(lesson.extend({ page: reference('guides') })).min(1).optional(),
   }),
 });
