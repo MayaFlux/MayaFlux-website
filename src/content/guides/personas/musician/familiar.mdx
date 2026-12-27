@@ -377,7 +377,7 @@ Each delay is the wait after the step before it. `times`, `until`, `every`, `par
 ```cpp
 auto clock = vega.Impulse(3.0, 1.0) | Audio[0];
 clock->exclude_output_from_graph();
-clock->on_impulse([bell](const NodeContext&) {
+clock->on_impulse([bell](auto&) {
     bell->excite(0.5);
 });
 ```

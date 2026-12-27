@@ -29,9 +29,22 @@ export async function releaseDiscovery() {
   return [index, ...notes].filter(({ data }) => allowsMarkdownExport(data));
 }
 
+/** Single pages, such as the download page, that ask to be found. */
+export async function pageDiscovery() {
+  const pages = (await getCollection('pages')).filter(({ data }) => data.automatedDiscovery);
+  for (const { id, data } of pages) {
+    if (!data.description) throw new Error(`Automated discovery requires a description in ${id}`);
+  }
+  return pages;
+}
+
 export async function discoverySections(): Promise<DiscoverySection[]> {
-  const [series, releases] = await Promise.all([seriesDiscovery(), releaseDiscovery()]);
+  const [pages, series, releases] = await Promise.all([pageDiscovery(), seriesDiscovery(), releaseDiscovery()]);
   return [
+    {
+      title: 'Get MayaFlux',
+      links: pages.map(({ data: { title, url, description } }) => ({ title, url, description })),
+    },
     {
       title: 'Releases',
       links: releases.map(({ data: { title, url, summary } }) => ({ title, url, description: summary })),

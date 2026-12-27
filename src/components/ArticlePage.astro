@@ -47,7 +47,7 @@ const ancestors = articleAncestors(entry, all).map(({ data }) => data);
 const discoverableSeries = tutorial || guide ? await seriesDiscovery(all.filter(
   (candidate) => candidate.collection === 'tutorials' || candidate.collection === 'guides',
 )) : [];
-const discovery = release || discoverableSeries.some(({ entry: root, lessons }) => [root, ...lessons].some(
+const discovery = release || (entry.collection === 'pages' && entry.data.automatedDiscovery) || discoverableSeries.some(({ entry: root, lessons }) => [root, ...lessons].some(
   (candidate) => candidate.collection === entry.collection && candidate.id === entry.id,
 ));
 ---

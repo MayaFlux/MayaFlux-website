@@ -41,6 +41,8 @@ const pages = defineCollection({
   schema: z.object({
     title: z.string().min(1),
     url: z.string().startsWith('/'),
+    description: z.string().min(1).optional(),
+    automatedDiscovery: z.literal(true).optional(),
     navigation,
   }),
 });

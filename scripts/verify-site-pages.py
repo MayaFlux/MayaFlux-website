@@ -112,6 +112,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     musician = origin + "/personas/musician_starting/"
     visual = origin + "/personas/visual_artist_starting/"
     releases = origin + "/releases/"
+    download = origin + "/download/"
     archived_article = "/releases/news/the_shape_of_material/"
     home = (DIST / "index.html").read_text(encoding="utf-8")
     for path in ("/discovery/", "/llms.txt", "/sitemap.xml", "/robots.txt"):
@@ -150,7 +151,8 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         visual + "vision/index.md",
     ], "The visual artist guide, its familiar page and its Form, Ghosts, Influence, Living, Motion, Touch and Vision cards are in discovery"
     assert visual in sitemap_urls
-    assert all(url.startswith((releases, foundations, musician, visual)) for url in urls)
+    assert urls[0] == download + "index.md", "The download page comes first in discovery"
+    assert all(url.startswith((download, releases, foundations, musician, visual)) for url in urls)
 
     for path in (archived_article, "/personas/"):
         directory = DIST / path.strip("/")
