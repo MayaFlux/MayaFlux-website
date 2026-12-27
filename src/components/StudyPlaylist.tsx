@@ -6,15 +6,19 @@ interface Recording {
   src: string;
   label: string;
   poster?: string;
+  /** The film has a sound of its own, so it plays unmuted. */
+  sound?: boolean;
 }
 
 interface Props {
   recordings: [Recording, ...Recording[]];
   kind?: 'audio' | 'video';
+  /** The recording shown before the reader chooses one. */
+  first?: number;
 }
 
-export default function StudyPlaylist({ recordings, kind = 'audio' }: Props) {
-  const [selected, setSelected] = useState(0);
+export default function StudyPlaylist({ recordings, kind = 'audio', first = 0 }: Props) {
+  const [selected, setSelected] = useState(first);
   const [playbackFailed, setPlaybackFailed] = useState(false);
   const playerRef = useRef<HTMLMediaElement | null>(null);
   const recording = recordings[selected];
@@ -46,7 +50,7 @@ export default function StudyPlaylist({ recordings, kind = 'audio' }: Props) {
     <div className="study-playlist" data-kind={kind}>
       <p className="study-playlist__current" aria-live="polite">{recording.title}</p>
       {kind === 'video' ? (
-        <video ref={(element) => { playerRef.current = element; }} controls muted loop playsInline preload="none"
+        <video ref={(element) => { playerRef.current = element; }} controls muted={!recording.sound} loop playsInline preload="none"
           poster={recording.poster} src={recording.src} aria-label={recording.label}
           data-study-playlist="" onPlay={pauseOtherPlayers} onError={() => setPlaybackFailed(true)} />
       ) : (

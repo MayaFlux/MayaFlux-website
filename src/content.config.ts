@@ -121,6 +121,8 @@ const guides = defineCollection({
       id: studyKey,
       accent: studyAccent,
       layout: z.enum(['branches', 'deck']).optional(),
+      // The variation the study's card on its guide shows first. The opening when absent.
+      showcase: studyKey.optional(),
       opening: z.strictObject({
         question: z.string().min(1),
         anchor: studyKey,
