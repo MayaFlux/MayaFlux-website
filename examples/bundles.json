@@ -141,9 +141,9 @@
       "from_library": []
     },
     {
-      "id": "openframeworks-sketch",
-      "title": "A sketch that keeps going",
-      "folder": "openframeworks/sketch",
+      "id": "openframeworks",
+      "title": "Coming from openFrameworks",
+      "folder": "openframeworks",
       "cards": [
         "src/content/guides/onboarding/openframeworks/next.mdx"
       ],

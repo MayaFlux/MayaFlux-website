@@ -46,6 +46,37 @@ export const steps = [
     caption: 'Left, the piece. Right, the line it lives on, pulled after thirteen seconds.' },
 ];
 
+export const sheet = [
+  { id: 'sheet-hangs', title: 'It hangs', accent: 'lime',
+    src: '/video/onboarding/sheet-hangs.mp4', poster: '/images/onboarding/sheet-hangs.jpg',
+    alt: 'A sheet of pale linen hanging in the dark, warm light coming through it, bulging and dimpling where it is held and let go',
+    caption: 'A hand holds it in five places. Nothing is heard yet.' },
+  { id: 'sheet-heard', title: 'It is heard', accent: 'coral', sound: true,
+    src: '/video/onboarding/sheet-heard.mp4', poster: '/images/onboarding/sheet-heard.jpg',
+    alt: 'The same sheet, pressed and let go in different places, ringing low as it swings back',
+    caption: 'The same hand. The player starts with the sound on.' },
+  { id: 'sheet-wind', title: 'The wind', accent: 'blue', sound: true,
+    src: '/video/onboarding/sheet-wind.mp4', poster: '/images/onboarding/sheet-wind.jpg',
+    alt: 'The sheet billowing by itself as gusts cross it, while a hand presses into it',
+    caption: 'Wind, and the same hand leaning into it.' },
+  { id: 'sheet-tears', title: 'It tears', accent: 'rose', sound: true,
+    src: '/video/onboarding/sheet-tears.mp4', poster: '/images/onboarding/sheet-tears.jpg',
+    alt: 'The sheet pulled forward until it splits along the weave, threads hanging in the gaps, and again higher and lower',
+    caption: 'Four long pulls. It tears where it is stretched too far.' },
+  { id: 'sheet-strips', title: 'Strips', accent: 'amber', sound: true,
+    src: '/video/onboarding/sheet-strips.mp4', poster: '/images/onboarding/sheet-strips.jpg',
+    alt: 'The torn strips moving separately in the wind, one tightening and another going slack',
+    caption: 'Torn first. From 23 seconds, three strips are tuned.' },
+  { id: 'sheet-mending', title: 'Mending', accent: 'lavender', sound: true,
+    src: '/video/onboarding/sheet-mending.mp4', poster: '/images/onboarding/sheet-mending.jpg',
+    alt: 'A needle drawing the torn strips together one tear at a time, leaving puckered seams of red zigzag thread',
+    caption: 'Torn in three pulls, then a needle goes along it four times. Some tears stay open.' },
+  { id: 'sheet-frame', title: 'The frame', accent: 'mint', sound: true,
+    src: '/video/onboarding/sheet-frame.mp4', poster: '/images/onboarding/sheet-frame.jpg',
+    alt: 'The sheet hung in a wooden loom with pegs down its left side and a handle below, which turn as the strips tighten, the wind rises and then dies away',
+    caption: 'Torn, then tuned at the pegs, then the wind is turned up, and off.' },
+];
+
 <StudyGuideIntro studiesId="one-very-basic-sketch-carried-on" explore="See the basic sketch"
   companion={{ href: '/personas/visual_artist_starting/familiar/', label: 'The familiar things first',
     hint: 'A point, a line, a mesh, a lamp, particles, a camera, a fader: each as a few lines of MayaFlux.' }}>
@@ -88,7 +119,7 @@ You keep your C++, your models and most of your shader code. MayaFlux is built o
 
 ## One very basic sketch, carried on
 
-<ExampleDownload bundle="openframeworks-sketch" />
+<ExampleDownload bundle="openframeworks" label="Download every program" />
 
 **The ideas here are very basic, on purpose.** The code is not always: the last step is a longer program. It begins with the circle that follows your mouse and adds one idea at a time, all made from that first movement. It is not a picture of what MayaFlux can do. The [visual](/personas/visual_artist_starting/#visual-studies) and [musician](/personas/musician_starting/#musician-studies) studies are closer to that.
 
@@ -1767,6 +1798,2256 @@ void compose()
 </StepPlayer>
 
 That is seven small steps from a dot to something you could leave in a room, and none of them is the end of it. Put a camera where the mouse was, or a voice, or a file of numbers. Give the bodies a shape of your own. Let them hear a recording and not only each other.
+
+## A sheet, seen and heard
+
+Here is the drum and the mesh from the top of the page, with nothing between them. One sheet hangs in the wind. How it moves is what you see, and how it moves is what you hear. Tear it and both of them tear.
+
+It is built in seven layers, and each is a whole program. From the fourth on, what happens to the sheet is up to you.
+
+<Disclosure title={"The two shaders all seven share"}>
+
+`data/shaders/cloth.vert` reads the sheet and finds the surface, the tears and the seams between its places.
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 in_position;
+layout(location = 3) in vec2 in_uv;
+
+layout(set = 0, binding = 0) uniform RenderTransformBlock { mat4 view; mat4 projection; mat4 geometry; } transform;
+
+// The sheet itself, the same numbers that are heard: how high, whether it was sewn, how strong the thread below, how fast.
+layout(std430, set = 1, binding = 0) readonly buffer Weave { vec4 weave[]; };
+
+layout(location = 0) out vec3 out_place;
+layout(location = 1) out vec3 out_normal;
+layout(location = 2) out vec2 out_grid;
+layout(location = 3) out vec4 out_rift; ///< which side of a tear, whether there is one, how far it is, how far a seam is
+layout(location = 4) out vec2 out_strain;
+
+const ivec2 size = ivec2(74, 42);
+const vec2 span = vec2(3.5, 1.96);
+
+vec4 at(ivec2 n) { n = clamp(n, ivec2(0), size - 1); return weave[n.y * size.x + n.x]; }
+
+float hash(float n) { return fract(sin(n * 91.345) * 47453.5453); }
+float wander(float x) { float i = floor(x), f = fract(x); return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f)) - 0.5; }
+
+void main()
+{
+    vec2 g = in_uv * vec2(size - 1);
+    ivec2 n = ivec2(round(g));
+
+    // Where the tear runs here: the broken threads near by, averaged into one line.
+    float line = 0.0, weight = 0.0, all = 0.0, seam = 0.0, stitches = 0.0;
+    for (int x = -4; x <= 4; ++x) {
+        float dx = float(n.x + x) - g.x, wx = exp(-0.16 * dx * dx);
+        all += wx;
+        for (int y = -3; y <= 2; ++y) {
+            vec4 cell = at(n + ivec2(x, y));
+            float mid = float(n.y + y) + 0.5, dy = mid - g.y, w = wx * exp(-0.9 * dy * dy);
+            if (cell.z < 0.5) { line += w * mid; weight += w; }
+            else if (cell.y > 0.5) { seam += w * mid; stitches += w; }
+        }
+    }
+    bool torn = weight > 1e-4;
+    line = torn ? line / weight : -99.0;
+    float open = clamp(weight / all * 6.0, 0.0, 1.0);
+    line += open * (0.55 * wander(0.45 * g.x + line) + 0.22 * wander(2.3 * g.x) + 0.08 * wander(9.0 * g.x));
+    float side = !torn ? 0.0 : g.y < line ? -1.0 : 1.0;
+
+    // A plane through the places on this side of it.
+    float s0 = 0.0, sx = 0.0, sy = 0.0, sxx = 0.0, syy = 0.0, sxy = 0.0, h = 0.0, hx = 0.0, hy = 0.0, quick = 0.0;
+    for (int x = -2; x <= 2; ++x) {
+        // This column's own break, the one nearest the line.
+        float own = -99.0, near = 1.6;
+        for (int y = -3; y <= 2 && torn; ++y) {
+            float mid = float(n.y + y) + 0.5;
+            if (at(n + ivec2(x, y)).z < 0.5 && abs(mid - line) < near) { near = abs(mid - line); own = mid; }
+        }
+        for (int y = -3; y <= 3; ++y) {
+            ivec2 k = n + ivec2(x, y);
+            if (k.x < 0 || k.y < 0 || k.x >= size.x || k.y >= size.y) continue;
+            if (own > 0.0 && (float(k.y) < own ? -1.0 : 1.0) != side) continue;
+            vec2 d = vec2(k) - g;
+            vec4 cell = at(k);
+            float w = exp(-0.75 * dot(d, d));
+            s0 += w; sx += w * d.x; sy += w * d.y; sxx += w * d.x * d.x; syy += w * d.y * d.y; sxy += w * d.x * d.y;
+            h += w * cell.x; hx += w * d.x * cell.x; hy += w * d.y * cell.x; quick += w * abs(cell.w);
+        }
+    }
+    // Where few places are left to lean on, it lies flatter instead of guessing.
+    mat3 m = mat3(s0 + 1e-4, sx, sy, sx, sxx + 0.3, sxy, sy, sxy, syy + 0.3);
+    vec3 plane = inverse(m) * vec3(h, hx, hy);
+    if (s0 < 0.12) { side = 0.0; torn = true; }
+
+    vec2 cell = span / vec2(size - 1);
+    float lift = 0.6;
+    out_place = vec3((in_uv.x - 0.5) * span.x, (0.5 - in_uv.y) * span.y, lift * plane.x);
+    out_normal = normalize(vec3(-lift * plane.y / cell.x, lift * plane.z / cell.y, 1.0));
+    out_grid = g;
+    out_rift = vec4(side, torn ? 1.0 : 0.0, torn ? (g.y - line) / max(open, 0.05) : 99.0,
+        stitches > 0.25 * all ? g.y - seam / stitches : 99.0);
+    out_strain = vec2(length(plane.yz), quick / max(s0, 1e-4));
+    gl_Position = transform.projection * transform.view * vec4(out_place, 1.0);
+}
+```
+
+`data/shaders/cloth.frag` is the linen: the weave, the light through it, the loose threads and the red one.
+
+```glsl
+#version 460
+
+layout(location = 0) in vec3 in_place;
+layout(location = 1) in vec3 in_normal;
+layout(location = 2) in vec2 in_grid;
+layout(location = 3) in vec4 in_rift;
+layout(location = 4) in vec2 in_strain;
+layout(location = 0) out vec4 out_color;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p)
+{
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+void main()
+{
+    // Between the two sides of a tear there is nothing.
+    if (in_rift.y > 0.999 && abs(in_rift.x) < 0.999) discard;
+
+    float near = abs(in_rift.z);
+    vec3 facet = normalize(cross(dFdx(in_place), dFdy(in_place)));
+    if (near < 2.0 && abs(facet.z) < 0.4 * abs(normalize(in_normal).z)) discard; // stretched across a tear
+
+    const float threads = 6.0; // to a cell
+    vec2 t = in_grid * threads;
+
+    // Threads at an edge end where they like, so the edge is hairy and not cut.
+    float edge = abs(in_rift.z);
+    float strand = t.x;
+    float reach = 0.10 + 0.55 * pow(hash(vec2(floor(strand), in_rift.x)), 5.0) + 0.10 * noise(vec2(strand * 0.15, 3.0));
+    float loose = 1.0 - smoothstep(0.0, 0.62, edge);
+    float lone = abs(fract(strand) - 0.5);
+    if (edge < 0.62 - reach && lone > 0.16) discard;
+    if (edge < 0.02) discard;
+
+    // Over and under.
+    vec2 f = fract(t) - 0.5;
+    bool over = mod(floor(t.x) + floor(t.y), 2.0) < 1.0;
+    vec2 bend = over ? vec2(f.x, 0.35 * f.y) : vec2(0.35 * f.x, f.y);
+    float far = 1.0 - smoothstep(0.22, 0.55, max(fwidth(t.x), fwidth(t.y)));
+    vec3 n = normalize(in_normal + far * 0.55 * vec3(bend.x, -bend.y, 0.0));
+    float hole = far * smoothstep(0.36, 0.5, abs(f.x)) * smoothstep(0.36, 0.5, abs(f.y));
+
+    vec3 eye = normalize(vec3(0.35, -0.5, 3.1) - in_place);
+    if (dot(n, eye) < 0.0) n = -n;
+
+    float slub = 0.82 + 0.3 * noise(vec2(t.x * 0.06, floor(t.y))) * noise(vec2(floor(t.x), t.y * 0.06) + 7.0);
+    vec3 linen = vec3(0.78, 0.70, 0.58) * slub;
+
+    vec3 front = normalize(vec3(-0.85, 0.5, 0.32));
+    vec3 lamp = vec3(0.5, 0.35, -1.5) - in_place; // behind it
+    float through = pow(max(dot(normalize(lamp), -normalize(vec3(in_normal.xy, abs(in_normal.z)))), 0.0), 3.0) / (0.25 + 0.55 * dot(lamp, lamp));
+    float lit = max(dot(n, front), 0.0);
+    float gleam = pow(max(dot(n, normalize(front + eye)), 0.0), 28.0);
+
+    vec3 c = linen * (vec3(0.012, 0.018, 0.035) + vec3(0.30, 0.38, 0.52) * lit * lit);
+    c += vec3(1.0, 0.48, 0.16) * linen * through * (0.75 + 1.6 * hole + 0.6 * loose);
+    c += vec3(0.9, 0.95, 1.0) * gleam * 0.12;
+    // Where it was sewn: the cloth puckers, and one red thread goes back and forth.
+    float seam = abs(in_rift.w);
+    if (seam < 1.2) {
+        c *= 0.62 + 0.38 * smoothstep(0.0, 1.2, seam + 0.25 * abs(sin(4.0 * in_grid.x)));
+        float across = abs(fract(in_grid.x * 0.9) - 0.5) * 2.0 - 0.5;
+        float stitch = smoothstep(0.17, 0.10, abs(in_rift.w - 1.1 * across) * 0.55);
+        c = mix(c, vec3(0.62, 0.05, 0.04) * (0.25 + 1.3 * lit + 0.6 * through), stitch * step(seam, 0.62));
+    }
+
+    out_color = vec4(c / (1.0 + 0.35 * c), 1.0);
+}
+```
+
+</Disclosure>
+
+<StepPlayer label="Layers of the sheet" steps={sheet}>
+
+<PlayerStep step={sheet[0]}>
+
+A sheet of linen, held at its four edges. Press on it and it comes towards you. Move, and the bulge moves with you. Let go, and it swings back past flat.
+
+#### What it is
+
+A grid of places, 72 across and 40 down. Each place knows how high it is and how fast it is moving, and every one is pulled by its four neighbours. That is all the cloth there is. Folds, waves and the way it settles are what those pulls do.
+
+#### Who computes it
+
+It runs on the clock of the sound, 48,000 times a second, although it is silent for now. The graphics card takes the same numbers once a frame and draws a much finer surface through them, down to the threads.
+
+#### To try
+
+Hold the left button and drag. Then change `tension`.
+
+<Fragment slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+/** @brief The numbers worth changing first. */
+constexpr struct {
+    int wide = 72; ///< Places across
+    int tall = 40; ///< Places down
+    glm::vec2 span { 3.5F, 1.96F }; ///< How large it hangs in the room
+    float tension = 0.06F; ///< How tight it hangs, so how high it sounds
+    float pull = 0.8F; ///< How far your hand can draw it out
+} cloth;
+
+/** @brief What your hand is doing. The window writes it and the sheet reads it. */
+struct Hand {
+    std::atomic<float> x { 0.0F }, y { 0.0F };
+    std::atomic<bool> holds { false };
+};
+
+/** @brief A sheet held at its edges. How it moves is the picture. */
+struct Sheet {
+    static constexpr int stride = cloth.wide + 2;
+    static constexpr int size = stride * (cloth.tall + 2);
+    using Field = std::vector<float>;
+
+    Field height = Field(size), speed = Field(size), force = Field(size), held = Field(size);
+    float reach = 0.0F;
+    std::array<std::vector<glm::vec4>, 2> frames;
+    std::atomic<int> shown { 0 };
+
+    static int at(int x, int y) { return (y + 1) * stride + x + 1; }
+
+    /** @brief What pulls on one row. Everything it reads is one long list, so it runs fast. */
+    void load_row(float* __restrict f, const float* __restrict h,
+        const float* __restrict v, const float* __restrict hand) const
+    {
+        constexpr float soft = 0.012F, drag = 0.00012F, home = 3e-5F;
+        constexpr float side = cloth.tension;
+        for (int x = 0; x < cloth.wide; ++x) {
+            const float around = h[x - 1] + h[x + 1] + h[x - stride] + h[x + stride] - 4.0F * h[x];
+            const float rub = v[x - 1] + v[x + 1] + v[x - stride] + v[x + stride] - 4.0F * v[x];
+            f[x] = side * around + soft * rub + hand[x] * (reach - h[x]) - home * h[x];
+            f[x] -= drag * v[x];
+        }
+    }
+
+    static void move_row(float* __restrict h, float* __restrict v, const float* __restrict f)
+    {
+        for (int x = 0; x < cloth.wide; ++x) {
+            v[x] += f[x];
+            h[x] += v[x];
+        }
+    }
+
+    /** @brief One sample of time. */
+    void step()
+    {
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            load_row(&force[i], &height[i], &speed[i], &held[i]);
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            move_row(&height[i], &speed[i], &force[i]);
+        }
+    }
+
+    /** @brief Your hand holds a few places, and lets go of them all at once. */
+    void feel(const Hand& hand)
+    {
+        const float x = hand.x, y = hand.y, firm = hand.holds ? 0.004F : 0.0F;
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const glm::vec2 away { column - x, row - y };
+                held[at(column, row)] = firm * std::exp(-0.03F * glm::dot(away, away));
+            }
+        }
+    }
+
+    /** @brief Hand the picture a whole frame, never a half finished one. */
+    void show()
+    {
+        auto& frame = frames[1 - shown];
+        frame.resize(size);
+        for (int i = 0; i < size; ++i) {
+            frame[i] = { height[i], 0.0F, 1.0F, speed[i] };
+        }
+        shown = 1 - shown;
+    }
+
+    /** @brief Let a block of time pass. */
+    void pass(const Hand& hand, size_t samples)
+    {
+        feel(hand);
+        for (size_t n = 0; n < samples; ++n) {
+            reach += 5e-5F * ((hand.holds ? cloth.pull : 0.0F) - reach);
+            step();
+        }
+        show();
+    }
+};
+
+void compose()
+{
+    auto window = create_window({ .title = "It hangs", .width = 1920, .height = 1080 });
+    window->show();
+
+    const auto view = Kinesis::look_at_perspective({ 0.35F, -0.5F, 3.1F }, glm::vec3(0.0F),
+        glm::radians(45.0F), aspect_ratio(window), 0.1F, 100.0F);
+
+    auto& sheet = make_persistent<Sheet>();
+    auto& hand = make_persistent<Hand>();
+
+    // The sheet lives on the clock of the sound, which is silent for now.
+    auto left = vega.AudioBuffer() | Audio[0];
+    attach_quick_process([&sheet, &hand](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        sheet.pass(hand, buffer->get_num_samples());
+    }, left);
+
+    // The graphics card draws a finer surface through the same numbers.
+    auto woven = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.0F, 1.0F, 320, 576),
+        .render = { .target_window = window,
+            .vertex_shader = "cloth.vert",
+            .fragment_shader = "cloth.frag" },
+    });
+    auto drawn = woven->get_render_processor();
+    drawn->set_view_transform(view);
+    drawn->add_binding("weave", { 1, 0 });
+    drawn->feed("weave", [&sheet] {
+        return Kakshya::DataVariant(sheet.frames[sheet.shown]);
+    });
+
+    const auto point = [&hand, window, view](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        const auto there = Kinesis::view_plane_point(at, view).value_or(glm::vec2(9.0F));
+        hand.x = cloth.wide * (there.x / cloth.span.x + 0.5F);
+        hand.y = cloth.tall * (0.5F - there.y / cloth.span.y);
+        return there;
+    };
+
+    on_mouse_drag(window, IO::MouseButtons::Left, point,
+        [&hand, point](double x, double y) {
+            point(x, y);
+            hand.holds = true;
+        },
+        [&hand](double, double) { hand.holds = false; });
+}
+```
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={sheet[1]}>
+
+The same sheet with the sound on. No sound was added to it.
+
+#### What you hear
+
+How fast it is moving, at seven places for each ear. A speaker is moved by numbers in the same way, so the numbers go straight there.
+
+Let go quickly and it rings. Draw it out and the pitch climbs, because a stretched sheet is a tighter one. Hold it still and there is nothing to hear, since nothing moves.
+
+#### What is not there
+
+There is no oscillator, no recording, and nothing that notices a press and plays something. Ask which one leads, the picture or the sound, and the question has no answer here.
+
+<Fragment slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+/** @brief The numbers worth changing first. */
+constexpr struct {
+    int wide = 72; ///< Places across
+    int tall = 40; ///< Places down
+    glm::vec2 span { 3.5F, 1.96F }; ///< How large it hangs in the room
+    float tension = 0.06F; ///< How tight it hangs, so how high it sounds
+    float pull = 0.8F; ///< How far your hand can draw it out
+    float stiffen = 1500.0F; ///< How much stretching tightens it
+} cloth;
+
+/** @brief What your hand is doing. The window writes it and the sheet reads it. */
+struct Hand {
+    std::atomic<float> x { 0.0F }, y { 0.0F };
+    std::atomic<bool> holds { false };
+};
+
+/** @brief A sheet held at its edges. How it moves is the picture and the sound. */
+struct Sheet {
+    static constexpr int stride = cloth.wide + 2;
+    static constexpr int size = stride * (cloth.tall + 2);
+    using Field = std::vector<float>;
+
+    Field height = Field(size), speed = Field(size), force = Field(size), held = Field(size);
+    float tension = cloth.tension;
+    float reach = 0.0F;
+    std::array<std::vector<double>, 2> heard;
+    std::array<double, 2> still {};
+    std::array<std::vector<glm::vec4>, 2> frames;
+    std::atomic<int> shown { 0 };
+
+    static int at(int x, int y) { return (y + 1) * stride + x + 1; }
+
+    /** @brief What pulls on one row. Everything it reads is one long list, so it runs fast. */
+    void load_row(float* __restrict f, const float* __restrict h,
+        const float* __restrict v, const float* __restrict hand, float side) const
+    {
+        constexpr float soft = 0.012F, drag = 0.00012F, home = 3e-5F;
+        for (int x = 0; x < cloth.wide; ++x) {
+            const float around = h[x - 1] + h[x + 1] + h[x - stride] + h[x + stride] - 4.0F * h[x];
+            const float rub = v[x - 1] + v[x + 1] + v[x - stride] + v[x + stride] - 4.0F * v[x];
+            f[x] = side * around + soft * rub + hand[x] * (reach - h[x]) - home * h[x];
+            f[x] -= drag * v[x];
+        }
+    }
+
+    static void move_row(float* __restrict h, float* __restrict v, const float* __restrict f)
+    {
+        for (int x = 0; x < cloth.wide; ++x) {
+            v[x] += f[x];
+            h[x] += v[x];
+        }
+    }
+
+    /** @brief One sample of time. */
+    void step()
+    {
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            load_row(&force[i], &height[i], &speed[i], &held[i], tension);
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            move_row(&height[i], &speed[i], &force[i]);
+        }
+    }
+
+    /** @brief Your hand holds a few places, and lets go of them all at once. */
+    void feel(const Hand& hand)
+    {
+        const float x = hand.x, y = hand.y, firm = hand.holds ? 0.004F : 0.0F;
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const glm::vec2 away { column - x, row - y };
+                held[at(column, row)] = firm * std::exp(-0.03F * glm::dot(away, away));
+            }
+        }
+    }
+
+    /** @brief Stretching tightens it, which is why the pitch bends as you pull. */
+    void tighten()
+    {
+        float sum = 0.0F;
+        for (int y = 0; y < cloth.tall; ++y) {
+            for (int x = -1; x < cloth.wide; ++x) {
+                const float stretch = height[at(x, y) + 1] - height[at(x, y)];
+                sum += stretch * stretch;
+            }
+        }
+        const float aim = cloth.tension * (1.0F + cloth.stiffen * sum / (cloth.wide * cloth.tall));
+        tension += 0.05F * (std::min(aim, 0.3F) - tension);
+    }
+
+    /** @brief What each ear hears: how fast seven places are moving. */
+    void listen()
+    {
+        for (int ear = 0; ear < 2; ++ear) {
+            double sum = 0.0;
+            for (int p = 0; p < 7; ++p) {
+                const float across = 0.12F + 0.76F * glm::fract(0.618F * (p + 1) + 0.37F * ear);
+                const int i = at(cloth.wide * across, cloth.tall * (p + 0.3F + 0.4F * ear) / 7);
+                sum += (p % 2 ? -900.0 : 900.0) * speed[i];
+            }
+            still[ear] += 0.007 * (sum - still[ear]);
+            heard[ear].push_back(0.6 * std::tanh(sum - still[ear]));
+        }
+    }
+
+    /** @brief Hand the picture a whole frame, never a half finished one. */
+    void show()
+    {
+        auto& frame = frames[1 - shown];
+        frame.resize(size);
+        for (int i = 0; i < size; ++i) {
+            frame[i] = { height[i], 0.0F, 1.0F, speed[i] };
+        }
+        shown = 1 - shown;
+    }
+
+    /** @brief Let a block of time pass. */
+    void pass(const Hand& hand, size_t samples)
+    {
+        feel(hand);
+        heard = {};
+        for (size_t n = 0; n < samples; ++n) {
+            if (n % 64 == 0) {
+                tighten();
+            }
+            reach += 5e-5F * ((hand.holds ? cloth.pull : 0.0F) - reach);
+            step();
+            listen();
+        }
+        show();
+    }
+};
+
+void compose()
+{
+    auto window = create_window({ .title = "It is heard", .width = 1920, .height = 1080 });
+    window->show();
+
+    const auto view = Kinesis::look_at_perspective({ 0.35F, -0.5F, 3.1F }, glm::vec3(0.0F),
+        glm::radians(45.0F), aspect_ratio(window), 0.1F, 100.0F);
+
+    auto& sheet = make_persistent<Sheet>();
+    auto& hand = make_persistent<Hand>();
+
+    // The sheet lives on the clock of the sound.
+    auto left = vega.AudioBuffer() | Audio[0];
+    attach_quick_process([&sheet, &hand](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        sheet.pass(hand, buffer->get_num_samples());
+        buffer->get_data() = sheet.heard[0];
+    }, left);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([&sheet](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = sheet.heard[1];
+    }, right);
+
+    // The graphics card draws a finer surface through the same numbers.
+    auto woven = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.0F, 1.0F, 320, 576),
+        .render = { .target_window = window,
+            .vertex_shader = "cloth.vert",
+            .fragment_shader = "cloth.frag" },
+    });
+    auto drawn = woven->get_render_processor();
+    drawn->set_view_transform(view);
+    drawn->add_binding("weave", { 1, 0 });
+    drawn->feed("weave", [&sheet] {
+        return Kakshya::DataVariant(sheet.frames[sheet.shown]);
+    });
+
+    const auto point = [&hand, window, view](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        const auto there = Kinesis::view_plane_point(at, view).value_or(glm::vec2(9.0F));
+        hand.x = cloth.wide * (there.x / cloth.span.x + 0.5F);
+        hand.y = cloth.tall * (0.5F - there.y / cloth.span.y);
+        return there;
+    };
+
+    on_mouse_drag(window, IO::MouseButtons::Left, point,
+        [&hand, point](double x, double y) {
+            point(x, y);
+            hand.holds = true;
+        },
+        [&hand](double, double) { hand.holds = false; });
+}
+```
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={sheet[2]}>
+
+Now it moves without you. Three gusts cross it, each at its own pace, and a slow swell leans on all of it.
+
+#### What you hear
+
+The wind has no sound of its own here. It pushes along whatever movement it finds, the way a bow does with a string, and the sheet decides which movements those are. So what sings is the cloth.
+
+#### With your hand in it
+
+Press into the sheet and you change what the wind has to work with. The tone bends, or breaks into another, and slides back when you let go.
+
+#### To try
+
+Raise `wind`, or lower it until it only just speaks.
+
+<Fragment slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+/** @brief The numbers worth changing first. */
+constexpr struct {
+    int wide = 72; ///< Places across
+    int tall = 40; ///< Places down
+    glm::vec2 span { 3.5F, 1.96F }; ///< How large it hangs in the room
+    float tension = 0.06F; ///< How tight it hangs, so how high it sounds
+    float pull = 0.8F; ///< How far your hand can draw it out
+    float stiffen = 1500.0F; ///< How much stretching tightens it
+    float wind = 0.008F; ///< How hard the gusts feed it
+} cloth;
+
+/** @brief What your hand is doing. The window writes it and the sheet reads it. */
+struct Hand {
+    std::atomic<float> x { 0.0F }, y { 0.0F };
+    std::atomic<bool> holds { false };
+};
+
+/** @brief A sheet held at its edges. How it moves is the picture and the sound. */
+struct Sheet {
+    static constexpr int stride = cloth.wide + 2;
+    static constexpr int size = stride * (cloth.tall + 2);
+    using Field = std::vector<float>;
+
+    Field height = Field(size), speed = Field(size), force = Field(size), held = Field(size);
+    Field gusts = Field(size), lean = Field(size), veer = Field(size);
+    float tension = cloth.tension;
+    float reach = 0.0F;
+    float seconds = 0.0F, rough = 0.0F;
+    uint32_t seed = 7;
+    std::array<std::vector<double>, 2> heard;
+    std::array<double, 2> still {};
+    std::array<std::vector<glm::vec4>, 2> frames;
+    std::atomic<int> shown { 0 };
+
+    static int at(int x, int y) { return (y + 1) * stride + x + 1; }
+
+    /** @brief What pulls on one row. Everything it reads is one long list, so it runs fast. */
+    void load_row(float* __restrict f, const float* __restrict h,
+        const float* __restrict v, const float* __restrict hand,
+        float* __restrict lean, const float* __restrict veer,
+        const float* __restrict gust, float side) const
+    {
+        constexpr float soft = 0.012F, drag = 0.00012F, home = 3e-5F;
+        const float whisper = 3e-4F * rough;
+        for (int x = 0; x < cloth.wide; ++x) {
+            const float around = h[x - 1] + h[x + 1] + h[x - stride] + h[x + stride] - 4.0F * h[x];
+            const float rub = v[x - 1] + v[x + 1] + v[x - stride] + v[x + stride] - 4.0F * v[x];
+            f[x] = side * around + soft * rub + hand[x] * (reach - h[x]) - home * h[x];
+
+            // Wind feeds the movement it finds, until that is fast enough to spill it.
+            const float quick = 7000.0F * v[x], fast = quick * quick;
+            lean[x] += veer[x];
+            f[x] += lean[x] + gust[x] * (v[x] / (1.0F + fast) + whisper);
+            f[x] -= drag * v[x] * (1.0F + 0.2F * fast / (1.0F + 3e-4F * fast));
+        }
+    }
+
+    static void move_row(float* __restrict h, float* __restrict v, const float* __restrict f)
+    {
+        for (int x = 0; x < cloth.wide; ++x) {
+            v[x] += f[x];
+            h[x] += v[x];
+        }
+    }
+
+    /** @brief One sample of time. */
+    void step()
+    {
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            load_row(&force[i], &height[i], &speed[i], &held[i], &lean[i],
+                &veer[i], &gusts[i], tension);
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            move_row(&height[i], &speed[i], &force[i]);
+        }
+    }
+
+    /** @brief Your hand holds a few places, and lets go of them all at once. */
+    void feel(const Hand& hand)
+    {
+        const float x = hand.x, y = hand.y, firm = hand.holds ? 0.004F : 0.0F;
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const glm::vec2 away { column - x, row - y };
+                held[at(column, row)] = firm * std::exp(-0.03F * glm::dot(away, away));
+            }
+        }
+    }
+
+    /** @brief Three gusts cross it at their own pace, and a slow swell leans on all of it. */
+    void blow(size_t samples)
+    {
+        seconds += samples / 48000.0F;
+        const float t = seconds, rise = std::min(1.0F, 0.4F * t);
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const float x = 1.0F * column / cloth.wide, y = 1.0F * row / cloth.tall;
+                float gust = 0.0F;
+                for (int g = 0; g < 3; ++g) {
+                    const float gx = std::fmod(0.31F * g + (0.17F + 0.06F * g) * t, 1.5F) - 0.25F;
+                    const float gy = 0.5F + 0.4F * std::sin(0.41F * (g + 1) * t + 2.1F * g);
+                    gust += std::exp(-30.0F * (x - gx) * (x - gx) - 22.0F * (y - gy) * (y - gy));
+                }
+                const float bent = 2.0F * std::sin(3.0F * y + 0.5F * t);
+                const float along = std::sin(7.0F * x - 2.2F * t + bent);
+                const float swell = along * std::sin(4.0F * y + 0.7F * t);
+                const int i = at(column, row);
+                gusts[i] = rise * cloth.wind * gust;
+                veer[i] = (3e-4F * rise * swell - lean[i]) / samples;
+            }
+        }
+    }
+
+    /** @brief Stretching tightens it, which is why the pitch bends as you pull. */
+    void tighten()
+    {
+        float sum = 0.0F;
+        for (int y = 0; y < cloth.tall; ++y) {
+            for (int x = -1; x < cloth.wide; ++x) {
+                const float stretch = height[at(x, y) + 1] - height[at(x, y)];
+                sum += stretch * stretch;
+            }
+        }
+        const float aim = cloth.tension * (1.0F + cloth.stiffen * sum / (cloth.wide * cloth.tall));
+        tension += 0.05F * (std::min(aim, 0.3F) - tension);
+    }
+
+    /** @brief What each ear hears: how fast seven places are moving. */
+    void listen()
+    {
+        for (int ear = 0; ear < 2; ++ear) {
+            double sum = 0.0;
+            for (int p = 0; p < 7; ++p) {
+                const float across = 0.12F + 0.76F * glm::fract(0.618F * (p + 1) + 0.37F * ear);
+                const int i = at(cloth.wide * across, cloth.tall * (p + 0.3F + 0.4F * ear) / 7);
+                sum += (p % 2 ? -900.0 : 900.0) * speed[i];
+            }
+            still[ear] += 0.007 * (sum - still[ear]);
+            heard[ear].push_back(0.6 * std::tanh(sum - still[ear]));
+        }
+    }
+
+    /** @brief Hand the picture a whole frame, never a half finished one. */
+    void show()
+    {
+        auto& frame = frames[1 - shown];
+        frame.resize(size);
+        for (int i = 0; i < size; ++i) {
+            frame[i] = { height[i], 0.0F, 1.0F, speed[i] };
+        }
+        shown = 1 - shown;
+    }
+
+    /** @brief Let a block of time pass. */
+    void pass(const Hand& hand, size_t samples)
+    {
+        feel(hand);
+        blow(samples);
+        heard = {};
+        for (size_t n = 0; n < samples; ++n) {
+            if (n % 64 == 0) {
+                tighten();
+            }
+            seed = 1664525U * seed + 1013904223U;
+            rough += 0.25F * (seed / 2147483648.0F - 1.0F - rough);
+            reach += 5e-5F * ((hand.holds ? cloth.pull : 0.0F) - reach);
+            step();
+            listen();
+        }
+        show();
+    }
+};
+
+void compose()
+{
+    auto window = create_window({ .title = "The wind", .width = 1920, .height = 1080 });
+    window->show();
+
+    const auto view = Kinesis::look_at_perspective({ 0.35F, -0.5F, 3.1F }, glm::vec3(0.0F),
+        glm::radians(45.0F), aspect_ratio(window), 0.1F, 100.0F);
+
+    auto& sheet = make_persistent<Sheet>();
+    auto& hand = make_persistent<Hand>();
+
+    // The sheet lives on the clock of the sound.
+    auto left = vega.AudioBuffer() | Audio[0];
+    attach_quick_process([&sheet, &hand](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        sheet.pass(hand, buffer->get_num_samples());
+        buffer->get_data() = sheet.heard[0];
+    }, left);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([&sheet](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = sheet.heard[1];
+    }, right);
+
+    // The graphics card draws a finer surface through the same numbers.
+    auto woven = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.0F, 1.0F, 320, 576),
+        .render = { .target_window = window,
+            .vertex_shader = "cloth.vert",
+            .fragment_shader = "cloth.frag" },
+    });
+    auto drawn = woven->get_render_processor();
+    drawn->set_view_transform(view);
+    drawn->add_binding("weave", { 1, 0 });
+    drawn->feed("weave", [&sheet] {
+        return Kakshya::DataVariant(sheet.frames[sheet.shown]);
+    });
+
+    const auto point = [&hand, window, view](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        const auto there = Kinesis::view_plane_point(at, view).value_or(glm::vec2(9.0F));
+        hand.x = cloth.wide * (there.x / cloth.span.x + 0.5F);
+        hand.y = cloth.tall * (0.5F - there.y / cloth.span.y);
+        return there;
+    };
+
+    on_mouse_drag(window, IO::MouseButtons::Left, point,
+        [&hand, point](double x, double y) {
+            point(x, y);
+            hand.holds = true;
+        },
+        [&hand](double, double) { hand.holds = false; });
+}
+```
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={sheet[3]}>
+
+A thread that is stretched too far lets go. The next one then has more to carry, and may go as well.
+
+#### What you see
+
+Hold and keep holding. The sheet comes out, tightens, and rips along the weave. Nobody drew that line. It runs wherever the threads gave up, and it is different every time you pull somewhere else.
+
+#### What you hear
+
+The rip is the threads letting go, one after another, in a sheet that was already sounding. Then the tone drops, because a torn sheet hangs looser than a whole one.
+
+#### In the program
+
+Each place has a thread to the one below it, which is one number. Torn is zero. The pull across that thread is multiplied by it, so the two sides stop feeling each other, in the picture and in the sound at once.
+
+<Fragment slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+/** @brief The numbers worth changing first. */
+constexpr struct {
+    int wide = 72; ///< Places across
+    int tall = 40; ///< Places down
+    glm::vec2 span { 3.5F, 1.96F }; ///< How large it hangs in the room
+    float tension = 0.06F; ///< How tight it hangs, so how high it sounds
+    float pull = 1.4F; ///< How far your hand can draw it out
+    float stiffen = 1500.0F; ///< How much stretching tightens it
+    float wind = 0.008F; ///< How hard the gusts feed it
+    float bears = 0.03F; ///< The stretch at which a thread lets go
+} cloth;
+
+/** @brief What your hand is doing. The window writes it and the sheet reads it. */
+struct Hand {
+    std::atomic<float> x { 0.0F }, y { 0.0F };
+    std::atomic<bool> holds { false };
+};
+
+/** @brief A sheet held at its edges. How it moves is the picture and the sound. */
+struct Sheet {
+    static constexpr int stride = cloth.wide + 2;
+    static constexpr int size = stride * (cloth.tall + 2);
+    using Field = std::vector<float>;
+
+    Field height = Field(size), speed = Field(size), force = Field(size), held = Field(size);
+    Field gusts = Field(size), lean = Field(size), veer = Field(size);
+    Field threads = Field(size, 1.0F); ///< From every place to the one below it
+    float tension = cloth.tension;
+    float reach = 0.0F;
+    float seconds = 0.0F, rough = 0.0F;
+    uint32_t seed = 7;
+    std::array<std::vector<double>, 2> heard;
+    std::array<double, 2> still {};
+    std::array<std::vector<glm::vec4>, 2> frames;
+    std::atomic<int> shown { 0 };
+
+    static int at(int x, int y) { return (y + 1) * stride + x + 1; }
+
+    /** @brief What pulls on one row. Everything it reads is one long list, so it runs fast. */
+    void load_row(float* __restrict f, const float* __restrict h,
+        const float* __restrict v, const float* __restrict hand,
+        float* __restrict lean, const float* __restrict veer,
+        const float* __restrict gust, const float* __restrict t, float side) const
+    {
+        constexpr float soft = 0.012F, drag = 0.00012F, home = 3e-5F;
+        const float whisper = 3e-4F * rough;
+        for (int x = 0; x < cloth.wide; ++x) {
+            const float down = side * (h[x + stride] - h[x]) + soft * (v[x + stride] - v[x]);
+            const float up = side * (h[x - stride] - h[x]) + soft * (v[x - stride] - v[x]);
+            f[x] = side * (h[x - 1] + h[x + 1] - 2.0F * h[x])
+                + soft * (v[x - 1] + v[x + 1] - 2.0F * v[x])
+                + t[x] * down + t[x - stride] * up
+                + hand[x] * (reach - h[x]) - home * h[x];
+
+            // Wind feeds the movement it finds, until that is fast enough to spill it.
+            const float quick = 7000.0F * v[x], fast = quick * quick;
+            lean[x] += veer[x];
+            f[x] += lean[x] + gust[x] * (v[x] / (1.0F + fast) + whisper);
+            f[x] -= drag * v[x] * (1.0F + 0.2F * fast / (1.0F + 3e-4F * fast));
+        }
+    }
+
+    static void move_row(float* __restrict h, float* __restrict v, const float* __restrict f)
+    {
+        for (int x = 0; x < cloth.wide; ++x) {
+            v[x] += f[x];
+            h[x] += v[x];
+        }
+    }
+
+    /** @brief One sample of time. */
+    void step()
+    {
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            load_row(&force[i], &height[i], &speed[i], &held[i], &lean[i],
+                &veer[i], &gusts[i], &threads[i], tension);
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            move_row(&height[i], &speed[i], &force[i]);
+        }
+    }
+
+    /** @brief Your hand holds a few places, and lets go of them all at once. */
+    void feel(const Hand& hand)
+    {
+        const float x = hand.x, y = hand.y, firm = hand.holds ? 0.004F : 0.0F;
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const glm::vec2 away { column - x, row - y };
+                held[at(column, row)] = firm * std::exp(-0.03F * glm::dot(away, away));
+            }
+        }
+    }
+
+    /** @brief Three gusts cross it at their own pace, and a slow swell leans on all of it. */
+    void blow(size_t samples)
+    {
+        seconds += samples / 48000.0F;
+        const float t = seconds, rise = std::min(1.0F, 0.4F * t);
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const float x = 1.0F * column / cloth.wide, y = 1.0F * row / cloth.tall;
+                float gust = 0.0F;
+                for (int g = 0; g < 3; ++g) {
+                    const float gx = std::fmod(0.31F * g + (0.17F + 0.06F * g) * t, 1.5F) - 0.25F;
+                    const float gy = 0.5F + 0.4F * std::sin(0.41F * (g + 1) * t + 2.1F * g);
+                    gust += std::exp(-30.0F * (x - gx) * (x - gx) - 22.0F * (y - gy) * (y - gy));
+                }
+                const float bent = 2.0F * std::sin(3.0F * y + 0.5F * t);
+                const float along = std::sin(7.0F * x - 2.2F * t + bent);
+                const float swell = along * std::sin(4.0F * y + 0.7F * t);
+                const int i = at(column, row);
+                gusts[i] = rise * cloth.wind * gust;
+                veer[i] = (3e-4F * rise * swell - lean[i]) / samples;
+            }
+        }
+    }
+
+    /** @brief A thread stretched too far lets go. The hems at the top and the bottom never do. */
+    void tear()
+    {
+        for (int y = 3; y < cloth.tall - 4; ++y) {
+            for (int x = 0; x < cloth.wide; ++x) {
+                const int i = at(x, y);
+                const float stretch = threads[i] * std::abs(height[i + stride] - height[i]);
+                if (threads[i] > 0.0F && stretch > cloth.bears) {
+                    threads[i] = 0.0F;
+                }
+            }
+        }
+    }
+
+    /** @brief Stretching tightens it, which is why the pitch bends as you pull. */
+    void tighten()
+    {
+        float sum = 0.0F;
+        for (int y = 0; y < cloth.tall; ++y) {
+            for (int x = -1; x < cloth.wide; ++x) {
+                const float stretch = height[at(x, y) + 1] - height[at(x, y)];
+                sum += stretch * stretch;
+            }
+        }
+        const float aim = cloth.tension * (1.0F + cloth.stiffen * sum / (cloth.wide * cloth.tall));
+        tension += 0.05F * (std::min(aim, 0.3F) - tension);
+    }
+
+    /** @brief What each ear hears: how fast seven places are moving. */
+    void listen()
+    {
+        for (int ear = 0; ear < 2; ++ear) {
+            double sum = 0.0;
+            for (int p = 0; p < 7; ++p) {
+                const float across = 0.12F + 0.76F * glm::fract(0.618F * (p + 1) + 0.37F * ear);
+                const int i = at(cloth.wide * across, cloth.tall * (p + 0.3F + 0.4F * ear) / 7);
+                sum += (p % 2 ? -900.0 : 900.0) * speed[i];
+            }
+            still[ear] += 0.007 * (sum - still[ear]);
+            heard[ear].push_back(0.6 * std::tanh(sum - still[ear]));
+        }
+    }
+
+    /** @brief Hand the picture a whole frame, never a half finished one. */
+    void show()
+    {
+        auto& frame = frames[1 - shown];
+        frame.resize(size);
+        for (int i = 0; i < size; ++i) {
+            frame[i] = { height[i], 0.0F, threads[i], speed[i] };
+        }
+        shown = 1 - shown;
+    }
+
+    /** @brief Let a block of time pass. */
+    void pass(const Hand& hand, size_t samples)
+    {
+        feel(hand);
+        blow(samples);
+        heard = {};
+        for (size_t n = 0; n < samples; ++n) {
+            if (n % 64 == 0) {
+                tear();
+                tighten();
+            }
+            seed = 1664525U * seed + 1013904223U;
+            rough += 0.25F * (seed / 2147483648.0F - 1.0F - rough);
+            reach += 5e-5F * ((hand.holds ? cloth.pull : 0.0F) - reach);
+            step();
+            listen();
+        }
+        show();
+    }
+};
+
+void compose()
+{
+    auto window = create_window({ .title = "It tears", .width = 1920, .height = 1080 });
+    window->show();
+
+    const auto view = Kinesis::look_at_perspective({ 0.35F, -0.5F, 3.1F }, glm::vec3(0.0F),
+        glm::radians(45.0F), aspect_ratio(window), 0.1F, 100.0F);
+
+    auto& sheet = make_persistent<Sheet>();
+    auto& hand = make_persistent<Hand>();
+
+    // The sheet lives on the clock of the sound.
+    auto left = vega.AudioBuffer() | Audio[0];
+    attach_quick_process([&sheet, &hand](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        sheet.pass(hand, buffer->get_num_samples());
+        buffer->get_data() = sheet.heard[0];
+    }, left);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([&sheet](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = sheet.heard[1];
+    }, right);
+
+    // The graphics card draws a finer surface through the same numbers.
+    auto woven = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.0F, 1.0F, 320, 576),
+        .render = { .target_window = window,
+            .vertex_shader = "cloth.vert",
+            .fragment_shader = "cloth.frag" },
+    });
+    auto drawn = woven->get_render_processor();
+    drawn->set_view_transform(view);
+    drawn->add_binding("weave", { 1, 0 });
+    drawn->feed("weave", [&sheet] {
+        return Kakshya::DataVariant(sheet.frames[sheet.shown]);
+    });
+
+    const auto point = [&hand, window, view](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        const auto there = Kinesis::view_plane_point(at, view).value_or(glm::vec2(9.0F));
+        hand.x = cloth.wide * (there.x / cloth.span.x + 0.5F);
+        hand.y = cloth.tall * (0.5F - there.y / cloth.span.y);
+        return there;
+    };
+
+    on_mouse_drag(window, IO::MouseButtons::Left, point,
+        [&hand, point](double x, double y) {
+            point(x, y);
+            hand.holds = true;
+        },
+        [&hand](double, double) { hand.holds = false; });
+}
+```
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={sheet[4]}>
+
+Until now the whole sheet had one tension. Now every row has its own, and rows that are still joined share it.
+
+#### What you hear
+
+One voice has become several. A narrow strip and a wide one, a slack one and a tight one, each sound for themselves, in the same wind.
+
+#### To try
+
+Put the pointer over a strip and turn the wheel. That strip tightens or slackens, and only its voice moves. Then tear it again, and you have two to tune.
+
+#### What decides
+
+Nothing in the program keeps a list of strips or of voices. It asks how much of a row is still joined to the next one. Where the answer is hardly at all, they part company.
+
+<Fragment slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+/** @brief The numbers worth changing first. */
+constexpr struct {
+    int wide = 72; ///< Places across
+    int tall = 40; ///< Places down
+    glm::vec2 span { 3.5F, 1.96F }; ///< How large it hangs in the room
+    float tension = 0.06F; ///< How tight it hangs, so how high it sounds
+    float pull = 1.4F; ///< How far your hand can draw it out
+    float stiffen = 1500.0F; ///< How much stretching tightens it
+    float wind = 0.008F; ///< How hard the gusts feed it
+    float bears = 0.03F; ///< The stretch at which a thread lets go
+} cloth;
+
+/** @brief What your hand is doing. The window writes it and the sheet reads it. */
+struct Hand {
+    std::atomic<float> x { 0.0F }, y { 0.0F };
+    std::atomic<bool> holds { false };
+    std::atomic<float> tunes { 0.0F }; ///< Turns of the wheel over a strip
+};
+
+/** @brief A sheet held at its edges. How it moves is the picture and the sound. */
+struct Sheet {
+    static constexpr int stride = cloth.wide + 2;
+    static constexpr int size = stride * (cloth.tall + 2);
+    using Field = std::vector<float>;
+
+    Field height = Field(size), speed = Field(size), force = Field(size), held = Field(size);
+    Field gusts = Field(size), lean = Field(size), veer = Field(size);
+    Field threads = Field(size, 1.0F); ///< From every place to the one below it
+    Field tight = Field(cloth.tall, 1.0F); ///< Every row, against how tight it hung at first
+    Field pull = Field(cloth.tall, cloth.tension), tie = pull;
+    float reach = 0.0F;
+    float seconds = 0.0F, rough = 0.0F;
+    uint32_t seed = 7;
+    std::array<std::vector<double>, 2> heard;
+    std::array<double, 2> still {};
+    std::array<std::vector<glm::vec4>, 2> frames;
+    std::atomic<int> shown { 0 };
+
+    static int at(int x, int y) { return (y + 1) * stride + x + 1; }
+
+    /** @brief What pulls on one row. Everything it reads is one long list, so it runs fast. */
+    void load_row(float* __restrict f, const float* __restrict h,
+        const float* __restrict v, const float* __restrict hand,
+        float* __restrict lean, const float* __restrict veer,
+        const float* __restrict gust, const float* __restrict t, float side,
+        float above, float below) const
+    {
+        constexpr float soft = 0.012F, drag = 0.00012F, home = 3e-5F;
+        const float whisper = 3e-4F * rough;
+        for (int x = 0; x < cloth.wide; ++x) {
+            const float down = below * (h[x + stride] - h[x]) + soft * (v[x + stride] - v[x]);
+            const float up = above * (h[x - stride] - h[x]) + soft * (v[x - stride] - v[x]);
+            f[x] = side * (h[x - 1] + h[x + 1] - 2.0F * h[x])
+                + soft * (v[x - 1] + v[x + 1] - 2.0F * v[x])
+                + t[x] * down + t[x - stride] * up
+                + hand[x] * (reach - h[x]) - home * h[x];
+
+            // Wind feeds the movement it finds, until that is fast enough to spill it.
+            const float quick = 7000.0F * v[x], fast = quick * quick;
+            lean[x] += veer[x];
+            f[x] += lean[x] + gust[x] * (v[x] / (1.0F + fast) + whisper);
+            f[x] -= drag * v[x] * (1.0F + 0.2F * fast / (1.0F + 3e-4F * fast));
+        }
+    }
+
+    static void move_row(float* __restrict h, float* __restrict v, const float* __restrict f)
+    {
+        for (int x = 0; x < cloth.wide; ++x) {
+            v[x] += f[x];
+            h[x] += v[x];
+        }
+    }
+
+    /** @brief One sample of time. */
+    void step()
+    {
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            load_row(&force[i], &height[i], &speed[i], &held[i], &lean[i],
+                &veer[i], &gusts[i], &threads[i], pull[y],
+                tie[std::max(y - 1, 0)], tie[y]);
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            move_row(&height[i], &speed[i], &force[i]);
+        }
+    }
+
+    /** @brief Your hand holds a few places, and lets go of them all at once. */
+    void feel(const Hand& hand)
+    {
+        const float x = hand.x, y = hand.y, firm = hand.holds ? 0.004F : 0.0F;
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const glm::vec2 away { column - x, row - y };
+                held[at(column, row)] = firm * std::exp(-0.03F * glm::dot(away, away));
+            }
+        }
+    }
+
+    /** @brief Three gusts cross it at their own pace, and a slow swell leans on all of it. */
+    void blow(size_t samples)
+    {
+        seconds += samples / 48000.0F;
+        const float t = seconds, rise = std::min(1.0F, 0.4F * t);
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const float x = 1.0F * column / cloth.wide, y = 1.0F * row / cloth.tall;
+                float gust = 0.0F;
+                for (int g = 0; g < 3; ++g) {
+                    const float gx = std::fmod(0.31F * g + (0.17F + 0.06F * g) * t, 1.5F) - 0.25F;
+                    const float gy = 0.5F + 0.4F * std::sin(0.41F * (g + 1) * t + 2.1F * g);
+                    gust += std::exp(-30.0F * (x - gx) * (x - gx) - 22.0F * (y - gy) * (y - gy));
+                }
+                const float bent = 2.0F * std::sin(3.0F * y + 0.5F * t);
+                const float along = std::sin(7.0F * x - 2.2F * t + bent);
+                const float swell = along * std::sin(4.0F * y + 0.7F * t);
+                const int i = at(column, row);
+                gusts[i] = rise * cloth.wind * gust;
+                veer[i] = (3e-4F * rise * swell - lean[i]) / samples;
+            }
+        }
+    }
+
+    /** @brief A thread stretched too far lets go. The hems at the top and the bottom never do. */
+    void tear()
+    {
+        for (int y = 3; y < cloth.tall - 4; ++y) {
+            for (int x = 0; x < cloth.wide; ++x) {
+                const int i = at(x, y);
+                const float stretch = threads[i] * std::abs(height[i + stride] - height[i]);
+                if (threads[i] > 0.0F && stretch > cloth.bears) {
+                    threads[i] = 0.0F;
+                    tight[y] *= 0.985F; // a torn edge hangs a little looser
+                }
+            }
+        }
+    }
+
+    /** @brief How much of a row is still joined to the next one. */
+    float joined(int y) const
+    {
+        float sum = 0.0F;
+        for (int x = 0; x < cloth.wide; ++x) {
+            sum += std::min(threads[at(x, y)], 1.0F);
+        }
+        return sum / cloth.wide;
+    }
+
+    /** @brief Every row tightens by its own stretch, and rows still joined share it. */
+    void tighten()
+    {
+        Field aim(cloth.tall);
+        for (int y = 0; y < cloth.tall; ++y) {
+            float sum = 0.0F;
+            for (int x = -1; x < cloth.wide; ++x) {
+                const float stretch = height[at(x, y) + 1] - height[at(x, y)];
+                sum += stretch * stretch;
+            }
+            const float rest = cloth.tension * tight[y];
+            aim[y] = rest * (1.0F + cloth.stiffen * sum / cloth.wide);
+        }
+        for (int round = 0; round < 12; ++round) {
+            for (int y = 0; y + 1 < cloth.tall; ++y) {
+                const float share = 0.4F * joined(y) * (aim[y + 1] - aim[y]);
+                aim[y] += share;
+                aim[y + 1] -= share;
+            }
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            pull[y] += 0.05F * (std::clamp(aim[y], 0.008F, 0.3F) - pull[y]);
+        }
+        for (int y = 0; y + 1 < cloth.tall; ++y) {
+            tie[y] = 0.5F * (pull[y] + pull[y + 1]);
+        }
+        tie.back() = pull.back();
+    }
+
+    /** @brief Tighten or slacken the whole strip your hand is over. */
+    void tune(Hand& hand)
+    {
+        const float turns = hand.tunes.exchange(0.0F);
+        if (turns == 0.0F) {
+            return;
+        }
+        int top = std::clamp<int>(hand.y, 0, cloth.tall - 1), bottom = top;
+        while (top > 0 && joined(top - 1) > 0.5F) {
+            --top;
+        }
+        while (bottom + 1 < cloth.tall && joined(bottom) > 0.5F) {
+            ++bottom;
+        }
+        for (int y = top; y <= bottom; ++y) {
+            tight[y] = std::clamp(tight[y] * std::exp2(0.25F * turns), 0.2F, 4.0F);
+        }
+    }
+
+    /** @brief What each ear hears: how fast seven places are moving. */
+    void listen()
+    {
+        for (int ear = 0; ear < 2; ++ear) {
+            double sum = 0.0;
+            for (int p = 0; p < 7; ++p) {
+                const float across = 0.12F + 0.76F * glm::fract(0.618F * (p + 1) + 0.37F * ear);
+                const int i = at(cloth.wide * across, cloth.tall * (p + 0.3F + 0.4F * ear) / 7);
+                sum += (p % 2 ? -900.0 : 900.0) * speed[i];
+            }
+            still[ear] += 0.007 * (sum - still[ear]);
+            heard[ear].push_back(0.6 * std::tanh(sum - still[ear]));
+        }
+    }
+
+    /** @brief Hand the picture a whole frame, never a half finished one. */
+    void show()
+    {
+        auto& frame = frames[1 - shown];
+        frame.resize(size);
+        for (int i = 0; i < size; ++i) {
+            frame[i] = { height[i], 0.0F, threads[i], speed[i] };
+        }
+        shown = 1 - shown;
+    }
+
+    /** @brief Let a block of time pass. */
+    void pass(Hand& hand, size_t samples)
+    {
+        feel(hand);
+        blow(samples);
+        tune(hand);
+        heard = {};
+        for (size_t n = 0; n < samples; ++n) {
+            if (n % 64 == 0) {
+                tear();
+                tighten();
+            }
+            seed = 1664525U * seed + 1013904223U;
+            rough += 0.25F * (seed / 2147483648.0F - 1.0F - rough);
+            reach += 5e-5F * ((hand.holds ? cloth.pull : 0.0F) - reach);
+            step();
+            listen();
+        }
+        show();
+    }
+};
+
+void compose()
+{
+    auto window = create_window({ .title = "Strips", .width = 1920, .height = 1080 });
+    window->show();
+
+    const auto view = Kinesis::look_at_perspective({ 0.35F, -0.5F, 3.1F }, glm::vec3(0.0F),
+        glm::radians(45.0F), aspect_ratio(window), 0.1F, 100.0F);
+
+    auto& sheet = make_persistent<Sheet>();
+    auto& hand = make_persistent<Hand>();
+
+    // The sheet lives on the clock of the sound.
+    auto left = vega.AudioBuffer() | Audio[0];
+    attach_quick_process([&sheet, &hand](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        sheet.pass(hand, buffer->get_num_samples());
+        buffer->get_data() = sheet.heard[0];
+    }, left);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([&sheet](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = sheet.heard[1];
+    }, right);
+
+    // The graphics card draws a finer surface through the same numbers.
+    auto woven = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.0F, 1.0F, 320, 576),
+        .render = { .target_window = window,
+            .vertex_shader = "cloth.vert",
+            .fragment_shader = "cloth.frag" },
+    });
+    auto drawn = woven->get_render_processor();
+    drawn->set_view_transform(view);
+    drawn->add_binding("weave", { 1, 0 });
+    drawn->feed("weave", [&sheet] {
+        return Kakshya::DataVariant(sheet.frames[sheet.shown]);
+    });
+
+    const auto point = [&hand, window, view](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        const auto there = Kinesis::view_plane_point(at, view).value_or(glm::vec2(9.0F));
+        hand.x = cloth.wide * (there.x / cloth.span.x + 0.5F);
+        hand.y = cloth.tall * (0.5F - there.y / cloth.span.y);
+        return there;
+    };
+
+    on_mouse_drag(window, IO::MouseButtons::Left, point,
+        [&hand, point](double x, double y) {
+            point(x, y);
+            hand.holds = true;
+        },
+        [&hand](double, double) { hand.holds = false; });
+
+    on_mouse_move(window, point);
+    on_scroll(window, [&hand](double, double turns) { hand.tunes += turns; });
+}
+```
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={sheet[5]}>
+
+Drag with the right button along a tear and it is sewn shut, with a red thread.
+
+#### What you see and hear
+
+The two sides draw together over about a second, and two voices slide until they are one. You can hear a repair happen.
+
+#### It is not what it was
+
+A sewn place is stronger than the cloth around it, so it pulls harder and does not tear again. The seam shows, and it is in the sound as well. Mend all of it and you have a whole sheet that no longer sounds like the first one. What you did to it stays.
+
+#### To try
+
+Set `seam` to `1.0F` and a sewn place pulls no harder than the cloth. Tear and sew the same place several times, and work out from there.
+
+<Fragment slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+
+void settings()
+{
+}
+
+/** @brief The numbers worth changing first. */
+constexpr struct {
+    int wide = 72; ///< Places across
+    int tall = 40; ///< Places down
+    glm::vec2 span { 3.5F, 1.96F }; ///< How large it hangs in the room
+    float tension = 0.06F; ///< How tight it hangs, so how high it sounds
+    float pull = 1.4F; ///< How far your hand can draw it out
+    float stiffen = 1500.0F; ///< How much stretching tightens it
+    float wind = 0.008F; ///< How hard the gusts feed it
+    float bears = 0.03F; ///< The stretch at which a thread lets go
+    float seam = 1.6F; ///< How much stronger a sewn place is than a whole one
+} cloth;
+
+/** @brief What your hand is doing. The window writes it and the sheet reads it. */
+struct Hand {
+    std::atomic<float> x { 0.0F }, y { 0.0F };
+    std::atomic<bool> holds { false };
+    std::atomic<float> tunes { 0.0F }; ///< Turns of the wheel over a strip
+    std::atomic<bool> sews { false };
+};
+
+/** @brief A sheet held at its edges. How it moves is the picture and the sound. */
+struct Sheet {
+    static constexpr int stride = cloth.wide + 2;
+    static constexpr int size = stride * (cloth.tall + 2);
+    using Field = std::vector<float>;
+
+    Field height = Field(size), speed = Field(size), force = Field(size), held = Field(size);
+    Field gusts = Field(size), lean = Field(size), veer = Field(size);
+    Field threads = Field(size, 1.0F); ///< From every place to the one below it
+    Field sewn = Field(size);
+    Field tight = Field(cloth.tall, 1.0F); ///< Every row, against how tight it hung at first
+    Field pull = Field(cloth.tall, cloth.tension), tie = pull;
+    float reach = 0.0F;
+    float seconds = 0.0F, rough = 0.0F;
+    uint32_t seed = 7;
+    std::array<std::vector<double>, 2> heard;
+    std::array<double, 2> still {};
+    std::array<std::vector<glm::vec4>, 2> frames;
+    std::atomic<int> shown { 0 };
+
+    static int at(int x, int y) { return (y + 1) * stride + x + 1; }
+
+    /** @brief What pulls on one row. Everything it reads is one long list, so it runs fast. */
+    void load_row(float* __restrict f, const float* __restrict h,
+        const float* __restrict v, const float* __restrict hand,
+        float* __restrict lean, const float* __restrict veer,
+        const float* __restrict gust, const float* __restrict t, float side,
+        float above, float below) const
+    {
+        constexpr float soft = 0.012F, drag = 0.00012F, home = 3e-5F;
+        const float whisper = 3e-4F * rough;
+        for (int x = 0; x < cloth.wide; ++x) {
+            const float down = below * (h[x + stride] - h[x]) + soft * (v[x + stride] - v[x]);
+            const float up = above * (h[x - stride] - h[x]) + soft * (v[x - stride] - v[x]);
+            f[x] = side * (h[x - 1] + h[x + 1] - 2.0F * h[x])
+                + soft * (v[x - 1] + v[x + 1] - 2.0F * v[x])
+                + t[x] * down + t[x - stride] * up
+                + hand[x] * (reach - h[x]) - home * h[x];
+
+            // Wind feeds the movement it finds, until that is fast enough to spill it.
+            const float quick = 7000.0F * v[x], fast = quick * quick;
+            lean[x] += veer[x];
+            f[x] += lean[x] + gust[x] * (v[x] / (1.0F + fast) + whisper);
+            f[x] -= drag * v[x] * (1.0F + 0.2F * fast / (1.0F + 3e-4F * fast));
+        }
+    }
+
+    static void move_row(float* __restrict h, float* __restrict v, const float* __restrict f)
+    {
+        for (int x = 0; x < cloth.wide; ++x) {
+            v[x] += f[x];
+            h[x] += v[x];
+        }
+    }
+
+    /** @brief One sample of time. */
+    void step()
+    {
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            load_row(&force[i], &height[i], &speed[i], &held[i], &lean[i],
+                &veer[i], &gusts[i], &threads[i], pull[y],
+                tie[std::max(y - 1, 0)], tie[y]);
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            move_row(&height[i], &speed[i], &force[i]);
+        }
+    }
+
+    /** @brief Your hand holds a few places, and lets go of them all at once. */
+    void feel(const Hand& hand)
+    {
+        const float x = hand.x, y = hand.y, firm = hand.holds ? 0.004F : 0.0F;
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const glm::vec2 away { column - x, row - y };
+                held[at(column, row)] = firm * std::exp(-0.03F * glm::dot(away, away));
+            }
+        }
+    }
+
+    /** @brief Three gusts cross it at their own pace, and a slow swell leans on all of it. */
+    void blow(size_t samples)
+    {
+        seconds += samples / 48000.0F;
+        const float t = seconds, rise = std::min(1.0F, 0.4F * t);
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const float x = 1.0F * column / cloth.wide, y = 1.0F * row / cloth.tall;
+                float gust = 0.0F;
+                for (int g = 0; g < 3; ++g) {
+                    const float gx = std::fmod(0.31F * g + (0.17F + 0.06F * g) * t, 1.5F) - 0.25F;
+                    const float gy = 0.5F + 0.4F * std::sin(0.41F * (g + 1) * t + 2.1F * g);
+                    gust += std::exp(-30.0F * (x - gx) * (x - gx) - 22.0F * (y - gy) * (y - gy));
+                }
+                const float bent = 2.0F * std::sin(3.0F * y + 0.5F * t);
+                const float along = std::sin(7.0F * x - 2.2F * t + bent);
+                const float swell = along * std::sin(4.0F * y + 0.7F * t);
+                const int i = at(column, row);
+                gusts[i] = rise * cloth.wind * gust;
+                veer[i] = (3e-4F * rise * swell - lean[i]) / samples;
+            }
+        }
+    }
+
+    /** @brief A thread stretched too far lets go. The hems at the top and the bottom never do. */
+    void tear()
+    {
+        for (int y = 3; y < cloth.tall - 4; ++y) {
+            for (int x = 0; x < cloth.wide; ++x) {
+                const int i = at(x, y);
+                const float stretch = threads[i] * std::abs(height[i + stride] - height[i]);
+                if (sewn[i] > 0.0F) {
+                    threads[i] = std::min(threads[i] + 0.002F, cloth.seam);
+                } else if (threads[i] > 0.0F && stretch > cloth.bears) {
+                    threads[i] = 0.0F;
+                    tight[y] *= 0.985F; // a torn edge hangs a little looser
+                }
+            }
+        }
+    }
+
+    /** @brief How much of a row is still joined to the next one. */
+    float joined(int y) const
+    {
+        float sum = 0.0F;
+        for (int x = 0; x < cloth.wide; ++x) {
+            sum += std::min(threads[at(x, y)], 1.0F);
+        }
+        return sum / cloth.wide;
+    }
+
+    /** @brief Every row tightens by its own stretch, and rows still joined share it. */
+    void tighten()
+    {
+        Field aim(cloth.tall);
+        for (int y = 0; y < cloth.tall; ++y) {
+            float sum = 0.0F;
+            for (int x = -1; x < cloth.wide; ++x) {
+                const float stretch = height[at(x, y) + 1] - height[at(x, y)];
+                sum += stretch * stretch;
+            }
+            const float rest = cloth.tension * tight[y];
+            aim[y] = rest * (1.0F + cloth.stiffen * sum / cloth.wide);
+        }
+        for (int round = 0; round < 12; ++round) {
+            for (int y = 0; y + 1 < cloth.tall; ++y) {
+                const float share = 0.4F * joined(y) * (aim[y + 1] - aim[y]);
+                aim[y] += share;
+                aim[y + 1] -= share;
+            }
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            pull[y] += 0.05F * (std::clamp(aim[y], 0.008F, 0.3F) - pull[y]);
+        }
+        for (int y = 0; y + 1 < cloth.tall; ++y) {
+            tie[y] = 0.5F * (pull[y] + pull[y + 1]);
+        }
+        tie.back() = pull.back();
+    }
+
+    /** @brief Tighten or slacken the whole strip your hand is over. */
+    void tune(Hand& hand)
+    {
+        const float turns = hand.tunes.exchange(0.0F);
+        if (turns == 0.0F) {
+            return;
+        }
+        int top = std::clamp<int>(hand.y, 0, cloth.tall - 1), bottom = top;
+        while (top > 0 && joined(top - 1) > 0.5F) {
+            --top;
+        }
+        while (bottom + 1 < cloth.tall && joined(bottom) > 0.5F) {
+            ++bottom;
+        }
+        for (int y = top; y <= bottom; ++y) {
+            tight[y] = std::clamp(tight[y] * std::exp2(0.25F * turns), 0.2F, 4.0F);
+        }
+    }
+
+    /** @brief The needle joins the torn threads it passes. They draw together over a second. */
+    void sew(const Hand& hand)
+    {
+        for (int y = 3; hand.sews && y < cloth.tall - 4; ++y) {
+            for (int x = 0; x < cloth.wide; ++x) {
+                const glm::vec2 away { x - hand.x, y + 0.5F - hand.y };
+                if (threads[at(x, y)] == 0.0F && glm::length(away) < 3.0F) {
+                    sewn[at(x, y)] = 1.0F;
+                }
+            }
+        }
+    }
+
+    /** @brief What each ear hears: how fast seven places are moving. */
+    void listen()
+    {
+        for (int ear = 0; ear < 2; ++ear) {
+            double sum = 0.0;
+            for (int p = 0; p < 7; ++p) {
+                const float across = 0.12F + 0.76F * glm::fract(0.618F * (p + 1) + 0.37F * ear);
+                const int i = at(cloth.wide * across, cloth.tall * (p + 0.3F + 0.4F * ear) / 7);
+                sum += (p % 2 ? -900.0 : 900.0) * speed[i];
+            }
+            still[ear] += 0.007 * (sum - still[ear]);
+            heard[ear].push_back(0.6 * std::tanh(sum - still[ear]));
+        }
+    }
+
+    /** @brief Hand the picture a whole frame, never a half finished one. */
+    void show()
+    {
+        auto& frame = frames[1 - shown];
+        frame.resize(size);
+        for (int i = 0; i < size; ++i) {
+            frame[i] = { height[i], sewn[i], threads[i], speed[i] };
+        }
+        shown = 1 - shown;
+    }
+
+    /** @brief Let a block of time pass. */
+    void pass(Hand& hand, size_t samples)
+    {
+        feel(hand);
+        blow(samples);
+        tune(hand);
+        sew(hand);
+        heard = {};
+        for (size_t n = 0; n < samples; ++n) {
+            if (n % 64 == 0) {
+                tear();
+                tighten();
+            }
+            seed = 1664525U * seed + 1013904223U;
+            rough += 0.25F * (seed / 2147483648.0F - 1.0F - rough);
+            reach += 5e-5F * ((hand.holds ? cloth.pull : 0.0F) - reach);
+            step();
+            listen();
+        }
+        show();
+    }
+};
+
+void compose()
+{
+    auto window = create_window({ .title = "Mending", .width = 1920, .height = 1080 });
+    window->show();
+
+    const auto view = Kinesis::look_at_perspective({ 0.35F, -0.5F, 3.1F }, glm::vec3(0.0F),
+        glm::radians(45.0F), aspect_ratio(window), 0.1F, 100.0F);
+
+    auto& sheet = make_persistent<Sheet>();
+    auto& hand = make_persistent<Hand>();
+
+    // The sheet lives on the clock of the sound.
+    auto left = vega.AudioBuffer() | Audio[0];
+    attach_quick_process([&sheet, &hand](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        sheet.pass(hand, buffer->get_num_samples());
+        buffer->get_data() = sheet.heard[0];
+    }, left);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([&sheet](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = sheet.heard[1];
+    }, right);
+
+    // The graphics card draws a finer surface through the same numbers.
+    auto woven = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.0F, 1.0F, 320, 576),
+        .render = { .target_window = window,
+            .vertex_shader = "cloth.vert",
+            .fragment_shader = "cloth.frag" },
+    });
+    auto drawn = woven->get_render_processor();
+    drawn->set_view_transform(view);
+    drawn->add_binding("weave", { 1, 0 });
+    drawn->feed("weave", [&sheet] {
+        return Kakshya::DataVariant(sheet.frames[sheet.shown]);
+    });
+
+    const auto point = [&hand, window, view](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        const auto there = Kinesis::view_plane_point(at, view).value_or(glm::vec2(9.0F));
+        hand.x = cloth.wide * (there.x / cloth.span.x + 0.5F);
+        hand.y = cloth.tall * (0.5F - there.y / cloth.span.y);
+        return there;
+    };
+
+    on_mouse_drag(window, IO::MouseButtons::Left, point,
+        [&hand, point](double x, double y) {
+            point(x, y);
+            hand.holds = true;
+        },
+        [&hand](double, double) { hand.holds = false; });
+
+    on_mouse_move(window, point);
+    on_scroll(window, [&hand](double, double turns) { hand.tunes += turns; });
+
+    on_mouse_drag(window, IO::MouseButtons::Right, point,
+        [&hand, point](double x, double y) {
+            point(x, y);
+            hand.sews = true;
+        },
+        [&hand](double, double) { hand.sews = false; });
+}
+```
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={sheet[6]}>
+
+The controls are the loom it hangs in. Eight pegs down the side tighten the rows beside them. The handle below is the wind.
+
+#### How to play it
+
+- **Drag a peg** up or down to tune the rows beside it.
+- **Drag the handle** below, to the right for more wind and to the left for less.
+- **Hold and drag** the sheet to pull and to tear it.
+- **Turn the wheel** over a strip to tune only that one.
+- **Drag with the right button** to sew.
+
+#### Why it looks like this
+
+It could have been a panel with nine sliders. But a sheet has to be held by something, and whatever holds it is where you would reach to change it. The peg shows how tight it is by how far it has turned.
+
+#### Where it can go
+
+Turn the wind off and it falls silent, because the movement has stopped. That is an ending, and you now have everything between that and a beginning. Hang several. Let a microphone be the wind. Use a photograph as the cloth, or let what one sheet does lean on another.
+
+<Fragment slot="program">
+
+```cpp
+#include "MayaFlux/MayaFlux.hpp"
+#include "MayaFlux/SimulationIncludes.hpp"
+
+void settings()
+{
+}
+
+/** @brief The numbers worth changing first. */
+constexpr struct {
+    int wide = 72; ///< Places across
+    int tall = 40; ///< Places down
+    glm::vec2 span { 3.5F, 1.96F }; ///< How large it hangs in the room
+    float tension = 0.06F; ///< How tight it hangs, so how high it sounds
+    float pull = 1.4F; ///< How far your hand can draw it out
+    float stiffen = 1500.0F; ///< How much stretching tightens it
+    float wind = 0.008F; ///< How hard the gusts feed it
+    float bears = 0.03F; ///< The stretch at which a thread lets go
+    float seam = 1.6F; ///< How much stronger a sewn place is than a whole one
+    int pegs = 8; ///< Each tunes the rows beside it
+} cloth;
+
+/** @brief What your hand is doing. The window writes it and the sheet reads it. */
+struct Hand {
+    std::atomic<float> x { 0.0F }, y { 0.0F };
+    std::atomic<bool> holds { false };
+    std::atomic<float> tunes { 0.0F }; ///< Turns of the wheel over a strip
+    std::atomic<bool> sews { false };
+    std::array<std::atomic<float>, cloth.pegs> pegs {}; ///< Turns of every peg, up or down
+    std::atomic<float> weather { 1.0F };
+};
+
+/** @brief A sheet held at its edges. How it moves is the picture and the sound. */
+struct Sheet {
+    static constexpr int stride = cloth.wide + 2;
+    static constexpr int size = stride * (cloth.tall + 2);
+    using Field = std::vector<float>;
+
+    Field height = Field(size), speed = Field(size), force = Field(size), held = Field(size);
+    Field gusts = Field(size), lean = Field(size), veer = Field(size);
+    Field threads = Field(size, 1.0F); ///< From every place to the one below it
+    Field sewn = Field(size);
+    Field tight = Field(cloth.tall, 1.0F); ///< Every row, against how tight it hung at first
+    Field pull = Field(cloth.tall, cloth.tension), tie = pull;
+    float reach = 0.0F;
+    float seconds = 0.0F, rough = 0.0F;
+    uint32_t seed = 7;
+    std::array<std::vector<double>, 2> heard;
+    std::array<double, 2> still {};
+    std::array<std::vector<glm::vec4>, 2> frames;
+    std::atomic<int> shown { 0 };
+
+    static int at(int x, int y) { return (y + 1) * stride + x + 1; }
+
+    /** @brief What pulls on one row. Everything it reads is one long list, so it runs fast. */
+    void load_row(float* __restrict f, const float* __restrict h,
+        const float* __restrict v, const float* __restrict hand,
+        float* __restrict lean, const float* __restrict veer,
+        const float* __restrict gust, const float* __restrict t, float side,
+        float above, float below) const
+    {
+        constexpr float soft = 0.012F, drag = 0.00012F, home = 3e-5F;
+        const float whisper = 3e-4F * rough;
+        for (int x = 0; x < cloth.wide; ++x) {
+            const float down = below * (h[x + stride] - h[x]) + soft * (v[x + stride] - v[x]);
+            const float up = above * (h[x - stride] - h[x]) + soft * (v[x - stride] - v[x]);
+            f[x] = side * (h[x - 1] + h[x + 1] - 2.0F * h[x])
+                + soft * (v[x - 1] + v[x + 1] - 2.0F * v[x])
+                + t[x] * down + t[x - stride] * up
+                + hand[x] * (reach - h[x]) - home * h[x];
+
+            // Wind feeds the movement it finds, until that is fast enough to spill it.
+            const float quick = 7000.0F * v[x], fast = quick * quick;
+            lean[x] += veer[x];
+            f[x] += lean[x] + gust[x] * (v[x] / (1.0F + fast) + whisper);
+            f[x] -= drag * v[x] * (1.0F + 0.2F * fast / (1.0F + 3e-4F * fast));
+        }
+    }
+
+    static void move_row(float* __restrict h, float* __restrict v, const float* __restrict f)
+    {
+        for (int x = 0; x < cloth.wide; ++x) {
+            v[x] += f[x];
+            h[x] += v[x];
+        }
+    }
+
+    /** @brief One sample of time. */
+    void step()
+    {
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            load_row(&force[i], &height[i], &speed[i], &held[i], &lean[i],
+                &veer[i], &gusts[i], &threads[i], pull[y],
+                tie[std::max(y - 1, 0)], tie[y]);
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            const int i = at(0, y);
+            move_row(&height[i], &speed[i], &force[i]);
+        }
+    }
+
+    /** @brief Your hand holds a few places, and lets go of them all at once. */
+    void feel(const Hand& hand)
+    {
+        const float x = hand.x, y = hand.y, firm = hand.holds ? 0.004F : 0.0F;
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const glm::vec2 away { column - x, row - y };
+                held[at(column, row)] = firm * std::exp(-0.03F * glm::dot(away, away));
+            }
+        }
+    }
+
+    /** @brief Three gusts cross it at their own pace, and a slow swell leans on all of it. */
+    void blow(float weather, size_t samples)
+    {
+        seconds += samples / 48000.0F;
+        const float t = seconds, rise = weather * std::min(1.0F, 0.4F * t);
+        for (int row = 0; row < cloth.tall; ++row) {
+            for (int column = 0; column < cloth.wide; ++column) {
+                const float x = 1.0F * column / cloth.wide, y = 1.0F * row / cloth.tall;
+                float gust = 0.0F;
+                for (int g = 0; g < 3; ++g) {
+                    const float gx = std::fmod(0.31F * g + (0.17F + 0.06F * g) * t, 1.5F) - 0.25F;
+                    const float gy = 0.5F + 0.4F * std::sin(0.41F * (g + 1) * t + 2.1F * g);
+                    gust += std::exp(-30.0F * (x - gx) * (x - gx) - 22.0F * (y - gy) * (y - gy));
+                }
+                const float bent = 2.0F * std::sin(3.0F * y + 0.5F * t);
+                const float along = std::sin(7.0F * x - 2.2F * t + bent);
+                const float swell = along * std::sin(4.0F * y + 0.7F * t);
+                const int i = at(column, row);
+                gusts[i] = rise * cloth.wind * gust;
+                veer[i] = (3e-4F * rise * swell - lean[i]) / samples;
+            }
+        }
+    }
+
+    /** @brief A thread stretched too far lets go. The hems at the top and the bottom never do. */
+    void tear()
+    {
+        for (int y = 3; y < cloth.tall - 4; ++y) {
+            for (int x = 0; x < cloth.wide; ++x) {
+                const int i = at(x, y);
+                const float stretch = threads[i] * std::abs(height[i + stride] - height[i]);
+                if (sewn[i] > 0.0F) {
+                    threads[i] = std::min(threads[i] + 0.002F, cloth.seam);
+                } else if (threads[i] > 0.0F && stretch > cloth.bears) {
+                    threads[i] = 0.0F;
+                    tight[y] *= 0.985F; // a torn edge hangs a little looser
+                }
+            }
+        }
+    }
+
+    /** @brief How much of a row is still joined to the next one. */
+    float joined(int y) const
+    {
+        float sum = 0.0F;
+        for (int x = 0; x < cloth.wide; ++x) {
+            sum += std::min(threads[at(x, y)], 1.0F);
+        }
+        return sum / cloth.wide;
+    }
+
+    /** @brief Every row tightens by its own stretch, and rows still joined share it. */
+    void tighten(const Hand& hand)
+    {
+        Field aim(cloth.tall);
+        for (int y = 0; y < cloth.tall; ++y) {
+            float sum = 0.0F;
+            for (int x = -1; x < cloth.wide; ++x) {
+                const float stretch = height[at(x, y) + 1] - height[at(x, y)];
+                sum += stretch * stretch;
+            }
+            const float rest = cloth.tension * tight[y]
+                * std::exp2(hand.pegs[y * cloth.pegs / cloth.tall]);
+            aim[y] = rest * (1.0F + cloth.stiffen * sum / cloth.wide);
+        }
+        for (int round = 0; round < 12; ++round) {
+            for (int y = 0; y + 1 < cloth.tall; ++y) {
+                const float share = 0.4F * joined(y) * (aim[y + 1] - aim[y]);
+                aim[y] += share;
+                aim[y + 1] -= share;
+            }
+        }
+        for (int y = 0; y < cloth.tall; ++y) {
+            pull[y] += 0.05F * (std::clamp(aim[y], 0.008F, 0.3F) - pull[y]);
+        }
+        for (int y = 0; y + 1 < cloth.tall; ++y) {
+            tie[y] = 0.5F * (pull[y] + pull[y + 1]);
+        }
+        tie.back() = pull.back();
+    }
+
+    /** @brief Tighten or slacken the whole strip your hand is over. */
+    void tune(Hand& hand)
+    {
+        const float turns = hand.tunes.exchange(0.0F);
+        if (turns == 0.0F) {
+            return;
+        }
+        int top = std::clamp<int>(hand.y, 0, cloth.tall - 1), bottom = top;
+        while (top > 0 && joined(top - 1) > 0.5F) {
+            --top;
+        }
+        while (bottom + 1 < cloth.tall && joined(bottom) > 0.5F) {
+            ++bottom;
+        }
+        for (int y = top; y <= bottom; ++y) {
+            tight[y] = std::clamp(tight[y] * std::exp2(0.25F * turns), 0.2F, 4.0F);
+        }
+    }
+
+    /** @brief The needle joins the torn threads it passes. They draw together over a second. */
+    void sew(const Hand& hand)
+    {
+        for (int y = 3; hand.sews && y < cloth.tall - 4; ++y) {
+            for (int x = 0; x < cloth.wide; ++x) {
+                const glm::vec2 away { x - hand.x, y + 0.5F - hand.y };
+                if (threads[at(x, y)] == 0.0F && glm::length(away) < 3.0F) {
+                    sewn[at(x, y)] = 1.0F;
+                }
+            }
+        }
+    }
+
+    /** @brief What each ear hears: how fast seven places are moving. */
+    void listen()
+    {
+        for (int ear = 0; ear < 2; ++ear) {
+            double sum = 0.0;
+            for (int p = 0; p < 7; ++p) {
+                const float across = 0.12F + 0.76F * glm::fract(0.618F * (p + 1) + 0.37F * ear);
+                const int i = at(cloth.wide * across, cloth.tall * (p + 0.3F + 0.4F * ear) / 7);
+                sum += (p % 2 ? -900.0 : 900.0) * speed[i];
+            }
+            still[ear] += 0.007 * (sum - still[ear]);
+            heard[ear].push_back(0.6 * std::tanh(sum - still[ear]));
+        }
+    }
+
+    /** @brief Hand the picture a whole frame, never a half finished one. */
+    void show()
+    {
+        auto& frame = frames[1 - shown];
+        frame.resize(size);
+        for (int i = 0; i < size; ++i) {
+            frame[i] = { height[i], sewn[i], threads[i], speed[i] };
+        }
+        shown = 1 - shown;
+    }
+
+    /** @brief Let a block of time pass. */
+    void pass(Hand& hand, size_t samples)
+    {
+        feel(hand);
+        blow(hand.weather, samples);
+        tune(hand);
+        sew(hand);
+        heard = {};
+        for (size_t n = 0; n < samples; ++n) {
+            if (n % 64 == 0) {
+                tear();
+                tighten(hand);
+            }
+            seed = 1664525U * seed + 1013904223U;
+            rough += 0.25F * (seed / 2147483648.0F - 1.0F - rough);
+            reach += 5e-5F * ((hand.holds ? cloth.pull : 0.0F) - reach);
+            step();
+            listen();
+        }
+        show();
+    }
+};
+
+/** @brief The loom it hangs in: four bars, a peg for every few rows and one below for the wind. */
+struct Loom {
+    std::shared_ptr<Nodes::Network::MeshNetwork> parts;
+    int turning = -1; ///< The peg your hand is on
+    float from = 0.0F;
+
+    static glm::vec3 place(int peg)
+    {
+        if (peg == cloth.pegs) {
+            return { 0.0F, -0.5F * cloth.span.y - 0.09F, 0.06F };
+        }
+        const float down = (peg + 0.5F) / cloth.pegs;
+        return { -0.5F * cloth.span.x - 0.09F, cloth.span.y * (0.5F - down), 0.06F };
+    }
+
+    Loom(const std::shared_ptr<Core::Window>& window, const Kinesis::ViewTransform& view)
+    {
+        const glm::vec2 half = 0.5F * cloth.span + glm::vec2(0.09F);
+        const auto bar = [](glm::vec3 a, glm::vec3 b) {
+            const std::vector<glm::vec3> path { a, glm::mix(a, b, 0.5F), b };
+            return Kinesis::generate_tube(path, [](float) { return 0.045F; }, 20, true);
+        };
+
+        StructureConfig::Model model;
+        for (const float side : { -1.0F, 1.0F }) {
+            model.components.push_back({ .mesh = bar({ side * half.x, -half.y - 0.12F, 0.0F },
+                                             { side * half.x, half.y + 0.12F, 0.0F }) });
+            model.components.push_back({ .mesh = bar({ -half.x - 0.12F, side * half.y, 0.0F },
+                                             { half.x + 0.12F, side * half.y, 0.0F }) });
+        }
+        for (int peg = 0; peg <= cloth.pegs; ++peg) {
+            const float large = peg == cloth.pegs ? 1.6F : 1.0F;
+            model.components.push_back({
+                .mesh = Kinesis::generate_box(
+                    glm::vec3(0.0F), large * glm::vec3(0.075F, 0.02F, 0.03F)),
+                .local_transform = glm::translate(glm::mat4(1.0F), place(peg)) });
+        }
+
+        model.render = { .target_window = window, .fragment_shader = "triangle_lit.frag.spv" };
+        auto form = vega.mint(model);
+        parts = form->get_network();
+        form->get_render_processor()->set_view_transform(view);
+        Nexus::bind_influence_block(form->get_render_processor())(Nexus::InfluenceBlock::from({
+            .position = glm::vec3(-1.6F, 1.2F, 1.6F),
+            .intensity = 2.4F,
+            .radius = 6.0F,
+            .color = glm::vec3(1.0F, 0.72F, 0.45F),
+        }));
+    }
+
+    /** @brief The peg under your hand, if there is one. */
+    static int near(const glm::vec2& hand)
+    {
+        for (int peg = 0; peg <= cloth.pegs; ++peg) {
+            if (glm::distance(hand, glm::vec2(place(peg))) < 0.13F) {
+                return peg;
+            }
+        }
+        return -1;
+    }
+
+    void turn(int peg, float turns)
+    {
+        auto& part = parts->get_slot(4 + peg);
+        part.local_transform = glm::rotate(glm::translate(glm::mat4(1.0F), place(peg)),
+            1.6F * turns, glm::vec3(0.0F, 0.0F, 1.0F));
+        part.dirty = true;
+    }
+};
+
+void compose()
+{
+    auto window = create_window({ .title = "The frame", .width = 1920, .height = 1080 });
+    window->show();
+
+    const auto view = Kinesis::look_at_perspective({ 0.35F, -0.5F, 3.1F }, glm::vec3(0.0F),
+        glm::radians(45.0F), aspect_ratio(window), 0.1F, 100.0F);
+
+    auto& sheet = make_persistent<Sheet>();
+    auto& hand = make_persistent<Hand>();
+
+    // The sheet lives on the clock of the sound.
+    auto left = vega.AudioBuffer() | Audio[0];
+    attach_quick_process([&sheet, &hand](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        sheet.pass(hand, buffer->get_num_samples());
+        buffer->get_data() = sheet.heard[0];
+    }, left);
+
+    auto right = vega.AudioBuffer() | Audio[1];
+    attach_quick_process([&sheet](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
+        buffer->get_data() = sheet.heard[1];
+    }, right);
+
+    // The graphics card draws a finer surface through the same numbers.
+    auto woven = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.0F, 1.0F, 320, 576),
+        .render = { .target_window = window,
+            .vertex_shader = "cloth.vert",
+            .fragment_shader = "cloth.frag" },
+    });
+    auto drawn = woven->get_render_processor();
+    drawn->set_view_transform(view);
+    drawn->add_binding("weave", { 1, 0 });
+    drawn->feed("weave", [&sheet] {
+        return Kakshya::DataVariant(sheet.frames[sheet.shown]);
+    });
+
+    const auto point = [&hand, window, view](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        const auto there = Kinesis::view_plane_point(at, view).value_or(glm::vec2(9.0F));
+        hand.x = cloth.wide * (there.x / cloth.span.x + 0.5F);
+        hand.y = cloth.tall * (0.5F - there.y / cloth.span.y);
+        return there;
+    };
+
+    auto& loom = make_persistent<Loom>(window, view);
+
+    on_mouse_drag(window, IO::MouseButtons::Left,
+        [&hand, &loom, point](double x, double y) {
+            const auto there = point(x, y);
+            if (loom.turning < 0) {
+                return;
+            }
+            const bool wind = loom.turning == cloth.pegs;
+            const float turns = wind ? std::clamp(loom.from + 2.0F * there.x, 0.0F, 2.0F)
+                                     : std::clamp(loom.from + 2.0F * there.y, -1.5F, 1.5F);
+            (wind ? hand.weather : hand.pegs[loom.turning]) = turns;
+            loom.turn(loom.turning, wind ? 1.0F - turns : turns);
+        },
+        [&hand, &loom, point](double x, double y) {
+            const auto there = point(x, y);
+            loom.turning = Loom::near(there);
+            hand.holds = loom.turning < 0;
+            if (loom.turning == cloth.pegs) {
+                loom.from = hand.weather - 2.0F * there.x;
+            } else if (loom.turning >= 0) {
+                loom.from = hand.pegs[loom.turning] - 2.0F * there.y;
+            }
+        },
+        [&hand, &loom](double, double) {
+            hand.holds = false;
+            loom.turning = -1;
+        });
+
+    on_mouse_move(window, point);
+    on_scroll(window, [&hand](double, double turns) { hand.tunes += turns; });
+
+    on_mouse_drag(window, IO::MouseButtons::Right, point,
+        [&hand, point](double x, double y) {
+            point(x, y);
+            hand.sews = true;
+        },
+        [&hand](double, double) { hand.sews = false; });
+}
+```
+
+</Fragment>
+
+</PlayerStep>
+
+</StepPlayer>
 
 ## Where to go from here
 
