@@ -139,6 +139,15 @@
         "src/content/guides/personas/musician/pictures.mdx"
       ],
       "from_library": []
+    },
+    {
+      "id": "openframeworks-sketch",
+      "title": "A sketch that keeps going",
+      "folder": "openframeworks/sketch",
+      "cards": [
+        "src/content/guides/onboarding/openframeworks/next.mdx"
+      ],
+      "from_library": []
     }
   ]
 }

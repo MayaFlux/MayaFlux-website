@@ -1,16 +1,18 @@
 ---
 interface Props {
   studiesId: string;
+  /** What the button to them says. */
+  explore?: string;
   companion?: { href: string; label: string; hint?: string };
 }
-const { studiesId, companion } = Astro.props;
+const { studiesId, explore = 'Explore the studies', companion } = Astro.props;
 ---
 <div class="study-guide-intro">
   <div class="study-guide-intro__start">
     <div class="study-guide-intro__lead">
       <slot name="lead" />
       <p class="study-guide-intro__actions">
-        <a href={`#${studiesId}`}>Explore the studies <span aria-hidden="true">↓</span></a>
+        <a href={`#${studiesId}`}>{explore} <span aria-hidden="true">↓</span></a>
         {companion && (
           <a class="study-guide-intro__companion" href={companion.href} title={companion.hint}>
             {companion.label} <span aria-hidden="true">→</span>

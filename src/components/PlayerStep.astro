@@ -1,0 +1,102 @@
+---
+// One step inside a StepPlayer. The default slot is its text, the program slot its whole program.
+import type { Step } from './StepPlayer.astro';
+import MediaFrame from './MediaFrame.astro';
+import StudyProgram from './StudyProgram.astro';
+
+interface Props { step: Step; }
+
+const { id, title, accent, src, poster, alt, caption, sound } = Astro.props.step;
+---
+<section class="step" data-step-panel={id} data-study-accent={accent} aria-labelledby={id}>
+  <div class="step__film"><MediaFrame kind="loop" {src} {poster} {alt} {caption} {sound} /></div>
+  <div class="step__text">
+    <h3 id={id}>{title}</h3>
+    <slot />
+  </div>
+  <div class="step__code">
+    <StudyProgram id={`${id}-program`} title={title}><slot name="program" /></StudyProgram>
+  </div>
+</section>
+
+<style>
+  .step__film {
+    grid-area: film;
+    min-inline-size: 0;
+  }
+
+  .step__text {
+    grid-area: text;
+    min-inline-size: 0;
+    font: 1.1rem / 1.6 var(--step-serif);
+  }
+
+  .step__text > h3 {
+    margin: 0 0 0.7rem;
+    color: var(--study-accent);
+    font: 400 clamp(1.7rem, 3vw, 2.4rem) / 1.05 var(--step-serif);
+    letter-spacing: -0.03em;
+  }
+
+  .step__text :global(h4) {
+    margin: 1.3rem 0 0.35rem;
+    color: var(--heading-soft);
+    font: 400 1.3rem / 1.2 var(--step-serif);
+    letter-spacing: -0.015em;
+  }
+
+  .step__text :global(p),
+  .step__text :global(ul) {
+    margin-block: 0 0.7rem;
+    text-wrap: pretty;
+  }
+
+  .step__code {
+    grid-area: code;
+    min-inline-size: 0;
+  }
+
+  /* The same button as on a study. */
+  .step__code :global(.study-program) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .step__code :global(.study-program summary) {
+    inline-size: fit-content;
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--study-accent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--study-accent) 16%, var(--bg-alt));
+    color: var(--text);
+    font: 600 0.875rem / 1.5 var(--font-mono);
+    cursor: pointer;
+    opacity: 1;
+  }
+
+  .step__code :global(.study-program summary:hover),
+  .step__code :global(.study-program[open] summary) {
+    background: color-mix(in srgb, var(--study-accent) 25%, var(--bg-alt));
+  }
+
+  .step__code :global(.study-program summary)::marker {
+    color: var(--study-accent);
+  }
+
+  .step__code :global(.study-program summary span)::before {
+    content: "Show ";
+  }
+
+  .step__code :global(.study-program[open] summary span)::before {
+    content: "Hide ";
+  }
+
+  .step__code :global(.study-program pre) {
+    max-block-size: min(75vh, 46rem);
+    margin-block: 0.55rem 0;
+    overflow: auto;
+  }
+</style>

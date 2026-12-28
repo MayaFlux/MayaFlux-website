@@ -1,0 +1,200 @@
+---
+// A sketch carried on in steps: the film with the list of steps under it, the text beside it and the program below. Choosing a step swaps all of them. Without script every step is open in turn.
+import '../styles/study-colors.css';
+
+export interface Step {
+  id: string;
+  title: string;
+  accent: 'amber' | 'lavender' | 'blue' | 'coral' | 'mint' | 'rose' | 'lime';
+  src: string;
+  poster: string;
+  alt: string;
+  caption: string;
+  sound?: boolean;
+}
+
+interface Props { label: string; steps: Step[]; }
+
+const { label, steps } = Astro.props;
+---
+<step-player class="step-player">
+  <nav class="step-player__list" aria-label={label}>
+    <ol>
+      {steps.map(({ id, title, accent, sound }, index) => (
+        <li data-study-accent={accent}>
+          <a href={`#${id}`} data-step={id}>
+            <span aria-hidden="true">{index + 1}</span>{title}{sound && <small>with sound</small>}
+          </a>
+        </li>
+      ))}
+    </ol>
+    <button type="button" data-full-screen data-markdown-exclude="true" hidden>Full screen</button>
+  </nav>
+  <slot />
+</step-player>
+
+<script>
+  for (const player of document.querySelectorAll<HTMLElement>('step-player')) {
+    const links = [...player.querySelectorAll<HTMLAnchorElement>('[data-step]')];
+    const panels = links.map(({ dataset }) => player.querySelector<HTMLElement>(`[data-step-panel="${dataset.step}"]`)!);
+    const film = (index: number) => panels[index].querySelector('video')!;
+    let active = 0;
+
+    const show = (index: number) => {
+      if (index !== active) film(active).pause();
+      active = index;
+      panels.forEach((panel, n) => { panel.hidden = n !== index; });
+      links.forEach((link, n) => {
+        if (n === index) link.setAttribute('aria-current', 'step');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    links.forEach((link, index) => {
+      link.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(index);
+        history.replaceState(null, '', link.hash);
+        if (film(index).getBoundingClientRect().top < 0) player.scrollIntoView({ block: 'start' });
+        // A browser may refuse to start a film with sound. Its controls are there for that.
+        film(index).play().catch(() => {});
+      });
+    });
+
+    // A link to a step, or to a heading inside one, opens it.
+    const fromHash = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const index = target ? panels.findIndex((panel) => panel.contains(target)) : -1;
+      if (index < 0) return;
+      show(index);
+      if (target!.id === links[index].dataset.step) player.scrollIntoView({ block: 'start' });
+      else target!.scrollIntoView({ block: 'start' });
+    };
+
+    // The open step fills the screen, with the list still there to change it.
+    const full = player.querySelector<HTMLButtonElement>('[data-full-screen]')!;
+    full.hidden = !document.fullscreenEnabled;
+    full.addEventListener('click', () => {
+      if (document.fullscreenElement === player) void document.exitFullscreen();
+      else void player.requestFullscreen();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      full.textContent = document.fullscreenElement === player ? 'Leave full screen' : 'Full screen';
+    });
+
+    player.classList.add('is-player');
+    show(0);
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+  }
+</script>
+
+<style>
+  .step-player {
+    --step-serif: Georgia, "Times New Roman", serif;
+    display: block;
+    margin-block: 1.6rem 2.4rem;
+    scroll-margin-block-start: 7rem;
+  }
+
+  .step-player__list ol {
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid var(--border);
+    list-style: none;
+  }
+
+  .step-player__list li {
+    margin: 0;
+  }
+
+  .step-player__list li::marker {
+    content: "";
+  }
+
+  .step-player__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    padding: 0.5rem 0.8rem;
+    border-block-end: 1px solid var(--border);
+    border-inline-start: 3px solid transparent;
+    color: var(--text);
+    font: 1.05rem / 1.4 var(--step-serif);
+    text-decoration: none;
+  }
+
+  .step-player__list a:hover {
+    background: color-mix(in srgb, var(--study-accent) 8%, var(--bg-alt));
+  }
+
+  .step-player__list a:focus-visible {
+    outline: 2px solid var(--study-accent);
+    outline-offset: -2px;
+  }
+
+  .step-player__list a[aria-current] {
+    border-inline-start-color: var(--study-accent);
+    background: color-mix(in srgb, var(--study-accent) 14%, var(--bg-alt));
+    color: var(--study-accent);
+  }
+
+  .step-player__list span {
+    color: var(--study-accent);
+    font: 0.8rem / 1 var(--font-mono);
+  }
+
+  .step-player__list small {
+    margin-inline-start: auto;
+    color: var(--text-light);
+    font: 0.72rem / 1 var(--font-mono);
+  }
+
+  .step-player__list button {
+    margin-block-start: 0.7rem;
+    min-block-size: 44px;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-alt);
+    color: var(--text);
+    font: 600 0.8rem / 1.35 var(--font-mono);
+    cursor: pointer;
+  }
+
+  .step-player__list button:hover {
+    border-color: var(--text-light);
+  }
+
+  .step-player:fullscreen {
+    margin: 0;
+    padding: clamp(1rem, 2.5vw, 2.5rem);
+    overflow: auto;
+    background: var(--bg);
+  }
+
+  .step-player.is-player {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: "film text" "list text" "code code";
+    gap: 1rem 1.8rem;
+  }
+
+  .step-player.is-player .step-player__list {
+    grid-area: list;
+  }
+
+  .step-player.is-player :global(.step:not([hidden])) {
+    display: contents;
+  }
+
+  @media (max-width: 56rem) {
+    .step-player.is-player {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: "film" "list" "text" "code";
+    }
+  }
+</style>
