@@ -343,12 +343,35 @@ struct Loom {
     }
 };
 
+/** @brief Mark every place with a tear or a seam near it, where the picture has to look closer. */
+std::vector<glm::vec4> marked(std::vector<glm::vec4> frame)
+{
+    for (auto& place : frame) {
+        place.w = 0.0F;
+    }
+    for (int y = 0; y < cloth.tall; ++y) {
+        for (int x = 0; x < cloth.wide; ++x) {
+            const auto& place = frame[Sheet::at(x, y)];
+            if (place.z > 0.5F && place.y < 0.5F) {
+                continue;
+            }
+            for (int row = std::max(y - 3, 0); row < std::min(y + 5, cloth.tall); ++row) {
+                const int last = std::min(x + 6, cloth.wide);
+                for (int column = std::max(x - 5, 0); column < last; ++column) {
+                    frame[Sheet::at(column, row)].w = 1.0F;
+                }
+            }
+        }
+    }
+    return frame;
+}
+
 void compose()
 {
-    auto window = create_window({ .title = "The frame", .width = 1920, .height = 1080 });
+    auto window = create_window({ .title = "The frame", .width = 2560, .height = 1440 });
     window->show();
 
-    const auto view = Kinesis::look_at_perspective({ 0.35F, -0.5F, 3.1F }, glm::vec3(0.0F),
+    const auto view = Kinesis::look_at_perspective({ 0.2F, -0.3F, 2.95F }, glm::vec3(0.0F),
         glm::radians(45.0F), aspect_ratio(window), 0.1F, 100.0F);
 
     auto& sheet = make_persistent<Sheet>();
@@ -366,18 +389,48 @@ void compose()
         buffer->get_data() = sheet.heard[1];
     }, right);
 
-    // The graphics card draws a finer surface through the same numbers.
-    auto woven = vega.mint(StructureConfig::Object {
-        .mesh = Kinesis::generate_grid(glm::vec3(0.0F), 1.0F, 1.0F, 320, 576),
+    auto room = vega.mint(StructureConfig::Object {
+        .mesh = Kinesis::generate_box(glm::vec3(0.0F, 0.0F, -1.6F), glm::vec3(4.0F, 2.5F, 0.01F)),
+        .render = { .target_window = window, .fragment_shader = "room.frag" },
+    });
+    room->get_render_processor()->set_view_transform(view);
+
+    // One thread, and where each of them lies: upright ones first, then those that cross them.
+    // Everything else about them is worked out on the graphics card.
+    std::vector<glm::vec3> along;
+    for (int i = 0; i <= 1200; ++i) {
+        along.emplace_back(i / 1200.0F, 0.0F, 0.0F);
+    }
+
+    std::vector<glm::mat4> places;
+    const auto lay = [&places](int count, const auto& place) {
+        for (int i = 0; i < count; ++i) {
+            places.push_back(place((i + 0.5F) / count));
+        }
+    };
+    const glm::mat4 flat(1.0F);
+    const auto upright = glm::rotate(flat, glm::half_pi<float>(), glm::vec3(0.0F, 0.0F, 1.0F));
+    lay(6 * (cloth.wide + 1), [&](float x) {
+        return glm::translate(flat, { x, 0.0F, 0.0F }) * upright;
+    });
+    lay(6 * (cloth.tall + 1), [&](float y) {
+        return glm::translate(flat, { 0.0F, y, 0.0F });
+    });
+
+    auto woven = vega.mint(StructureConfig::Instances {
+        .prototype_mesh = Kinesis::generate_tube(along, [](float) { return 1.0F; }, 6),
+        .transforms = places,
         .render = { .target_window = window,
             .vertex_shader = "cloth.vert",
             .fragment_shader = "cloth.frag" },
     });
+    woven->get_network()->get_slot(0).dirty = true; // send every place once more, now that it draws
+
     auto drawn = woven->get_render_processor();
     drawn->set_view_transform(view);
     drawn->add_binding("weave", { 1, 0 });
     drawn->feed("weave", [&sheet] {
-        return Kakshya::DataVariant(sheet.frames[sheet.shown]);
+        return Kakshya::DataVariant(marked(sheet.frames[sheet.shown]));
     });
 
     const auto point = [&hand, window, view](double x, double y) {
