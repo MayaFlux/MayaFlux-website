@@ -141,11 +141,41 @@
       "from_library": []
     },
     {
+      "id": "openframeworks-sketch",
+      "title": "One very basic sketch, carried on",
+      "folder": "openframeworks/sketch",
+      "cards": [
+        "src/content/guides/onboarding/openframeworks/_index.mdx"
+      ],
+      "from_library": [],
+      "part": true
+    },
+    {
+      "id": "openframeworks-sheet",
+      "title": "A sheet, seen and heard",
+      "folder": "openframeworks/sheet",
+      "cards": [
+        "src/content/guides/onboarding/openframeworks/_index.mdx"
+      ],
+      "from_library": [],
+      "part": true
+    },
+    {
+      "id": "openframeworks-marsh",
+      "title": "A marsh at night",
+      "folder": "openframeworks/marsh",
+      "cards": [
+        "src/content/guides/onboarding/openframeworks/_index.mdx"
+      ],
+      "from_library": [],
+      "part": true
+    },
+    {
       "id": "openframeworks",
       "title": "Coming from openFrameworks",
       "folder": "openframeworks",
       "cards": [
-        "src/content/guides/onboarding/openframeworks/next.mdx"
+        "src/content/guides/onboarding/openframeworks/_index.mdx"
       ],
       "from_library": []
     }

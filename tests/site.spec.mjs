@@ -116,7 +116,7 @@ test('study programs open wide and dock the same source', async ({ page, context
 
 test('phone-width navigation exposes Knowledge and article References', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/onboarding/openframeworks/rendering-model/');
+  await page.goto('/tutorials/sculpting-data/temporal_plurality/08-raw-routines/');
   const menu = page.getByRole('navigation', { name: 'Main navigation' });
   const knowledge = menu.getByRole('link', { name: 'Knowledge' });
   await expect(knowledge).toBeInViewport();

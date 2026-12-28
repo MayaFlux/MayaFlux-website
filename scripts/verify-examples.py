@@ -43,7 +43,8 @@ def check(bundle):
         errors.append(f"{bundle['id']}: no examples in {folder}")
     bodies = set(shown.values())
     for i, fence in enumerate(fences):
-        if fence not in bodies:
+        # A part shares its card with the other parts of a page, so it answers only for its own files.
+        if fence not in bodies and not bundle.get("part"):
             errors.append(f"{bundle['id']}: code block {i + 1} on its cards is in no example file")
     for rel, body in shown.items():
         if body not in fences:

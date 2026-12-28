@@ -7,7 +7,8 @@ from urllib.parse import quote, unquote, urlsplit
 
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
-RENDERING_MODEL = "/onboarding/openframeworks/rendering-model/"
+OPENFRAMEWORKS = "/onboarding/openframeworks/"
+RAW_ROUTINES = "/tutorials/sculpting-data/temporal_plurality/08-raw-routines/"
 SAMPLING_AND_TAPS = "/tutorials/sculpting-data/foundations/02-sampling-and-taps/"
 FOUNDATIONS = "/tutorials/sculpting-data/foundations/"
 GRANULAR_LESSON = FOUNDATIONS + "03-cut-measure-recompose/"
@@ -81,7 +82,7 @@ def main():
             assert fragment in anchors[url.path].highlighted_anchors, f"Preview source is missing: {node['href']}"
 
     for route, fragment, title in (
-        (RENDERING_MODEL, "a-window-watching-itself", "A window watching itself"),
+        (OPENFRAMEWORKS, "a-marsh-at-night", "A marsh at night"),
         (SAMPLING_AND_TAPS, "taps-on-a-sound", "Taps on a Sound"),
     ):
         href = route + "#" + fragment
@@ -126,6 +127,15 @@ def main():
             else:
                 assert example["programKind"] == "complete"
 
+    steps = [node for node in nodes.values() if node.get("page") == "page:" + OPENFRAMEWORKS and node.get("example")
+             and node.get("format") == "code"]
+    assert len(steps) == 21, "The openFrameworks page has three sets of seven programs"
+    for node in steps:
+        example = node["example"]
+        assert nodes["passage:" + example["href"]]["text"] == example["title"]
+        assert example["programKind"] == "complete" and example["programHref"].startswith(OPENFRAMEWORKS)
+        assert len(example["recordings"]) == 1 and "/video/onboarding/" in example["recordings"][0]["href"]
+
     def related(target, relationship):
         return [
             nodes[source] for source, to, kind in links
@@ -134,16 +144,16 @@ def main():
 
     schedule = related("symbol:MayaFlux::schedule_metro", "reference")
     assert any(
-        p["href"].startswith(RENDERING_MODEL + "#")
-        and "Neither window polls" in p["text"]
+        p["href"].startswith(RAW_ROUTINES + "#")
+        and "callback fires at one fixed interval" in p["text"]
         and p["format"] == "prose"
-        and anchors[RENDERING_MODEL].locations[unquote(urlsplit(p["href"]).fragment)] == ("p", 0)
+        and anchors[RAW_ROUTINES].locations[unquote(urlsplit(p["href"]).fragment)][0] == "p"
         for p in schedule
     )
     assert any("visual_materiality_i" in p["href"] and p["format"] == "code" for p in schedule)
     schedule_id = "symbol:MayaFlux::schedule_metro"
     assert any(
-        p["href"].startswith(RENDERING_MODEL + "#") and "Neither window polls" in p["text"]
+        p["href"].startswith(RAW_ROUTINES + "#") and "callback fires at one fixed interval" in p["text"]
         and evidence[p["id"], schedule_id, "reference"] == ["prose"]
         for p in schedule
     ), "The schedule_metro explanation must be marked as prose evidence"
@@ -186,7 +196,8 @@ def main():
     assert release.get("version") == "0.5.0" and release.get("description", "").startswith("MayaFlux 0.5.0")
     assert nodes["page:" + GRANULAR_LESSON].get("compatibility") == "0.6.1"
     assert nodes["page:" + SAMPLING_AND_TAPS].get("compatibility") == "0.6.1"
-    assert nodes["page:" + RENDERING_MODEL].get("compatibility") == "0.5"
+    assert nodes["page:/onboarding/pure_data/"].get("compatibility") == "0.5"
+    assert nodes["page:" + OPENFRAMEWORKS].get("compatibility") == "0.6.1"
     for href in (FOUNDATIONS + "#the-next-step-2", GRANULAR_LESSON + "#the-next-step"):
         assert nodes["passage:" + href].get("compatibility") == "0.6.1", href
         lesson = nodes["passage:" + href].get("lesson", {})

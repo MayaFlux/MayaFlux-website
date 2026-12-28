@@ -112,6 +112,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     musician = origin + "/personas/musician_starting/"
     visual = origin + "/personas/visual_artist_starting/"
     releases = origin + "/releases/"
+    openframeworks = origin + "/onboarding/openframeworks/"
     download = origin + "/download/"
     archived_article = "/releases/news/the_shape_of_material/"
     home = (DIST / "index.html").read_text(encoding="utf-8")
@@ -151,8 +152,10 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         visual + "vision/index.md",
     ], "The visual artist guide, its familiar page and its Form, Ghosts, Influence, Living, Motion, Touch and Vision cards are in discovery"
     assert visual in sitemap_urls
+    assert [url for url in urls if url.startswith(origin + "/onboarding/")] == [openframeworks + "index.md"], "The openFrameworks page is in discovery"
+    assert openframeworks in sitemap_urls
     assert urls[0] == download + "index.md", "The download page comes first in discovery"
-    assert all(url.startswith((download, releases, foundations, musician, visual)) for url in urls)
+    assert all(url.startswith((download, releases, foundations, musician, visual, openframeworks)) for url in urls)
 
     for path in (archived_article, "/personas/"):
         directory = DIST / path.strip("/")
@@ -174,7 +177,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         assert 'rel="describedby" href="/llms.txt"' in html, source
         assert ('name="robots" content="noindex"' in html) != publish, source
         assert f"Source: [MayaFlux]({source})" in markdown, url
-        if url.startswith((foundations, musician, visual)):
+        if url.startswith((foundations, musician, visual, openframeworks)):
             assert "Compatibility: MayaFlux 0.6" in markdown, url
         if url.startswith(releases) and source != releases:
             version = re.search(r'data-release-version="([^"]+)"', html)
@@ -207,6 +210,11 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         export = (DIST / "personas/visual_artist_starting" / name / "index.md").read_text(encoding="utf-8")
         assert "**Recording** [" in export and "/video/visual/" in export, name
         assert "Open wide view" not in export and "Dock on page" not in export, name
+    source = (PROJECT / "src/content/guides/onboarding/openframeworks/_index.mdx").read_text(encoding="utf-8")
+    export = (DIST / "onboarding/openframeworks/index.md").read_text(encoding="utf-8")
+    assert re.findall(r"^```cpp\n[\s\S]*?^```$", export, flags=re.M) == re.findall(r"^```cpp\n[\s\S]*?^```$", source, flags=re.M)
+    assert export.count("**Recording** [") == export.count("[View this example on MayaFlux]") == 21
+    assert "Open wide view" not in export and "Full screen" not in export
     words = (musician_directory / "words/index.md").read_text(encoding="utf-8")
     drone = words.split("### A drone with nothing struck", 1)[1]
     assert all(value in drone for value in (
@@ -275,7 +283,9 @@ def main() -> None:
     assert poster.count('class="card collapsible"') == 10
     assert 'collapsible-body' in poster
     assert poster.count('aria-controls="poster-example-') == 10, "Poster cards must render keyboard controls"
-    assert (DIST / "onboarding" / "openframeworks" / "rendering-model" / "root-graphics-buffer.svg").is_file()
+    for old in ("next", "rendering-model"):
+        moved = (DIST / "onboarding" / "openframeworks" / old / "index.html").read_text()
+        assert 'content="0;url=/onboarding/openframeworks/"' in moved, f"The old openFrameworks page {old} should redirect"
     workshop = DIST / "tutorials" / "workshops" / "theisro1"
     for filename in ("Workshop.png", "day_3/texture.png", "day_3/tint.png"):
         original = workshop / filename

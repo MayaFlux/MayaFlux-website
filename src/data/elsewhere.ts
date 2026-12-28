@@ -40,6 +40,10 @@ const familiar = (anchor: string, title: string, does: string): Place => ({
   href: `/personas/musician_starting/familiar/#${anchor}`, title, guide: 'Musician guide', accent: 'mint', does,
 });
 
+const openFrameworks = (anchor: string, title: string, accent: string, does: string): Place => ({
+  href: `/onboarding/openframeworks/#${anchor}`, title, guide: 'Coming from openFrameworks', accent, does,
+});
+
 export const threads: Thread[] = [
   {
     id: 'a-relation-decides',
@@ -73,6 +77,7 @@ export const threads: Thread[] = [
       { page: influence, section: 'lattice', does: 'Five functions sense each other and borrow one another’s colour.' },
       { page: influence, section: 'company', does: 'Six bodies light, pattern, voice and reshape one another.' },
       { page: vision, section: 'fireflies', does: 'Lights close to each other pull each other’s flash into step.' },
+      openFrameworks('marsh-closes', 'A marsh that closes in', 'lavender', 'A hundred and forty creatures sense one another and you, and come nearer while they are dark.'),
       { page: touch, does: 'Parts join when they meet and tear when pulled, and each works on what the one before it made.' },
     ],
   },
@@ -97,6 +102,7 @@ export const threads: Thread[] = [
       { page: pictures, does: 'A picture is read as a spectrogram: brightness is loudness and height is pitch.' },
       { page: influence, section: 'resonance', does: 'One light shades the walls, bows the strings and takes its colour from what rings.' },
       { page: influence, section: 'shadow', does: 'Two functions make two shadows, and their heights set the pitch of two voices.' },
+      openFrameworks('sheet-heard', 'A sheet, seen and heard', 'coral', 'How a sheet of cloth moves is what you see and what you hear, and tearing it tears both.'),
       { page: ghosts, section: 'voice', does: 'A poem, as it is told, cuts the windows that two dances are seen through.' },
       { page: touch, section: 'bend', does: 'A painted line is seen on a sheet and heard as a filter, and bending the sheet changes both.' },
     ],
@@ -122,6 +128,7 @@ export const threads: Thread[] = [
       familiar('string', 'The familiar things', 'A plucked string and a bell, each in a line or two.'),
       { page: influence, section: 'resonance', does: 'A light carried through a cavern bows strings and chooses which bell sounds.' },
       { page: influence, section: 'company', does: 'Six bodies blow reed pipes according to who is near.' },
+      openFrameworks('marsh-voices', 'Six voices in a marsh', 'mint', 'Six reed horns pass one written melody between them.'),
       { page: motion, section: 'family', does: 'Five voices, each with its own harmonics and echo, read aloud the sentences their bodies are made of.' },
     ],
   },

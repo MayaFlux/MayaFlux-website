@@ -8,7 +8,7 @@ interface Props { step: Step; }
 
 const { id, title, accent, src, poster, alt, caption, sound } = Astro.props.step;
 ---
-<section class="step" data-step-panel={id} data-study-accent={accent} aria-labelledby={id}>
+<section class="step" data-step-panel={id} data-study-accent={accent} data-study-example={id} aria-labelledby={id}>
   <div class="step__film"><MediaFrame kind="loop" {src} {poster} {alt} {caption} {sound} /></div>
   <div class="step__text">
     <h3 id={id}>{title}</h3>
