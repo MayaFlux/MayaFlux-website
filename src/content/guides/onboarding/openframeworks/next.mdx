@@ -14,6 +14,7 @@ import UseTiles from '../../../../components/UseTiles.astro';
 import Disclosure from '../../../../components/Disclosure.astro';
 import StepPlayer from '../../../../components/StepPlayer.astro';
 import PlayerStep from '../../../../components/PlayerStep.astro';
+import PieceSet from '../../../../components/PieceSet.astro';
 
 export const steps = [
   { id: 'step-follows', title: 'It follows you', accent: 'lime',
@@ -85,7 +86,7 @@ export const sheet = [
 
 _For people who already write openFrameworks. The examples run on MayaFlux 0.6.1._
 
-openFrameworks gives you a loop, and good tools to call from it: a window, a mesh, a camera, a sound stream. Each one is easy to pick up. Relating them is left to you, and as a piece grows, that becomes most of the work.
+openFrameworks gives you a loop, and good tools to call from it: a window, a mesh, a camera, a sound stream. Each one is quick to pick up, and a box is a single line. The code that relates them is code you write by hand, and as a piece grows it outgrows everything else. By then, the line you saved on the box no longer matters.
 
 MayaFlux is a C++ library that starts from the relationships. Sound, image, time and input are not separate departments in it.
 
@@ -117,9 +118,15 @@ You keep your C++, your models and most of your shader code. MayaFlux is built o
 
 </StudyGuideIntro>
 
-## One very basic sketch, carried on
+<div style="margin-block-start: 1.4rem;">
 
-<ExampleDownload bundle="openframeworks" label="Download every program" />
+<ExampleDownload bundle="openframeworks" label="Download every program" float={false} />
+
+</div>
+
+<PieceSet accent="lime" note="Very basic · 7 steps">
+
+## One very basic sketch, carried on
 
 **The ideas here are very basic, on purpose.** The code is not always: the last step is a longer program. It begins with the circle that follows your mouse and adds one idea at a time, all made from that first movement. It is not a picture of what MayaFlux can do. The [visual](/personas/visual_artist_starting/#visual-studies) and [musician](/personas/musician_starting/#musician-studies) studies are closer to that.
 
@@ -1799,263 +1806,15 @@ void compose()
 
 That is seven small steps from a dot to something you could leave in a room, and none of them is the end of it. Put a camera where the mouse was, or a voice, or a file of numbers. Give the bodies a shape of your own. Let them hear a recording and not only each other.
 
+</PieceSet>
+
+<PieceSet accent="amber" note="One piece · 7 layers">
+
 ## A sheet, seen and heard
 
 Here is the drum and the mesh from the top of the page, with nothing between them. One sheet hangs in the wind. How it moves is what you see, and how it moves is what you hear. Tear it and both of them tear.
 
 It is built in seven layers, and each is a whole program. From the fourth on, what happens to the sheet is up to you.
-
-<Disclosure title={"The three shaders all seven share"}>
-
-`data/shaders/cloth.vert` lays every thread along the sheet, and lets it part, curl and be sewn where the sheet says so.
-
-```glsl
-#version 460
-
-layout(location = 0) in vec3 in_position; ///< One thread: x along it, y and z round it
-
-layout(set = 0, binding = 0) uniform RenderTransformBlock { mat4 view; mat4 projection; mat4 geometry; } transform;
-layout(std430, set = 0, binding = 1) readonly buffer Places { mat4 places[]; };
-
-// The sheet itself, the same numbers that are heard: how high, whether it was sewn, how strong the thread below, whether a tear or a seam is near.
-layout(std430, set = 1, binding = 0) readonly buffer Weave { vec4 weave[]; };
-
-layout(location = 0) out vec3 out_place;
-layout(location = 1) out vec3 out_normal;
-layout(location = 2) out vec3 out_thread; ///< along it, round it, which one
-layout(location = 3) out vec4 out_rift; ///< which side of a tear, whether there is one, how loose it is here, whether it is the red cord
-layout(location = 4) out vec2 out_shade; ///< how much front light the fold takes, how deep the thread lies between the others
-layout(location = 5) out float out_glow; ///< how much of the room behind comes through the fold
-
-const ivec2 size = ivec2(74, 42);
-const vec2 span = vec2(3.5, 1.96);
-const vec2 cell = span / vec2(size - 1);
-const float lift = 0.6;
-const float threads = 6.0; ///< to a cell
-const float pi = 3.14159265;
-
-vec4 at(ivec2 n) { n = clamp(n, ivec2(0), size - 1); return weave[n.y * size.x + n.x]; }
-
-float hash(float n) { return fract(sin(n * 91.345) * 47453.5453); }
-float wander(float x) { float i = floor(x), f = fract(x); return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f)) - 0.5; }
-
-float height(vec2 g)
-{
-    ivec2 n = ivec2(floor(g));
-    vec2 f = fract(g);
-    return mix(mix(at(n).x, at(n + ivec2(1, 0)).x, f.x), mix(at(n + ivec2(0, 1)).x, at(n + ivec2(1, 1)).x, f.x), f.y);
-}
-
-void main()
-{
-    // Its place in the weave: threads lie flat in a frame of one by one, some along it and some across.
-    mat4 laid = places[gl_InstanceIndex];
-    vec2 flat_ = (laid * vec4(in_position.x, 0.0, 0.0, 1.0)).xy;
-    vec2 way = normalize(laid[0].xy);
-    bool upright = abs(way.y) > 0.5;
-    float id = float(gl_InstanceIndex);
-    vec2 g = flat_ * vec2(size - 1);
-    ivec2 n = ivec2(round(g));
-    bool whole = at(n).w < 0.5;
-
-    // Where the tear runs here: the broken places near by, averaged into one line. A seam goes to the nearest.
-    float line = 0.0, weight = 0.0, all = 0.0, seam = 99.0, stitches = 0.0, sewn = 0.0;
-    for (int x = -4; x <= 4 && !whole; ++x) {
-        float dx = float(n.x + x) - g.x, wx = exp(-0.16 * dx * dx);
-        all += wx;
-        for (int y = -3; y <= 2; ++y) {
-            vec4 near = at(n + ivec2(x, y));
-            float mid = float(n.y + y) + 0.5, dy = mid - g.y, w = wx * exp(-1.6 * dy * dy);
-            if (near.z < 0.5) { line += w * mid; weight += w; }
-            else if (near.y > 0.5) { float s = wx * exp(-5.0 * dy * dy); sewn += s * mid; stitches += s; }
-        }
-    }
-    bool torn = weight > 1e-5;
-    line = torn ? line / weight : -99.0;
-    float open = clamp(weight / max(all, 1e-4) * 6.0, 0.0, 1.0);
-    line += open * (0.55 * wander(0.45 * g.x + line) + 0.22 * wander(2.3 * g.x));
-    float side = !torn ? 0.0 : g.y < line ? -1.0 : 1.0;
-    if (stitches > 1e-4) seam = g.y - sewn / stitches;
-
-    // A thread across the tear ends where it likes. What is left over is drawn back to its end.
-    float loose = 0.0;
-    if (torn) {
-        float away = abs(g.y - line);
-        if (upright) {
-            float end = open * (0.04 + 0.75 * pow(hash(id + 31.0 * side), 2.0));
-            if (away < end) { g.y = line + side * end; away = end; }
-            loose = open * (1.0 - smoothstep(0.0, 1.0, away - end + 0.05));
-        } else {
-            loose = 0.7 * open * (1.0 - smoothstep(0.0, 0.7, away));
-            if (away < 0.45 * open && hash(id) < 0.7) side = 0.0; // most of those along it are pulled out
-        }
-    }
-
-    // A plane through the places on this side of it.
-    n = ivec2(round(g));
-    float s0 = 1e-4, sx = 0.0, sy = 0.0, sxx = 0.3, syy = 0.3, sxy = 0.0, h = 0.0, hx = 0.0, hy = 0.0;
-    for (int x = -2; x <= 2; ++x) {
-        float own = -99.0, near = 1.6; // this column's own break, the one nearest the line
-        for (int y = -3; y <= 2 && torn; ++y) {
-            float mid = float(n.y + y) + 0.5;
-            if (at(n + ivec2(x, y)).z < 0.5 && abs(mid - line) < near) { near = abs(mid - line); own = mid; }
-        }
-        for (int y = -2; y <= 2; ++y) {
-            ivec2 k = n + ivec2(x, y);
-            if (k.x < 0 || k.y < 0 || k.x >= size.x || k.y >= size.y) continue;
-            if (own > 0.0 && (float(k.y) < own ? -1.0 : 1.0) != side) continue;
-            vec2 d = vec2(k) - g;
-            float w = exp(-0.75 * dot(d, d)), v = weave[k.y * size.x + k.x].x;
-            s0 += w; sx += w * d.x; sy += w * d.y; sxx += w * d.x * d.x; syy += w * d.y * d.y; sxy += w * d.x * d.y;
-            h += w * v; hx += w * d.x * v; hy += w * d.y * v;
-        }
-    }
-    vec3 plane = inverse(mat3(s0, sx, sy, sx, sxx, sxy, sy, sxy, syy)) * vec3(h, hx, hy);
-    if (s0 < 0.12) { side = 0.0; torn = true; }
-
-    vec3 normal = normalize(vec3(-lift * plane.y / cell.x, lift * plane.z / cell.y, 1.0));
-    vec3 along = upright ? vec3(0.0, -cell.y, lift * plane.z) : vec3(cell.x, 0.0, lift * plane.y);
-    along = normalize(along);
-    vec3 beside = normalize(cross(normal, along));
-    vec3 place = vec3((g.x / float(size.x - 1) - 0.5) * span.x, (0.5 - g.y / float(size.y - 1)) * span.y, lift * plane.x);
-
-    // The front light comes low from the left, so a fold throws a shadow over what lies behind it.
-    vec3 toward = normalize(vec3(-0.85, 0.5, 0.42));
-    float lit = 1.0;
-    for (int i = 1; i <= 7; ++i) {
-        float reach = 0.022 * float(i * i) + 0.03 * float(i);
-        vec3 p = place + reach * toward;
-        vec2 q = vec2(p.x / span.x + 0.5, 0.5 - p.y / span.y) * vec2(size - 1);
-        if (any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(size - 1)))) break;
-        float ragged = 1.5 * wander(0.7 * q.x + 0.3 * float(i)) + 0.5 * wander(4.1 * q.x);
-        lit = min(lit, 1.0 + 4.0 * (p.z - lift * height(q + vec2(0.0, ragged))) / (0.12 + reach));
-    }
-
-    // Over one, under the next, and no thread is even.
-    vec2 t = g * threads;
-    float over = cos(pi * (t.x - 0.5)) * cos(pi * (t.y - 0.5)) * (upright ? 1.0 : -1.0);
-    float pitch = cell.x / threads;
-    float run = upright ? t.y : t.x;
-    float girth = pitch * (0.47 + 0.09 * wander(0.13 * run + 17.0 * id) + 0.05 * wander(0.9 * run + 5.0 * id));
-    place += normal * pitch * 0.26 * over * (1.0 - loose);
-    place += beside * pitch * 0.22 * wander(0.21 * run + 9.0 * id);
-
-    // Nothing holds a loose end, so it curls.
-    vec2 stray = vec2(hash(id + 3.0 * side), hash(id + 7.0 * side)) - 0.5;
-    place += loose * loose * (beside * cell.x * (1.0 * stray.x + 0.6 * wander(0.35 * run + id)) + normal * cell.x * (1.6 * stray.y + 0.3));
-    if (!upright) place.y += loose * side * cell.y * 0.5 * wander(0.12 * run + 3.0 * id);
-
-    // Where it was sewn, every fourth thread is the red cord: thicker, on top, and slanted.
-    bool cord = upright && abs(seam) < 0.62 && mod(id, 4.0) < 1.0;
-    if (cord) {
-        girth *= 2.1;
-        place += normal * pitch * (1.5 - 2.6 * seam * seam) + beside * pitch * 2.4 * seam;
-    }
-    place += normal * 0.010 * exp(-5.0 * seam * seam);
-
-    vec2 ring = normalize(in_position.yz);
-    vec3 round_ = normalize(beside * ring.x + normal * ring.y);
-    out_place = place + girth * (beside * ring.x + normal * ring.y * (cord ? 1.0 : 0.8));
-    out_normal = round_;
-    out_thread = vec3(run, atan(ring.y, ring.x) / pi, id);
-    out_rift = vec4(side, torn ? 1.0 : 0.0, loose, cord ? 1.0 : 0.0);
-    vec3 lamp = vec3(0.75, 0.55, -1.1) - place;
-    out_glow = pow(max(dot(normalize(lamp), -normal), 0.0), 2.0) / (0.3 + 0.7 * dot(lamp, lamp));
-    float fold = clamp(0.12 + 1.55 * dot(normal, toward), 0.0, 1.5);
-    out_shade = vec2(clamp(lit, 0.0, 1.0) * fold, cord ? 1.0 : clamp(0.55 + 0.30 * over + 0.35 * ring.y + loose, 0.0, 1.0));
-    gl_Position = transform.projection * transform.view * vec4(out_place, 1.0);
-}
-```
-
-`data/shaders/cloth.frag` is what a thread is made of: spun flax, or red cord, in the light of the lamp and of the room.
-
-```glsl
-#version 460
-
-layout(location = 0) in vec3 in_place;
-layout(location = 1) in vec3 in_normal;
-layout(location = 2) in vec3 in_thread;
-layout(location = 3) in vec4 in_rift;
-layout(location = 4) in vec2 in_shade;
-layout(location = 5) in float in_glow;
-layout(location = 0) out vec4 out_color;
-
-layout(set = 0, binding = 0) uniform RenderTransformBlock { mat4 view; mat4 projection; mat4 geometry; } transform;
-
-const float pi = 3.14159265;
-
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p)
-{
-    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-
-void main()
-{
-    // Between the two sides of a tear a thread has parted.
-    if (in_rift.y > 0.999 && abs(in_rift.x) < 0.999) discard;
-
-    float id = round(in_thread.z);
-    vec3 eye = normalize(inverse(transform.view)[3].xyz - in_place);
-    vec3 n = normalize(in_normal);
-
-    // Spun: fine fibres wind about it, as far as the eye can tell them apart.
-    float near = 1.0 - smoothstep(0.15, 0.5, fwidth(in_thread.x));
-    float ply = sin(2.0 * pi * (in_thread.x * 1.6 + in_thread.y) + 6.0 * hash(vec2(id, 1.0)));
-    n = normalize(n + 0.28 * near * ply * normalize(cross(n, vec3(0.3, 1.0, 0.2))));
-
-    // Undyed flax: no two threads are the same.
-    float tone = 0.80 + 0.36 * (hash(vec2(id, 3.0)) - 0.5) + 0.30 * (noise(vec2(in_thread.x * 0.12, id)) - 0.5) + 0.07 * near * ply;
-    vec3 flax = mix(vec3(0.46, 0.36, 0.25), vec3(0.74, 0.65, 0.52), clamp(tone, 0.0, 1.2));
-    bool cord = in_rift.w > 0.5;
-    if (cord) flax = vec3(0.55, 0.035, 0.03) * (0.85 + 0.25 * ply);
-
-    vec3 key = normalize(vec3(-0.85, 0.5, 0.42));
-    float shade = in_shade.x, deep = in_shade.y * in_shade.y;
-    float facing = max((dot(n, key) + 0.15) / 1.15, 0.0);
-    vec3 half_ = normalize(key + eye);
-    float gleam = pow(max(dot(n, half_), 0.0), 36.0);
-    float rim = pow(1.0 - max(dot(n, eye), 0.0), 3.0);
-
-    // The room behind is lit, and it comes round and through the threads.
-    vec3 lamp = vec3(0.75, 0.55, -1.1) - in_place;
-    float reach = 1.0 / (0.35 + 0.8 * dot(lamp, lamp));
-    float through = pow(max(dot(normalize(lamp), -eye), 0.0), 2.0) * reach;
-    float round_ = max(dot(n, normalize(lamp)) + 0.35, 0.0) * reach;
-
-    vec3 c = flax * vec3(0.035, 0.045, 0.070) * deep;
-    c += flax * vec3(1.75, 1.80, 1.95) * facing * shade * deep;
-    c += flax * vec3(1.0, 0.50, 0.17) * (1.7 * in_glow * (0.35 + 0.65 * deep) + 0.5 * through + 0.8 * round_);
-    c += vec3(0.95, 0.97, 1.0) * gleam * (cord ? 0.35 : 0.12) * shade * deep;
-    c += vec3(1.0, 0.62, 0.30) * rim * (0.03 + 0.30 * through + 0.25 * in_rift.z * reach);
-
-    c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
-    out_color = vec4(c, 1.0);
-}
-```
-
-`data/shaders/room.frag` is the wall behind, which is what shines through a tear.
-
-```glsl
-#version 460
-
-layout(location = 1) in vec2 in_uv;
-layout(location = 2) in vec3 in_placed_pos;
-layout(location = 0) out vec4 out_color;
-
-// The wall behind: a warm lamp to the right, falling off into the dark.
-void main()
-{
-    vec2 from = (in_placed_pos.xy - vec2(0.9, 0.65)) * vec2(0.62, 0.85);
-    float near = exp(-1.5 * dot(from, from));
-    vec3 c = vec3(1.0, 0.50, 0.18) * (0.85 * near + 0.5 * near * near) + vec3(0.012, 0.014, 0.022);
-    c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
-    out_color = vec4(c, 1.0);
-}
-```
-
-</Disclosure>
 
 <StepPlayer label="Layers of the sheet" steps={sheet}>
 
@@ -4437,6 +4196,608 @@ void compose()
 </PlayerStep>
 
 </StepPlayer>
+
+<Disclosure title={"The three shaders all seven share"}>
+
+`data/shaders/cloth.vert` lays every thread along the sheet, and lets it part, curl and be sewn where the sheet says so.
+
+```glsl
+#version 460
+
+// Lays one thread of the cloth.
+//
+// The card is handed a single straight thread and 684 places to lay it. This
+// runs for every point of every thread. It asks the sheet how high the cloth is
+// there, and whether it is torn or sewn, and moves the point to where it belongs.
+
+
+// ---------------------------------------------------------------------------
+// What comes in
+// ---------------------------------------------------------------------------
+
+// A point of the straight thread: x runs along it, y and z go round it.
+layout(location = 0) in vec3 in_position;
+
+layout(set = 0, binding = 0) uniform RenderTransformBlock {
+    mat4 view;
+    mat4 projection;
+    mat4 geometry;
+} transform;
+
+// Where each thread lies in the flat cloth.
+layout(std430, set = 0, binding = 1) readonly buffer Places {
+    mat4 places[];
+};
+
+// The sheet itself, the same numbers that are heard. For every place:
+//   x  how high it is
+//   y  whether it was sewn
+//   z  how strong the thread to the place below is, 0 when torn
+//   w  whether a tear or a seam is near
+layout(std430, set = 1, binding = 0) readonly buffer Weave {
+    vec4 weave[];
+};
+
+
+// ---------------------------------------------------------------------------
+// What goes on to the fragment shader
+// ---------------------------------------------------------------------------
+
+layout(location = 0) out vec3 out_place;
+layout(location = 1) out vec3 out_normal;
+
+// x how far along the thread, y how far round it, z which thread it is
+layout(location = 2) out vec3 out_thread;
+
+// x which side of a tear, y whether there is one, z how loose, w red cord or not
+layout(location = 3) out vec4 out_rift;
+
+// x how much front light the fold takes, y how deep it lies between the others
+layout(location = 4) out vec2 out_shade;
+
+// How much of the room behind comes through the fold.
+layout(location = 5) out float out_glow;
+
+
+// ---------------------------------------------------------------------------
+// Numbers to change
+// ---------------------------------------------------------------------------
+
+const ivec2 size = ivec2(74, 42);     // places in the sheet, its held edges included
+const vec2 span = vec2(3.5, 1.96);    // how large it hangs in the room
+const vec2 cell = span / vec2(size - 1);
+
+const float lift = 0.6;               // how far a height stands out
+const float threads = 6.0;            // threads between two places
+const float pi = 3.14159265;
+
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+
+// The sheet at a place. Outside it, the nearest place on its edge.
+vec4 at(ivec2 n)
+{
+    n = clamp(n, ivec2(0), size - 1);
+    return weave[n.y * size.x + n.x];
+}
+
+// A number between 0 and 1 that is always the same for the same n.
+float hash(float n)
+{
+    return fract(sin(n * 91.345) * 47453.5453);
+}
+
+// A line that wanders smoothly between -0.5 and 0.5.
+float wander(float x)
+{
+    float i = floor(x);
+    float f = fract(x);
+    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f)) - 0.5;
+}
+
+// How high the sheet is between its places.
+float height(vec2 g)
+{
+    ivec2 n = ivec2(floor(g));
+    vec2 f = fract(g);
+
+    return mix(
+        mix(at(n).x, at(n + ivec2(1, 0)).x, f.x),
+        mix(at(n + ivec2(0, 1)).x, at(n + ivec2(1, 1)).x, f.x),
+        f.y);
+}
+
+
+void main()
+{
+    // -----------------------------------------------------------------------
+    // 1. Which thread is this, and where in the cloth is this point of it?
+    // -----------------------------------------------------------------------
+
+    mat4 laid = places[gl_InstanceIndex];
+    vec2 flat_ = (laid * vec4(in_position.x, 0.0, 0.0, 1.0)).xy;
+    vec2 way = normalize(laid[0].xy);
+
+    bool upright = abs(way.y) > 0.5;
+    float id = float(gl_InstanceIndex);
+
+    // Counted in places of the sheet, and the place nearest to it.
+    vec2 g = flat_ * vec2(size - 1);
+    ivec2 n = ivec2(round(g));
+
+    // Most of the cloth has no tear near it and can skip the search below.
+    bool whole = at(n).w < 0.5;
+
+
+    // -----------------------------------------------------------------------
+    // 2. Is there a tear or a seam here, and where does it run?
+    // -----------------------------------------------------------------------
+
+    // The sheet only knows which threads between two places are broken, which
+    // makes a staircase. Averaging the ones near by turns it into a line.
+    float line = 0.0;
+    float weight = 0.0;
+    float all = 0.0;
+
+    float seam = 99.0;
+    float stitches = 0.0;
+    float sewn = 0.0;
+
+    for (int x = -4; x <= 4 && !whole; ++x) {
+        float dx = float(n.x + x) - g.x;
+        float wx = exp(-0.16 * dx * dx);
+        all += wx;
+
+        for (int y = -3; y <= 2; ++y) {
+            vec4 near = at(n + ivec2(x, y));
+
+            // A thread between two rows sits half way between them.
+            float mid = float(n.y + y) + 0.5;
+            float dy = mid - g.y;
+            float w = wx * exp(-1.6 * dy * dy);
+
+            if (near.z < 0.5) {
+                line += w * mid;
+                weight += w;
+            } else if (near.y > 0.5) {
+                float s = wx * exp(-5.0 * dy * dy);
+                sewn += s * mid;
+                stitches += s;
+            }
+        }
+    }
+
+    bool torn = weight > 1e-5;
+    line = torn ? line / weight : -99.0;
+
+    // Near its two ends a tear is closed, and in between it is ragged.
+    float open = clamp(weight / max(all, 1e-4) * 6.0, 0.0, 1.0);
+    line += open * (0.55 * wander(0.45 * g.x + line) + 0.22 * wander(2.3 * g.x));
+
+    // Above it, below it, or no tear at all.
+    float side = !torn ? 0.0 : g.y < line ? -1.0 : 1.0;
+
+    if (stitches > 1e-4) {
+        seam = g.y - sewn / stitches;
+    }
+
+
+    // -----------------------------------------------------------------------
+    // 3. What does the tear do to this thread?
+    // -----------------------------------------------------------------------
+
+    float loose = 0.0;
+
+    if (torn) {
+        float away = abs(g.y - line);
+
+        if (upright) {
+            // It crossed the tear, so it has parted, and each end stops where it
+            // likes. Points beyond the end are drawn back to it.
+            float end = open * (0.04 + 0.75 * pow(hash(id + 31.0 * side), 2.0));
+            if (away < end) {
+                g.y = line + side * end;
+                away = end;
+            }
+            loose = open * (1.0 - smoothstep(0.0, 1.0, away - end + 0.05));
+        } else {
+            // It ran along the tear. Most of those at the edge are pulled out,
+            // and the rest have little left to hold them.
+            loose = 0.7 * open * (1.0 - smoothstep(0.0, 0.7, away));
+            if (away < 0.45 * open && hash(id) < 0.7) {
+                side = 0.0;
+            }
+        }
+    }
+
+
+    // -----------------------------------------------------------------------
+    // 4. How high is the cloth here, and which way does it slope?
+    // -----------------------------------------------------------------------
+
+    // Fit a small flat plane through the places round this point, the near ones
+    // counting most. Places on the other side of a tear are left out, which is
+    // what lets the two sides move apart.
+    n = ivec2(round(g));
+
+    float s0 = 1e-4;
+    float sx = 0.0;
+    float sy = 0.0;
+    float sxx = 0.3;
+    float syy = 0.3;
+    float sxy = 0.0;
+
+    float h = 0.0;
+    float hx = 0.0;
+    float hy = 0.0;
+
+    for (int x = -2; x <= 2; ++x) {
+        // Where this column itself is broken, if it is.
+        float own = -99.0;
+        float near = 1.6;
+        for (int y = -3; y <= 2 && torn; ++y) {
+            float mid = float(n.y + y) + 0.5;
+            if (at(n + ivec2(x, y)).z < 0.5 && abs(mid - line) < near) {
+                near = abs(mid - line);
+                own = mid;
+            }
+        }
+
+        for (int y = -2; y <= 2; ++y) {
+            ivec2 k = n + ivec2(x, y);
+
+            // Outside the sheet.
+            if (k.x < 0 || k.y < 0 || k.x >= size.x || k.y >= size.y) {
+                continue;
+            }
+
+            // On the other side of the tear.
+            if (own > 0.0 && (float(k.y) < own ? -1.0 : 1.0) != side) {
+                continue;
+            }
+
+            vec2 d = vec2(k) - g;
+            float w = exp(-0.75 * dot(d, d));
+            float v = weave[k.y * size.x + k.x].x;
+
+            s0 += w;
+            sx += w * d.x;
+            sy += w * d.y;
+            sxx += w * d.x * d.x;
+            syy += w * d.y * d.y;
+            sxy += w * d.x * d.y;
+
+            h += w * v;
+            hx += w * d.x * v;
+            hy += w * d.y * v;
+        }
+    }
+
+    // x is the height, y the slope across, z the slope down.
+    vec3 plane = inverse(mat3(s0, sx, sy, sx, sxx, sxy, sy, sxy, syy)) * vec3(h, hx, hy);
+
+    // Nothing on this side to hold on to: the thread is not drawn here.
+    if (s0 < 0.12) {
+        side = 0.0;
+        torn = true;
+    }
+
+
+    // -----------------------------------------------------------------------
+    // 5. Put it in the room
+    // -----------------------------------------------------------------------
+
+    // Out of the cloth, along the thread, and to the side of it.
+    vec3 normal = normalize(vec3(-lift * plane.y / cell.x, lift * plane.z / cell.y, 1.0));
+    vec3 along = upright
+        ? vec3(0.0, -cell.y, lift * plane.z)
+        : vec3(cell.x, 0.0, lift * plane.y);
+    along = normalize(along);
+    vec3 beside = normalize(cross(normal, along));
+
+    vec3 place = vec3(
+        (g.x / float(size.x - 1) - 0.5) * span.x,
+        (0.5 - g.y / float(size.y - 1)) * span.y,
+        lift * plane.x);
+
+
+    // -----------------------------------------------------------------------
+    // 6. Is it in the shadow of a fold?
+    // -----------------------------------------------------------------------
+
+    // The front light comes low from the left. Walk towards it, and see whether
+    // the cloth stands in the way.
+    vec3 toward = normalize(vec3(-0.85, 0.5, 0.42));
+    float lit = 1.0;
+
+    for (int i = 1; i <= 7; ++i) {
+        float reach = 0.022 * float(i * i) + 0.03 * float(i);
+        vec3 p = place + reach * toward;
+
+        vec2 q = vec2(p.x / span.x + 0.5, 0.5 - p.y / span.y) * vec2(size - 1);
+        if (any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(size - 1)))) {
+            break;
+        }
+
+        // Wandering a little gives the shadow a ragged edge, like the tear's.
+        float ragged = 1.5 * wander(0.7 * q.x + 0.3 * float(i)) + 0.5 * wander(4.1 * q.x);
+        lit = min(lit, 1.0 + 4.0 * (p.z - lift * height(q + vec2(0.0, ragged))) / (0.12 + reach));
+    }
+
+
+    // -----------------------------------------------------------------------
+    // 7. Weave it: over one, under the next
+    // -----------------------------------------------------------------------
+
+    vec2 t = g * threads;
+    float over = cos(pi * (t.x - 0.5)) * cos(pi * (t.y - 0.5)) * (upright ? 1.0 : -1.0);
+
+    float pitch = cell.x / threads;       // from one thread to the next
+    float run = upright ? t.y : t.x;      // how far along this one
+
+    // No thread is even, and none lies quite straight.
+    float girth = pitch * (0.47
+        + 0.09 * wander(0.13 * run + 17.0 * id)
+        + 0.05 * wander(0.9 * run + 5.0 * id));
+    place += normal * pitch * 0.26 * over * (1.0 - loose);
+    place += beside * pitch * 0.22 * wander(0.21 * run + 9.0 * id);
+
+
+    // -----------------------------------------------------------------------
+    // 8. Nothing holds a loose end, so it curls
+    // -----------------------------------------------------------------------
+
+    vec2 stray = vec2(hash(id + 3.0 * side), hash(id + 7.0 * side)) - 0.5;
+
+    place += loose * loose * (
+        beside * cell.x * (1.0 * stray.x + 0.6 * wander(0.35 * run + id))
+        + normal * cell.x * (1.6 * stray.y + 0.3));
+
+    if (!upright) {
+        place.y += loose * side * cell.y * 0.5 * wander(0.12 * run + 3.0 * id);
+    }
+
+
+    // -----------------------------------------------------------------------
+    // 9. Where it was sewn, every fourth upright thread is the red cord
+    // -----------------------------------------------------------------------
+
+    bool cord = upright && abs(seam) < 0.62 && mod(id, 4.0) < 1.0;
+
+    if (cord) {
+        // Thicker, on top of the others, and slanted.
+        girth *= 2.1;
+        place += normal * pitch * (1.5 - 2.6 * seam * seam) + beside * pitch * 2.4 * seam;
+    }
+
+    // The repair stands a little proud of the cloth.
+    place += normal * 0.010 * exp(-5.0 * seam * seam);
+
+
+    // -----------------------------------------------------------------------
+    // 10. Give it its roundness, and hand it on
+    // -----------------------------------------------------------------------
+
+    vec2 ring = normalize(in_position.yz);
+    vec3 round_ = normalize(beside * ring.x + normal * ring.y);
+
+    out_place = place + girth * (beside * ring.x + normal * ring.y * (cord ? 1.0 : 0.8));
+    out_normal = round_;
+    out_thread = vec3(run, atan(ring.y, ring.x) / pi, id);
+    out_rift = vec4(side, torn ? 1.0 : 0.0, loose, cord ? 1.0 : 0.0);
+
+    // The lamp in the room behind.
+    vec3 lamp = vec3(0.75, 0.55, -1.1) - place;
+    out_glow = pow(max(dot(normalize(lamp), -normal), 0.0), 2.0) / (0.3 + 0.7 * dot(lamp, lamp));
+
+    float fold = clamp(0.12 + 1.55 * dot(normal, toward), 0.0, 1.5);
+    out_shade = vec2(
+        clamp(lit, 0.0, 1.0) * fold,
+        cord ? 1.0 : clamp(0.55 + 0.30 * over + 0.35 * ring.y + loose, 0.0, 1.0));
+
+    gl_Position = transform.projection * transform.view * vec4(out_place, 1.0);
+}
+```
+
+`data/shaders/cloth.frag` is what a thread is made of: spun flax, or red cord, in the light of the lamp and of the room.
+
+```glsl
+#version 460
+
+// Colours one thread: what it is made of, and the light that reaches it.
+//
+// There are two lights. A pale one comes low from the front left. A warm lamp
+// stands in the room behind, and shines round and through the threads.
+
+
+// ---------------------------------------------------------------------------
+// What the vertex shader hands over
+// ---------------------------------------------------------------------------
+
+layout(location = 0) in vec3 in_place;
+layout(location = 1) in vec3 in_normal;
+
+// x how far along the thread, y how far round it, z which thread it is
+layout(location = 2) in vec3 in_thread;
+
+// x which side of a tear, y whether there is one, z how loose, w red cord or not
+layout(location = 3) in vec4 in_rift;
+
+// x how much front light the fold takes, y how deep it lies between the others
+layout(location = 4) in vec2 in_shade;
+
+// How much of the room behind comes through the fold.
+layout(location = 5) in float in_glow;
+
+layout(location = 0) out vec4 out_color;
+
+layout(set = 0, binding = 0) uniform RenderTransformBlock {
+    mat4 view;
+    mat4 projection;
+    mat4 geometry;
+} transform;
+
+const float pi = 3.14159265;
+
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+
+// A number between 0 and 1 that is always the same for the same p.
+float hash(vec2 p)
+{
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// The same, but changing smoothly from one place to the next.
+float noise(vec2 p)
+{
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+
+    return mix(
+        mix(hash(i), hash(i + vec2(1, 0)), f.x),
+        mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x),
+        f.y);
+}
+
+
+void main()
+{
+    // Between the two sides of a tear a thread has parted.
+    if (in_rift.y > 0.999 && abs(in_rift.x) < 0.999) {
+        discard;
+    }
+
+    float id = round(in_thread.z);
+    vec3 eye = normalize(inverse(transform.view)[3].xyz - in_place);
+    vec3 n = normalize(in_normal);
+
+
+    // -----------------------------------------------------------------------
+    // 1. Spun: fine fibres wind about it
+    // -----------------------------------------------------------------------
+
+    // Only as far as the eye can tell them apart, or they would flicker.
+    float near = 1.0 - smoothstep(0.15, 0.5, fwidth(in_thread.x));
+    float ply = sin(2.0 * pi * (in_thread.x * 1.6 + in_thread.y) + 6.0 * hash(vec2(id, 1.0)));
+
+    n = normalize(n + 0.28 * near * ply * normalize(cross(n, vec3(0.3, 1.0, 0.2))));
+
+
+    // -----------------------------------------------------------------------
+    // 2. Undyed flax, and no two threads the same
+    // -----------------------------------------------------------------------
+
+    float tone = 0.80
+        + 0.36 * (hash(vec2(id, 3.0)) - 0.5)                          // from thread to thread
+        + 0.30 * (noise(vec2(in_thread.x * 0.12, id)) - 0.5)          // along one thread
+        + 0.07 * near * ply;                                          // from fibre to fibre
+
+    vec3 flax = mix(
+        vec3(0.46, 0.36, 0.25),
+        vec3(0.74, 0.65, 0.52),
+        clamp(tone, 0.0, 1.2));
+
+    bool cord = in_rift.w > 0.5;
+    if (cord) {
+        flax = vec3(0.55, 0.035, 0.03) * (0.85 + 0.25 * ply);
+    }
+
+
+    // -----------------------------------------------------------------------
+    // 3. The pale light from the front
+    // -----------------------------------------------------------------------
+
+    vec3 key = normalize(vec3(-0.85, 0.5, 0.42));
+
+    float shade = in_shade.x;
+    float deep = in_shade.y * in_shade.y;
+
+    float facing = max((dot(n, key) + 0.15) / 1.15, 0.0);
+    vec3 half_ = normalize(key + eye);
+    float gleam = pow(max(dot(n, half_), 0.0), 36.0);
+
+    // The thin bright edge of something seen against the light.
+    float rim = pow(1.0 - max(dot(n, eye), 0.0), 3.0);
+
+
+    // -----------------------------------------------------------------------
+    // 4. The warm lamp in the room behind
+    // -----------------------------------------------------------------------
+
+    vec3 lamp = vec3(0.75, 0.55, -1.1) - in_place;
+    float reach = 1.0 / (0.35 + 0.8 * dot(lamp, lamp));
+
+    float through = pow(max(dot(normalize(lamp), -eye), 0.0), 2.0) * reach;
+    float round_ = max(dot(n, normalize(lamp)) + 0.35, 0.0) * reach;
+
+
+    // -----------------------------------------------------------------------
+    // 5. Add it all up
+    // -----------------------------------------------------------------------
+
+    // What little light is everywhere.
+    vec3 c = flax * vec3(0.035, 0.045, 0.070) * deep;
+
+    // The front light.
+    c += flax * vec3(1.75, 1.80, 1.95) * facing * shade * deep;
+
+    // The lamp, through the fold, between the threads and round each one.
+    c += flax * vec3(1.0, 0.50, 0.17) * (
+        1.7 * in_glow * (0.35 + 0.65 * deep)
+        + 0.5 * through
+        + 0.8 * round_);
+
+    // A little shine, more of it on the cord.
+    c += vec3(0.95, 0.97, 1.0) * gleam * (cord ? 0.35 : 0.12) * shade * deep;
+
+    // The lit edge, strongest on loose ends.
+    c += vec3(1.0, 0.62, 0.30) * rim * (0.03 + 0.30 * through + 0.25 * in_rift.z * reach);
+
+    // Bring it into what a screen can show, letting the brightest parts roll off.
+    c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
+
+    out_color = vec4(c, 1.0);
+}
+```
+
+`data/shaders/room.frag` is the wall behind, which is what shines through a tear.
+
+```glsl
+#version 460
+
+// The wall behind the cloth, which is what shines through a tear.
+
+layout(location = 1) in vec2 in_uv;
+layout(location = 2) in vec3 in_placed_pos;
+
+layout(location = 0) out vec4 out_color;
+
+void main()
+{
+    // How far this point is from the lamp, which stands up and to the right.
+    vec2 from = (in_placed_pos.xy - vec2(0.9, 0.65)) * vec2(0.62, 0.85);
+    float near = exp(-1.5 * dot(from, from));
+
+    // Warm round the lamp, falling off into a dark blue.
+    vec3 c = vec3(1.0, 0.50, 0.18) * (0.85 * near + 0.5 * near * near)
+        + vec3(0.012, 0.014, 0.022);
+
+    // The same roll off as on the threads.
+    c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
+
+    out_color = vec4(c, 1.0);
+}
+```
+
+</Disclosure>
+
+</PieceSet>
 
 ## Where to go from here
 

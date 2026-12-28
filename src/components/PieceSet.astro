@@ -1,0 +1,89 @@
+---
+// One set of steps on a page with several: a panel round its title, its words and its player, so that where one set ends and the next begins is plain.
+import '../styles/study-colors.css';
+
+interface Props {
+  accent: 'amber' | 'lavender' | 'blue' | 'coral' | 'mint' | 'rose' | 'lime';
+  /** A few words on what the set is, shown on its edge. */
+  note: string;
+}
+
+const { accent, note } = Astro.props;
+---
+<section class="piece-set" data-study-accent={accent}>
+  <p class="piece-set__note">{note}</p>
+  <slot />
+</section>
+
+<style>
+  .piece-set {
+    --set-edge: color-mix(in srgb, var(--study-accent) 42%, var(--border));
+    --set-pad: clamp(0.9rem, 2.4vw, 2rem);
+    position: relative;
+    margin-block: 3.6rem;
+    padding: calc(var(--set-pad) + 0.5rem) var(--set-pad) var(--set-pad);
+    border: 1px solid var(--set-edge);
+    border-radius: 14px;
+    background:
+      linear-gradient(color-mix(in srgb, var(--study-accent) 9%, transparent), transparent 22rem),
+      color-mix(in srgb, var(--bg-alt) 70%, var(--bg));
+  }
+
+  /* The note sits on the edge, like the name on a frame. */
+  .piece-set > .piece-set__note {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--set-pad);
+    margin: 0;
+    padding: 0.28rem 0.85rem;
+    border: 1px solid var(--set-edge);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--study-accent);
+    font: 600 0.78rem / 1.4 var(--font-mono);
+    transform: translateY(-50%);
+  }
+
+  .piece-set > :global(h2) {
+    margin: 0 0 0.9rem;
+    color: var(--study-accent);
+    font: 400 clamp(1.9rem, 3.8vw, 3rem) / 1.08 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.035em;
+  }
+
+  .piece-set > :global(p:not(.piece-set__note)) {
+    max-inline-size: 72ch;
+    font: 1.12rem / 1.6 Georgia, "Times New Roman", serif;
+    text-wrap: pretty;
+  }
+
+  .piece-set > :global(step-player) {
+    margin-block-end: 0;
+  }
+
+  .piece-set > :global(step-player ~ p) {
+    margin-block-start: 1.6rem;
+  }
+
+  .piece-set > :global(:last-child) {
+    margin-block-end: 0;
+  }
+
+  /* A long file scrolls in a box of its own, like the programs. */
+  .piece-set > :global(details pre) {
+    max-block-size: min(75vh, 46rem);
+    overflow: auto;
+  }
+
+  .piece-set > :global(step-player ~ details),
+  .piece-set > :global(details:last-child) {
+    margin-block: 1.4rem 0;
+  }
+
+  @media (max-width: 40rem) {
+    .piece-set {
+      margin-inline: -0.4rem;
+      border-radius: 10px;
+    }
+  }
+</style>
