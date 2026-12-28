@@ -1,10 +1,11 @@
 #include "MayaFlux/MayaFlux.hpp"
 
-using MayaFlux::Nodes::Network::DuctNetwork;
+#include "MayaFlux/Kinesis/Discrete/Analysis.hpp"
 
-void settings()
-{
-}
+using MayaFlux::Nodes::Network::DuctNetwork;
+using MayaFlux::Nodes::Network::RelationNetwork;
+using MayaFlux::Nodes::Network::RelationSlot;
+using MayaFlux::Nodes::Network::StepOperator;
 
 /** @brief The numbers worth changing first. */
 constexpr struct {
@@ -12,14 +13,25 @@ constexpr struct {
     double blown = 2600.0; ///< The breath that would press a reed shut
 } marsh;
 
+void settings()
+{
+    Config::get_global_stream_info().buffer_size = 256; // a breath can turn this often
+}
+
 enum How { Tongued, Tied, Bend };
 
 /** @brief A note: semitones above the centre, seconds, how hard, and what the lips do. */
 struct Note {
-    float high, seconds, push = 0.5F;
+    float high = 0.0F, seconds = 0.0F, push = 0.5F;
     How how = Tongued;
 };
 using Phrase = std::vector<Note>;
+
+std::vector<double> lengths_of(const Phrase& p)
+{
+    const auto lengths = p | std::views::transform(&Note::seconds);
+    return { lengths.begin(), lengths.end() };
+}
 
 /** @brief Two leaps up, a step back, and a long look at where it arrived. */
 const Phrase theme { { 0.0F, 0.62F, 0.45F }, { 3.2F, 0.21F, 0.5F, Tied },
@@ -33,127 +45,101 @@ Phrase part(const Phrase& p, size_t from, size_t to)
     return { p.begin() + from, p.begin() + to };
 }
 
-/** @brief What is played: how long after the one before, what, and how far from the centre. */
-struct Entry {
-    float after;
-    Phrase what;
-    float moved = 0.0F;
-};
+Phrase higher(Phrase p, float by)
+{
+    for (auto& note : p) {
+        note.high += by;
+    }
+    return p;
+}
 
-const std::vector<Entry> written {
-    { 0.8F, part(theme, 0, 4) }, { 2.9F, part(theme, 4, 8) },
-    { 3.4F, call }, { 3.2F, theme, 3.2F },
-};
+/** @brief A breath taken: a note that nobody blows. */
+Phrase rest(float seconds) { return { { 0.0F, seconds, 0.0F } }; }
+
+/** @brief All of it, one phrase after another. When it ends it begins again. */
+const Phrase written = [] {
+    Phrase all;
+    for (const Phrase& p : { rest(0.8F), part(theme, 0, 4), rest(0.9F), part(theme, 4, 8),
+             rest(1.15F), call, rest(0.95F), higher(theme, 3.2F) }) {
+        all.insert(all.end(), p.begin(), p.end());
+    }
+    return all;
+}();
 
 /** @brief A horn. Two pipes take turns, so one can be fingered while the other sounds. */
 struct Horn {
-    /** @brief How wide it is, the length a pitch needs, how loud it is alone, its lowest and
-     *  highest notes. */
-    struct Make {
-        double wide, less, wave, bend, even;
-        float low, high;
-    } make;
     std::array<std::shared_ptr<DuctNetwork>, 2> pipe;
-
-    // The picture's clock hands over a line, and fingers each next note on the pipe that rests.
-    Phrase line;
-    float centre = 0.0F;
+    Note note { 0.0F, 1.0F, 0.0F };
+    std::atomic<size_t> at { 0 }; ///< Notes begun
     size_t ready = 0;
-    std::atomic<bool> plays { false };
-
-    // The sound's clock goes along the line.
-    std::atomic<size_t> at { 0 };
-    std::atomic<float> since { 0.0F }, loud { 0.0F };
-    std::array<std::atomic<float>, 12> air {}; ///< How hard it swings, all along the pipe
-    Note note {};
-    float left = 0.0F;
+    std::atomic<float> since { 0.0F };
+    float loud = 0.0F;
+    std::array<float, 12> air {}; ///< How hard it swings, all along the pipe
     double wave = 0.0;
 
-    double length(double hz) const { return make.wave / hz - make.less - make.bend / (hz * hz); }
-
-    Horn(const Make& made)
-        : make(made)
+    Horn()
     {
-        const double w = 0.001 * make.wide;
-        const std::vector<double> widening { 7.2 * w, 7.8 * w, 12.0 * w, 22.0 * w };
+        const std::vector widening { 0.0072, 0.0078, 0.012, 0.022 };
         for (auto& p : pipe) {
-            p = vega.DuctNetwork(length(make.low), widening);
-            p->set({ .scale = 1.0, .pressure = 0.0, .noise = 0.002, .noise_cutoff = 1500.0,
-                .reed_area = 1.46e-4, .closing_pressure = marsh.blown });
+            p = vega.DuctNetwork(0.98, widening) | Audio[{ 0, 1 }];
+            p->set({ .scale = 0.316, .pressure = 0.0, .noise = 0.002,
+                .noise_cutoff = 1500.0, .reed_area = 1.46e-4,
+                .closing_pressure = marsh.blown });
         }
     }
+
+    /** @brief The length a pitch needs, which is a little less than half its wave. */
+    static double length(double hz) { return 137.886 / hz - 0.03976 - 402.0 / (hz * hz); }
 
     void finger(size_t next)
     {
-        const double hz = centre * std::exp2(line[next].high / 12.0F);
-        const double fits = std::clamp<double>(hz, make.low, make.high);
-        ready = pipe[next % 2]->set_length(length(fits)) ? next : ready;
-    }
-
-    /** @brief Take a phrase, moved by octaves to where this horn can play it. */
-    void take(const Phrase& phrase, float hz)
-    {
-        const auto [low, high] = std::ranges::minmax(phrase, {}, &Note::high);
-        const auto down = std::exp2(low.high / 12.0F), up = std::exp2(high.high / 12.0F);
-        while (hz * down < 0.97F * make.low && 2.0F * hz * up < 1.25F * make.high) {
-            hz *= 2.0F;
-        }
-        while (hz * up > make.high && 0.5F * hz * down > make.low) {
-            hz *= 0.5F;
-        }
-        line = phrase;
-        centre = hz;
-        at = 0;
-        finger(0);
-        plays = true;
+        const float high = written[next % written.size()].high;
+        const double hz = std::clamp(marsh.centre * std::exp2(high / 12.0F), 132.0F, 686.0F);
+        ready = pipe[next % 2]->set_length(length(hz)) ? next : ready;
     }
 
     /** @brief Once a frame: finger the next note, when the pipe that rests has died away. */
     void prepare()
     {
         const size_t next = at;
-        if (plays && next < line.size() && next != ready && since > 0.03F) {
+        if (next != ready && since > 0.03F) {
             finger(next);
         }
+    }
+
+    void begin(const Note& next)
+    {
+        note = next;
+        since = 0.0F;
+        at = at + 1;
     }
 
     /** @brief A few milliseconds of breath and lips. */
     void blow(float dt)
     {
-        left -= dt;
+        using Kinesis::map_clamped;
         since = since + dt;
-        if (plays && left <= 0.0F) {
-            if (at < line.size()) {
-                note = line[at];
-                left = note.seconds;
-                since = 0.0F;
-                at = at + 1;
-            } else {
-                plays = false;
-            }
-        }
-
-        const float t = since, u = std::min(1.0F, t / std::max(note.seconds, 0.01F));
+        const float t = since, u = std::min(1.0F, t / note.seconds);
         const bool holds = note.seconds > 0.5F;
 
         // Breath swells into a long note and leaves before it ends. A short one is only touched.
         const float life = holds ? std::sin(glm::pi<float>() * std::pow(u, 0.62F)) : 0.85F;
-        float much = 0.29F * note.push * (0.45F + 0.55F * life);
+        float full = 0.29F * note.push * (0.45F + 0.55F * life);
         wave += glm::two_pi<double>() * (4.6 + 0.9 * note.push) * dt;
-        const float late = std::clamp((t - 0.28F) / 0.5F, 0.0F, 1.0F);
+        const float late = map_clamped(t, 0.28F, 0.78F, 0.0F, 1.0F);
         const float shake = late * (0.012F + 0.022F * note.push) * std::sin(wave);
         float lip = 0.12F, quick = holds ? 0.045F : 0.009F;
         if (note.how == Bend) {
-            lip = 0.55F * (1.0F - std::min(1.0F, t / 0.45F));
+            lip = map_clamped(t, 0.0F, 0.45F, 0.55F, 0.0F);
         }
         if (note.how == Tied) {
             quick = 0.022F;
         }
-        const float push = 0.37F + much, rough = 0.0F;
+        const float push = 0.37F + full, rough = 0.0F;
         float hiss = 0.002F + (holds ? 0.007F * u * u : 0.0F) + 0.006F * rough;
 
         for (size_t i = 0; i < 2; ++i) {
-            const bool on = plays && i == (at - 1) % 2;
+            const bool on = note.push > 0.0F && i == (at + 1) % 2;
             pipe[i]->set({ .pressure = on ? marsh.blown * push * (1.0F + shake) : 0.0,
                 .smoothing = on ? quick : 0.03F,
                 .resonance = 2300.0 + 500.0 * lip,
@@ -163,35 +149,25 @@ struct Horn {
         }
     }
 
-    /** @brief The next samples, and what the skin and the light need to know about them. */
-    std::vector<double> sound(size_t samples)
+    /** @brief The pipe that sounds now. */
+    const DuctNetwork& speaks() const
     {
-        blow(samples / 48000.0F);
-        std::vector<double> out(samples);
-        const auto add = [&](const auto& p, double much) {
-            p->process_batch(samples);
-            const auto part = p->get_audio_buffer();
-            for (size_t n = 0; n < samples; ++n) {
-                out[n] += much * (*part)[n];
-            }
-        };
-        add(pipe[0], make.even);
-        add(pipe[1], make.even);
-        const auto& speaks = pipe[(at + 1) % 2];
+        return *pipe[(at + 1) % 2];
+    }
 
-        double power = 0.0;
-        for (const double v : out) {
-            power += v * v / samples;
-        }
-        loud = std::min(1.0, 3.2 * std::sqrt(power));
+    /** @brief What the skin and the light need to know, from the last block that was played. */
+    void listen(float dt)
+    {
+        const auto heard = speaks().get_audio_buffer().value_or(std::vector<double> { 0.0 });
+        const auto level = Kinesis::Discrete::rms(heard, 1, heard.size(), heard.size());
+        loud = std::min(1.0, 1.6 * level[0]);
 
-        const size_t points = speaks->get_node_count();
+        const size_t points = speaks().get_node_count();
         for (size_t i = 0; i < air.size(); ++i) {
-            const auto here = speaks->get_node_output(i * (points - 1) / (air.size() - 1));
+            const auto here = speaks().get_node_output(i * (points - 1) / (air.size() - 1));
             const float swing = std::abs(here.value_or(0.0)) / marsh.blown;
-            air[i] = air[i] + 0.12F * (swing - air[i]);
+            air[i] = Kinesis::damp(air[i], swing, 0.042F, dt);
         }
-        return out;
     }
 };
 
@@ -226,136 +202,93 @@ struct Echo {
     }
 };
 
-/** @brief One of those who live here. */
-struct Body {
-    glm::vec2 at { 0.0F };
-    float high = 0.35F; ///< From the lowest to the highest, which is also its size and its colour
-    float breath = 0.0F, period = 3.4F;
-    float glow = 0.0F; ///< How loud it is heard, which is how bright it is
-
-    float swell() const
-    {
-        return breath < 0.09F ? breath / 0.09F
-            : breath < 0.5F   ? std::pow(1.0F - (breath - 0.09F) / 0.41F, 1.3F)
-                              : 0.0F;
-    }
-};
-
-/** @brief The marsh and who is in it. */
-struct Marsh {
-    std::vector<Body> bodies;
-    float seconds = 0.0F;
-
-    Marsh() { bodies.emplace_back(); }
-
-    void live(float dt)
-    {
-        seconds += dt;
-        for (auto& b : bodies) {
-            b.breath = glm::fract(b.breath + dt / b.period);
-        }
-    }
-};
-
-/** @brief The players. The picture's clock decides, the sound's clock plays. */
+/** @brief The players, and the air and the ground they are heard through. */
 struct Band {
-    Horn horn { { 1.0, 0.03976, 137.886, 402.0, 0.316, 132.0F, 686.0F } };
+    /** @brief It comes first, so that every pipe has its breath before it plays. */
+    std::shared_ptr<RelationNetwork> lungs = vega.RelationNetwork() | Audio[0];
+
+    Horn horn;
     Echo echo;
-    std::array<std::vector<double>, 2> heard;
+    std::array<std::vector<double>, 2> after; ///< What the place adds to the horns, for each ear
 
-    size_t next = 0;
-    float wait = 0.0F, centre = marsh.centre;
-
-    /** @brief Once a frame: who plays next, and which fingers go down. */
-    void conduct(Marsh& m, float dt)
+    /** @brief Once a block: every horn breathes, for the block to come. */
+    void breathe(float dt)
     {
-        wait += dt;
-        const bool may = true;
-        const Entry& entry = written[next];
-        if (may && wait > entry.after && !horn.plays) {
-            wait = 0.0F;
-            horn.take(entry.what, centre * std::exp2(entry.moved / 12.0F));
-            next = (next + 1) % written.size();
-        }
-        horn.prepare();
-        m.bodies[0].glow = std::max(1.0F * horn.loud, 0.09F * m.bodies[0].swell());
+        horn.blow(dt);
     }
 
-    /** @brief A block of sound, in short pieces so that the breath can move. */
-    void play(size_t samples)
+    /** @brief What the place gives back of the block just played. */
+    void answer(size_t samples)
     {
-        heard = {};
-        while (heard[0].size() < samples) {
-            const size_t piece = std::min<size_t>(256, samples - heard[0].size());
-            std::vector<double> send(piece);
-            std::array ears { send, send };
-            const auto part = horn.sound(piece);
-            for (size_t n = 0; n < piece; ++n) {
-                send[n] = 0.16 * part[n];
-                ears[0][n] = ears[1][n] = 0.5 * part[n];
+        std::vector<double> send(samples);
+        const auto add = [&](const auto& pipe) {
+            const auto played = pipe->get_audio_buffer().value_or(send);
+            for (size_t n = 0; n < std::min(samples, played.size()); ++n) {
+                send[n] += 0.08 * played[n];
             }
-            for (size_t n = 0; n < piece; ++n) {
-                const auto after = echo.pass(send[n]);
-                for (int e = 0; e < 2; ++e) {
-                    heard[e].push_back(Kinesis::soft_limit(2.0 * ears[e][n] + 2.4 * after[e]));
-                }
+        };
+        std::ranges::for_each(horn.pipe, add);
+        after.fill(std::vector<double>(samples));
+        for (size_t n = 0; n < samples; ++n) {
+            const auto far = echo.pass(send[n]);
+            for (int e = 0; e < 2; ++e) {
+                after[e][n] = 2.0 * after[e][n] + 2.4 * far[e];
             }
         }
     }
 };
 
-/** @brief All the shaders are told, once a frame: you, the air in the horns, then every body. */
-std::vector<glm::vec4> told(const Marsh& m, const Band& band)
-{
-    std::vector<glm::vec4> all;
-    all.push_back({ 0.0F, 0.0F, 0.0F, 0.0F });
-    all.push_back({ 0.0F, m.seconds, 0.0F, m.bodies.size() });
-    for (int i = 0; i < 6; ++i) {
-        const Horn& h = band.horn;
-        for (int k = 0; k < 12; k += 4) {
-            auto& four = all.emplace_back();
-            for (int j = 0; j < 4; ++j) {
-                four[j] = h.air[k + j];
-            }
-        }
+/** @brief What the shaders are told, once a frame. Their side of it is in marsh.glsl. */
+struct Told {
+    std::vector<glm::vec4> place, bodies;
+    std::vector<float> air;
+    std::vector<glm::vec4> bores { 6, glm::vec4(0.0F) }; ///< No pipe is crooked yet
+
+    void tell(const Horn& horn, float dt)
+    {
+        const float seconds = place.empty() ? 0.0F : place[1].y + dt;
+        place = { glm::vec4(0.0F), { 0.0F, seconds, 0.0F, 1.0F } };
+        bodies = { { 0.0F, 0.0F, horn.loud, 0.35F }, { 0.0F, 0.0F, 0.0F, 0.5F } };
+        air.assign(horn.air.begin(), horn.air.end());
     }
-    for (int i = 0; i < 6; ++i) {
-        all.push_back(glm::vec4(0.0F));
-    }
-    for (size_t i = 0; i < m.bodies.size(); ++i) {
-        const Body& b = m.bodies[i];
-        all.push_back({ b.at, b.glow, b.high });
-        all.push_back({ 0.0F, 0.0F, 0.0F, 0.5F });
-    }
-    return all;
-}
+};
 
 void compose()
 {
     auto window = create_window({ .title = "One breath", .width = 2560, .height = 1440 });
     window->show();
 
-    auto& m = make_persistent<Marsh>();
     auto& band = make_persistent<Band>();
 
-    // The horns are blown on the clock of the sound.
+    // The horns sound by themselves. Once a block they are given their breath.
+    band.lungs->add<StepOperator>(
+        [&band](const std::shared_ptr<StepOperator>&, std::span<RelationSlot>, uint32_t frames) {
+            band.breathe(frames / 48000.0F);
+        });
+
+    // The air over the water, for each ear.
     auto left = vega.AudioBuffer() | Audio[0];
     attach_quick_process([&band](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
-        band.play(buffer->get_num_samples());
-        buffer->get_data() = band.heard[0];
+        band.answer(buffer->get_num_samples());
+        buffer->get_data() = band.after[0];
     }, left);
 
     auto right = vega.AudioBuffer() | Audio[1];
     attach_quick_process([&band](const std::shared_ptr<Buffers::AudioBuffer>& buffer) {
-        buffer->get_data() = band.heard[1];
+        buffer->get_data() = band.after[1];
     }, right);
 
-    auto& tells = make_persistent(told(m, band));
-    schedule_metro(1.0 / 60.0, [&m, &band, &tells] {
-        m.live(1.0F / 60.0F);
-        band.conduct(m, 1.0F / 60.0F);
-        tells = told(m, band);
-    }, "conduct", Vruta::ProcessingToken::FRAME_ACCURATE);
+    // What is written, played round and round.
+    schedule_pattern(Kriya::recurring(written),
+        [&band](const Note& n) { band.horn.begin(n); }, lengths_of(written), "written");
+
+    auto& tells = make_persistent<Told>();
+    tells.tell(band.horn, 0.0F);
+    schedule_metro(1.0 / 60.0, [&band, &tells] {
+        band.horn.prepare();
+        band.horn.listen(1.0F / 60.0F);
+        tells.tell(band.horn, 1.0F / 60.0F);
+    }, "fingers", Vruta::ProcessingToken::FRAME_ACCURATE);
 
     const auto view = Kinesis::look_at_perspective({ 0.0F, 0.17F, 0.42F }, { 0.0F, 0.075F, 0.0F },
         glm::radians(36.0F), aspect_ratio(window), 0.05F, 80.0F);
@@ -363,21 +296,27 @@ void compose()
         const auto renderer = drawn->get_render_processor();
         renderer->set_view_transform(view);
         renderer->set_cull_mode(Portal::Graphics::CullMode::NONE); // the view sets it too, so last
-        renderer->add_binding("marsh", { 1, 0 });
-        renderer->feed("marsh", [&tells] { return Kakshya::DataVariant(tells); });
+        const auto feed = [&](const std::string& name, uint32_t at, const auto& from) {
+            renderer->add_binding(name, { 1, at });
+            renderer->feed(name, [&from] { return Kakshya::DataVariant(from); });
+        };
+        feed("place", 0, tells.place);
+        feed("bodies", 1, tells.bodies);
+        feed("air", 2, tells.air);
+        feed("bores", 3, tells.bores);
     };
 
-    // One round body, drawn as many times as there are bodies. The shader makes each its own.
+    // One round body. The shader makes it breathe.
     const auto round = [](float t) {
         return glm::vec2(std::sin(glm::pi<float>() * t), std::cos(glm::pi<float>() * t));
     };
     auto singers = vega.mint(StructureConfig::Instances {
         .prototype_mesh = Kinesis::generate_revolution(round, 160, 192),
-        .transforms = std::vector(m.bodies.size(), glm::mat4(1.0F)),
+        .transforms = { glm::mat4(1.0F) },
         .render = { .target_window = window,
-            .vertex_shader = "body.vert",
-            .fragment_shader = "body.frag" },
+            .vertex_shader = "body.vert.spv",
+            .fragment_shader = "body.frag.spv" },
     });
-    singers->get_network()->get_slot(0).dirty = true; // send them again, now that it draws
+    singers->get_network()->get_slot(0).dirty = true; // send it again, now that it draws
     show(singers);
 }

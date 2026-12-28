@@ -1,37 +1,11 @@
 #version 460
+#extension GL_GOOGLE_include_directive : require
+#include "marsh.glsl"
 
 // The last light behind low cloud. It sinks as the marsh closes in.
 
 layout(location = 0) in vec3 in_place;
 layout(location = 0) out vec4 out_color;
-
-layout(set = 0, binding = 0) uniform RenderTransformBlock {
-    mat4 view;
-    mat4 projection;
-    mat4 geometry;
-} transform;
-
-// What the program tells every shader, once a frame.
-//   0          you: where you stand, where you look, how fast you go
-//   1          the marsh: its temper, the time, how closed in you are, how many live here
-//   2  to 19   the air in the six horns, twelve places along each
-//   20 to 25   the bulge and the dent of the pipe each horn is bad at
-//   26 onward  every body, two at a time: where, how bright, how high; then how it moves,
-//              how flawed it is, and which horn it is, with a half added while it plays
-layout(std430, set = 1, binding = 0) readonly buffer Marsh { vec4 told[]; };
-
-float hash(vec2 p)
-{
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 p)
-{
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
-        mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
 
 // Torn cloud: the same noise at five sizes, each half as strong as the one before.
 float cloud(vec2 p)
@@ -47,8 +21,8 @@ float cloud(vec2 p)
 
 void main()
 {
-    vec3 look = normalize(in_place - inverse(transform.view)[3].xyz);
-    float up = max(look.y, 0.0), t = told[1].y, temper = told[1].x;
+    vec3 look = normalize(in_place - eye());
+    float up = max(look.y, 0.0), t = place.seconds, temper = place.temper;
 
     // One side of the horizon is still a little lighter than the other.
     float side = 0.5 + 0.5 * dot(normalize(look.xz), normalize(vec2(0.75, -0.65)));
@@ -72,6 +46,5 @@ void main()
 
     // Down at the ground it is the same mist the ground fades into.
     c = mix(vec3(0.004, 0.007, 0.013), c, smoothstep(0.0, 0.06, up));
-    c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
-    out_color = vec4(c, 1.0);
+    out_color = seen(c, 0.0);
 }
