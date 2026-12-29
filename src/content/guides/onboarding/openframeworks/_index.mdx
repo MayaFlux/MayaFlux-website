@@ -214,15 +214,11 @@ You keep your C++, your models and most of your shader code. MayaFlux is built o
 
 </StudyGuideIntro>
 
+<ExampleDownload bundle="openframeworks" label="Download everything on this page" float={false} />
+
 <SubjectTabs id="subjects" label="Subjects" subjects={subjects}>
 
 <Subject id="graphics" title="Graphics" accent="lime">
-
-<div style="margin-block: 1.4rem -1.4rem;">
-
-<ExampleDownload bundle="openframeworks" label="Download all three" float={false} />
-
-</div>
 
 <PieceSet accent="lime" note="Very basic · 7 steps">
 
@@ -10611,6 +10607,8 @@ void main()
 
 Somebody walks across a loose string. A moment later the one they were walks across it too, and when that one lands, the string shakes under both. When a ball is about to hit, everything stops, and the ones they could be step out and try.
 
+<ExampleDownload bundle="openframeworks-place" label="Download the place" float={false} />
+
 The programs below are the same small world, taken further each time. It is a handful of numbers that can be kept, copied and run ahead, and none of it waits for the next picture.
 
 <StepPlayer label="Programs about time" steps={time}>
@@ -10627,7 +10625,7 @@ The blue one is not a recording laid over the picture. It stands on your string,
 
 A heavy ball breaks the string whatever you do, and all four fall. Then you do. The one you were is still on a whole string, so it goes on as you.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/three_of_you" files={[
+<ProgramFiles slot="program" example="openframeworks/place/three_of_you" files={[
   { path: 'src/user_project.hpp', about: 'Who does what and when: the cues, the keys, and the clocks that are started. Start here.' },
   { path: 'src/scene.hpp', about: 'The three times. The present on the clock of the sound, the look ahead on a thread of its own, and the one you were.' },
   { path: 'src/world.hpp', about: 'The scene as plain numbers, with one function that moves it on by a step. It owns no clock, which is why it can be kept, copied and run ahead.' },
@@ -10646,7 +10644,7 @@ The same world with nobody at the keys. Then, now and not yet take turns at bein
 
 The blue person lives on the string as it was, over waves that have since gone. The dots are futures being tried. When the present grows weak its string snaps, and an earlier moment is brought up to date and takes its place.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/before_after" files={[
+<ProgramFiles slot="program" example="openframeworks/place/before_after" files={[
   { path: 'src/user_project.hpp', about: 'Who lives in which time, what they feel of each other, and what stands by for when the string breaks. Start here.' },
   { path: 'src/scene.hpp', about: 'The present, the futures that are tried, the takeover, and the visitor who lives in the past.' },
   { path: 'src/world.hpp', about: 'The string, the ball and the figure as one value, and the futures that are run from it.' },
@@ -10666,7 +10664,7 @@ Walk either of them, and hold the three times by hand.
 
 Each curve is one time. To the left is how strong it has been, the handle is now, and the dotted part is where it is going. Move one handle and what is to come changes for all three.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/yours_to_steer" files={[
+<ProgramFiles slot="program" example="openframeworks/place/yours_to_steer" files={[
   { path: 'src/user_project.hpp', about: 'The scene from the step before, with a hand on it. Start here.' },
   { path: 'src/scene.hpp', about: 'The three times again, and what the keys ask of whoever you are.' },
   { path: 'src/world.hpp', about: 'The world, and what a person in it can want to do next.' },
@@ -10695,7 +10693,7 @@ Rub the blue string and that moment is gone. The blue person has nothing to stan
 
 Rub out the trail of what the orange person is about to do. They do it, and walk into the ball. What cannot be seen looks safe.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/wear_it_yourself" files={[
+<ProgramFiles slot="program" example="openframeworks/place/wear_it_yourself" files={[
   { path: 'src/user_project.hpp', about: 'Who lives in which time, and the hand that rubs. Start here.' },
   { path: 'src/world.hpp', about: 'The world, now with a string that wears, tears and mends.' },
   { path: 'src/scene.hpp', about: 'The three times, the moments that are missing, and the search for one with a string that holds.' },
@@ -10724,7 +10722,7 @@ Press on a trail and you are at that point of it. Whoever you were is left stand
 
 Drag one onto the other. The one who lived in the past now has the real ball to dodge, and looks ahead to do it. Nothing had to be written for that. Which of them is in the present is only a matter of where they are kept.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/swap_it_yourself" files={[
+<ProgramFiles slot="program" example="openframeworks/place/swap_it_yourself" files={[
   { path: 'src/user_project.hpp', about: 'What the hand can pick up, and what happens where it lets go. Start here.' },
   { path: 'src/scene.hpp', about: 'The three times, and the one line of thought behind every swap: put another world in the place of the present.' },
   { path: 'src/world.hpp', about: 'The world as a value, and the futures that are run from it.' },
@@ -10753,7 +10751,7 @@ They are painted by following light, over and over, on a thread of their own. Wh
 
 They grow when something else happens: the ball lands, a string gives way, one time takes the place of another. If nothing happened they would wait for ever.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/rest_of_the_place" files={[
+<ProgramFiles slot="program" example="openframeworks/place/rest_of_the_place" files={[
   { path: 'src/user_project.hpp', about: 'Everything that is started, and what each of them waits for. Start here.' },
   { path: 'src/ground.hpp', about: 'The stones, the painter who follows light, and the cells.' },
   { path: 'src/scene.hpp', about: 'The three times, and what the others leave in them.' },
@@ -10780,6 +10778,8 @@ They grow when something else happens: the ball lands, a string gives way, one t
 ## A sentence, sung
 
 Say something, and it is sung back to you by five of you.
+
+<ExampleDownload bundle="openframeworks-voices" label="Download the voices" float={false} />
 
 They are only ever saying what you said. But they stay on a vowel for as long as they like, stammer while they wait for the others, take a line from one to the next across the room, and come together again. It is a choir made of one sentence, and the sentence can be yours.
 
@@ -10821,7 +10821,7 @@ As long as somebody holds it. A vowel is one small shape said again and again, a
 
 Take `throat.hpp`. It says any part of a recording, and holds any vowel of it at any height. Give it to a character in a game, a door, or a line of text that is being typed.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/sentence_sung" files={[
+<ProgramFiles slot="program" example="openframeworks/voices/sentence_sung" files={[
   { path: 'src/user_project.hpp', about: 'What it listens to, and what your hand does. Start here.' },
   { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel. It works by itself.' },
   { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording: where the sound repeats itself, and how soon.' },
@@ -10863,7 +10863,7 @@ Each hangs where its person is heard, and is woven of what they said. Talking pu
 
 Take `calls.hpp`. A call is written from top to bottom, with nothing in it about being interrupted, and it can still be cut anywhere. Use it for whatever may have to wait, try again or be called off: a character who is spoken to, a download, a door that somebody else is holding.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/switchboard" files={[
+<ProgramFiles slot="program" example="openframeworks/voices/switchboard" files={[
   { path: 'src/user_project.hpp', about: 'The hand on the board, what it listens to, and when they go on by themselves. Start here.' },
   { path: 'src/calls.hpp', about: 'One call, from the first word to the last, and what is given back when it is cut.' },
   { path: 'src/score.hpp', about: 'Who calls whom when nobody is at the board. It says what is waited for, and not how long that takes.' },
@@ -10904,7 +10904,7 @@ Nobody. A long vowel draws the sheet further apart, and so it becomes longer. Th
 
 Take `sheet.hpp`. You can push it anywhere and ask it anywhere what it is like. Put sounds, letters, lamps or a crowd on it, and let what they do be what moves it.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/back_and_forth" files={[
+<ProgramFiles slot="program" example="openframeworks/voices/back_and_forth" files={[
   { path: 'src/user_project.hpp', about: 'The hand on the sheet, what it listens to, and how all of it is put together. Start here.' },
   { path: 'src/sheet.hpp', about: 'The sheet. Push it, and ask how it lies at some place. It works by itself.' },
   { path: 'src/readers.hpp', about: 'How somebody reads in a fold, asked again at every syllable.' },
@@ -10943,7 +10943,7 @@ Nobody is sped up or slowed down. Somebody on their way is a plain value, with w
 
 Take `walk.hpp`. Anything that goes its own way and still has to be somewhere at a certain moment can be found like this: a crowd that opens a door together, music that ends when the lift arrives, a ball that lands on the last note.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/meeting" files={[
+<ProgramFiles slot="program" example="openframeworks/voices/meeting" files={[
   { path: 'src/user_project.hpp', about: 'What happens when you press, what it listens to, and when they go on by themselves. Start here.' },
   { path: 'src/walk.hpp', about: 'Somebody on their way as a value, and how a way is found by running copies ahead. It works by itself.' },
   { path: 'src/leg.hpp', about: 'What was found, written down for all five: what to say when, and how the ropes run.' },
@@ -10984,7 +10984,7 @@ A stroke is not a drawing of the sound. It is where the word is kept: when, how 
 
 Take `paint.hpp` with `readers.hpp`. Put your own things on the strokes: the steps of a dance, the stops of a train, lamps in a street. Somebody goes along them in order, and you can take any of it and put it elsewhere while they do.
 
-<ProgramFiles slot="program" example="drafts/openframeworks/time/paint" files={[
+<ProgramFiles slot="program" example="openframeworks/voices/paint" files={[
   { path: 'src/user_project.hpp', about: 'The mouse, what it listens to, and when the piece paints by itself. Start here.' },
   { path: 'src/paint.hpp', about: 'The words as paint: laid somewhere, smeared, worn off and gone home.' },
   { path: 'src/readers.hpp', about: 'Whoever reads along the paint, and what happens to them while you have them on the brush.' },
