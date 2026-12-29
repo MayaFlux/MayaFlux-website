@@ -18,6 +18,7 @@ const titleId = `${id}-dialog-title`;
   <dialog class="study-program-dialog" aria-labelledby={titleId}>
     <div class="study-program-dialog__toolbar">
       <p id={titleId}>{title}</p>
+      <div class="study-program-dialog__tools" data-program-tools></div>
       <form method="dialog">
         <button value="dock">Dock on page</button>
         <button value="close">Close</button>
@@ -35,11 +36,16 @@ const titleId = `${id}-dialog-title`;
     const dialog = program.querySelector('dialog');
     if (!details || !summary || !openWide || !content || !dialog || typeof dialog.showModal !== 'function') continue;
 
+    // What a program brings to go through its files sits in the title bar while the view is wide.
+    const tools = content.querySelector<HTMLElement>('[data-program-bar]');
+    const home = tools?.parentElement;
+
     const showWide = () => {
       dialog.returnValue = '';
       dialog.scrollTop = 0;
       dialog.showModal();
       dialog.append(content);
+      if (tools) dialog.querySelector('[data-program-tools]')!.append(tools);
     };
 
     openWide.hidden = false;
@@ -52,6 +58,7 @@ const titleId = `${id}-dialog-title`;
     openWide.addEventListener('click', showWide);
     dialog.addEventListener('close', () => {
       details.append(content);
+      if (tools) home!.prepend(tools);
       if (dialog.returnValue === 'dock') details.open = true;
       (details.open ? openWide : summary).focus();
     });
@@ -99,10 +106,21 @@ const titleId = `${id}-dialog-title`;
     margin: 0;
   }
 
+  .study-program-dialog__tools:empty {
+    display: none;
+  }
+
   .study-program-dialog__toolbar form {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+
+  /* On a phone the file names stand in for the title, so the bar stays low. */
+  @media (max-width: 40rem) {
+    .study-program-dialog__toolbar:has(> .study-program-dialog__tools:not(:empty)) > p {
+      display: none;
+    }
   }
 
   .study-program-dialog button,

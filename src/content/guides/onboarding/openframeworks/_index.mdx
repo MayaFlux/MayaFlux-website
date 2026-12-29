@@ -17,6 +17,9 @@ import Disclosure from '../../../../components/Disclosure.astro';
 import StepPlayer from '../../../../components/StepPlayer.astro';
 import PlayerStep from '../../../../components/PlayerStep.astro';
 import PieceSet from '../../../../components/PieceSet.astro';
+import SubjectTabs from '../../../../components/SubjectTabs.astro';
+import Subject from '../../../../components/Subject.astro';
+import ProgramFiles from '../../../../components/ProgramFiles.astro';
 
 export const steps = [
   { id: 'step-follows', title: 'It follows you', accent: 'lime',
@@ -111,7 +114,31 @@ export const marsh = [
     caption: 'The whole piece, with three walks through it.' },
 ];
 
-<StudyGuideIntro studiesId="one-very-basic-sketch-carried-on" explore="See the basic sketch"
+export const subjects = [
+  { id: 'graphics', title: 'Graphics', accent: 'lime',
+    hint: 'A very basic sketch, a sheet you can tear and a marsh at night.' },
+  { id: 'time', title: 'Time', accent: 'lavender',
+    hint: 'What was, what is and what might be, in one picture.' },
+  { id: 'compute', title: 'Compute', accent: 'blue',
+    hint: 'Work for the graphics card that is not a picture.' },
+];
+
+export const time = [
+  { id: 'time-three', title: 'One person, three times', accent: 'lavender', sound: true,
+    src: '/video/onboarding/time-three-of-you.mp4', poster: '/images/onboarding/time-three-of-you.jpg',
+    alt: 'A person in an orange coat on a loose string between two cliffs, followed by a blue copy of themselves. When a ball comes everything stops and pale copies do four different things, and when the string breaks the blue copy carries on as the person',
+    caption: 'Played by a script. A ball comes at 12 seconds, and the string breaks at 36.' },
+  { id: 'time-before', title: 'Before and after', accent: 'amber', sound: true,
+    src: '/video/onboarding/time-before-after.mp4', poster: '/images/onboarding/time-before-after.jpg',
+    alt: 'Two people on two strings between the same cliffs, one orange and one blue, taking turns at being solid and faint while a ball bounces between them and dotted paths show where it may go',
+    caption: 'It runs by itself. Nobody is playing.' },
+  { id: 'time-steer', title: 'Yours to steer', accent: 'mint', sound: true,
+    src: '/video/onboarding/time-yours-to-steer.mp4', poster: '/images/onboarding/time-yours-to-steer.jpg',
+    alt: 'The same two people beside a panel with three curves, blue, orange and green. A handle on each curve is moved, and the dotted part of all three curves changes',
+    caption: 'Played by a script, keys and panel both.' },
+];
+
+<StudyGuideIntro studiesId="subjects" explore="Pick a subject"
   companion={{ href: '/personas/visual_artist_starting/familiar/', label: 'The familiar things first',
     hint: 'A point, a line, a mesh, a lamp, particles, a camera, a fader: each as a few lines of MayaFlux.' }}>
 
@@ -151,9 +178,13 @@ You keep your C++, your models and most of your shader code. MayaFlux is built o
 
 </StudyGuideIntro>
 
-<div style="margin-block-start: 1.4rem;">
+<SubjectTabs id="subjects" label="Subjects" subjects={subjects}>
 
-<ExampleDownload bundle="openframeworks" label="Download every program" float={false} />
+<Subject id="graphics" title="Graphics" accent="lime">
+
+<div style="margin-block: 1.4rem -1.4rem;">
+
+<ExampleDownload bundle="openframeworks" label="Download all three" float={false} />
 
 </div>
 
@@ -10547,6 +10578,196 @@ void main()
 </Disclosure>
 
 </PieceSet>
+
+</Subject>
+
+<Subject id="time" title="Time" accent="lavender">
+
+<PieceSet accent="lavender" note="One place · 3 programs">
+
+## One place, many times
+
+Somebody walks across a loose string. A moment later the one they were walks across it too, and when that one lands, the string shakes under both. When a ball is about to hit, everything stops, and the ones they could be step out and try.
+
+The programs below are the same small world, taken further each time. It is a handful of numbers that can be kept, copied and run ahead, and none of it waits for the next picture.
+
+<StepPlayer label="Programs about time" steps={time}>
+
+<PlayerStep step={time[0]}>
+
+You, the one you were three seconds ago, and the ones you could be.
+
+#### What you see
+
+The blue one is not a recording laid over the picture. It stands on your string, and the string feels it. The pale ones are four copies of the whole scene, run on from the moment it stopped. One is red because the ball really reached it there.
+
+#### When there is no way out
+
+A heavy ball breaks the string whatever you do, and all four fall. Then you do. The one you were is still on a whole string, so it goes on as you.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/three_of_you" files={[
+  { path: 'src/user_project.hpp', about: 'Who does what and when: the cues, the keys, and the clocks that are started. Start here.' },
+  { path: 'src/scene.hpp', about: 'The three times. The present on the clock of the sound, the look ahead on a thread of its own, and the one you were.' },
+  { path: 'src/world.hpp', about: 'The scene as plain numbers, with one function that moves it on by a step. It owns no clock, which is why it can be kept, copied and run ahead.' },
+  { path: 'src/stage.hpp', about: 'What is seen, drawn sixty times a second from what the others have left in the scene.' },
+  { path: 'src/drawing.hpp', about: 'The person, the ball, the evening and the keys, painted in memory, and how a picture is hung in the window. Nothing in it knows about time.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[1]}>
+
+The same world with nobody at the keys. Then, now and not yet take turns at being strong, and a weak one wears out.
+
+#### What you see
+
+The blue person lives on the string as it was, over waves that have since gone. The dots are futures being tried. When the present grows weak its string snaps, and an earlier moment is brought up to date and takes its place.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/before_after" files={[
+  { path: 'src/user_project.hpp', about: 'Who lives in which time, what they feel of each other, and what stands by for when the string breaks. Start here.' },
+  { path: 'src/scene.hpp', about: 'The present, the futures that are tried, the takeover, and the visitor who lives in the past.' },
+  { path: 'src/world.hpp', about: 'The string, the ball and the figure as one value, and the futures that are run from it.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins. It is a plain value too, so it can be run ahead.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard of the three times, and how solid each of them is.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[2]}>
+
+Walk either of them, and hold the three times by hand.
+
+#### The panel
+
+Each curve is one time. To the left is how strong it has been, the handle is now, and the dotted part is where it is going. Move one handle and what is to come changes for all three.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/yours_to_steer" files={[
+  { path: 'src/user_project.hpp', about: 'The scene from the step before, with a hand on it. Start here.' },
+  { path: 'src/scene.hpp', about: 'The three times again, and what the keys ask of whoever you are.' },
+  { path: 'src/world.hpp', about: 'The world, and what a person in it can want to do next.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins. It is a plain value too, so it can be run ahead, which is how the panel knows what is coming.' },
+  { path: 'src/panel.hpp', about: 'The three curves and their handles, drawn and taken hold of with Forma.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard of the three times, and how solid each of them is.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+</StepPlayer>
+
+</PieceSet>
+
+<Fragment slot="theory">
+
+<PieceSet accent="lavender" note="Theory">
+
+## When there is no loop to fit into
+
+Say you are building a turntable that scans objects. A motor turns the plate five degrees. You wait until it stops shaking, take a picture, and check that the picture is sharp, which takes a second or two. If it is not, you take it again. Then the next five degrees, seventy two times. All the while there is a live view on the screen, and a button that says stop.
+
+Described like that, it is a short program:
+
+```text
+for each of 72 angles
+    turn the plate
+    wait until it is still
+    do
+        take a picture
+        wait for the check
+    until it is sharp
+```
+
+In a draw loop you cannot write it down that way, because `update()` has to return before the next frame. So the program becomes a list of states, a variable that says which one you are in, the time you entered it, a flag for whether the check is back, and a `switch` that sorts it out sixty times a second. It works. People ship it every day. But the seventy two angles are no longer anywhere in the code. They are something the code does if you follow it for long enough.
+
+A draw loop asks every part of a program the same question: what do you do this frame? For a picture that is redrawn, it is a good question. A turntable, a file, a sensor, a fit, a test and a conversation with a device have no answer to it, so you invent one for each.
+
+Take the question away, and this is what you get back.
+
+### Code in the order it happens
+
+A function can wait in the middle and carry on from the next line, with its variables as it left them. So the turntable is the lines above, in C++. So is a projector showing forty calibration patterns to a camera, a lab protocol with a rest between trials, a device that must be greeted, asked and thanked in that order, or a kiosk that goes back to its first screen when nobody has touched it for a minute.
+
+You still get a loop. It is yours, it is about seventy two angles, and there can be as many of them as there are things going on.
+
+When several go on at once you say how they belong together: start these two and go on when both are done, or start this one and do not wait for it.
+
+### Steps the size of the problem
+
+A stiff spring wants thousands of steps a second. A room warming up wants one a minute. Neither has anything to do with a monitor.
+
+When a simulation is stepped from the draw loop, its step is the display's until you separate them, and the usual separation is a loop inside the loop: so many small steps a frame, tuned on your machine. Put the program on a faster screen, or a slower laptop, and you tune it again, or it behaves like another system.
+
+Give the simulation a clock of its own and the step is a fact about the spring. The sheet of cloth further up this page is computed 48,000 times a second and drawn when the screen asks. The screen never learns how often that was.
+
+### Answers that take a while
+
+Reading a large scan, fitting a surface, planning a path, looking for a face: some work takes two seconds, or twenty, and you do not know which beforehand.
+
+It can simply take that long. The program goes on with the last good answer, and the new one replaces it whole when it is ready. Nothing sees half of it. You can show how far it has come, start it again because the input changed, or have four running and use each as it arrives.
+
+That changes what you attempt. You stop asking whether something fits in sixteen milliseconds, and ask whether it is worth waiting for.
+
+### Measurements that know when they were taken
+
+A camera sends thirty pictures a second, a motion sensor two hundred readings, a laser scanner ten sweeps. In a draw loop they all arrive "this frame", which is when you noticed them and not when they happened. If two hits land between two frames, their order and the gap between them are gone.
+
+Here a reading can keep the time it was made. Then you can ask for the picture that belongs to this sweep, and not for whichever came last. A program that draws thirty times a second can still know that one contact came four milliseconds before another.
+
+### Ten minutes in a test
+
+If time is counted and not watched, a program does not have to live through it. The scheduler that runs your sequence can be made in a unit test and stepped by hand. A protocol that lasts ten minutes in the room is then checked in however long its steps take to compute, on a machine with no screen and no sound card, and it goes the same way each time.
+
+So "it only fails after eight minutes" becomes a test. The code under test is the code that runs in the room, not a copy with the waiting taken out.
+
+### Parts that come and go
+
+In a draw loop, `update()` knows everybody. Add a thing and you add its line there, in the right place, and its cost is added to everyone's frame. Take it out and you go looking for what it left behind.
+
+A part that carries its own time is started, and later it is stopped. The rest of the program does not have to be told. You can give it to a colleague, use it in the next project, or replace it while the program runs. And something that only matters twice a day can wait to be told, and not be asked sixty times a second whether it is needed yet.
+
+### And the frame?
+
+It is still there. A screen wants pictures at a steady rate, and MayaFlux sees to that. If something of yours really is about each frame, ask to be called each frame, and it is one line. It has become one of the times in the program, where before it was the one all the others had to live in.
+
+If your whole program is one picture redrawn from a few variables, a draw loop is a fine shape for it, and openFrameworks will get you there sooner.
+
+### "I can do all this with a thread"
+
+You can. openFrameworks gives you `ofThread`, and a channel to send results through, and C++ gives you the rest. Many good installations and tools are built that way.
+
+What you write each time is everything around it: who waits for whom, how it stops, how a result gets across without being read half finished. Then there is the last step. You are probably using openFrameworks because you want that result as a texture, in a shader, on the screen. Those belong to the thread that draws. So the answer waits in a queue until `update()` comes round to fetch it, and you are back in the loop you had left.
+
+In MayaFlux the waiting, the handing over and the things that receive are parts of one library. A mesh takes its next shape from whichever thread made it. Work for the graphics card can be sent from the thread that needs it. What arrives does not first have to be brought home.
+
+### What it asks of you
+
+- **Waiting and blocking are different things.** A function that waits lets everything else go on. One that sleeps, or computes for two seconds, holds up whatever shares its thread. If that is the thread of the sound you will hear it, and if it is the thread of the picture you will see it. Long work goes on a worker.
+- **Stopping happens between steps.** Nothing breaks into a calculation halfway. Give a long one places where it can stop.
+- **Coroutines look odd for a day or two.** Much of the time you will not write one, since repeating, sequences and cues have ready calls.
+
+</PieceSet>
+
+</Fragment>
+
+</Subject>
+
+<Subject id="compute" title="Compute" accent="blue">
+
+<PieceSet accent="blue" note="To come">
+
+## Work that is not a picture
+
+This part is being written.
+
+</PieceSet>
+
+</Subject>
+
+</SubjectTabs>
 
 ## Where to go from here
 
