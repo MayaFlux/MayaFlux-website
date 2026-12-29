@@ -121,12 +121,12 @@ void compose()
     auto& from = make_persistent(0.0);
     on_mouse_drag(
         window, IO::MouseButtons::Left,
+        [&](double, double y) { piece.choir.opens = std::clamp((from - y) / 220.0, -1.0, 1.5); },
         [&](double, double y) {
             from = y;
             piece.choir.opens = 0.0;
             piece.choir.held = true;
         },
-        [&](double, double y) { piece.choir.opens = std::clamp((from - y) / 220.0, -1.0, 1.5); },
         [&](double, double) {
             piece.choir.opens = 0.0;
             piece.choir.held = false;

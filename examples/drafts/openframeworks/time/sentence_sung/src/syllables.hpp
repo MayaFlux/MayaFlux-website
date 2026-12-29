@@ -78,7 +78,7 @@ inline std::vector<Syllable> syllables(std::span<const double> voice, double rat
             && std::abs(std::log2(pitch[m] / pitch[m - 1])) > speech.leap;
     };
 
-    // A leap ends one vowel and begins another, so what lies between two leaps is scanned by itself.
+    // A leap ends one vowel and begins another, so what lies between two is scanned by itself.
     const uint32_t shortest = speech.shortest * rate;
     std::vector<std::pair<size_t, size_t>> vowels;
     for (size_t m = 0; m < moments;) {

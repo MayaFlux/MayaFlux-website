@@ -154,7 +154,11 @@ export const sung = [
   { id: 'time-sung', title: 'A sentence, sung', accent: 'coral', sound: true,
     src: '/video/onboarding/time-sentence-sung.mp4', poster: '/images/onboarding/time-sentence-sung.jpg',
     alt: 'Five colours of glowing strands with their overtones stacked above them, coming in from both sides of a dark window. They slide apart into chords, break into short pieces, sink together, and turn white where two of them meet',
-    caption: 'Emily Dickinson, read for LibriVox, public domain. A hand holds the chord from 17 to 22 seconds.' },
+    caption: 'Emily Dickinson, read for LibriVox, public domain. A hand holds the chord from 18 to 22 seconds.' },
+  { id: 'time-switchboard', title: 'The switchboard', accent: 'amber', sound: true,
+    src: '/video/onboarding/time-switchboard.mp4', poster: '/images/onboarding/time-switchboard.jpg',
+    alt: 'Five woven cloths of different sizes hang from pins on a dark wall, with threads between them. Two are dragged out towards each other until they meet, others sag while they wait, and when a thread goes they swing back',
+    caption: 'It runs by itself. Nobody is at the board.' },
 ];
 
 <StudyGuideIntro studiesId="subjects" explore="Pick a subject"
@@ -10774,7 +10778,7 @@ They grow when something else happens: the ball lands, a string gives way, one t
 
 <Fragment slot="theory">
 
-<PieceSet accent="coral" note="Your voice · 1 program">
+<PieceSet accent="coral" note="Your voice · 2 programs">
 
 ## A sentence, sung
 
@@ -10812,6 +10816,41 @@ Take `throat.hpp`. It says any part of a recording, and holds any vowel of it at
   { path: 'src/choir.hpp', about: 'Where they stand, how that is heard, and what was really sung.' },
   { path: 'src/picture.hpp', about: 'Hands what was sung to the graphics card.' },
   { path: 'data/shaders/strands.frag', about: 'Draws the pitches with their overtones, the consonants, and the light where two are in tune.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={sung[1]}>
+
+Five people have your sentence between them, and nobody has all of it.
+
+#### What to do
+
+Drag from one cloth to another and those two are connected. One begins a sentence and waits on its last vowel. Whoever answers finishes it. Take hold of the thread and pull, and they are cut off in the middle of a word. Connect them again and they go on from that word.
+
+The space bar listens to you here too, O opens a recording, and C cuts everybody off. Leave it alone and they call each other.
+
+#### Who waits for whom
+
+Some pick up at once and some let it ring. If nobody answers, whoever is calling asks again, shorter each time and in more of a hurry, and at last gives up. If several want the same person, one gets through and the others find the line engaged. People who are near each other talk. Over a long way they have to sing.
+
+#### The cloths
+
+Each hangs where its person is heard, and is woven of what they said. Talking pulls two of them together, waiting makes one sag, and when a call ends they swing back.
+
+#### If you take one thing
+
+Take `calls.hpp`. A call is written from top to bottom, with nothing in it about being interrupted, and it can still be cut anywhere. Use it for whatever may have to wait, try again or be called off: a character who is spoken to, a download, a door that somebody else is holding.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/switchboard" files={[
+  { path: 'src/user_project.hpp', about: 'The hand on the board, what it listens to, and when they go on by themselves. Start here.' },
+  { path: 'src/calls.hpp', about: 'One call, from the first word to the last, and what is given back when it is cut.' },
+  { path: 'src/score.hpp', about: 'Who calls whom when nobody is at the board. It says what is waited for, and not how long that takes.' },
+  { path: 'src/people.hpp', about: 'The five, how patient each of them is, and where they are heard.' },
+  { path: 'src/picture.hpp', about: 'What a call does to two cloths.' },
+  { path: 'data/shaders/cloths.frag', about: 'Weaves the cloths, hangs them up and pulls at them.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
 ]} />
 
 </PlayerStep>
