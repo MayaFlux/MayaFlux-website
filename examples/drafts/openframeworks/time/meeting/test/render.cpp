@@ -1,5 +1,6 @@
 #include "MayaFlux/Vruta/Scheduler.hpp"
 #include "score.hpp"
+#include "hear.hpp"
 #include <fstream>
 /** Plays the score into a file, with nothing heard. render VOICE.wav OUT.raw */
 int main(int, char* argv[])
@@ -35,7 +36,7 @@ int main(int, char* argv[])
     std::vector<double> left(512), right;
     for (; !over && now < 260.0; now += 512.0 / 48000.0) {
         tasks->process_token(Vruta::ProcessingToken::SAMPLE_ACCURATE, 512);
-        on.voices.speak(left, right);
+        hear(on.voices.air, left, right);
         for (int i = 0; i < 512; ++i)
             for (double s : { left[i], right[i] }) {
                 const int16_t v = std::clamp(s, -1.0, 1.0) * 32000;

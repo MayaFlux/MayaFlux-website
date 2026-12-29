@@ -1,11 +1,12 @@
 #include "MayaFlux/Vruta/Scheduler.hpp"
 #include "score.hpp"
+#include "hear.hpp"
 #include <fstream>
 
 /** The meetings without a screen or a sound, lived through as fast as they go. */
 struct Quiet {
-    std::shared_ptr<Vruta::TaskScheduler> tasks = std::make_shared<Vruta::TaskScheduler>(48000);
     Rendezvous on;
+    std::shared_ptr<Vruta::TaskScheduler> tasks = std::make_shared<Vruta::TaskScheduler>(48000);
     std::vector<double> left = std::vector<double>(64), right;
     double now {}, loudest {};
     explicit Quiet(const Words& words)
@@ -18,7 +19,7 @@ struct Quiet {
     {
         for (const double end = now + seconds; now < end && !until(); now += 64.0 / 48000.0) {
             tasks->process_token(Vruta::ProcessingToken::SAMPLE_ACCURATE, 64);
-            on.voices.speak(left, right);
+            hear(on.voices.air, left, right);
             for (double s : left)
                 loudest = std::max(loudest, std::abs(s));
         }

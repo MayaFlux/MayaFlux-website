@@ -3,6 +3,7 @@
 #include "syllables.hpp"
 
 #include "MayaFlux/Kinesis/Stochastic/Stochastic.hpp"
+#include "MayaFlux/Kinesis/Stochastic/Weights.hpp"
 
 /** @brief What somebody can do next. */
 enum class Does : uint8_t {
@@ -58,11 +59,7 @@ struct Walk {
         const int all = std::ssize(words->all);
         auto likes = manner.likes;
         likes.back() *= rests;
-        double left = chance.unit() * std::accumulate(likes.begin(), likes.end(), 0.0);
-        int which = 0;
-        while (which < 4 && left > likes[which]) {
-            left -= likes[which++];
-        }
+        const size_t which = Kinesis::Stochastic::Weights::weighted_pick(likes, chance);
         const std::array ways { Does::SAYS, Does::AGAIN, Does::STAYS, Does::BACKWARDS,
             Does::RESTS };
         Step step { .does = ways[which], .who = who, .syllable = at % all, .at = now,

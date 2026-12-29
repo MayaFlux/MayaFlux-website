@@ -19,7 +19,7 @@ struct Rendezvous {
             walks[who] = { .words = words, .who = who, .at = 3 * who,
                 .chance = Kinesis::Stochastic::Stochastic {} };
         }
-        voices.takes(said);
+        voices.air.takes(said);
     }
 
     /** @brief They will meet there, on that word, after so many seconds. */

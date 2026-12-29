@@ -55,7 +55,7 @@ struct Picture {
     {
         seconds += ropes.step;
         for (int who = 0; who < crowd.count; ++who) {
-            const float level = std::min(8.0F * on.voices.loud[who], 1.0F);
+            const float level = std::min(8.0F * on.voices.air.loud[who], 1.0F);
             loud[who] = Kinesis::damp_asymmetric(loud[who], level, 0.03F, 0.18F, ropes.step);
         }
         std::ranges::fill(told, glm::vec4(0.0F));

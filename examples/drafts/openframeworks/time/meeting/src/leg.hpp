@@ -166,8 +166,7 @@ inline Leg plan(
     const auto& word = words.all[first];
     const size_t head = words.head(word, 0.14);
     const double before = words.seconds(head, word.opens); // the vowel is what they meet on
-    const double spoken = words.all.front().pitch;
-    const double low = spoken / std::max(std::round(spoken / meeting.low), 1.0)
+    const double low = low_note(words.all.front().pitch, meeting.low)
         * meeting.moves[number % meeting.moves.size()];
 
     Leg leg { .asked = asked, .from = from, .number = number };
