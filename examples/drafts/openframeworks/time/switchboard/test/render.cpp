@@ -1,5 +1,6 @@
 #include "MayaFlux/Vruta/Scheduler.hpp"
 #include "score.hpp"
+#include "hear.hpp"
 #include <fstream>
 /** Plays the score into a file, with nothing heard. render VOICE.wav OUT.raw */
 int main(int, char* argv[])
@@ -19,7 +20,7 @@ int main(int, char* argv[])
     Board on;
     on.words = &words;
     on.forgets();
-    on.people.takes(words);
+    on.people.air.takes(words);
     on.connect = [&](int c) { tasks->add_task(std::make_shared<Vruta::SoundRoutine>(talk(Seat { on, c })), std::format("call {}", on.calls[c].number), true); };
     on.cut = [&](int c) { tasks->cancel_task(std::format("call {}", on.calls[c].number)); };
     Kriya::EventChain score(tasks, "score");
@@ -33,14 +34,12 @@ int main(int, char* argv[])
     double now = 0.0;
     for (; !over && now < 260.0; now += 512.0 / 48000.0) {
         tasks->process_token(Vruta::ProcessingToken::SAMPLE_ACCURATE, 512);
-        on.people.speak(left, right);
+        hear(on.people.air, left, right);
         for (int c = 0; c < manners.calls; ++c) {
             const auto& call = on.calls[c];
-            const int is = !call.taken ? 0 : call.talking ? 9
-                                                          : 1 + call.tries;
+            const int is = !call.taken ? 0 : call.talking ? 9 : 1 + call.tries;
             if (is != was[c])
-                std::cout << std::format("{:6.1f} {} to {} {}\n", now, call.from, call.to, is == 0 ? "ends" : is == 9 ? "talk"
-                                                                                                                      : std::format("try {}", is));
+                std::cout << std::format("{:6.1f} {} to {} {}\n", now, call.from, call.to, is == 0 ? "ends" : is == 9 ? "talk" : std::format("try {}", is));
             was[c] = is;
         }
         for (int i = 0; i < 512; ++i)

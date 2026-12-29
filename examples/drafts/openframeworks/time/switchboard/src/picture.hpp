@@ -115,9 +115,9 @@ private:
             const float usual = 230.0F * room.all[who].speed;
             const float bend = std::log2(std::max(heard.pitch.load(), 60.0F) / usual);
             auto& own = now[who];
-            own.x = glm::mix(own.x, std::min(9.0F * heard.loud, 1.2F), 0.35F);
-            own.y = glm::mix(own.y, heard.hiss.load(), 0.4F);
-            own.z = glm::mix(own.z, std::tanh(bend), 0.08F);
+            own.x = Kinesis::damp(own.x, std::min(9.0F * heard.loud, 1.2F), 0.039F, cloth.step);
+            own.y = Kinesis::damp(own.y, heard.hiss.load(), 0.033F, cloth.step);
+            own.z = Kinesis::damp(own.z, std::tanh(bend), 0.2F, cloth.step);
         }
         // The writer makes a byte of every number, so it is given the bytes themselves.
         std::vector<uint8_t> bytes(sizeof(Moment));
@@ -141,7 +141,8 @@ private:
         const float loud = std::max(now[from].x, now[to].x);
         const bool held = hand.holds == which;
         const float tight = people.x < 0.0F ? 0.0F : people.z;
-        people = { from, to, glm::mix(tight, call.talking ? 1.0F : 0.25F, 0.08F), loud };
+        const float wants_to_be = call.talking ? 1.0F : 0.25F;
+        people = { from, to, Kinesis::damp(tight, wants_to_be, 0.2F, cloth.step), loud };
         through = held ? glm::vec4(hand.at, 1.0F, 0.0F) : glm::vec4(0.0F);
 
         if (call.talking) { // they meet between them, and whoever speaks pulls harder

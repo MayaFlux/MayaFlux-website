@@ -3,8 +3,6 @@
 #include "picture.hpp"
 #include "score.hpp"
 
-#include "MayaFlux/Kinesis/Discrete/Transform.hpp"
-
 /** @brief What the hand and the ear of the program are like. */
 constexpr struct {
     double your_turn { 8.0 }; ///< seconds it listens to you
@@ -25,9 +23,9 @@ struct Switchboard {
     Board on;
     Hand hand;
     std::list<Words> said; ///< the ones before are kept, since somebody may still be saying them
-    std::vector<double> right;
     std::shared_ptr<Kakshya::DynamicSoundStream> yours;
     std::shared_ptr<Kriya::BufferPipeline> recorder;
+    Kriya::Timer until { get_scheduler(), Vruta::ProcessingToken::FRAME_ACCURATE };
     bool listens {};
     double quiet { touch.alone };
 
@@ -43,16 +41,7 @@ struct Switchboard {
         };
         on.cut = [this](int call) { cancel_task(name(call)); };
 
-        auto left = vega.AudioBuffer() | Audio[0];
-        attach_quick_process([this](const std::shared_ptr<Buffers::AudioBuffer>& ear) {
-            on.people.speak(ear->get_data(), right);
-        },
-            left);
-        auto other = vega.AudioBuffer() | Audio[1];
-        attach_quick_process([this](const std::shared_ptr<Buffers::AudioBuffer>& ear) {
-            std::ranges::copy(right, ear->get_data().begin());
-        },
-            other);
+        on.people.air.open();
     }
 
     /** @brief Gives them something else to say, unless nobody says anything in it. */
@@ -61,17 +50,7 @@ struct Switchboard {
         if (!recording) {
             return;
         }
-        const size_t length = recording->get_num_frames();
-        const size_t channels = recording->get_num_channels();
-        std::vector<double> all(length * channels), voice(length);
-        recording->get_frames(std::span(all), 0, length);
-        for (size_t i = 0; i < length; ++i) {
-            voice[i] = all[i * channels];
-        }
-        const auto [least, most] = std::ranges::minmax(voice);
-        Discrete::linear(voice, 0.7 / std::max({ -least, most, 0.02 }), 0.0);
-
-        Words words(std::move(voice), Config::get_sample_rate());
+        Words words(voice_of(*recording), Config::get_sample_rate());
         if (words.phrases.empty()) {
             return;
         }
@@ -90,7 +69,7 @@ struct Switchboard {
         co_await wait(0.3);
         on.words = &words;
         on.forgets();
-        on.people.takes(words);
+        on.people.air.takes(words);
     }
 
     void listen()
@@ -106,8 +85,7 @@ struct Switchboard {
             listens = false;
             takes(yours->snapshot(seconds_to_samples(touch.your_turn)));
         };
-        schedule_sequence({ { touch.your_turn + 0.2, says_it } }, "you",
-            Vruta::ProcessingToken::FRAME_ACCURATE);
+        until.schedule(touch.your_turn + 0.2, says_it);
     }
 
     [[nodiscard]] int person_at(glm::vec2 at) const
@@ -182,8 +160,7 @@ void compose()
     office.takes(vega.read_audio(poem));
 
     const auto place = [window](double x, double y) {
-        const auto at = normalize_coords(x, y, window);
-        return glm::vec2(at.x * aspect_ratio(window), at.y);
+        return glm::vec2(normalize_coords_aspect(x, y, window));
     };
     on_mouse_drag(
         window, IO::MouseButtons::Left,

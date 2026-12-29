@@ -75,8 +75,7 @@ struct Board {
 
     [[nodiscard]] double height(int who, int turn) const
     {
-        const double spoken = words->all.front().pitch;
-        const double low = spoken / std::max(std::round(spoken / manners.low), 1.0);
+        const double low = low_note(words->all.front().pitch, manners.low);
         const double moved = low * manners.moves[answered % manners.moves.size()];
         return moved * room.all[who].partials[turn % 3];
     }
@@ -135,11 +134,6 @@ struct Seat {
     }
 };
 
-inline Kriya::SampleDelay wait(double seconds)
-{
-    return Kriya::SampleDelay { seconds_to_samples(seconds) };
-}
-
 inline double about(double seconds) { return seconds * get_uniform_random(0.85, 1.2); }
 
 /**
@@ -195,7 +189,7 @@ inline Vruta::SoundRoutine talk(Seat given)
             }
             const double sinks = std::exp2(-0.09 * ring * (1.0 + tries));
             asking.hold(vowel, on.height(from, tries) * sinks, 0.3);
-            on.people.places[from].soft = 0.8 / (1.0 + 0.35 * ring);
+            on.people.air.places[from].soft = 0.8 / (1.0 + 0.35 * ring);
             co_await wait(about(0.62) / (1.0 + 0.15 * tries));
             answers = !on.patient(to, ring + 1) && !on.settled(mine.reason)
                 && on.takes(to, mine.reason);
@@ -206,7 +200,7 @@ inline Vruta::SoundRoutine talk(Seat given)
         }
         asking.lets_go();
         co_await wait(0.2);
-        on.people.places[from].soft = 1.0;
+        on.people.air.places[from].soft = 1.0;
         if (std::ranges::count_if(on.calls, [&mine](auto& other) {
                 return other.taken && other.reason == mine.reason;
             })
@@ -246,8 +240,8 @@ inline Vruta::SoundRoutine talk(Seat given)
         const double speed = room.all[who].speed;
         on.people.turns_to(who, other, warm);
         on.people.turns_to(other, who, warm);
-        on.people.places[who].soft = 1.0;
-        on.people.places[other].soft = 0.3 + 0.25 * warm;
+        on.people.air.places[who].soft = 1.0;
+        on.people.air.places[other].soft = 0.3 + 0.25 * warm;
 
         // Whoever listens stays on their own last vowel, and comes into tune.
         if (kept) {
@@ -279,7 +273,7 @@ inline Vruta::SoundRoutine talk(Seat given)
     stopped = -1;
     const auto& end = words.all[(at - 1) % all];
     for (const int who : { from, to }) {
-        on.people.places[who].soft = 0.8;
+        on.people.air.places[who].soft = 0.8;
         on.people.voices[who].hold(end, on.height(who, who), 0.4);
     }
     co_await wait(about(1.9));

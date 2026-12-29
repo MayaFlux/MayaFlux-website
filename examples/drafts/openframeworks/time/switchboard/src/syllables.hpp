@@ -5,6 +5,7 @@
 #include "MayaFlux/Kinesis/Discrete/Analysis.hpp"
 #include "MayaFlux/Kinesis/Discrete/Extract.hpp"
 #include "MayaFlux/Kinesis/Discrete/IntervalScan.hpp"
+#include "MayaFlux/Kinesis/Discrete/Transform.hpp"
 #include "MayaFlux/Kinesis/TemporalMeasures.hpp"
 
 using namespace MayaFlux;
@@ -121,6 +122,26 @@ inline std::vector<Syllable> syllables(std::span<const double> voice, double rat
         }
     }
     return found;
+}
+
+/** @brief The first channel of a recording, as loud as any other. */
+inline std::vector<double> voice_of(const Kakshya::SoundStreamContainer& recording)
+{
+    const size_t length = recording.get_num_frames();
+    if (length == 0) {
+        return {};
+    }
+    const auto first = Kakshya::Region::audio_span(0, length - 1, 0, 0);
+    auto voice = std::get<std::vector<double>>(recording.get_region_data(first).front());
+    const double most = Discrete::peak(voice, 1, length, length).front();
+    Discrete::linear(voice, 0.7 / std::max(most, 0.02), 0.0);
+    return voice;
+}
+
+/** @brief The note about as low as this that a spoken pitch is a partial of. */
+inline double low_note(double spoken, double about)
+{
+    return spoken / std::max(std::round(spoken / about), 1.0);
 }
 
 /** @brief A recording, and what was found in it. */

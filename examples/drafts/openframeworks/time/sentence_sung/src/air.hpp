@@ -115,6 +115,13 @@ struct Air {
         places[who].far = far;
     }
 
+    /** @brief They are where they were sent already, without the way there. */
+    void arrives(int who)
+    {
+        network->get_slot(PARTS * who + SIDE).level = places[who].side;
+        network->get_slot(PARTS * who + AWAY).level = places[who].far;
+    }
+
 private:
     void speak(std::span<RelationSlot> slots, uint32_t frames)
     {

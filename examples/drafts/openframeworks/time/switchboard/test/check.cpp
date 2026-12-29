@@ -1,12 +1,13 @@
 #include "MayaFlux/Vruta/Scheduler.hpp"
 #include "score.hpp"
+#include "hear.hpp"
 #include <fstream>
 
 /** The switchboard without a screen or a sound, lived through as fast as it goes. */
 struct Office {
     const Words& words;
+    Board on; // before the tasks, since whoever is in a call at the end still leaves the board
     std::shared_ptr<Vruta::TaskScheduler> tasks = std::make_shared<Vruta::TaskScheduler>(48000);
-    Board on;
     double now {};
     int twice {}, together {};
 
@@ -15,7 +16,7 @@ struct Office {
     {
         on.words = &words;
         on.forgets();
-        on.people.takes(words);
+        on.people.air.takes(words);
         on.connect = [this](int c) { tasks->add_task(std::make_shared<Vruta::SoundRoutine>(talk(Seat { on, c })), name(c), true); };
         on.cut = [this](int c) { tasks->cancel_task(name(c)); };
     }
@@ -32,14 +33,8 @@ struct Office {
                 twice += std::ranges::count_if(on.calls, [who](auto& c) { return c.taken && c.talking && (c.from == who || c.to == who); }) > 1;
         }
     }
-    bool talks() const
-    {
-        return std::ranges::any_of(on.calls, [](auto& c) { return c.taken && c.talking; });
-    }
-    bool empty() const
-    {
-        return on.busy() == 0 && std::ranges::all_of(on.with, [](auto& w) { return w == 0; });
-    }
+    bool talks() const { return std::ranges::any_of(on.calls, [](auto& c) { return c.taken && c.talking; }); }
+    bool empty() const { return on.busy() == 0 && std::ranges::all_of(on.with, [](auto& w) { return w == 0; }); }
 };
 
 int main(int, char* argv[])
@@ -92,8 +87,8 @@ int main(int, char* argv[])
             o.live(0.004);
             good += o.empty();
             std::vector<double> left(960), right; // 20 ms
-            o.on.people.speak(left, right);
-            o.on.people.speak(left, right);
+            hear(o.on.people.air, left, right);
+            hear(o.on.people.air, left, right);
             gone += !was || std::abs(std::ranges::max(left, {}, [](double s) { return std::abs(s); })) < 0.5;
             if (was && at >= 0) {
                 ++cut;

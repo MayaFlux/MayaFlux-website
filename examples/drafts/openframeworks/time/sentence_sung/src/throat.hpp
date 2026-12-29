@@ -61,6 +61,7 @@ struct Throat {
     }
 
     void lets_go() { holds = false; }
+    [[nodiscard]] double height() const { return pitch; }
     [[nodiscard]] bool busy() const { return now.at < now.length || holds; }
 
     double sample()
