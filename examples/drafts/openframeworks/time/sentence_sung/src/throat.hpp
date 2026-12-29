@@ -133,3 +133,8 @@ private:
     double pitch {}, wants {}, slide { 0.5 }, open {};
     double where {}, next {}, sways {}, strays {};
 };
+
+inline Kriya::SampleDelay wait(double seconds)
+{
+    return Kriya::SampleDelay { seconds_to_samples(seconds) };
+}

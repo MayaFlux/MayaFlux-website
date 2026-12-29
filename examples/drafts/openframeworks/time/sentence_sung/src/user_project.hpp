@@ -3,8 +3,6 @@
 #include "picture.hpp"
 #include "song.hpp"
 
-#include "MayaFlux/Kinesis/Discrete/Transform.hpp"
-
 /** @brief How long it listens to you, in seconds. */
 constexpr double your_turn { 8.0 };
 
@@ -19,24 +17,10 @@ void settings()
 struct Piece {
     Choir choir;
     std::list<Words> sung; ///< the ones before are kept, since a vowel may still sound
-    std::vector<double> right;
     std::shared_ptr<Kakshya::DynamicSoundStream> yours;
     std::shared_ptr<Kriya::BufferPipeline> recorder;
+    Kriya::Timer until { get_scheduler(), Vruta::ProcessingToken::FRAME_ACCURATE };
     bool listens {};
-
-    void open()
-    {
-        auto left = vega.AudioBuffer() | Audio[0];
-        attach_quick_process([this](const std::shared_ptr<Buffers::AudioBuffer>& ear) {
-            choir.sing(ear->get_data(), right);
-        },
-            left);
-        auto other = vega.AudioBuffer() | Audio[1];
-        attach_quick_process([this](const std::shared_ptr<Buffers::AudioBuffer>& ear) {
-            std::ranges::copy(right, ear->get_data().begin());
-        },
-            other);
-    }
 
     /** @brief Sings a recording from its beginning, unless nobody says anything in it. */
     void sing(const std::shared_ptr<Kakshya::SoundStreamContainer>& recording)
@@ -44,21 +28,11 @@ struct Piece {
         if (!recording) {
             return;
         }
-        const size_t length = recording->get_num_frames();
-        const size_t channels = recording->get_num_channels();
-        std::vector<double> all(length * channels), voice(length);
-        recording->get_frames(std::span(all), 0, length);
-        for (size_t i = 0; i < length; ++i) {
-            voice[i] = all[i * channels];
-        }
-        const auto [least, most] = std::ranges::minmax(voice);
-        Discrete::linear(voice, 0.7 / std::max({ -least, most, 0.02 }), 0.0);
-
-        Words words(std::move(voice), Config::get_sample_rate());
+        Words words(voice_of(*recording), Config::get_sample_rate());
         if (words.phrases.empty()) {
             return;
         }
-        for (int me = 0; me < room.singers; ++me) {
+        for (int me = 0; me < voices.count; ++me) {
             cancel_task(std::format("singer {}", me));
         }
         sung.push_back(std::move(words));
@@ -73,7 +47,7 @@ struct Piece {
         choir.hush();
         co_await wait(1.2);
         choir.takes(words);
-        for (int me = 0; me < room.singers; ++me) {
+        for (int me = 0; me < voices.count; ++me) {
             schedule_task(std::format("singer {}", me), sings(choir, me, words), true);
         }
     }
@@ -90,8 +64,7 @@ struct Piece {
             listens = false;
             sing(yours->snapshot(seconds_to_samples(your_turn)));
         };
-        schedule_sequence({ { your_turn + 0.2, sings_it } }, "you",
-            Vruta::ProcessingToken::FRAME_ACCURATE);
+        until.schedule(your_turn + 0.2, sings_it);
     }
 };
 
@@ -110,7 +83,7 @@ void compose()
 
     auto& piece = make_persistent<Piece>();
     auto& picture = make_persistent<Picture>(window);
-    piece.open();
+    piece.choir.air.open();
     const auto poem = Config::project_root() + "/data/sound/because_i_could_not_stop.wav";
     piece.sing(vega.read_audio(poem));
 

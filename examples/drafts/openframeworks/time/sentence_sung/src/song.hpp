@@ -17,7 +17,7 @@ constexpr struct {
     std::array<Way, 8> ways { Way::PASSED, Way::ALONE, Way::SCATTERED, Way::SUNG, Way::SAGS,
         Way::ALONE, Way::PASSED, Way::CAUGHT };
     /** Partials of one low note, which is never sung itself. */
-    std::array<std::array<double, room.singers>, 5> chords { { { 2, 3, 4, 5, 7 }, { 2, 3, 4, 6, 9 },
+    std::array<std::array<double, voices.count>, 5> chords { { { 2, 3, 4, 5, 7 }, { 2, 3, 4, 6, 9 },
         { 3, 4, 5, 7, 9 }, { 2, 4, 5, 6, 7 }, { 3, 4, 6, 7, 11 } } };
     /** Where the low note goes, from one syllable to the next. */
     std::array<double, 6> moves { 1.0, 1.0, 8.0 / 9.0, 1.0, 7.0 / 8.0, 4.0 / 5.0 };
@@ -38,14 +38,8 @@ inline Way way_of(const Words& words, int phrase)
 inline double height(const Words& words, int phrase, int syllable, int who)
 {
     const double spoken = words.all[words.phrases[phrase].first].pitch;
-    const double low = spoken / std::max(std::round(spoken / song.low), 1.0);
-    return low * song.moves[(syllable + phrase) % song.moves.size()]
+    return low_note(spoken, song.low) * song.moves[(syllable + phrase) % song.moves.size()]
         * song.chords[(syllable + 2 * phrase) % song.chords.size()][who];
-}
-
-inline Kriya::SampleDelay wait(double seconds)
-{
-    return Kriya::SampleDelay { seconds_to_samples(seconds) };
 }
 
 /** @brief One of the five, from the first phrase to the last, and again. */
@@ -66,7 +60,7 @@ inline Vruta::SoundRoutine sings(Choir& with, int me, const Words& words)
         const Way way = way_of(words, phrase);
         const bool over = phrase + 1 == phrases;
         const bool stays_behind = !over && way_of(words, phrase + 1) == Way::ALONE;
-        const int early = (me + phrase) % room.singers; // who comes first is another one each time
+        const int early = (me + phrase) % voices.count; // who comes first is another one each time
         const double turned = phrase % 2 == 0 ? 1.0 : -1.0; // and the other side of the room
 
         int from = last; // some ways end with the last syllable, sung by all
@@ -92,7 +86,7 @@ inline Vruta::SoundRoutine sings(Choir& with, int me, const Words& words)
                 }
                 const auto& own = words.all[s];
                 const size_t head = words.head(own, 0.14);
-                if ((s + phrase) % room.singers == me) {
+                if ((s + phrase) % voices.count == me) {
                     const double along = 1.0 * (s - first) / std::max(last - first, 1);
                     with.goes(me, turned * (2.0 * along - 1.0), 0.25 * (s % 3));
                     throat.say({ .from = head, .to = own.opens + into });
@@ -100,7 +94,7 @@ inline Vruta::SoundRoutine sings(Choir& with, int me, const Words& words)
                 }
                 co_await wait(words.seconds(head, own.opens));
                 if (mine == s) {
-                    const int part = (s * 2 + phrase) % room.singers;
+                    const int part = (s * 2 + phrase) % voices.count;
                     throat.hold(own, height(words, phrase, first + (s - first) / 4, part), 0.14);
                 }
                 double stays = 0.24 + 0.7 * words.seconds(own.opens, own.closes);
@@ -159,7 +153,7 @@ inline Vruta::SoundRoutine sings(Choir& with, int me, const Words& words)
                 const double whole = words.seconds(own.from, own.to);
                 for (int time = 0; time < often; ++time) {
                     const double part = whole * std::pow(0.62, time);
-                    if ((s + phrase) % room.singers == me) { // each time from somewhere else
+                    if ((s + phrase) % voices.count == me) { // each time from somewhere else
                         with.goes(me, get_uniform_random(-1.0, 1.0), 0.2 * time);
                         throat.say({ .from = own.from, .to = own.from + words.samples(part),
                             .speed = 1.0 + 0.07 * time, .loud = 0.9, .backwards = time % 3 == 2 });
@@ -193,7 +187,7 @@ inline Vruta::SoundRoutine sings(Choir& with, int me, const Words& words)
             const size_t head = own.opens - std::min(own.opens, words.samples(before));
 
             // Whoever is there says the beginning again, and sooner each time, until all are.
-            const bool stammers = from == first && (s + phrase) % room.singers == me;
+            const bool stammers = from == first && (s + phrase) % voices.count == me;
             for (int time = 0; stammers && time < 1 + (s + phrase) % 4; ++time) {
                 throat.say({ .from = head, .to = own.opens + out_of, .speed = 1.0 + 0.05 * time,
                     .loud = 0.75 });
@@ -217,7 +211,7 @@ inline Vruta::SoundRoutine sings(Choir& with, int me, const Words& words)
             if (over && s == last) {
                 co_await wait(1.3 * early); // and in the end they leave one by one
             }
-            if (s == last && stays_behind && (me + phrase + 1) % room.singers != 0) {
+            if (s == last && stays_behind && (me + phrase + 1) % voices.count != 0) {
                 with.goes(me, 0.7 * turned + 0.12 * (me - 2), 0.7); // the next line is another's
                 continue;
             }

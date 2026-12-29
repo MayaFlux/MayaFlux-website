@@ -6,7 +6,7 @@
 
 /** @brief How the strands are drawn. The shader has the first two as well. */
 constexpr struct {
-    int singers { room.singers };
+    int singers { voices.count };
     int kept { 1024 }; ///< moments
     float rate { 60.0F }; ///< moments a second
     float loud { 9.0F };
@@ -56,17 +56,18 @@ struct Picture {
 
     void show(const Choir& choir, bool listens)
     {
-        for (int who = 0; who < room.singers; ++who) {
+        const float step = 1.0F / strands.rate;
+        for (int who = 0; who < voices.count; ++who) {
             const auto& heard = choir.seen[who];
-            const auto& place = choir.places[who];
+            const auto& place = choir.air.places[who];
             const float pitch = heard.pitch;
-            const float sure = glm::smoothstep(0.45F, 0.8F, heard.sure.load());
+            const float sure = Kinesis::smoothstep(0.45F, 0.8F, heard.sure.load());
             auto& own = eased[who];
-            own.x = glm::mix(own.x, std::min(strands.loud * heard.loud, 1.2F), 0.45F);
+            own.x = Kinesis::damp(own.x, std::min(strands.loud * heard.loud, 1.2F), 0.028F, step);
             own.y = own.y > 1.0F ? glm::mix(own.y, pitch, 0.15F + 0.35F * sure) : pitch;
-            own.z = glm::mix(own.z, sure, 0.4F);
+            own.z = Kinesis::damp(own.z, sure, 0.033F, step);
             own.w = heard.hiss;
-            const double to = place.to, far = place.far;
+            const double to = place.side, far = place.far;
             stands[who] = glm::mix(stands[who], glm::vec4(to, far, 0.0F, 0.0F), 0.025F);
         }
         count = (count + 1) % strands.kept;
@@ -74,7 +75,7 @@ struct Picture {
         std::vector<uint8_t> bytes(sizeof(Moment));
         std::memcpy(bytes.data(), eased.data(), bytes.size());
         writer->write_buffer(moments, bytes, count * bytes.size());
-        const float seconds = now.w + 1.0F / strands.rate;
+        const float seconds = now.w + step;
         now = { count, choir.held ? 1.0F : 0.0F, listens ? 1.0F : 0.0F, seconds };
     }
 };

@@ -1,16 +1,12 @@
 #pragma once
 
-#include "throat.hpp"
+#include "air.hpp"
 
-/** @brief Who is there, and the room they are in. */
+/** @brief Who is there. */
 constexpr struct {
-    int singers { 5 };
-    double walks { 0.16 }; ///< seconds to get to another place
-    double leaves { 0.4 }; ///< seconds to get further away
-    double width { 0.46 }; ///< how far to the side a voice can be
-    double far { 0.62 }; ///< how much is lost at the end of the room
-    double loud { 0.85 };
-} room;
+    int count { 5 };
+    double heard { 0.04 }; ///< seconds by which a pitch is judged
+} voices;
 
 /** @brief Five of the same person. They share a voice, a chord and nothing else. */
 struct Choir {
@@ -19,26 +15,22 @@ struct Choir {
         std::atomic<float> loud {}, pitch { 100.0F }, sure {}, hiss {};
     };
 
-    /** @brief Where somebody is. They walk there, and are heard on the way. */
-    struct Place {
-        std::atomic<double> to {}, far {}; ///< -1 left, 1 right, and 1 is the end of a long room
-        double x {}, away {}, dull {};
-    };
-
-    std::array<Throat, room.singers> five;
-    std::array<int, room.singers> at {}; ///< how far each has got, so that they can wait
-    std::array<Seen, room.singers> seen;
-    std::array<Place, room.singers> places;
+    std::array<Throat, voices.count> five;
+    std::array<int, voices.count> at {}; ///< how far each has got, so that they can wait
+    std::array<Seen, voices.count> seen;
+    Air air { five,
+        { .walks = 0.16, .leaves = 0.4, .far = 0.62, .dull = 0.10, .loud = 0.85 } };
     std::atomic<bool> held { false }; ///< by the hand: whoever is on a vowel stays on it
     std::atomic<double> opens { 0.0 }; ///< the hand spreads the chord, or closes it
 
+    Choir()
+    {
+        air.hears = [this](int who, std::span<const double> voice) { look(who, voice); };
+    }
+
     void takes(const Words& words)
     {
-        for (auto& throat : five) {
-            throat = {};
-            throat.voice = words.voice;
-            throat.rate = words.rate;
-        }
+        air.takes(words);
         at = {};
     }
 
@@ -54,57 +46,25 @@ struct Choir {
     /** @brief Whether all of them have come as far as this. */
     [[nodiscard]] bool here(int step) const { return std::ranges::min(at) >= step; }
 
-    void goes(int who, double to, double far)
-    {
-        places[who].to = to;
-        places[who].far = far;
-    }
-
-    /** @brief One block for each ear. */
-    void sing(std::span<double> left, std::vector<double>& right)
-    {
-        right.assign(left.size(), 0.0);
-        std::ranges::fill(left, 0.0);
-        for (int who = 0; who < room.singers; ++who) {
-            auto& place = places[who];
-            const double step = 1.0 / five[who].rate;
-            for (size_t n = 0; n < left.size(); ++n) {
-                const double sample = five[who].sample();
-                place.x = Kinesis::damp(place.x, place.to.load(), room.walks, step);
-                place.away = Kinesis::damp(place.away, place.far.load(), room.leaves, step);
-                // Far is softer, and the high does not get as far as the low.
-                place.dull += (sample - place.dull) * std::lerp(0.95, 0.10, place.away);
-                const double heard = room.loud * place.dull * (1.0 - room.far * place.away);
-                const double side = 0.5 + room.width * std::clamp(place.x, -1.0, 1.0);
-                left[n] += heard * std::sqrt(1.0 - side);
-                right[n] += heard * std::sqrt(side);
-                lately[who][(now + n) % lately[who].size()] = sample;
-            }
-            look(who, now + left.size());
-        }
-        now += left.size();
-    }
+    void goes(int who, double to, double far) { air.goes(who, to, far); }
 
 private:
     /** @brief Hears what somebody really sang, and not what they were asked to. */
-    void look(int who, size_t until)
+    void look(int who, std::span<const double> voice)
     {
-        const auto& all = lately[who];
-        std::array<double, 480> near {};
-        const size_t length = speech.skips * near.size();
-        double sum = 0.0, rough = 0.0, last = 0.0;
-        for (size_t i = 0; i < length; ++i) {
-            const double sample = all[(until + all.size() - length + i) % all.size()];
-            sum += sample * sample;
-            rough += (sample - last) * (sample - last);
-            last = sample;
-            if (i % speech.skips == 0) {
-                near[i / speech.skips] = sample;
-            }
+        auto& past = lately[who];
+        for (const double sample : voice) {
+            past.push(sample);
         }
+        const auto all = past.linearized_view();
+        std::vector<double> near(all.size() / speech.skips);
+        for (size_t i = 0; i < near.size(); ++i) {
+            near[i] = all[i * speech.skips];
+        }
+
         auto& own = seen[who];
-        own.loud = std::sqrt(sum / length);
-        own.hiss = std::min(rough / (sum + 1e-6), 1.0);
+        own.loud = Discrete::rms(all, 1, all.size(), all.size()).front();
+        own.hiss = hiss_of(all);
         const auto turn = Kinesis::estimate_period(
             near, speech.skips / five[who].rate, 1.0 / 700.0, 1.0 / speech.lowest);
         const bool sings = own.loud > speech.faint;
@@ -114,6 +74,6 @@ private:
         }
     }
 
-    std::array<std::array<double, 4096>, room.singers> lately {};
-    size_t now {};
+    std::vector<Memory::HistoryBuffer<double>> lately { voices.count,
+        Memory::HistoryBuffer<double>(seconds_to_samples(voices.heard)) };
 };
