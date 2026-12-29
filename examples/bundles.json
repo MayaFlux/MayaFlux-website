@@ -171,6 +171,26 @@
       "part": true
     },
     {
+      "id": "openframeworks-place",
+      "title": "One place, many times",
+      "folder": "openframeworks/place",
+      "cards": [
+        "src/content/guides/onboarding/openframeworks/_index.mdx"
+      ],
+      "from_library": [],
+      "part": true
+    },
+    {
+      "id": "openframeworks-voices",
+      "title": "A sentence, sung",
+      "folder": "openframeworks/voices",
+      "cards": [
+        "src/content/guides/onboarding/openframeworks/_index.mdx"
+      ],
+      "from_library": [],
+      "part": true
+    },
+    {
       "id": "openframeworks",
       "title": "Coming from openFrameworks",
       "folder": "openframeworks",

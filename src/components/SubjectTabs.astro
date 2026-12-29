@@ -1,0 +1,217 @@
+---
+// The subjects of a long page as tabs: one open at a time, each a Subject below. Without script every subject is open in turn and the tabs are a list of links to them.
+import '../styles/study-colors.css';
+
+export interface SubjectTab {
+  id: string;
+  title: string;
+  /** What is in it, in a few words. */
+  hint: string;
+  accent: 'amber' | 'lavender' | 'blue' | 'coral' | 'mint' | 'rose' | 'lime';
+}
+
+interface Props { id: string; label: string; subjects: SubjectTab[]; }
+
+const { id, label, subjects } = Astro.props;
+---
+<subject-tabs class="subject-tabs" id={id}>
+  <nav class="subject-tabs__bar" aria-label={label}>
+    <ul>
+      {subjects.map(({ id, title, hint, accent }) => (
+        <li data-study-accent={accent}>
+          <a href={`#${id}`} id={`${id}-tab`} data-subject={id}><strong>{title}</strong><span>{hint}</span></a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <slot />
+</subject-tabs>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('subject-tabs')) {
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-subject]')];
+    const panels = tabs.map(({ dataset }) => document.getElementById(dataset.subject!)!);
+    const list = root.querySelector('ul')!;
+
+    const quiet = (within: Element) => within.querySelectorAll('video').forEach((film) => film.pause());
+
+    const showView = (panel: HTMLElement, view: string) => {
+      panel.querySelectorAll<HTMLElement>(':scope > [data-view-panel]').forEach((part) => {
+        part.hidden = part.dataset.viewPanel !== view;
+        if (part.hidden) quiet(part);
+      });
+      panel.querySelectorAll<HTMLElement>(':scope > .subject__views [data-view]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.view === view));
+      });
+    };
+
+    // The page's contents list and its trail are drawn up again on a toggle, as for a disclosure.
+    const changed = () => root.dispatchEvent(new Event('toggle'));
+
+    const show = (index: number) => {
+      panels.forEach((panel, n) => {
+        panel.hidden = n !== index;
+        if (panel.hidden) quiet(panel);
+      });
+      tabs.forEach((tab, n) => {
+        tab.setAttribute('aria-selected', String(n === index));
+        tab.tabIndex = n === index ? 0 : -1;
+      });
+      changed();
+    };
+
+    list.setAttribute('role', 'tablist');
+    tabs.forEach((tab, index) => {
+      tab.parentElement!.setAttribute('role', 'presentation');
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panels[index].id);
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(index);
+        history.replaceState(null, '', tab.hash);
+      });
+      tab.addEventListener('keydown', (event) => {
+        const to = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (to === undefined) return;
+        event.preventDefault();
+        const next = (to + tabs.length) % tabs.length;
+        show(next);
+        tabs[next].focus();
+        history.replaceState(null, '', tabs[next].hash);
+      });
+    });
+
+    panels.forEach((panel) => {
+      panel.querySelectorAll<HTMLElement>(':scope > .subject__views [data-view]').forEach((button) => {
+        button.addEventListener('click', () => {
+          showView(panel, button.dataset.view!);
+          changed();
+        });
+      });
+      showView(panel, 'examples');
+    });
+
+    // A link to anything inside a subject opens the subject and the view it is in.
+    const fromHash = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const index = target ? panels.findIndex((panel) => panel.contains(target)) : -1;
+      if (index < 0) return false;
+      const view = target!.closest<HTMLElement>('[data-view-panel]');
+      if (view) showView(panels[index], view.dataset.viewPanel!);
+      show(index);
+      // After a player inside has had its turn at opening the right step.
+      requestAnimationFrame(() => (target === panels[index] ? root : target!).scrollIntoView({ block: 'start' }));
+      return true;
+    };
+
+    root.classList.add('is-tabs');
+    if (!fromHash()) show(0);
+    window.addEventListener('hashchange', fromHash);
+  }
+</script>
+
+<style>
+  .subject-tabs {
+    display: block;
+    margin-block-start: 2.4rem;
+    scroll-margin-block-start: calc(var(--heading-offset, 0px) + 0.5rem);
+  }
+
+  .subject-tabs__bar ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .subject-tabs__bar li {
+    margin: 0;
+  }
+
+  .subject-tabs__bar li::marker {
+    content: "";
+  }
+
+  .subject-tabs__bar a {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    block-size: 100%;
+    padding: 0.85rem 1.1rem 0.95rem;
+    border: 1px solid var(--border);
+    border-block-start: 2px solid color-mix(in srgb, var(--study-accent) 22%, var(--border));
+    border-radius: 8px;
+    background: var(--bg-alt);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .subject-tabs__bar strong {
+    color: var(--text-light);
+    font: 400 clamp(1.5rem, 2.6vw, 2.1rem) / 1.1 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.03em;
+  }
+
+  .subject-tabs__bar span {
+    color: var(--text-light);
+    font: 0.98rem / 1.4 Georgia, "Times New Roman", serif;
+  }
+
+  .subject-tabs__bar a:hover {
+    background: color-mix(in srgb, var(--text) 4%, var(--bg-alt));
+  }
+
+  .subject-tabs__bar a:focus-visible {
+    outline: 2px solid var(--study-accent);
+    outline-offset: 2px;
+  }
+
+  /* The open one runs into what is under it. */
+  .is-tabs .subject-tabs__bar ul {
+    gap: 0 0.5rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .is-tabs .subject-tabs__bar a {
+    border-block-end-color: transparent;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .is-tabs .subject-tabs__bar a[aria-selected="true"] {
+    border-block-start-color: color-mix(in srgb, var(--study-accent) 60%, var(--border));
+    background: color-mix(in srgb, var(--text) 6%, var(--bg-alt));
+  }
+
+  .is-tabs .subject-tabs__bar a[aria-selected="true"] strong {
+    color: var(--text);
+  }
+
+  .is-tabs .subject-tabs__bar a[aria-selected="true"] span {
+    color: var(--text);
+  }
+
+  @media (max-width: 40rem) {
+    .is-tabs .subject-tabs__bar ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.25rem;
+    }
+
+    .is-tabs .subject-tabs__bar a {
+      padding: 0.6rem 0.6rem 0.7rem;
+    }
+
+    .is-tabs .subject-tabs__bar strong {
+      font-size: 1.25rem;
+    }
+
+    .is-tabs .subject-tabs__bar span {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,117 @@
+#pragma once
+
+#include "stage.hpp"
+
+/** Puts the visitor into a Fabric of the past. What they do there is felt in the present. */
+void visit(Nexus::Fabric& before, Scene& scene, Visitor& visitor)
+{
+    constexpr double pace = 1.0 / 12.0;
+    const auto nothing = [](const Nexus::InfluenceContext&) { };
+
+    before.wire(std::make_shared<Nexus::Emitter>(nothing))
+        .position_from([&scene] { return glm::vec3(scene.then.ball, 0.0F); })
+        .finalise();
+
+    auto walker = std::make_shared<Nexus::Agent>(
+        1.1F,
+        [&scene, &visitor](const Nexus::PerceptionContext& near) {
+            if (near.spatial_results.size() > 1) { // the first is the visitor
+                visitor.startle();
+            }
+            visitor.walk_on(scene.then, pace, scene.steering.of(true));
+        },
+        nothing);
+    walker
+        ->add_influence<glm::vec2>([&visitor](const Nexus::InfluenceContext&) {
+            return glm::vec2(visitor.stamps, visitor.at.x);
+        })
+        ->add_target([&scene](const glm::vec2& stamp) { scene.stamp = stamp; });
+    before.wire(walker)
+        .position_from([&visitor] { return glm::vec3(visitor.at + glm::vec2(0.0F, 0.9F), 0.0F); })
+        .every(pace, Vruta::ProcessingToken::FRAME_ACCURATE)
+        .finalise();
+}
+
+/** A hand that can take the ball out of the air, and throw it. */
+void reach(Nexus::Fabric& here, const std::shared_ptr<Core::Window>& window, Scene& scene)
+{
+    auto hand = std::make_shared<Nexus::Emitter>([&scene, window](
+                                                     const Nexus::InfluenceContext& by) {
+        if (!by.cursor_pos || window->get_event_source().pointer_claimed(0)) { // the panel has it
+            return;
+        }
+        const glm::vec2 at = normalize_coords(by.cursor_pos->x, by.cursor_pos->y, window);
+        scene.hand = 0.5F * (at + 1.0F) * glm::vec2(page.wide, page.high);
+        const float away = glm::distance(scene.hand.load(), scene.now.get().ball);
+        scene.held = scene.held || away < 1.0F;
+    });
+    here.wire(hand)
+        .on(window, IO::MouseButtons::Left)
+        .on(window, IO::MouseButtons::Left, true, [&scene](double, double) { scene.held = false; })
+        .finalise();
+}
+
+/** The keys that walk you about, and the one that changes who you are. */
+void walk(Nexus::Fabric& here, const std::shared_ptr<Core::Window>& window, Steering& keys)
+{
+    const std::array<std::pair<IO::Keys, std::atomic<bool>*>, 5> held { std::pair { IO::Keys::Left,
+                                                                            &keys.left },
+        { IO::Keys::Right, &keys.right }, { IO::Keys::Down, &keys.waits },
+        { IO::Keys::Up, &keys.leaps }, { IO::Keys::LShift, &keys.runs } };
+    for (const auto& [key, down] : held) {
+        here.wire(std::make_shared<Nexus::Emitter>([down](const auto&) { *down = true; }))
+            .on(window, key, true, [down] { *down = false; })
+            .finalise();
+    }
+    here.wire(std::make_shared<Nexus::Emitter>(
+                  [&keys](const auto&) { keys.visitor = !keys.visitor; }))
+        .on(window, IO::Keys::Tab)
+        .finalise();
+}
+
+void settings() { }
+
+/**
+ * @brief What was, what is and what may be, in one place.
+ *
+ * Arrows walk, shift runs, up leaps and down waits. The futures start from what you do, and when
+ * you let go the figure decides for itself. Tab makes you the visitor, who walks in the past. Drag
+ * the ball. The panel holds how strong each time is, and a weak one wears out.
+ */
+void compose()
+{
+    auto window = create_window({ .title = "Yours to steer", .width = 1400, .height = 630 });
+    window->show();
+    auto& scene = make_persistent<Scene>();
+    auto& stage = make_persistent<Stage>(window);
+
+    // Now, then and each future are Fabrics of their own. The same beings live in more than one.
+    auto here = store(create_fabric("now"));
+    inhabit(*here, [&scene] { return scene.now.get(); }, [&scene] { scene.met = true; });
+    here->commit_every();
+    auto before = store(create_fabric("then"));
+    visit(*before, scene, stage.visitor);
+    before->commit_every();
+    for (int i = 0; i < 5; ++i) {
+        scene.futures.push_back(
+            std::make_unique<Future>(create_fabric(std::format("future {}", i))));
+    }
+
+    schedule_metro(1.0 / life.steps, live(scene), "now");
+    schedule_task("ahead", ahead(get_scheduler()->add_worker("ahead"), scene));
+    schedule_metro(
+        life.picture, [&] { stage.picture(scene); }, "picture",
+        Vruta::ProcessingToken::FRAME_ACCURATE);
+
+    // Whoever stands by waits for the string to break.
+    make_persistent<Kriya::EventChain>(
+        get_scheduler(), "stand by", Vruta::ProcessingToken::CONDITIONAL)
+        .on_worker(get_scheduler()->add_worker("stand by"))
+        .when([&scene] { return scene.broken.load(); }, [&scene] { take_over(scene); })
+        .wait(0.3)
+        .forever()
+        .start();
+
+    reach(*here, window, scene);
+    walk(*here, window, scene.steering);
+}

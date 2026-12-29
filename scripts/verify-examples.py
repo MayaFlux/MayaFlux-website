@@ -17,6 +17,8 @@ EXAMPLES = ROOT / "examples"
 FENCE = re.compile(r"```(cpp|glsl)\n(.*?)\n```", re.S)
 # A variation marked programKind="patch" shows a change to the program above it, not a program.
 PATCH = re.compile(r'<StudyVariation\b[^>]*\bprogramKind="patch"[^>]*>.*?</StudyVariation>', re.S)
+# ProgramFiles shows files of an example by path, read when the page is built.
+PROGRAM_FILES = re.compile(r'<ProgramFiles\b[^>]*?\bexample="([^"]+)" files=\{\[(.*?)\]\}', re.S)
 SHADER_SUFFIXES = {".vert", ".frag", ".comp", ".geom", ".tesc", ".tese", ".glsl"}
 
 
@@ -32,6 +34,12 @@ def check(bundle):
         for card in bundle["cards"]
         for m in FENCE.finditer(PATCH.sub("", (ROOT / card).read_text(encoding="utf-8")))
     ]
+    by_path = {
+        EXAMPLES / m.group(1) / path
+        for card in bundle["cards"]
+        for m in PROGRAM_FILES.finditer((ROOT / card).read_text(encoding="utf-8"))
+        for path in re.findall(r"\bpath: '([^']+)'", m.group(2))
+    }
     library = set(bundle.get("from_library", []))
     shown = {}
     for f in sorted(folder.rglob("*")):
@@ -47,8 +55,8 @@ def check(bundle):
         if fence not in bodies and not bundle.get("part"):
             errors.append(f"{bundle['id']}: code block {i + 1} on its cards is in no example file")
     for rel, body in shown.items():
-        if body not in fences:
-            errors.append(f"{bundle['id']}: {rel} differs from every code block on its cards")
+        if body not in fences and folder / rel not in by_path:
+            errors.append(f"{bundle['id']}: {rel} is not shown on its cards")
     for rel in library:
         if not (folder / rel).is_file():
             errors.append(f"{bundle['id']}: from_library file {rel} is missing")

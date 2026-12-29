@@ -1,0 +1,185 @@
+---
+// The files of one program, one at a time, with arrows to go through them. The files are read from examples/, so the page shows what the download holds. Goes in the program slot of a step or a study. Without script every file is open in turn.
+import { Code } from 'astro:components';
+
+interface Props {
+  /** The program's folder under examples/. */
+  example: string;
+  files: {
+    /** Path inside the folder. */
+    path: string;
+    /** What the file holds and why it is a file of its own. */
+    about: string;
+  }[];
+}
+
+const { example, files } = Astro.props;
+const sources = import.meta.glob<string>('/examples/**/*.{hpp,cpp,vert,frag,comp,glsl}', { query: '?raw', import: 'default' });
+const read = await Promise.all(files.map(async ({ path, about }) => {
+  const source = sources[`/examples/${example}/${path}`];
+  if (!source) throw new Error(`ProgramFiles: no ${path} in examples/${example}`);
+  const lang = path.endsWith('pp') ? 'cpp' : 'glsl';
+  // Code takes one line break off the end, and a copied file needs one.
+  return { path, name: path.split('/').at(-1)!, about, lang, code: `${(await source()).trimEnd()}\n\n` } as const;
+}));
+---
+<program-files class="program-files">
+  <div class="program-files__bar" data-program-bar hidden>
+    <button type="button" data-go="-1"><span aria-hidden="true">←</span> <span data-name></span></button>
+    <p aria-live="polite"><strong data-name></strong> <span data-place></span></p>
+    <button type="button" data-go="1"><span data-name></span> <span aria-hidden="true">→</span></button>
+  </div>
+  <p class="program-files__help" hidden>
+    This program is {read.length} files. Go through them with the arrows above, or with <kbd>←</kbd> and <kbd>→</kbd> on your keyboard.
+  </p>
+  {read.map(({ path, name, about, lang, code }) => (
+    <section data-file={name}>
+      <p class="program-files__about"><code>{path}</code> {about}</p>
+      <Code code={code} lang={lang} theme="github-dark-dimmed" />
+    </section>
+  ))}
+</program-files>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('program-files')) {
+    const files = [...root.querySelectorAll<HTMLElement>('[data-file]')];
+    const bar = root.querySelector<HTMLElement>('.program-files__bar')!;
+    const [back, on] = bar.querySelectorAll<HTMLButtonElement>('[data-go]');
+    if (files.length < 2) continue;
+    let active = 0;
+
+    const show = (index: number) => {
+      active = index;
+      files.forEach((file, n) => { file.hidden = n !== index; });
+      bar.querySelector('strong')!.textContent = files[index].dataset.file!;
+      bar.querySelector('[data-place]')!.textContent = `${index + 1} of ${files.length}`;
+      for (const [button, to, word] of [[back, index - 1, 'Previous'], [on, index + 1, 'Next']] as const) {
+        const file = files[to]?.dataset.file;
+        button.disabled = !file;
+        button.querySelector('[data-name]')!.textContent = file ?? '';
+        button.setAttribute('aria-label', file ? `${word} file: ${file}` : `No ${word.toLowerCase()} file`);
+      }
+    };
+
+    const go = (by: number) => {
+      const next = active + by;
+      if (next < 0 || next >= files.length) return;
+      show(next);
+      const dialog = root.closest('dialog');
+      if (dialog) dialog.scrollTop = 0;
+      files[next].querySelector('pre')!.scrollTop = 0;
+    };
+
+    back.addEventListener('click', () => go(-1));
+    on.addEventListener('click', () => go(1));
+
+    // In the wide view the keys always work. On the page they work once you are in the program.
+    document.addEventListener('keydown', (event) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!by || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!root.closest('dialog[open]') && !root.contains(document.activeElement)) return;
+      event.preventDefault();
+      go(by);
+    });
+
+    bar.hidden = false;
+    root.querySelector<HTMLElement>('.program-files__help')!.hidden = false;
+    show(0);
+  }
+</script>
+
+<style>
+  .program-files {
+    display: block;
+  }
+
+  .program-files__bar:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.9rem;
+    margin-block-start: 0.55rem;
+  }
+
+  /* In the title bar of the wide view. */
+  :global(dialog) .program-files__bar:not([hidden]) {
+    margin-block-start: 0;
+  }
+
+  .program-files__bar p {
+    margin: 0;
+    font: 0.95rem / 1.4 var(--font-mono);
+    text-align: center;
+  }
+
+  .program-files__bar strong {
+    color: var(--study-accent, var(--text));
+  }
+
+  .program-files__bar [data-place] {
+    color: var(--text-light);
+    white-space: nowrap;
+  }
+
+  .program-files__bar button {
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--study-accent, var(--border));
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text);
+    font: 600 0.88rem / 1.35 var(--font-mono);
+    cursor: pointer;
+  }
+
+  .program-files__bar button [aria-hidden] {
+    color: var(--study-accent, var(--text));
+    font-size: 1.25em;
+  }
+
+  .program-files__bar button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--study-accent, var(--border)) 25%, var(--bg-alt));
+  }
+
+  .program-files__bar button:disabled {
+    border-color: var(--border);
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .program-files__help {
+    margin: 0;
+    padding: 0.8rem clamp(0.65rem, 2vw, 1rem) 0;
+    color: var(--text-light);
+    font: 0.95rem / 1.45 Georgia, "Times New Roman", serif;
+  }
+
+  .program-files kbd {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--border);
+    border-block-end-width: 2px;
+    border-radius: 4px;
+    background: var(--bg);
+    font: 0.85em / 1.4 var(--font-mono);
+  }
+
+  .program-files__about {
+    max-inline-size: 78ch;
+    margin: 0;
+    padding: 0.9rem clamp(0.65rem, 2vw, 1rem);
+    font: 1.05rem / 1.55 Georgia, "Times New Roman", serif;
+  }
+
+  .program-files__about code {
+    margin-inline-end: 0.35rem;
+    color: var(--study-accent, var(--text));
+  }
+
+  @media (max-width: 40rem) {
+    .program-files__bar button [data-name] {
+      display: none;
+    }
+  }
+</style>

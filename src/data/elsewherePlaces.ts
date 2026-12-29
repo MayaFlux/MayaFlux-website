@@ -18,7 +18,8 @@ const url = (path: string) => (path.startsWith('/') ? `${base}${path}` : path);
 /** What the site knows of a place, taken from the study it names. A place that names a missing study or variation fails the build. */
 export async function destination(place: Place): Promise<Destination> {
   if (!place.page) {
-    return { href: url(place.href!), guide: place.guide!, name: place.title!, accent: place.accent, does: place.does };
+    return { href: url(place.href!), guide: place.guide!, name: place.title!, accent: place.accent,
+      poster: place.poster && url(place.poster), does: place.does };
   }
   const entry = await getEntry('guides', place.page);
   const study = entry?.data.study;

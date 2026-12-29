@@ -2,6 +2,7 @@
 
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
@@ -129,7 +130,11 @@ def main():
 
     steps = [node for node in nodes.values() if node.get("page") == "page:" + OPENFRAMEWORKS and node.get("example")
              and node.get("format") == "code"]
-    assert len(steps) == 21, "The openFrameworks page has three sets of seven programs"
+    page = (DIST.parent / "src/content/guides/onboarding/openframeworks/_index.mdx").read_text(encoding="utf-8")
+    listed = [re.findall(r"\bpath: '", files) for files in re.findall(r"<ProgramFiles\b[^>]*? files=\{\[([\s\S]*?)\]\}", page)]
+    assert len(listed) == 11, "Its sets about time have eleven programs, each of several files"
+    assert len({node["example"]["href"] for node in steps}) == 21 + 11, "Its graphics are three sets of seven programs"
+    assert len(steps) == 21 + sum(map(len, listed)), "Every file of a program has its place in the index"
     for node in steps:
         example = node["example"]
         assert nodes["passage:" + example["href"]]["text"] == example["title"]

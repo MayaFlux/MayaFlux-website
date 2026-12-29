@@ -17,6 +17,10 @@ import Disclosure from '../../../../components/Disclosure.astro';
 import StepPlayer from '../../../../components/StepPlayer.astro';
 import PlayerStep from '../../../../components/PlayerStep.astro';
 import PieceSet from '../../../../components/PieceSet.astro';
+import SubjectTabs from '../../../../components/SubjectTabs.astro';
+import Subject from '../../../../components/Subject.astro';
+import Elsewhere from '../../../../components/Elsewhere.astro';
+import ProgramFiles from '../../../../components/ProgramFiles.astro';
 
 export const steps = [
   { id: 'step-follows', title: 'It follows you', accent: 'lime',
@@ -111,7 +115,66 @@ export const marsh = [
     caption: 'The whole piece, with three walks through it.' },
 ];
 
-<StudyGuideIntro studiesId="one-very-basic-sketch-carried-on" explore="See the basic sketch"
+export const subjects = [
+  { id: 'graphics', title: 'Graphics', accent: 'lime',
+    hint: 'A very basic sketch, a sheet you can tear and a marsh at night.' },
+  { id: 'time', title: 'Time', accent: 'lavender',
+    hint: 'What was, what is and what might be, and a sentence that becomes a choir.' },
+  { id: 'compute', title: 'Compute', accent: 'blue',
+    hint: 'Work for the graphics card that is not a picture.' },
+];
+
+export const time = [
+  { id: 'time-three', title: 'One person, three times', accent: 'lavender', sound: true,
+    src: '/video/onboarding/time-three-of-you.mp4', poster: '/images/onboarding/time-three-of-you.jpg',
+    alt: 'A person in an orange coat on a loose string between two cliffs, followed by a blue copy of themselves. When a ball comes everything stops and pale copies do four different things, and when the string breaks the blue copy carries on as the person',
+    caption: 'Played by a script. A ball comes at 12 seconds, and the string breaks at 36.' },
+  { id: 'time-before', title: 'Before and after', accent: 'amber', sound: true,
+    src: '/video/onboarding/time-before-after.mp4', poster: '/images/onboarding/time-before-after.jpg',
+    alt: 'Two people on two strings between the same cliffs, one orange and one blue, taking turns at being solid and faint while a ball bounces between them and dotted paths show where it may go',
+    caption: 'It runs by itself. Nobody is playing.' },
+  { id: 'time-steer', title: 'Yours to steer', accent: 'mint', sound: true,
+    src: '/video/onboarding/time-yours-to-steer.mp4', poster: '/images/onboarding/time-yours-to-steer.jpg',
+    alt: 'The same two people beside a panel with three curves, blue, orange and green. A handle on each curve is moved, and the dotted part of all three curves changes',
+    caption: 'Played by a script, keys and panel both.' },
+  { id: 'time-wear', title: 'Wear it yourself', accent: 'rose', sound: true,
+    src: '/video/onboarding/time-wear-it-yourself.mp4', poster: '/images/onboarding/time-wear-it-yourself.jpg',
+    alt: 'The same scene and panel. The yellow string is rubbed thin in one place and tears, and its two red halves whip and fall while a whole string is already in its place. Later the blue string is rubbed and the blue person drops out of the picture, and then the orange one is struck by a ball it did not see',
+    caption: 'Played by a script. The string tears at about 4 seconds, the past goes at 9, and the way ahead from 14.' },
+  { id: 'time-swap', title: 'Swap it yourself', accent: 'coral', sound: true,
+    src: '/video/onboarding/time-swap-it-yourself.mp4', poster: '/images/onboarding/time-swap-it-yourself.jpg',
+    alt: 'The blue person is dragged onto the orange one and they change places in time, so that the blue one is now solid and dodges the ball. The blue string is laid over the yellow one. Then the scene leaps ahead three times, and each time a fading copy is left standing where it was',
+    caption: 'Played by a script. A trade at 2 seconds, back in time at 7, and ahead from 11.' },
+  { id: 'time-place', title: 'The rest of the place', accent: 'blue', sound: true,
+    src: '/video/onboarding/time-rest-of-the-place.mp4', poster: '/images/onboarding/time-rest-of-the-place.jpg',
+    alt: 'The same two people, now with stones on both cliffs, green cells growing at the bottom of the gap and smoke rising through the string. The string tears and smoke comes off it, and the stones sink as somebody climbs them',
+    caption: 'Played by a script.' },
+];
+
+export const sung = [
+  { id: 'time-sung', title: 'A sentence, sung', accent: 'coral', sound: true,
+    src: '/video/onboarding/time-sentence-sung.mp4', poster: '/images/onboarding/time-sentence-sung.jpg',
+    alt: 'Five colours of glowing strands with their overtones stacked above them, coming in from both sides of a dark window. They slide apart into chords, break into short pieces, sink together, and turn white where two of them meet',
+    caption: 'Emily Dickinson, read for LibriVox, public domain. A hand holds the chord from 18 to 22 seconds.' },
+  { id: 'time-switchboard', title: 'The switchboard', accent: 'amber', sound: true,
+    src: '/video/onboarding/time-switchboard.mp4', poster: '/images/onboarding/time-switchboard.jpg',
+    alt: 'Five woven cloths of different sizes hang from pins on a dark wall, with threads between them. Two are dragged out towards each other until they meet, others sag while they wait, and when a thread goes they swing back',
+    caption: 'It runs by itself. Nobody is at the board.' },
+  { id: 'time-back-and-forth', title: 'Back and forth', accent: 'mint', sound: true,
+    src: '/video/onboarding/time-back-and-forth.mp4', poster: '/images/onboarding/time-back-and-forth.jpg',
+    alt: 'A dark woven sheet with five glowing patches of red, yellow, green, blue and violet blocks. The blocks bend, twist into each other and are wound up into spirals, and then the sheet lets go and lies almost flat again',
+    caption: 'It runs by itself. Nobody touches the sheet.' },
+  { id: 'time-meet', title: 'When do they meet?', accent: 'lavender', sound: true,
+    src: '/video/onboarding/time-when-do-they-meet.mp4', poster: '/images/onboarding/time-when-do-they-meet.jpg',
+    alt: 'Five coloured ropes wind round each other across a dark wall towards a thin ring. What lies ahead of them is there as thin lines. Where they arrive together there is a knot, and knot after knot it becomes one tangle',
+    caption: 'It runs by itself. Nobody has asked for these meetings.' },
+  { id: 'time-paint', title: 'Paint', accent: 'rose', sound: true,
+    src: '/video/onboarding/time-paint.mp4', poster: '/images/onboarding/time-paint.jpg',
+    alt: 'Thick brushstrokes of red, yellow, green, blue and cream on dark linen. A ring moves along and lays a new stroke, and the strokes it crosses are dragged along with it',
+    caption: 'It runs by itself. The ring is the brush of the piece, and not yours.' },
+];
+
+<StudyGuideIntro studiesId="subjects" explore="Pick a subject"
   companion={{ href: '/personas/visual_artist_starting/familiar/', label: 'The familiar things first',
     hint: 'A point, a line, a mesh, a lamp, particles, a camera, a fader: each as a few lines of MayaFlux.' }}>
 
@@ -151,11 +214,11 @@ You keep your C++, your models and most of your shader code. MayaFlux is built o
 
 </StudyGuideIntro>
 
-<div style="margin-block-start: 1.4rem;">
+<ExampleDownload bundle="openframeworks" label="Download everything on this page" float={false} />
 
-<ExampleDownload bundle="openframeworks" label="Download every program" float={false} />
+<SubjectTabs id="subjects" label="Subjects" subjects={subjects}>
 
-</div>
+<Subject id="graphics" title="Graphics" accent="lime">
 
 <PieceSet accent="lime" note="Very basic · 7 steps">
 
@@ -371,9 +434,8 @@ struct Voice {
                 now[turn] += 0.02 * (wave[ear][turn] - now[turn]);
                 turn = (turn + 1) % life.stretch;
 
-                const double place = (1.0 - std::abs(2.0 * t - 1.0)) * (life.stretch - 1);
-                const size_t near = std::min<size_t>(place, life.stretch - 2);
-                return 0.25 * level * std::lerp(now[near], now[near + 1], place - near);
+                const double there_and_back = Kinesis::ping_pong(2.0 * t, 0.0, 1.0);
+                return 0.25 * level * Kinesis::sample_table(now, there_and_back);
             });
             (along >> read) | Audio[ear];
         }
@@ -530,9 +592,8 @@ struct Voice {
                 now[turn] += 0.02 * (wave[ear][turn] - now[turn]);
                 turn = (turn + 1) % life.stretch;
 
-                const double place = (1.0 - std::abs(2.0 * t - 1.0)) * (life.stretch - 1);
-                const size_t near = std::min<size_t>(place, life.stretch - 2);
-                return 0.25 * level * std::lerp(now[near], now[near + 1], place - near);
+                const double there_and_back = Kinesis::ping_pong(2.0 * t, 0.0, 1.0);
+                return 0.25 * level * Kinesis::sample_table(now, there_and_back);
             });
             (along >> read) | Audio[ear];
         }
@@ -807,9 +868,8 @@ struct Voice {
                 now[turn] += 0.02 * (wave[ear][turn] - now[turn]);
                 turn = (turn + 1) % life.stretch;
 
-                const double place = (1.0 - std::abs(2.0 * t - 1.0)) * (life.stretch - 1);
-                const size_t near = std::min<size_t>(place, life.stretch - 2);
-                return 0.25 * level * std::lerp(now[near], now[near + 1], place - near);
+                const double there_and_back = Kinesis::ping_pong(2.0 * t, 0.0, 1.0);
+                return 0.25 * level * Kinesis::sample_table(now, there_and_back);
             });
             (along >> read) | Audio[ear];
         }
@@ -1145,9 +1205,8 @@ struct Voice {
                 now[turn] += 0.02 * (wave[ear][turn] - now[turn]);
                 turn = (turn + 1) % life.stretch;
 
-                const double place = (1.0 - std::abs(2.0 * t - 1.0)) * (life.stretch - 1);
-                const size_t near = std::min<size_t>(place, life.stretch - 2);
-                return 0.25 * level * std::lerp(now[near], now[near + 1], place - near);
+                const double there_and_back = Kinesis::ping_pong(2.0 * t, 0.0, 1.0);
+                return 0.25 * level * Kinesis::sample_table(now, there_and_back);
             });
             (along >> read) | Audio[ear];
         }
@@ -1497,9 +1556,8 @@ struct Voice {
                 now[turn] += 0.02 * (wave[ear][turn] - now[turn]);
                 turn = (turn + 1) % life.stretch;
 
-                const double place = (1.0 - std::abs(2.0 * t - 1.0)) * (life.stretch - 1);
-                const size_t near = std::min<size_t>(place, life.stretch - 2);
-                return 0.25 * level * std::lerp(now[near], now[near + 1], place - near);
+                const double there_and_back = Kinesis::ping_pong(2.0 * t, 0.0, 1.0);
+                return 0.25 * level * Kinesis::sample_table(now, there_and_back);
             });
             (along >> read) | Audio[ear];
         }
@@ -1818,15 +1876,11 @@ void compose()
 
     const auto take = [path, desk, &held](double x, double y) {
         const auto touched = normalize_coords_aspect(x, y, desk);
-        const auto places = path->get_control_points();
-        float nearest = 9.0F;
-        for (size_t i = 0; i < places.size(); ++i) {
-            const float away = glm::distance(touched, places[i].position);
-            if (away < nearest) {
-                nearest = away;
-                held = i;
-            }
+        std::vector<glm::vec3> places;
+        for (const auto& place : path->get_control_points()) {
+            places.push_back(place.position);
         }
+        held = Kinesis::nearest_point(places, touched, 9.0F).value_or(held);
     };
 
     on_mouse_drag(desk, IO::MouseButtons::Left, pull, take);
@@ -10547,6 +10601,498 @@ void main()
 </Disclosure>
 
 </PieceSet>
+
+</Subject>
+
+<Subject id="time" title="Time" accent="lavender">
+
+<PieceSet accent="lavender" note="One place · 6 programs">
+
+## One place, many times
+
+Somebody walks across a loose string. A moment later the one they were walks across it too, and when that one lands, the string shakes under both. When a ball is about to hit, everything stops, and the ones they could be step out and try.
+
+<ExampleDownload bundle="openframeworks-place" label="Download the place" float={false} />
+
+The programs below are the same small world, taken further each time. It is a handful of numbers that can be kept, copied and run ahead, and none of it waits for the next picture.
+
+<StepPlayer label="Programs about time" steps={time}>
+
+<PlayerStep step={time[0]}>
+
+You, the one you were three seconds ago, and the ones you could be.
+
+#### What you see
+
+The blue one is not a recording laid over the picture. It stands on your string, and the string feels it. The pale ones are four copies of the whole scene, run on from the moment it stopped. One is red because the ball really reached it there.
+
+#### When there is no way out
+
+A heavy ball breaks the string whatever you do, and all four fall. Then you do. The one you were is still on a whole string, so it goes on as you.
+
+<ProgramFiles slot="program" example="openframeworks/place/three_of_you" files={[
+  { path: 'src/user_project.hpp', about: 'Who does what and when: the cues, the keys, and the clocks that are started. Start here.' },
+  { path: 'src/scene.hpp', about: 'The three times. The present on the clock of the sound, the look ahead on a thread of its own, and the one you were.' },
+  { path: 'src/world.hpp', about: 'The scene as plain numbers, with one function that moves it on by a step. It owns no clock, which is why it can be kept, copied and run ahead.' },
+  { path: 'src/stage.hpp', about: 'What is seen, drawn sixty times a second from what the others have left in the scene.' },
+  { path: 'src/drawing.hpp', about: 'The person, the ball, the evening and the keys, painted in memory, and how a picture is hung in the window. Nothing in it knows about time.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[1]}>
+
+The same world with nobody at the keys. Then, now and not yet take turns at being strong, and a weak one wears out.
+
+#### What you see
+
+The blue person lives on the string as it was, over waves that have since gone. The dots are futures being tried. When the present grows weak its string snaps, and an earlier moment is brought up to date and takes its place.
+
+<ProgramFiles slot="program" example="openframeworks/place/before_after" files={[
+  { path: 'src/user_project.hpp', about: 'Who lives in which time, what they feel of each other, and what stands by for when the string breaks. Start here.' },
+  { path: 'src/scene.hpp', about: 'The present, the futures that are tried, the takeover, and the visitor who lives in the past.' },
+  { path: 'src/world.hpp', about: 'The string, the ball and the figure as one value, and the futures that are run from it.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins. It is a plain value too, so it can be run ahead.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard of the three times, and how solid each of them is.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[2]}>
+
+Walk either of them, and hold the three times by hand.
+
+#### The panel
+
+Each curve is one time. To the left is how strong it has been, the handle is now, and the dotted part is where it is going. Move one handle and what is to come changes for all three.
+
+<ProgramFiles slot="program" example="openframeworks/place/yours_to_steer" files={[
+  { path: 'src/user_project.hpp', about: 'The scene from the step before, with a hand on it. Start here.' },
+  { path: 'src/scene.hpp', about: 'The three times again, and what the keys ask of whoever you are.' },
+  { path: 'src/world.hpp', about: 'The world, and what a person in it can want to do next.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins. It is a plain value too, so it can be run ahead, which is how the panel knows what is coming.' },
+  { path: 'src/panel.hpp', about: 'The three curves and their handles, drawn and taken hold of with Forma.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard of the three times, and how solid each of them is.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[3]}>
+
+The other mouse button rubs things out, and each time is lost in its own way.
+
+#### The string
+
+Rub it and it gets thin there, until it tears. The wear is part of the scene, so the futures have it too, and a red dot says where it will give way. The broken string is not removed. It goes on falling as a scene of its own, beside the one that took its place.
+
+#### What has been
+
+Rub the blue string and that moment is gone. The blue person has nothing to stand on, and falls out of the picture until there is a past again. A lost moment cannot help when the string tears, either.
+
+#### What may come
+
+Rub out the trail of what the orange person is about to do. They do it, and walk into the ball. What cannot be seen looks safe.
+
+<ProgramFiles slot="program" example="openframeworks/place/wear_it_yourself" files={[
+  { path: 'src/user_project.hpp', about: 'Who lives in which time, and the hand that rubs. Start here.' },
+  { path: 'src/world.hpp', about: 'The world, now with a string that wears, tears and mends.' },
+  { path: 'src/scene.hpp', about: 'The three times, the moments that are missing, and the search for one with a string that holds.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins.' },
+  { path: 'src/panel.hpp', about: 'The three curves, their handles, and what each says of itself when you point at it.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard, the falling halves among it.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[4]}>
+
+One time in the place of another, by hand.
+
+#### Then for now
+
+Drag the blue string onto the yellow one. That moment is the present again, with its ball and its people, and everything goes on from there.
+
+#### Not yet for now
+
+Press on a trail and you are at that point of it. Whoever you were is left standing for a moment.
+
+#### One person for the other
+
+Drag one onto the other. The one who lived in the past now has the real ball to dodge, and looks ahead to do it. Nothing had to be written for that. Which of them is in the present is only a matter of where they are kept.
+
+<ProgramFiles slot="program" example="openframeworks/place/swap_it_yourself" files={[
+  { path: 'src/user_project.hpp', about: 'What the hand can pick up, and what happens where it lets go. Start here.' },
+  { path: 'src/scene.hpp', about: 'The three times, and the one line of thought behind every swap: put another world in the place of the present.' },
+  { path: 'src/world.hpp', about: 'The world as a value, and the futures that are run from it.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins.' },
+  { path: 'src/panel.hpp', about: 'The three curves, their handles, and what each says of itself when you point at it.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard, and what is left behind.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[5]}>
+
+Three more things, and none of them keeps any of the times so far. Everything from the steps before still works.
+
+#### Smoke only goes forward
+
+It is worked out on the graphics card, once for each picture. Go back in time and the string is whole again, but the smoke that came off it is still in the air.
+
+#### Stones take as long as they take
+
+They are painted by following light, over and over, on a thread of their own. While one moves it is rough, and when it lies still it clears for some seconds. What is painted can be stood on. Rub the paint off and nobody can.
+
+#### Cells have no clock
+
+They grow when something else happens: the ball lands, a string gives way, one time takes the place of another. If nothing happened they would wait for ever.
+
+<ProgramFiles slot="program" example="openframeworks/place/rest_of_the_place" files={[
+  { path: 'src/user_project.hpp', about: 'Everything that is started, and what each of them waits for. Start here.' },
+  { path: 'src/ground.hpp', about: 'The stones, the painter who follows light, and the cells.' },
+  { path: 'src/scene.hpp', about: 'The three times, and what the others leave in them.' },
+  { path: 'src/world.hpp', about: 'The world, now with ground that can change under somebody.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins.' },
+  { path: 'src/panel.hpp', about: 'The three curves, their handles, and what each says of itself when you point at it.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard, the smoke among it.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+  { path: 'data/shaders/smoke_rule.comp', about: 'How one cell of air follows from the cells around it.' },
+  { path: 'data/shaders/smoke_emit.comp', about: 'One point for each cell of air.' },
+  { path: 'data/shaders/smoke.vert', about: 'Where the points are.' },
+  { path: 'data/shaders/smoke.frag', about: 'How the smoke takes the light.' },
+]} />
+
+</PlayerStep>
+
+</StepPlayer>
+
+</PieceSet>
+
+<PieceSet accent="coral" note="Your voice · 5 programs">
+
+## A sentence, sung
+
+Say something, and it is sung back to you by five of you.
+
+<ExampleDownload bundle="openframeworks-voices" label="Download the voices" float={false} />
+
+They are only ever saying what you said. But they stay on a vowel for as long as they like, stammer while they wait for the others, take a line from one to the next across the room, and come together again. It is a choir made of one sentence, and the sentence can be yours.
+
+### How to play
+
+All five start by themselves with a poem, and all five take your voice.
+
+- **Space** listens for eight seconds. Speak slowly, close to the microphone, with long vowels and a pause here and there: a pause ends a phrase, and phrases are what they have to work with. If it hears nobody, they go on with what they had.
+- **O** opens a recording instead. One person talking works best. Music behind it confuses them.
+- **The mouse** is different in each, and it is the first thing to try.
+- **Wear headphones.** Where somebody stands is half of it, and the microphone will not hear the speakers.
+
+<StepPlayer label="Programs about a voice" steps={sung}>
+
+<PlayerStep step={sung[0]}>
+
+Give it somebody talking, and hold on to what you like.
+
+#### What to do
+
+Press the space bar and talk for eight seconds. Or press O and open a recording: a message somebody left you, a speech, a child reading. Hold the mouse and they stay on the chord they are singing for as long as you do. Move up or down and it opens or closes. Let go, and they go on with your sentence.
+
+#### What they do with it
+
+One of them says a phrase and cannot leave the last vowel, and the others come in from across the room. Another phrase goes from one to the next, a syllable each. One sings alone, close to you, over a chord the others left standing far away. Then they are all in pieces, or they sink together until they stop.
+
+#### Play with it
+
+- Hold the mouse in the middle of a phrase, move up slowly, and let go when the chord is widest.
+- Give it one word, said once. Then a question. Then the same sentence whispered: without a voice there is no vowel to hold.
+- In `song.hpp`, fill `ways` with one of them eight times, `Way::SAGS` or `Way::PASSED`, and hear what that does to a whole poem.
+- Set every number in `moves` to `1.0` and the low note under the chords stays where it is.
+
+#### How long is a vowel
+
+As long as somebody holds it. A vowel is one small shape said again and again, a few hundred times a second. Say the same shape more often and it is higher, and still the same mouth. So nothing is stretched, and nobody has to know beforehand how long a note will be.
+
+#### If you take one thing
+
+Take `throat.hpp`. It says any part of a recording, and holds any vowel of it at any height. Give it to a character in a game, a door, or a line of text that is being typed.
+
+<ProgramFiles slot="program" example="openframeworks/voices/sentence_sung" files={[
+  { path: 'src/user_project.hpp', about: 'What it listens to, and what your hand does. Start here.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel. It works by itself.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording: where the sound repeats itself, and how soon.' },
+  { path: 'src/song.hpp', about: 'What the five do with each phrase, written from top to bottom as one of them lives it.' },
+  { path: 'src/choir.hpp', about: 'The five together, and what was really sung.' },
+  { path: 'src/air.hpp', about: 'A network between five people and two ears: where each stands, and how that is heard.' },
+  { path: 'src/picture.hpp', about: 'Hands what was sung to the graphics card.' },
+  { path: 'data/shaders/strands.frag', about: 'Draws the pitches with their overtones, the consonants, and the light where two are in tune.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={sung[1]}>
+
+Five people have your sentence between them, and nobody has all of it.
+
+#### What to do
+
+Drag from one cloth to another and those two are connected. One begins a sentence and waits on its last vowel. Whoever answers finishes it. Take hold of the thread and pull, and they are cut off in the middle of a word. Connect them again and they go on from that word.
+
+The space bar listens to you here too, O opens a recording, and C cuts everybody off. Leave it alone and they call each other.
+
+#### Who waits for whom
+
+Some pick up at once and some let it ring. If nobody answers, whoever is calling asks again, shorter each time and in more of a hurry, and at last gives up. If several want the same person, one gets through and the others find the line engaged. People who are near each other talk. Over a long way they have to sing.
+
+#### Play with it
+
+- Connect two, pull the thread out in the middle of a word, wait, and connect them again.
+- Call the small grey one at the top right. Nobody ever gets an answer there. In `people.hpp`, change its patience from `99` to `1` and it picks up.
+- Have several call the same person at once, and see who gets through.
+- In `calls.hpp`, set `shouts` to `0.0` and everybody sings, near or far. Set it to `9.0` and everybody talks.
+
+#### The cloths
+
+Each hangs where its person is heard, and is woven of what they said. Talking pulls two of them together, waiting makes one sag, and when a call ends they swing back.
+
+#### If you take one thing
+
+Take `calls.hpp`. A call is written from top to bottom, with nothing in it about being interrupted, and it can still be cut anywhere. Use it for whatever may have to wait, try again or be called off: a character who is spoken to, a download, a door that somebody else is holding.
+
+<ProgramFiles slot="program" example="openframeworks/voices/switchboard" files={[
+  { path: 'src/user_project.hpp', about: 'The hand on the board, what it listens to, and when they go on by themselves. Start here.' },
+  { path: 'src/calls.hpp', about: 'One call, from the first word to the last, and what is given back when it is cut.' },
+  { path: 'src/score.hpp', about: 'Who calls whom when nobody is at the board. It says what is waited for, and not how long that takes.' },
+  { path: 'src/people.hpp', about: 'The five, how patient each of them is, and where they are heard.' },
+  { path: 'src/picture.hpp', about: 'What a call does to two cloths.' },
+  { path: 'data/shaders/cloths.frag', about: 'Weaves the cloths, hangs them up and pulls at them.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
+  { path: 'src/air.hpp', about: 'A network between five people and two ears: where each stands, and how that is heard.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={sung[2]}>
+
+Here the picture sings back. Five people read your sentence from a sheet they are lying on, and every word they say folds it.
+
+#### What to do
+
+Take hold of the sheet and drag it. Whoever is lying there is taken along, is heard from where you put them, and has to read on as well as the folds allow. Space listens to you and O opens a recording, as before.
+
+#### What a fold does
+
+Where the sheet is drawn apart, they cannot leave a vowel. Where it is pushed together there is no room, and they say the same syllable again, shorter each time. Where it turns, their voice turns with it, and if it turns far enough they say it backwards.
+
+#### Play with it
+
+- Wait until one of them is on a long vowel, and drag that place slowly to the other side of the picture. Listen with headphones.
+- Drag quickly back and forth in one place, let go, and hear it arrive at the others.
+- In `sheet.hpp`, set `passes_on` to `2.0F` and a fold is with everybody in less than a second. Set `calm` to `0.15F` and the sheet hardly comes to rest.
+- In `readers.hpp`, set `keeps` to `0.0`. The folds still bend the voices, but a vowel no longer grows by being sung.
+
+#### Who leads
+
+Nobody. A long vowel draws the sheet further apart, and so it becomes longer. The fold goes on to the others, takes a while to get there, and bends what they are saying by then. Your hand is only one more that pushes. The same few phrases take about four seconds on a flat sheet and three times as long on one they have folded themselves.
+
+#### If you take one thing
+
+Take `sheet.hpp`. You can push it anywhere and ask it anywhere what it is like. Put sounds, letters, lamps or a crowd on it, and let what they do be what moves it.
+
+<ProgramFiles slot="program" example="openframeworks/voices/back_and_forth" files={[
+  { path: 'src/user_project.hpp', about: 'The hand on the sheet, what it listens to, and how all of it is put together. Start here.' },
+  { path: 'src/sheet.hpp', about: 'The sheet. Push it, and ask how it lies at some place. It works by itself.' },
+  { path: 'src/readers.hpp', about: 'How somebody reads in a fold, asked again at every syllable.' },
+  { path: 'src/score.hpp', about: 'How the voices push the sheet, who reads what, and how willing it is.' },
+  { path: 'src/ear.hpp', about: 'Hears who does what another did a while before.' },
+  { path: 'src/picture.hpp', about: 'Hands the voices and the sheet to the graphics card.' },
+  { path: 'data/shaders/sheet.frag', about: 'Compares every moment with every other and lays what comes of it on the sheet.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
+  { path: 'src/air.hpp', about: 'A network between five people and two ears: where each stands, and how that is heard.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={sung[3]}>
+
+Press anywhere, and that is where all five of them will say the same word at the same time.
+
+#### What to do
+
+Until then each goes their own way through your sentence: one rests a lot, one stays on the vowels, one says things twice. The further away you press, the longer they have. Keep the button down and they stay on the last word until you let go. Press somewhere else before they are there, and all of them find another way.
+
+#### Play with it
+
+- Press at the far side, and close your eyes. You will not hear that they are on their way to each other until they are there.
+- Press again and again before they arrive. The ways they did not go stay as thin lines.
+- Press very near, several times in a row, and there is hardly time for a word between one meeting and the next.
+- In `leg.hpp`, set `tries` to `1`. Now nobody looks ahead, and before each meeting somebody has to stand there and wait, sometimes for a second.
+- In `walk.hpp`, each of them has five numbers for what they like: to talk, to repeat, to stay on a vowel, to speak backwards, to rest. Make somebody who only rests.
+
+#### How they know
+
+Nobody is sped up or slowed down. Somebody on their way is a plain value, with where they are and the chance they draw from inside it. So it can be copied, and the copy run ahead: it does now what they would do later. Each of them tries 240 ways to go on, which takes about a millisecond for all five, and goes the one that comes out right. What is left over is a breath.
+
+#### If you take one thing
+
+Take `walk.hpp`. Anything that goes its own way and still has to be somewhere at a certain moment can be found like this: a crowd that opens a door together, music that ends when the lift arrives, a ball that lands on the last note.
+
+<ProgramFiles slot="program" example="openframeworks/voices/meeting" files={[
+  { path: 'src/user_project.hpp', about: 'What happens when you press, what it listens to, and when they go on by themselves. Start here.' },
+  { path: 'src/walk.hpp', about: 'Somebody on their way as a value, and how a way is found by running copies ahead. It works by itself.' },
+  { path: 'src/leg.hpp', about: 'What was found, written down for all five: what to say when, and how the ropes run.' },
+  { path: 'src/voices.hpp', about: 'Lives through what was found, and lets each be heard where they are.' },
+  { path: 'src/score.hpp', about: 'Where and when they meet if nobody asks.' },
+  { path: 'src/picture.hpp', about: 'Hands the ropes to the graphics card, with how far they have come.' },
+  { path: 'data/shaders/ropes.frag', about: 'Lays the ropes, winds the knots and lights them.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
+  { path: 'src/air.hpp', about: 'A network between five people and two ears: where each stands, and how that is heard.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={sung[4]}>
+
+Five people read, each along a brushstroke of their own. You paint with whichever of them you press on.
+
+#### What to do
+
+Press on a stroke and drag. You take the word that is there, and the ones after it, out of that person's line. Each is said under your hand for as long as you stay on it: go slowly and it is a long note, go quickly and it is hardly said. When you let go they read on, and from then on they have to go where you put those words to say them.
+
+Paint across somebody else and they are dragged along, and come into the key of what you paint with. The other mouse button rubs words out, and they go back to where they were.
+
+#### Play with it
+
+- Take one word and draw it out as slowly as you can, upwards. Let go, and wait for that person to come round to it again.
+- Pull the whole line of one of them to the far left, and that of another to the far right. Listen with headphones.
+- Scribble quickly through all five, and then leave them alone. Every time a word is said it wears off a little, and after nine times it goes home.
+- In `paint.hpp`, set `lasts` to `1` and nothing you paint is said more than once. Set it to `1000` and it stays.
+- Set `smears` to `0.0F` there, and whoever you paint over stays where they are, but still comes into your key.
+
+#### What the paint is
+
+A stroke is not a drawing of the sound. It is where the word is kept: when, how long, how high and from where it is said are read from it, by whoever comes past. So changing the picture is changing what will be said, and it stays in its place in the sentence whatever you do to it.
+
+#### If you take one thing
+
+Take `paint.hpp` with `readers.hpp`. Put your own things on the strokes: the steps of a dance, the stops of a train, lamps in a street. Somebody goes along them in order, and you can take any of it and put it elsewhere while they do.
+
+<ProgramFiles slot="program" example="openframeworks/voices/paint" files={[
+  { path: 'src/user_project.hpp', about: 'The mouse, what it listens to, and when the piece paints by itself. Start here.' },
+  { path: 'src/paint.hpp', about: 'The words as paint: laid somewhere, smeared, worn off and gone home.' },
+  { path: 'src/readers.hpp', about: 'Whoever reads along the paint, and what happens to them while you have them on the brush.' },
+  { path: 'src/hand.hpp', about: 'The brush, yours or that of the piece, and what is painted when nobody does.' },
+  { path: 'src/picture.hpp', about: 'Hands the dabs to the graphics card, in the order they were painted.' },
+  { path: 'data/shaders/canvas.frag', about: 'The linen, the bristles, and the wet paint of what is being said.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
+  { path: 'src/air.hpp', about: 'A network between five people and two ears: where each stands, and how that is heard.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
+]} />
+
+</PlayerStep>
+
+</StepPlayer>
+
+</PieceSet>
+
+<Fragment slot="theory">
+
+<PieceSet accent="lavender" note="Theory">
+
+## When there is no loop to fit into
+
+Say you are building a turntable that scans objects. Described, it is a short program:
+
+```text
+for each of 72 angles
+    turn the plate
+    wait until it is still
+    do
+        take a picture
+        wait for the check
+    until it is sharp
+```
+
+In a draw loop you cannot write it down that way, because `update()` has to return before the next frame. So it becomes a list of states, the time you entered each one, a flag for whether the check is back, and a `switch` that sorts it out sixty times a second. It works, and people ship it every day. But the seventy two angles are no longer anywhere in the code.
+
+A draw loop asks every part of a program what it does this frame. For a picture that is redrawn, that is a good question. A turntable, a file, a sensor and a conversation have no answer to it, so you invent one for each. Take the question away, and this is what you get back.
+
+### Things in the order they happen
+
+A function can wait in the middle and carry on from the next line, with its variables as it left them. So the turntable is the lines above, in C++, and there can be as many such functions as there are things going on. Each is started and later stopped, wherever it has got to, and the rest of the program does not have to be told.
+
+- [The switchboard](#time-switchboard) is one call written from top to bottom, tried again, engaged, and cut in the middle of a word.
+- [Several lines, two instruments](/personas/musician_starting/lines/#lines-form) changes what is played while it plays.
+- [An endless chain](/personas/musician_starting/familiar/#chain) is the short form, for when you do not want to write a function that waits.
+
+### Everything at its own pace
+
+A stiff spring wants thousands of steps a second, a room warming up wants one a minute, and fitting a surface takes as long as it takes. None of that has to do with a monitor. Each can have its own pace, and long work can go on beside the rest: the program keeps the last good answer until the new one replaces it whole. The frame is still there for what is about the frame. It is one of the times in the program, and not the one all the others live in.
+
+- [The rest of the place](#time-place) has a string, smoke, painted stones and growing cells in one picture, and no two of them keep the same time.
+- [The sheet of cloth](#sheet-tears) under Graphics is computed 48,000 times a second and drawn when the screen asks.
+- [Who decides what comes next](/personas/musician_starting/words/) grows its score on a thread of its own and hands it over between two blocks of sound.
+
+### Then and not yet
+
+If time is counted and not watched, you can hold it. What has been can be kept and read from anywhere. What is to come can be tried, since a part that is a plain value can be copied and run ahead. For the same reason, ten minutes in a room can be a test that runs without a screen, in however long its steps take to compute.
+
+- [When do they meet?](#time-meet) looks at 240 futures of each of five voices and takes the ones that arrive together.
+- [One person, three times](#time-three) has then, now and four things that may happen in one scene.
+- [Ghosts](/personas/visual_artist_starting/ghosts/) keeps the last seconds of a film in the picture, and [Motion](/personas/visual_artist_starting/motion/#time-is-a-place) reads one movement at five moments at once.
+- [Forking the past](/tutorials/sculpting-data/foundations/02-sampling-and-taps/#forking-the-past) does it with your voice while you are still talking, and [What you have already played](/personas/musician_starting/past/) makes an instrument of it.
+
+### When it goes both ways
+
+In a loop somebody is always first: input, then update, then draw. Parts that have their own time can push each other, and what comes back arrives when it arrives.
+
+- [Back and forth](#time-back-and-forth) has voices that fold a sheet, and a sheet that decides how they read on.
+- [Paint](#time-paint) lets you take words out of somebody's line and put them where they have to go to say them.
+- [Hands on the fire](/tutorials/sculpting-data/foundations/07-simulations-you-play/#hands-on-the-fire) measures a fire, relates it to your hand, and feeds both back into it.
+
+### What it asks of you
+
+You can do much of this with `ofThread`, and many good installations are built that way. What you write each time is everything around it: who waits for whom, how it stops, and how a result gets back to the thread that draws. Here that is part of the library. In return it asks for three things.
+
+- **Waiting and blocking are different.** A function that waits lets everything else go on. One that computes for two seconds holds up whatever shares its thread, so long work goes on a worker.
+- **Stopping happens between steps.** Give a long calculation places where it can stop.
+- **Coroutines look odd for a day or two.** Much of the time you will not write one.
+
+If your whole program is one picture redrawn from a few variables, a draw loop is a fine shape for it, and openFrameworks will get you there sooner.
+
+</PieceSet>
+
+</Fragment>
+
+</Subject>
+
+<Subject id="compute" title="Compute" accent="blue">
+
+<PieceSet accent="blue" note="To come">
+
+## Work that is not a picture
+
+This part is being written.
+
+</PieceSet>
+
+</Subject>
+
+</SubjectTabs>
+
+<Elsewhere path="/onboarding/openframeworks/" />
 
 ## Where to go from here
 

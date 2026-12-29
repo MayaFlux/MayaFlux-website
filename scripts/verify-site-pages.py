@@ -212,8 +212,17 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         assert "Open wide view" not in export and "Dock on page" not in export, name
     source = (PROJECT / "src/content/guides/onboarding/openframeworks/_index.mdx").read_text(encoding="utf-8")
     export = (DIST / "onboarding/openframeworks/index.md").read_text(encoding="utf-8")
-    assert re.findall(r"^```cpp\n[\s\S]*?^```$", export, flags=re.M) == re.findall(r"^```cpp\n[\s\S]*?^```$", source, flags=re.M)
-    assert export.count("**Recording** [") == export.count("[View this example on MayaFlux]") == 21
+    # A program is either written in the page or read from the files a ProgramFiles names, in that order.
+    programs = []
+    for match in re.finditer(r"^```cpp\n[\s\S]*?^```$|<ProgramFiles\b[^>]*?\bexample=\"([^\"]+)\" files=\{\[([\s\S]*?)\]\}", source, flags=re.M):
+        if match[1] is None:
+            programs.append(match[0])
+            continue
+        for path in re.findall(r"\bpath: '([^']+\.[ch]pp)'", match[2]):
+            code = (PROJECT / "examples" / match[1] / path).read_text(encoding="utf-8").rstrip()
+            programs.append(f"```cpp\n{code}\n```")
+    assert re.findall(r"^```cpp\n[\s\S]*?^```$", export, flags=re.M) == programs
+    assert export.count("**Recording** [") == export.count("[View this example on MayaFlux]") == 32
     assert "Open wide view" not in export and "Full screen" not in export
     words = (musician_directory / "words/index.md").read_text(encoding="utf-8")
     drone = words.split("### A drone with nothing struck", 1)[1]

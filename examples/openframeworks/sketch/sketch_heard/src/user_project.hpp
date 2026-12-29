@@ -35,9 +35,8 @@ struct Voice {
                 now[turn] += 0.02 * (wave[ear][turn] - now[turn]);
                 turn = (turn + 1) % life.stretch;
 
-                const double place = (1.0 - std::abs(2.0 * t - 1.0)) * (life.stretch - 1);
-                const size_t near = std::min<size_t>(place, life.stretch - 2);
-                return 0.25 * level * std::lerp(now[near], now[near + 1], place - near);
+                const double there_and_back = Kinesis::ping_pong(2.0 * t, 0.0, 1.0);
+                return 0.25 * level * Kinesis::sample_table(now, there_and_back);
             });
             (along >> read) | Audio[ear];
         }
