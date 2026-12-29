@@ -118,7 +118,7 @@ export const subjects = [
   { id: 'graphics', title: 'Graphics', accent: 'lime',
     hint: 'A very basic sketch, a sheet you can tear and a marsh at night.' },
   { id: 'time', title: 'Time', accent: 'lavender',
-    hint: 'What was, what is and what might be, in one picture.' },
+    hint: 'What was, what is and what might be, and a sentence that becomes a choir.' },
   { id: 'compute', title: 'Compute', accent: 'blue',
     hint: 'Work for the graphics card that is not a picture.' },
 ];
@@ -148,6 +148,13 @@ export const time = [
     src: '/video/onboarding/time-rest-of-the-place.mp4', poster: '/images/onboarding/time-rest-of-the-place.jpg',
     alt: 'The same two people, now with stones on both cliffs, green cells growing at the bottom of the gap and smoke rising through the string. The string tears and smoke comes off it, and the stones sink as somebody climbs them',
     caption: 'Played by a script.' },
+];
+
+export const sung = [
+  { id: 'time-sung', title: 'A sentence, sung', accent: 'coral', sound: true,
+    src: '/video/onboarding/time-sentence-sung.mp4', poster: '/images/onboarding/time-sentence-sung.jpg',
+    alt: 'Five colours of glowing strands with their overtones stacked above them, coming in from both sides of a dark window. They slide apart into chords, break into short pieces, sink together, and turn white where two of them meet',
+    caption: 'Emily Dickinson, read for LibriVox, public domain. A hand holds the chord from 17 to 22 seconds.' },
 ];
 
 <StudyGuideIntro studiesId="subjects" explore="Pick a subject"
@@ -10766,6 +10773,52 @@ They grow when something else happens: the ball lands, a string gives way, one t
 </PieceSet>
 
 <Fragment slot="theory">
+
+<PieceSet accent="coral" note="Your voice · 1 program">
+
+## A sentence, sung
+
+Say something, and it is sung back to you by five of you.
+
+They are only ever saying what you said. But they stay on a vowel for as long as they like, stammer while they wait for the others, take a line from one to the next across the room, and come together again. It is a choir made of one sentence, and the sentence can be yours.
+
+<StepPlayer label="Programs about a voice" steps={sung}>
+
+<PlayerStep step={sung[0]}>
+
+Give it somebody talking, and hold on to what you like.
+
+#### What to do
+
+Press the space bar and talk for eight seconds. Or press O and open a recording: a message somebody left you, a speech, a child reading. Hold the mouse and they stay on the chord they are singing for as long as you do. Move up or down and it opens or closes. Let go, and they go on with your sentence.
+
+#### What they do with it
+
+One of them says a phrase and cannot leave the last vowel, and the others come in from across the room. Another phrase goes from one to the next, a syllable each. One sings alone, close to you, over a chord the others left standing far away. Then they are all in pieces, or they sink together until they stop.
+
+#### How long is a vowel
+
+As long as somebody holds it. A vowel is one small shape said again and again, a few hundred times a second. Say the same shape more often and it is higher, and still the same mouth. So nothing is stretched, and nobody has to know beforehand how long a note will be.
+
+#### If you take one thing
+
+Take `throat.hpp`. It says any part of a recording, and holds any vowel of it at any height. Give it to a character in a game, a door, or a line of text that is being typed.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/sentence_sung" files={[
+  { path: 'src/user_project.hpp', about: 'What it listens to, and what your hand does. Start here.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel. It works by itself.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording: where the sound repeats itself, and how soon.' },
+  { path: 'src/song.hpp', about: 'What the five do with each phrase, written from top to bottom as one of them lives it.' },
+  { path: 'src/choir.hpp', about: 'Where they stand, how that is heard, and what was really sung.' },
+  { path: 'src/picture.hpp', about: 'Hands what was sung to the graphics card.' },
+  { path: 'data/shaders/strands.frag', about: 'Draws the pitches with their overtones, the consonants, and the light where two are in tune.' },
+]} />
+
+</PlayerStep>
+
+</StepPlayer>
+
+</PieceSet>
 
 <PieceSet accent="lavender" note="Theory">
 
