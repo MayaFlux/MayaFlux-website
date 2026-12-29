@@ -2,6 +2,8 @@
 
 #include "readers.hpp"
 
+#include "MayaFlux/Kinesis/Spatial/HitTest.hpp"
+
 /** @brief A stroke somebody makes: from where, by which way, and how long they take. */
 struct Gesture {
     std::array<glm::vec2, 4> by;
@@ -34,12 +36,12 @@ struct Hand {
         float nearest = brush.reach;
         for (int voice = 0; voice < painting.voices; ++voice) {
             for (int i = 0; i < painting.words; ++i) {
-                for (const auto& point : on.canvas.lines[voice][i].path) {
-                    if (glm::distance(point, where) < nearest) {
-                        nearest = glm::distance(point, where);
-                        who = voice;
-                        word = i;
-                    }
+                const auto& dab = on.canvas.lines[voice][i].path;
+                const auto point = Kinesis::nearest_point(dab, where, nearest);
+                if (point && glm::distance(dab[*point], where) < nearest) {
+                    nearest = glm::distance(dab[*point], where);
+                    who = voice;
+                    word = i;
                 }
             }
         }
@@ -93,9 +95,7 @@ struct Hand {
         for (int voice = 0; voice < painting.voices; ++voice) {
             for (int i = 0; i < painting.words; ++i) {
                 const auto& dab = on.canvas.lines[voice][i];
-                const auto near
-                    = [where](auto& p) { return glm::distance(p, where) < brush.reach; };
-                if (dab.painted && std::ranges::any_of(dab.path, near)) {
+                if (dab.painted && Kinesis::nearest_point(dab.path, where, brush.reach)) {
                     on.canvas.goes_home(voice, i);
                 }
             }

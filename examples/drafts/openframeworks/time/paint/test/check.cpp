@@ -1,11 +1,12 @@
 #include "MayaFlux/Vruta/Scheduler.hpp"
 #include "hand.hpp"
+#include "hear.hpp"
 #include <fstream>
 
 /** The painting without a screen or a sound, lived through as fast as it goes. */
 struct Quiet {
-    std::shared_ptr<Vruta::TaskScheduler> tasks = std::make_shared<Vruta::TaskScheduler>(48000);
     Readers on;
+    std::shared_ptr<Vruta::TaskScheduler> tasks = std::make_shared<Vruta::TaskScheduler>(48000);
     Hand hand { on };
     std::vector<double> left = std::vector<double>(400), right;
     double now {}, loudest {};
@@ -22,7 +23,7 @@ struct Quiet {
     {
         for (const double end = now + seconds; now < end && !until(); now += 400.0 / 48000.0) {
             tasks->process_token(Vruta::ProcessingToken::SAMPLE_ACCURATE, 400);
-            on.speak(left, right);
+            hear(on.air, left, right);
             for (double s : left)
                 loudest = std::max(loudest, std::abs(s));
             if (++frame % 2 == 0)
@@ -30,10 +31,7 @@ struct Quiet {
             each();
         }
     }
-    int painted(int who) const
-    {
-        return std::ranges::count_if(on.canvas.said[who], [](auto& s) { return s.painted.load(); });
-    }
+    int painted(int who) const { return std::ranges::count_if(on.canvas.said[who], [](auto& s) { return s.painted.load(); }); }
 };
 
 int main(int, char* argv[])
@@ -74,8 +72,9 @@ int main(int, char* argv[])
                 order.push_back(at);
             if (at == 3 && order.size() > 3 && order.size() < 14) {
                 in_it += 400.0 / 48000.0;
-                x = q.on.ears[0].x;
-            } });
+                x = 1.5 * q.on.air.places[0].side;
+            }
+        });
         bool follows = order.size() > 12;
         for (size_t i = 1; i < order.size(); ++i)
             follows = follows && order[i] == (order[i - 1] + 1) % painting.words;

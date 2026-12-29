@@ -64,7 +64,7 @@ struct Picture {
             const auto [who, at] = order[i];
             const auto& dab = on.canvas.lines[who][at];
             const bool said = on.at[who] == at;
-            const float loud = said ? std::min(9.0F * on.loud[who], 1.0F) : 0.0F;
+            const float loud = said ? std::min(9.0F * on.air.loud[who], 1.0F) : 0.0F;
             wet[who][at] = Kinesis::damp_asymmetric(wet[who][at], loud, 0.03F, 0.9F, step);
             glm::vec2 middle(0.0F);
             for (const auto& point : dab.path) {

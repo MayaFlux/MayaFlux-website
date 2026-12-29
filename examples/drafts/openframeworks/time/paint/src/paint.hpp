@@ -1,6 +1,9 @@
 #pragma once
 
-#include "throat.hpp"
+#include "air.hpp"
+
+#include "MayaFlux/Kinesis/MotionCurves.hpp"
+#include "MayaFlux/Kinesis/PathShape.hpp"
 
 /** @brief Somebody who reads along a brushstroke of their own. */
 struct Voice {
@@ -60,20 +63,16 @@ struct Said {
 /** @brief A point on a curve that is drawn by four. */
 inline glm::vec2 along(const std::array<glm::vec2, 4>& by, float t)
 {
-    const auto a = glm::mix(by[0], by[1], t), b = glm::mix(by[1], by[2], t);
-    const auto c = glm::mix(by[2], by[3], t);
-    return glm::mix(glm::mix(a, b, t), glm::mix(b, c, t), t);
+    const Eigen::Map<const Eigen::Matrix<float, 2, 4>> points(&by[0].x);
+    const auto at = Kinesis::cubic_bezier(points.cast<double>(), t);
+    return { at.x(), at.y() };
 }
 
 /** @brief The same curve in as many points as a dab has. */
 inline auto evenly(std::span<const glm::vec2> path)
 {
     std::array<glm::vec2, painting.points> even {};
-    for (int i = 0; i < painting.points; ++i) {
-        const float at = 1.0F * i * (path.size() - 1) / (painting.points - 1);
-        const size_t before = at;
-        even[i] = glm::mix(path[before], path[std::min(before + 1, path.size() - 1)], at - before);
-    }
+    std::ranges::copy(Kinesis::resample_uniform(path, painting.points), even.begin());
     return even;
 }
 
@@ -97,8 +96,7 @@ struct Painting {
     void takes(const Words& recording)
     {
         words = &recording;
-        const double spoken = words->all.front().pitch;
-        low = spoken / std::max(std::round(spoken / painting.low), 1.0);
+        low = low_note(words->all.front().pitch, painting.low);
         for (int who = 0; who < painting.voices; ++who) {
             for (int at = 0; at < painting.words; ++at) {
                 auto& dab = lines[who][at];

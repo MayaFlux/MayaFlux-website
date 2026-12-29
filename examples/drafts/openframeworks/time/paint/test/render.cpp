@@ -1,5 +1,6 @@
 #include "MayaFlux/Vruta/Scheduler.hpp"
 #include "hand.hpp"
+#include "hear.hpp"
 #include <fstream>
 /** Paints the score into a file, with nothing heard. render VOICE.wav OUT.raw */
 int main(int, char* argv[])
@@ -31,7 +32,7 @@ int main(int, char* argv[])
     bool made = false;
     for (int frame = 0; !over && now < 260.0; now += 400.0 / 48000.0, ++frame) {
         tasks->process_token(Vruta::ProcessingToken::SAMPLE_ACCURATE, 400);
-        on.speak(left, right);
+        hear(on.air, left, right);
         if (frame % 2 == 0)
             hand.moment(1.0F / 60.0F);
         if (made != hand.makes.has_value()) {
