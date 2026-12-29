@@ -360,7 +360,7 @@ void compose() {
         MayaFlux::create_line(0.1f, 1.0f, 12.0f, 256, false));
 
     // Mechanism 3: Logic with sequential criterion gates path writing
-    auto lfo  = vega.Sine(0.11f) | Graphics;
+    auto lfo  = vega.Sine(0.11f);
     auto gate = std::make_shared<Nodes::Generator::Logic>(
         [](std::span<bool> history) -> bool {
             if (history.size() < 6) return false;

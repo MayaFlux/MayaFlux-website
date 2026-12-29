@@ -210,7 +210,7 @@ void compose() {
     });
 
     auto clock    = vega.Impulse(20.0f) | Audio[0];
-    auto rate_mod = vega.Sine(0.01f, 80) | Graphics;
+    auto rate_mod = vega.Sine(0.01f, 80);
     clock->set_frequency_modulator(rate_mod);
 
     clock->on_impulse([points, clock, &angle, &imp_count](const Nodes::NodeContext& ctx) {
