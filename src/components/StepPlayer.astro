@@ -23,7 +23,7 @@ const { label, steps } = Astro.props;
       {steps.map(({ id, title, accent, sound }, index) => (
         <li data-study-accent={accent}>
           <a href={`#${id}`} data-step={id}>
-            <span aria-hidden="true">{index + 1}</span>{title}{sound && <small>with sound</small>}
+            <span aria-hidden="true" data-markdown-exclude="true">{index + 1}</span>{title}{sound && <small data-markdown-exclude="true">with sound</small>}
           </a>
         </li>
       ))}
