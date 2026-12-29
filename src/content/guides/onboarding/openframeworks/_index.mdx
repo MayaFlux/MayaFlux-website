@@ -167,6 +167,10 @@ export const sung = [
     src: '/video/onboarding/time-when-do-they-meet.mp4', poster: '/images/onboarding/time-when-do-they-meet.jpg',
     alt: 'Five coloured ropes wind round each other across a dark wall towards a thin ring. What lies ahead of them is there as thin lines. Where they arrive together there is a knot, and knot after knot it becomes one tangle',
     caption: 'It runs by itself. Nobody has asked for these meetings.' },
+  { id: 'time-paint', title: 'Paint', accent: 'rose', sound: true,
+    src: '/video/onboarding/time-paint.mp4', poster: '/images/onboarding/time-paint.jpg',
+    alt: 'Thick brushstrokes of red, yellow, green, blue and cream on dark linen. A ring moves along and lays a new stroke, and the strokes it crosses are dragged along with it',
+    caption: 'It runs by itself. The ring is the brush of the piece, and not yours.' },
 ];
 
 <StudyGuideIntro studiesId="subjects" explore="Pick a subject"
@@ -10784,7 +10788,7 @@ They grow when something else happens: the ball lands, a string gives way, one t
 
 </PieceSet>
 
-<PieceSet accent="coral" note="Your voice · 4 programs">
+<PieceSet accent="coral" note="Your voice · 5 programs">
 
 ## A sentence, sung
 
@@ -10794,7 +10798,7 @@ They are only ever saying what you said. But they stay on a vowel for as long as
 
 ### How to play
 
-All four start by themselves with a poem, and all four take your voice.
+All five start by themselves with a poem, and all five take your voice.
 
 - **Space** listens for eight seconds. Speak slowly, close to the microphone, with long vowels and a pause here and there: a pause ends a phrase, and phrases are what they have to work with. If it hears nobody, they go on with what they had.
 - **O** opens a recording instead. One person talking works best. Music behind it confuses them.
@@ -10957,6 +10961,45 @@ Take `walk.hpp`. Anything that goes its own way and still has to be somewhere at
   { path: 'src/score.hpp', about: 'Where and when they meet if nobody asks.' },
   { path: 'src/picture.hpp', about: 'Hands the ropes to the graphics card, with how far they have come.' },
   { path: 'data/shaders/ropes.frag', about: 'Lays the ropes, winds the knots and lights them.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={sung[4]}>
+
+Five people read, each along a brushstroke of their own. You paint with whichever of them you press on.
+
+#### What to do
+
+Press on a stroke and drag. You take the word that is there, and the ones after it, out of that person's line. Each is said under your hand for as long as you stay on it: go slowly and it is a long note, go quickly and it is hardly said. When you let go they read on, and from then on they have to go where you put those words to say them.
+
+Paint across somebody else and they are dragged along, and come into the key of what you paint with. The other mouse button rubs words out, and they go back to where they were.
+
+#### Play with it
+
+- Take one word and draw it out as slowly as you can, upwards. Let go, and wait for that person to come round to it again.
+- Pull the whole line of one of them to the far left, and that of another to the far right. Listen with headphones.
+- Scribble quickly through all five, and then leave them alone. Every time a word is said it wears off a little, and after nine times it goes home.
+- In `paint.hpp`, set `lasts` to `1` and nothing you paint is said more than once. Set it to `1000` and it stays.
+- Set `smears` to `0.0F` there, and whoever you paint over stays where they are, but still comes into your key.
+
+#### What the paint is
+
+A stroke is not a drawing of the sound. It is where the word is kept: when, how long, how high and from where it is said are read from it, by whoever comes past. So changing the picture is changing what will be said, and it stays in its place in the sentence whatever you do to it.
+
+#### If you take one thing
+
+Take `paint.hpp` with `readers.hpp`. Put your own things on the strokes: the steps of a dance, the stops of a train, lamps in a street. Somebody goes along them in order, and you can take any of it and put it elsewhere while they do.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/paint" files={[
+  { path: 'src/user_project.hpp', about: 'The mouse, what it listens to, and when the piece paints by itself. Start here.' },
+  { path: 'src/paint.hpp', about: 'The words as paint: laid somewhere, smeared, worn off and gone home.' },
+  { path: 'src/readers.hpp', about: 'Whoever reads along the paint, and what happens to them while you have them on the brush.' },
+  { path: 'src/hand.hpp', about: 'The brush, yours or that of the piece, and what is painted when nobody does.' },
+  { path: 'src/picture.hpp', about: 'Hands the dabs to the graphics card, in the order they were painted.' },
+  { path: 'data/shaders/canvas.frag', about: 'The linen, the bristles, and the wet paint of what is being said.' },
   { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
   { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
 ]} />
