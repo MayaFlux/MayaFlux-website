@@ -19,7 +19,8 @@ const read = await Promise.all(files.map(async ({ path, about }) => {
   const source = sources[`/examples/${example}/${path}`];
   if (!source) throw new Error(`ProgramFiles: no ${path} in examples/${example}`);
   const lang = path.endsWith('pp') ? 'cpp' : 'glsl';
-  return { path, name: path.split('/').at(-1)!, about, lang, code: (await source()).trimEnd() } as const;
+  // Code takes one line break off the end, and a copied file needs one.
+  return { path, name: path.split('/').at(-1)!, about, lang, code: `${(await source()).trimEnd()}\n\n` } as const;
 }));
 ---
 <program-files class="program-files">
