@@ -10785,7 +10785,7 @@ for each of 72 angles
     until it is sharp
 ```
 
-In a draw loop you cannot write it down that way, because `update()` has to return before the next frame. So the program becomes a list of states, a variable that says which one you are in, the time you entered it, a flag for whether the check is back, and a `switch` that sorts it out sixty times a second. It works. People ship it every day. But the seventy two angles are no longer anywhere in the code. They are something the code does if you follow it for long enough.
+In a draw loop you cannot write it down that way, because `update()` has to return before the next frame. So the program becomes a list of states, a variable that says which one you are in, the time you entered it, a flag for whether the check is back, and a `switch` that sorts it out sixty times a second. It works, and people ship it every day. But the seventy two angles are no longer anywhere in the code.
 
 A draw loop asks every part of a program the same question: what do you do this frame? For a picture that is redrawn, it is a good question. A turntable, a file, a sensor, a fit, a test and a conversation with a device have no answer to it, so you invent one for each.
 
@@ -10805,13 +10805,13 @@ A stiff spring wants thousands of steps a second. A room warming up wants one a 
 
 When a simulation is stepped from the draw loop, its step is the display's until you separate them, and the usual separation is a loop inside the loop: so many small steps a frame, tuned on your machine. Put the program on a faster screen, or a slower laptop, and you tune it again, or it behaves like another system.
 
-Give the simulation a clock of its own and the step is a fact about the spring. The sheet of cloth further up this page is computed 48,000 times a second and drawn when the screen asks. The screen never learns how often that was.
+Give the simulation a clock of its own and the step is a fact about the spring. The [sheet of cloth](#sheet-tears) under Graphics is computed 48,000 times a second and drawn when the screen asks.
 
 ### Answers that take a while
 
 Reading a large scan, fitting a surface, planning a path, looking for a face: some work takes two seconds, or twenty, and you do not know which beforehand.
 
-It can simply take that long. The program goes on with the last good answer, and the new one replaces it whole when it is ready. Nothing sees half of it. You can show how far it has come, start it again because the input changed, or have four running and use each as it arrives.
+It can simply take that long. The program goes on with the last good answer, and the new one replaces it whole when it is ready. You can show how far it has come, start it again because the input changed, or have four running and use each as it arrives.
 
 That changes what you attempt. You stop asking whether something fits in sixteen milliseconds, and ask whether it is worth waiting for.
 
@@ -10825,17 +10825,17 @@ Here a reading can keep the time it was made. Then you can ask for the picture t
 
 If time is counted and not watched, a program does not have to live through it. The scheduler that runs your sequence can be made in a unit test and stepped by hand. A protocol that lasts ten minutes in the room is then checked in however long its steps take to compute, on a machine with no screen and no sound card, and it goes the same way each time.
 
-So "it only fails after eight minutes" becomes a test. The code under test is the code that runs in the room, not a copy with the waiting taken out.
+So "it only fails after eight minutes" becomes a test. The code under test is the code that runs in the room.
 
 ### Parts that come and go
 
 In a draw loop, `update()` knows everybody. Add a thing and you add its line there, in the right place, and its cost is added to everyone's frame. Take it out and you go looking for what it left behind.
 
-A part that carries its own time is started, and later it is stopped. The rest of the program does not have to be told. You can give it to a colleague, use it in the next project, or replace it while the program runs. And something that only matters twice a day can wait to be told, and not be asked sixty times a second whether it is needed yet.
+A part that carries its own time is started, and later it is stopped. The rest of the program does not have to be told. You can use it in the next project, or replace it while the program runs. And something that only matters twice a day can wait to be told, and not be asked sixty times a second whether it is needed yet.
 
 ### And the frame?
 
-It is still there. A screen wants pictures at a steady rate, and MayaFlux sees to that. If something of yours really is about each frame, ask to be called each frame, and it is one line. It has become one of the times in the program, where before it was the one all the others had to live in.
+It is still there. A screen wants pictures at a steady rate, and MayaFlux sees to that. If something of yours really is about each frame, ask to be called each frame, and it is one line. It is one of the times in the program now, and not the one all the others live in.
 
 If your whole program is one picture redrawn from a few variables, a draw loop is a fine shape for it, and openFrameworks will get you there sooner.
 
@@ -10845,11 +10845,11 @@ You can. openFrameworks gives you `ofThread`, and a channel to send results thro
 
 What you write each time is everything around it: who waits for whom, how it stops, how a result gets across without being read half finished. Then there is the last step. You are probably using openFrameworks because you want that result as a texture, in a shader, on the screen. Those belong to the thread that draws. So the answer waits in a queue until `update()` comes round to fetch it, and you are back in the loop you had left.
 
-In MayaFlux the waiting, the handing over and the things that receive are parts of one library. A mesh takes its next shape from whichever thread made it. Work for the graphics card can be sent from the thread that needs it. What arrives does not first have to be brought home.
+In MayaFlux the waiting, the handing over and the things that receive are parts of one library. A mesh takes its next shape from whichever thread made it. Work for the graphics card can be sent from the thread that needs it.
 
 ### What it asks of you
 
-- **Waiting and blocking are different things.** A function that waits lets everything else go on. One that sleeps, or computes for two seconds, holds up whatever shares its thread. If that is the thread of the sound you will hear it, and if it is the thread of the picture you will see it. Long work goes on a worker.
+- **Waiting and blocking are different things.** A function that waits lets everything else go on. One that sleeps, or computes for two seconds, holds up whatever shares its thread. On the thread of the sound you will hear it, and on the thread of the picture you will see it. Long work goes on a worker.
 - **Stopping happens between steps.** Nothing breaks into a calculation halfway. Give a long one places where it can stop.
 - **Coroutines look odd for a day or two.** Much of the time you will not write one, since repeating, sequences and cues have ready calls.
 
