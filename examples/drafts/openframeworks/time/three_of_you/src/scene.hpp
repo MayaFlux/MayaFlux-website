@@ -6,6 +6,7 @@ constexpr struct {
     int steps = 4800; ///< a second
     double ago = 3.0; ///< seconds from you to the one you were
     float before = 0.9F; ///< seconds before the ball reaches you, when everything stops
+    float picture = 1.0F / 60.0F; ///< seconds from one picture to the next
 } life;
 
 /** The newest value of something that is written at one place and read at many. */

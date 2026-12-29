@@ -100,7 +100,7 @@ void compose()
     schedule_metro(1.0 / life.steps, live(scene), "now");
     schedule_task("ahead", ahead(get_scheduler()->add_worker("ahead"), scene));
     schedule_metro(
-        stage.passed, [&] { stage.picture(scene); }, "picture",
+        life.picture, [&] { stage.picture(scene); }, "picture",
         Vruta::ProcessingToken::FRAME_ACCURATE);
 
     // Whoever stands by waits for the string to break.

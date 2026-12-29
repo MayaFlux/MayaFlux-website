@@ -5,13 +5,22 @@
 #include "scene.hpp"
 #include "voice.hpp"
 
+/** The colours of the strings. */
+constexpr struct {
+    glm::vec3 warm { 1.0F, 0.62F, 0.22F };
+    glm::vec3 cool { 0.30F, 0.52F, 1.0F };
+    glm::vec3 torn { 1.0F, 0.12F, 0.08F };
+} tint;
+
+/** Lines and points are never see through, so a faint one is nearer to the dusk behind it. */
+inline glm::vec3 faint(const glm::vec3& colour, float solid)
+{
+    return glm::mix(glm::vec3(0.10F, 0.06F, 0.08F), colour, solid * solid);
+}
+
 /** Everything that is seen, drawn sixty times a second from what the others have left in the scene.
  */
 struct Stage {
-    static constexpr float passed = 1.0F / 60.0F;
-    static constexpr glm::vec3 warm { 1.0F, 0.62F, 0.22F }, cool { 0.30F, 0.52F, 1.0F };
-    static constexpr glm::vec3 torn_red { 1.0F, 0.12F, 0.08F };
-
     Book figure_book { { 0.88F, 0.38F, 0.22F }, { 0.25F, 0.58F, 0.64F } };
     Book visitor_book { { 0.42F, 0.55F, 0.86F }, { 0.80F, 0.84F, 0.95F } };
     Picture evening = draw_evening(), round = draw_ball();
@@ -55,7 +64,7 @@ struct Stage {
     void picture(Scene& scene)
     {
         const World now = scene.now.get();
-        scene.steering.pass(passed);
+        scene.steering.pass(life.picture);
         take_turns(scene);
         const int between = remember(scene, now);
         if (now.whole()) {
@@ -63,7 +72,7 @@ struct Stage {
         }
         then_voice.hear(scene.then, scene.past ? 0.3 + 0.7 * turned : 0.0);
         for (auto& reach : scene.reach) {
-            reach = std::min(reach + 0.12F * passed, 2.0F);
+            reach = std::min(reach + 0.12F * life.picture, 2.0F);
         }
 
         const float is = glm::mix(1.0F, 0.28F, turned), was = glm::mix(0.34F, 1.0F, turned);
@@ -84,12 +93,12 @@ private:
             torn = scene.broke.get(); // it was gone before a picture could be made of it
             turns.replaced();
         } else if (panel.by_itself->value) {
-            turns.pass(passed);
+            turns.pass(life.picture);
         }
         scene.foresight = turns.keen(Turns::NOT_YET);
         scene.coarse = turns.coarse();
         const bool then_is_stronger = turns.strong[Turns::THEN] > turns.strong[Turns::NOW];
-        turned = Kinesis::damp(turned, then_is_stronger ? 1.0F : 0.0F, 0.2F, passed);
+        turned = Kinesis::damp(turned, then_is_stronger ? 1.0F : 0.0F, 0.2F, life.picture);
     }
 
     /** Keeps this moment, or not when memory is worn, and finds the one to show as the past. */
@@ -101,15 +110,10 @@ private:
         }
         const double shown = now.time - ago(now.time);
         const auto kept = scene.kept->sample(shown);
+        scene.shown = shown;
         scene.past = !scene.gaps.has(shown);
         scene.then = kept ? *kept : now;
         return between;
-    }
-
-    /** Lines and points are never see through, so a faint one is nearer to the dusk behind it. */
-    static glm::vec3 faint(const glm::vec3& colour, float solid)
-    {
-        return glm::mix(glm::vec3(0.10F, 0.06F, 0.08F), colour, solid * solid);
     }
 
     /** The string as it is, thin and pale where it is worn. */
@@ -119,7 +123,7 @@ private:
         for (int i = 0; i < string.points; ++i) {
             const glm::vec2 at(room.left + i * string.apart, room.top + now.up[i]);
             points.push_back({ .position = in_window(at),
-                .color = glm::vec4(glm::mix(colour, torn_red, now.worn[i]), 1.0F),
+                .color = glm::vec4(glm::mix(colour, tint.torn, now.worn[i]), 1.0F),
                 .thickness = 1.0F - 0.75F * now.worn[i] });
         }
         new_line->set_control_points(points);
@@ -128,17 +132,17 @@ private:
     void draw_strings(const World& now, float is, const World& then, float was)
     {
         if (now.whole()) {
-            draw_now(now, faint(warm, is));
+            draw_now(now, faint(tint.warm, is));
         }
-        lay(old_line, then.up, 0, was > 0.0F ? string.points : 0, faint(cool, was));
+        lay(old_line, then.up, 0, was > 0.0F ? string.points : 0, faint(tint.cool, was));
 
-        fallen += passed;
+        fallen += life.picture;
         const float left = std::max(1.0F - 0.5F * fallen, 0.0F);
         const int end = left > 0.0F ? string.points : 0;
-        const glm::vec3 red = faint(torn_red, left);
+        const glm::vec3 red = faint(tint.torn, left);
         if (torn.torn()) { // its time goes on, though it is nobody's present any more
             for (int i = 0; i < 20 && end > 0; ++i) {
-                torn.step(passed / 20.0F, {});
+                torn.step(life.picture / 20.0F, {});
             }
             lay(torn_line, torn.up, 0, std::min(torn.cut + 1, end), red);
             lay(other_torn, torn.up, end > 0 ? torn.cut + 1 : 0, end, red);
@@ -202,6 +206,14 @@ private:
         }
         maybe.show(figure_book.pages[6], shows);
 
+        for (size_t i = 0; i < scene.reach.size(); ++i) { // and where one was rubbed out, a hole
+            const float left = 1.0F - Kinesis::smoothstep(0.05F, 0.4F, scene.reach[i].load());
+            if (left > 0.0F) {
+                dot(scene.holes[i], faint(white, 0.6F), 40.0F * left);
+                dot(scene.holes[i], glm::vec3(0.004F), 34.0F * left);
+            }
+        }
+
         const bool visiting = scene.steering.visitor; // a lamp over the one you are
         const glm::vec2 you = visiting ? visitor.at : now.figure.at;
         dot(you + glm::vec2(0.0F, 2.35F), glm::vec3(scene.steering.fresh > 0.0F ? 1.0F : 0.35F),
@@ -239,6 +251,6 @@ private:
             Turns::NOW, std::format("now: {} steps", life.steps / life.coarser[scene.coarse]));
         panel.say(Turns::NOT_YET, std::format("not yet: {}, {:.1f} s on", tried, far));
         const double time = scene.now.get().time;
-        panel.draw(*turns, passed, time, ago(time), scene.gaps);
+        panel.draw(*turns, life.picture, time, ago(time), scene.gaps);
     }
 };

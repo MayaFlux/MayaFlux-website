@@ -138,8 +138,16 @@ export const time = [
     caption: 'Played by a script, keys and panel both.' },
   { id: 'time-wear', title: 'Wear it yourself', accent: 'rose', sound: true,
     src: '/video/onboarding/time-wear-it-yourself.mp4', poster: '/images/onboarding/time-wear-it-yourself.jpg',
-    alt: 'The same scene and panel. The yellow string is rubbed thin in one place and tears, and its two red halves whip and fall while a whole string is already in its place. Later the blue person drops out of the picture, and comes back',
-    caption: 'Played by a script. The string tears after about four seconds, and the past runs out after nine.' },
+    alt: 'The same scene and panel. The yellow string is rubbed thin in one place and tears, and its two red halves whip and fall while a whole string is already in its place. Later the blue string is rubbed and the blue person drops out of the picture, and then the orange one is struck by a ball it did not see',
+    caption: 'Played by a script. The string tears at about 4 seconds, the past goes at 9, and the way ahead from 14.' },
+  { id: 'time-swap', title: 'Swap it yourself', accent: 'coral', sound: true,
+    src: '/video/onboarding/time-swap-it-yourself.mp4', poster: '/images/onboarding/time-swap-it-yourself.jpg',
+    alt: 'The blue person is dragged onto the orange one and they change places in time, so that the blue one is now solid and dodges the ball. The blue string is laid over the yellow one. Then the scene leaps ahead three times, and each time a fading copy is left standing where it was',
+    caption: 'Played by a script. A trade at 2 seconds, back in time at 7, and ahead from 11.' },
+  { id: 'time-place', title: 'The rest of the place', accent: 'blue', sound: true,
+    src: '/video/onboarding/time-rest-of-the-place.mp4', poster: '/images/onboarding/time-rest-of-the-place.jpg',
+    alt: 'The same two people, now with stones on both cliffs, green cells growing at the bottom of the gap and smoke rising through the string. The string tears and smoke comes off it, and the stones sink as somebody climbs them',
+    caption: 'Played by a script.' },
 ];
 
 <StudyGuideIntro studiesId="subjects" explore="Pick a subject"
@@ -10587,7 +10595,7 @@ void main()
 
 <Subject id="time" title="Time" accent="lavender">
 
-<PieceSet accent="lavender" note="One place · 4 programs">
+<PieceSet accent="lavender" note="One place · 6 programs">
 
 ## One place, many times
 
@@ -10671,11 +10679,11 @@ Rub it and it gets thin there, until it tears. The wear is part of the scene, so
 
 #### What has been
 
-Rub the blue strip and those moments are gone. When the blue person gets to them there is nothing to stand on. They cannot help when the string tears, either.
+Rub the blue string and that moment is gone. The blue person has nothing to stand on, and falls out of the picture until there is a past again. A lost moment cannot help when the string tears, either.
 
 #### What may come
 
-Rub a trail and nobody looks further along it. Whatever lies beyond is taken to be safe.
+Rub out the trail of what the orange person is about to do. They do it, and walk into the ball. What cannot be seen looks safe.
 
 <ProgramFiles slot="program" example="drafts/openframeworks/time/wear_it_yourself" files={[
   { path: 'src/user_project.hpp', about: 'Who lives in which time, and the hand that rubs. Start here.' },
@@ -10686,6 +10694,69 @@ Rub a trail and nobody looks further along it. Whatever lies beyond is taken to 
   { path: 'src/stage.hpp', about: 'What is seen and heard, the falling halves among it.' },
   { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
   { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[4]}>
+
+One time in the place of another, by hand.
+
+#### Then for now
+
+Drag the blue string onto the yellow one. That moment is the present again, with its ball and its people, and everything goes on from there.
+
+#### Not yet for now
+
+Press on a trail and you are at that point of it. Whoever you were is left standing for a moment.
+
+#### One person for the other
+
+Drag one onto the other. The one who lived in the past now has the real ball to dodge, and looks ahead to do it. Nothing had to be written for that. Which of them is in the present is only a matter of where they are kept.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/swap_it_yourself" files={[
+  { path: 'src/user_project.hpp', about: 'What the hand can pick up, and what happens where it lets go. Start here.' },
+  { path: 'src/scene.hpp', about: 'The three times, and the one line of thought behind every swap: put another world in the place of the present.' },
+  { path: 'src/world.hpp', about: 'The world as a value, and the futures that are run from it.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins.' },
+  { path: 'src/panel.hpp', about: 'The three curves, their handles, and what each says of itself when you point at it.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard, and what is left behind.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[5]}>
+
+Three more things, and none of them keeps any of the times so far. Everything from the steps before still works.
+
+#### Smoke only goes forward
+
+It is worked out on the graphics card, once for each picture. Go back in time and the string is whole again, but the smoke that came off it is still in the air.
+
+#### Stones take as long as they take
+
+They are painted by following light, over and over, on a thread of their own. While one moves it is rough, and when it lies still it clears for some seconds. What is painted can be stood on. Rub the paint off and nobody can.
+
+#### Cells have no clock
+
+They grow when something else happens: the ball lands, a string gives way, one time takes the place of another. If nothing happened they would wait for ever.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/rest_of_the_place" files={[
+  { path: 'src/user_project.hpp', about: 'Everything that is started, and what each of them waits for. Start here.' },
+  { path: 'src/ground.hpp', about: 'The stones, the painter who follows light, and the cells.' },
+  { path: 'src/scene.hpp', about: 'The three times, and what the others leave in them.' },
+  { path: 'src/world.hpp', about: 'The world, now with ground that can change under somebody.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins.' },
+  { path: 'src/panel.hpp', about: 'The three curves, their handles, and what each says of itself when you point at it.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard, the smoke among it.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+  { path: 'data/shaders/smoke_rule.comp', about: 'How one cell of air follows from the cells around it.' },
+  { path: 'data/shaders/smoke_emit.comp', about: 'One point for each cell of air.' },
+  { path: 'data/shaders/smoke.vert', about: 'Where the points are.' },
+  { path: 'data/shaders/smoke.frag', about: 'How the smoke takes the light.' },
 ]} />
 
 </PlayerStep>

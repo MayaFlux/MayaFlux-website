@@ -1,0 +1,36 @@
+#version 460
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0, std430) readonly buffer CellState { vec4 cell_state[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices { float vertices[]; };
+layout(push_constant) uniform PC { uint width; uint height; float extent; float point_size; } pc;
+
+float smoke(int x, int y)
+{
+    x = clamp(x, 0, int(pc.width) - 1);
+    y = clamp(y, 0, int(pc.height) - 1);
+    return cell_state[uint(y) * pc.width + uint(x)].w;
+}
+
+// One point for each cell, over the room and not over the panel beside it.
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height) {
+        return;
+    }
+    int x = int(i % pc.width), y = int(i / pc.width);
+    uint b = i * 18u;
+    for (uint k = 0u; k < 18u; ++k) {
+        vertices[b + k] = 0.0;
+    }
+    vec2 uv = (vec2(x, y) + 0.5) / vec2(pc.width, pc.height);
+    vertices[b] = uv.x * 1.6 - 1.0;
+    vertices[b + 1u] = uv.y * 2.0 - 1.0;
+    vertices[b + 3u] = smoke(x, y);
+    vertices[b + 4u] = 0.5 * (smoke(x + 1, y) - smoke(x - 1, y));
+    vertices[b + 5u] = 0.5 * (smoke(x, y + 1) - smoke(x, y - 1));
+    vertices[b + 6u] = 1.0;
+    vertices[b + 7u] = 16.0;
+    vertices[b + 8u] = uv.x;
+    vertices[b + 9u] = uv.y;
+}

@@ -4,12 +4,24 @@
 #include "scene.hpp"
 #include "voice.hpp"
 
+/** The colours of the strings. */
+constexpr struct {
+    glm::vec3 warm { 1.0F, 0.62F, 0.22F };
+    glm::vec3 cool { 0.12F, 0.20F, 0.42F };
+} tint;
+
+/** The same person in another light. */
+inline Book in_light(Book book, const glm::vec3& light, float solid)
+{
+    for (Picture& page : book.pages) {
+        page = seen_as(std::move(page), light, 0.6F, solid);
+    }
+    return book;
+}
+
 /** Everything that is seen, drawn sixty times a second from what the others have left in the scene.
  */
 struct Stage {
-    static constexpr float passed = 1.0F / 60.0F;
-    static constexpr glm::vec3 warm { 1.0F, 0.62F, 0.22F }, cool { 0.12F, 0.20F, 0.42F };
-
     /** You, the one you were, the ones you could be and the ones who did not make it. */
     struct {
         Book you { { 0.88F, 0.38F, 0.22F }, { 0.25F, 0.58F, 0.64F } };
@@ -66,12 +78,12 @@ struct Stage {
     {
         const World now = scene.now.get();
         const bool touched = scene.left || scene.right || scene.up;
-        scene.idle = touched ? 0.0F : scene.idle + passed;
+        scene.idle = touched ? 0.0F : scene.idle + life.picture;
         used = { used[0] || scene.up, used[1] || scene.left, used[2] || scene.right };
 
-        echo.follow(scene, now, passed);
-        rescue = rescuing ? std::min(rescue + passed / 1.2F, 1.0F) : 0.0F;
-        dark = Kinesis::damp(dark, scene.still ? 0.5F : 0.0F, 0.12F, passed);
+        echo.follow(scene, now, life.picture);
+        rescue = rescuing ? std::min(rescue + life.picture / 1.2F, 1.0F) : 0.0F;
+        dark = Kinesis::damp(dark, scene.still ? 0.5F : 0.0F, 0.12F, life.picture);
         veil.show(night, dark);
 
         draw_people(now);
@@ -80,7 +92,7 @@ struct Stage {
         if (look.number != scene.looks) {
             look = { .number = scene.looks, .shown = 0.0F };
         }
-        look.shown += passed;
+        look.shown += life.picture;
         const bool ahead = outcomes && look.shown < 60.0F;
         draw_break(ahead && scene.still ? &*outcomes : nullptr);
         if (ahead) {
@@ -93,14 +105,6 @@ struct Stage {
     }
 
 private:
-    static Book in_light(Book book, const glm::vec3& light, float solid)
-    {
-        for (Picture& page : book.pages) {
-            page = seen_as(std::move(page), light, 0.6F, solid);
-        }
-        return book;
-    }
-
     void draw_people(const World& now)
     {
         const float becomes = Kinesis::smoothstep(0.2F, 0.9F, rescue); // the one you were is you
@@ -123,11 +127,12 @@ private:
     {
         const bool broken = now.cut >= 0, gone = rescue > 0.5F;
         const int cut = broken ? now.cut + 1 : string.points;
-        lay(one_part, now.up, 0, gone ? 0 : cut, warm);
-        lay(other_part, now.up, gone ? string.points : cut, string.points, warm);
+        lay(one_part, now.up, 0, gone ? 0 : cut, tint.warm);
+        lay(other_part, now.up, gone ? string.points : cut, string.points, tint.warm);
 
         const float becomes = Kinesis::smoothstep(0.2F, 0.9F, rescue);
-        lay(old_string, echo.then.up, 0, broken ? string.points : 0, glm::mix(cool, warm, becomes));
+        lay(old_string, echo.then.up, 0, broken ? string.points : 0,
+            glm::mix(tint.cool, tint.warm, becomes));
     }
 
     /** When nothing can be done about it, shows how the string is going to break. */
@@ -135,8 +140,8 @@ private:
     {
         const bool lost = outcomes && std::ranges::none_of(*outcomes, &Outcome::good);
         if (!lost) {
-            lay(comes_one, {}, 0, 0, warm);
-            lay(comes_other, {}, 0, 0, warm);
+            lay(comes_one, {}, 0, 0, tint.warm);
+            lay(comes_other, {}, 0, 0, tint.warm);
             return;
         }
         const auto& strings = outcomes->front().strings;
@@ -150,7 +155,7 @@ private:
     /** Takes a key, or a way out when none is pressed, and lets the present go on. */
     void choose(Scene& scene, const std::vector<Outcome>& outcomes, double time)
     {
-        look.since_choice = look.chosen < 0 ? 0.0F : look.since_choice + passed;
+        look.since_choice = look.chosen < 0 ? 0.0F : look.since_choice + life.picture;
         if (!scene.still || look.chosen >= 0 || rescuing) {
             return;
         }

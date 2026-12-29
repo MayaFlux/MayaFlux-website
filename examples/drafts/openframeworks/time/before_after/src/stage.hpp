@@ -5,13 +5,22 @@
 #include "turns.hpp"
 #include "voice.hpp"
 
+/** The colours of the strings. */
+constexpr struct {
+    glm::vec3 warm { 1.0F, 0.62F, 0.22F };
+    glm::vec3 cool { 0.30F, 0.52F, 1.0F };
+    glm::vec3 torn { 1.0F, 0.12F, 0.08F };
+} tint;
+
+/** Lines and points are never see through, so a faint one is nearer to the dusk behind it. */
+inline glm::vec3 faint(const glm::vec3& colour, float solid)
+{
+    return glm::mix(glm::vec3(0.10F, 0.06F, 0.08F), colour, solid * solid);
+}
+
 /** Everything that is seen, drawn sixty times a second from what the others have left in the scene.
  */
 struct Stage {
-    static constexpr float passed = 1.0F / 60.0F;
-    static constexpr glm::vec3 warm { 1.0F, 0.62F, 0.22F }, cool { 0.30F, 0.52F, 1.0F };
-    static constexpr glm::vec3 torn_red { 1.0F, 0.12F, 0.08F };
-
     Book figure_book { { 0.88F, 0.38F, 0.22F }, { 0.25F, 0.58F, 0.64F } };
     Book visitor_book { { 0.42F, 0.55F, 0.86F }, { 0.80F, 0.84F, 0.95F } };
     Picture evening = draw_evening(), round = draw_ball();
@@ -92,12 +101,12 @@ private:
             fallen = 0.0F;
             turns.replaced();
         } else if (turning) {
-            turns.pass(passed);
+            turns.pass(life.picture);
         }
         scene.foresight = turns.keen(Turns::NOT_YET);
         scene.coarse = turns.coarse();
         const bool then_is_stronger = turns.strong[Turns::THEN] > turns.strong[Turns::NOW];
-        turned = Kinesis::damp(turned, then_is_stronger ? 1.0F : 0.0F, 0.2F, passed);
+        turned = Kinesis::damp(turned, then_is_stronger ? 1.0F : 0.0F, 0.2F, life.picture);
     }
 
     /** Keeps this moment, or not when memory is worn, and finds the one to show as the past. */
@@ -112,12 +121,6 @@ private:
         return between;
     }
 
-    /** Lines and points are never see through, so a faint one is nearer to the dusk behind it. */
-    static glm::vec3 faint(const glm::vec3& colour, float solid)
-    {
-        return glm::mix(glm::vec3(0.10F, 0.06F, 0.08F), colour, solid * solid);
-    }
-
     void draw_strings(const World& now, float is, const World& then, float was)
     {
         const auto small = [](World broken) { // it is all over the place
@@ -128,16 +131,16 @@ private:
         };
         const bool whole = now.whole();
         lay(new_line, whole ? now.up : small(now), 0, string.points,
-            faint(whole ? warm : torn_red, is));
-        lay(old_line, then.up, 0, string.points, faint(cool, was));
+            faint(whole ? tint.warm : tint.torn, is));
+        lay(old_line, then.up, 0, string.points, faint(tint.cool, was));
 
-        fallen += passed;
+        fallen += life.picture;
         auto threads = small(torn);
         for (int i = 0; i < string.points; ++i) {
             threads[i] -= fallen * fallen * (3.0F + 2.0F * std::sin(i * 1.7F));
         }
         const float left = std::max(1.0F - 0.5F * fallen, 0.0F);
-        lay(torn_line, threads, 0, left > 0.0F ? string.points : 0, faint(torn_red, left));
+        lay(torn_line, threads, 0, left > 0.0F ? string.points : 0, faint(tint.torn, left));
     }
 
     void draw_people(const World& now, float is, const World& then, float was)

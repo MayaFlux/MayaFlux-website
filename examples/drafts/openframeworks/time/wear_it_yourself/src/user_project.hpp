@@ -51,7 +51,7 @@ void reach(Nexus::Fabric& here, const std::shared_ptr<Core::Window>& window, Sce
         .finalise();
 }
 
-/** The other button rubs: the string where it is under the hand, or the trail of a future. */
+/** The other button rubs: the string that is, the string that was, or the trail of a future. */
 void rub(Nexus::Fabric& here, const std::shared_ptr<Core::Window>& window, Scene& scene)
 {
     auto hand
@@ -62,9 +62,19 @@ void rub(Nexus::Fabric& here, const std::shared_ptr<Core::Window>& window, Scene
               const glm::vec2 on = normalize_coords(by.cursor_pos->x, by.cursor_pos->y, window);
               const glm::vec2 at = 0.5F * (on + 1.0F) * glm::vec2(page.wide, page.high);
               const World now = scene.now.get();
-              const bool string_there = at.x > room.left && at.x < room.right;
-              const bool on_string = string_there && std::abs(at.y - now.height(at.x)) < 0.5F;
-              scene.rub = glm::vec2(on_string ? 0.7F : 0.0F, at.x);
+              // Whichever string is nearer: the one that is, or the one that was.
+              const auto near = [at](const World* world) {
+                  const bool string_there = world && at.x > room.left && at.x < room.right;
+                  return string_there ? std::abs(at.y - world->height(at.x)) : 99.0F;
+              };
+              const double shown = scene.shown;
+              const auto kept = scene.gaps.has(shown) ? nullptr : scene.kept->sample(shown);
+              const float to_now = near(&now), to_then = near(kept.get());
+              const bool on_string = std::min(to_now, to_then) < 0.5F;
+              scene.rub = glm::vec2(on_string && to_now <= to_then ? 0.7F : 0.0F, at.x);
+              for (int i = 0; i < 12 && on_string && to_then < to_now; ++i) {
+                  scene.gaps.rub_out(shown + 0.1 * i); // this moment, and the next second
+              }
 
               const auto sight = scene.sight.read();
               for (size_t i = 0; !on_string && sight && i < sight->futures.size(); ++i) {
@@ -73,8 +83,8 @@ void rub(Nexus::Fabric& here, const std::shared_ptr<Core::Window>& window, Scene
                       const float away
                           = std::min(glm::distance(at, place.ball), glm::distance(at, body));
                       if (place.time > now.time && away < 0.35F) {
-                          const float left = place.time - now.time;
-                          scene.reach[i] = std::min(scene.reach[i].load(), left);
+                          scene.reach[i] = 0.05F; // what is not seen looks safe
+                          scene.holes[i] = at;
                       }
                   }
               }
@@ -110,9 +120,9 @@ void settings() { }
  * @brief What was, what is and what may be, and a hand that rubs each of them out.
  *
  * The left button takes the ball, and the right one rubs. Rub the string and it is thin there,
- * until it tears. Rub a trail and the figure sees no further along it. Rub the blue strip in the
- * panel and those moments are gone, for the visitor and for whoever looks for a string that was
- * whole. Arrows, shift and tab walk you about as before.
+ * until it tears. Rub the blue one and that moment is gone, for the visitor and for whoever looks
+ * for a string that was whole. Rub out the trail of what the figure is about to do and it does it,
+ * since what it cannot see looks safe. Arrows, shift and tab walk you about as before.
  */
 void compose()
 {
@@ -136,7 +146,7 @@ void compose()
     schedule_metro(1.0 / life.steps, live(scene), "now");
     schedule_task("ahead", ahead(get_scheduler()->add_worker("ahead"), scene));
     schedule_metro(
-        stage.passed, [&] { stage.picture(scene); }, "picture",
+        life.picture, [&] { stage.picture(scene); }, "picture",
         Vruta::ProcessingToken::FRAME_ACCURATE);
 
     // Whoever stands by waits for the string to break.

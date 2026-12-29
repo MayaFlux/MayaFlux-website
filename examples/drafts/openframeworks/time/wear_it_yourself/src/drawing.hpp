@@ -38,6 +38,7 @@ inline float stroke(glm::vec2 p, glm::vec2 a, glm::vec2 b, float thick)
 constexpr struct {
     float wide = 2.4F, high = 2.8F, feet = 0.2F;
     float points = 120.0F; ///< to a unit
+    int walk = 24; ///< drawings in two steps
 } sheet;
 
 /**
@@ -149,21 +150,20 @@ inline Picture seen_as(Picture picture, const glm::vec3& light, float much, floa
 
 /** The drawings of one person: a walk, and one with the arms in the air. */
 struct Book {
-    static constexpr int walk = 24; ///< drawings in two steps
     std::vector<Picture> pages;
 
     Book(const glm::vec3& coat, const glm::vec3& wool)
     {
-        for (int i = 0; i < walk; ++i) {
+        for (int i = 0; i < sheet.walk; ++i) {
             const float step = i;
-            pages.push_back(draw_figure(step / walk, false, i / 2, coat, wool));
+            pages.push_back(draw_figure(step / sheet.walk, false, i / 2, coat, wool));
         }
-        pages.push_back(draw_figure(0.0F, true, walk / 2, coat, wool));
+        pages.push_back(draw_figure(0.0F, true, sheet.walk / 2, coat, wool));
     }
 
     [[nodiscard]] const Picture& at(float walked, bool startled) const
     {
-        const size_t page = walk * glm::fract(walked);
+        const size_t page = sheet.walk * glm::fract(walked);
         return startled ? pages.back() : pages[page];
     }
 };

@@ -4,6 +4,14 @@
 
 #include "MayaFlux/Kinesis/Discrete/Dynamics.hpp"
 
+/** How then, now and not yet hold each other back, and when now is too weak to be kept up. */
+constexpr struct {
+    std::array<double, 3> grows { 1.0, 1.0, 1.0 };
+    std::array<double, 9> holds_back { 1.0, 0.5, 2.2, 2.2, 1.0, 0.5, 0.5, 2.2, 1.0 };
+    std::array<double, 4> worn { 0.35, 0.22, 0.14,
+        0.08 }; ///< below each, now is stepped more coarsely
+} balance;
+
 /**
  * @brief How strong each time is: then, now and not yet.
  *
@@ -13,18 +21,13 @@
 struct Turns {
     enum Time : uint8_t { THEN, NOW, NOT_YET };
 
-    /** Below these the string is stepped more and more coarsely. At the last it breaks. */
-    static constexpr std::array worn { 0.35, 0.22, 0.14, 0.08 };
-
     std::vector<double> strong { 0.4, 0.7, 0.9 };
     std::optional<Time> held; ///< by a hand, and stays where it is put
 
     void pass(double seconds)
     {
-        static const std::vector<double> grows { 1.0, 1.0, 1.0 };
-        static const std::vector<double> holds_back { 1.0, 0.5, 2.2, 2.2, 1.0, 0.5, 0.5, 2.2, 1.0 };
         const auto before = strong;
-        Kinesis::Discrete::lotka_volterra_step(strong, grows, holds_back, seconds);
+        Kinesis::Discrete::lotka_volterra_step(strong, balance.grows, balance.holds_back, seconds);
         for (double& one : strong) {
             one = std::max(one, 0.04);
         }
@@ -42,7 +45,8 @@ struct Turns {
     /** How coarsely the present is stepped: from 0, which is well, to 4, which breaks it. */
     [[nodiscard]] int coarse() const
     {
-        return std::ranges::count_if(worn, [this](double least) { return strong[NOW] < least; });
+        return std::ranges::count_if(
+            balance.worn, [this](double least) { return strong[NOW] < least; });
     }
 
     /** Something out of the past has taken the place of the present. */

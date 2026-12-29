@@ -1,0 +1,93 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(set = 0, binding = 0, std430) readonly buffer StateIn { vec4 state_in[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer StateOut { vec4 state_out[]; };
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    vec2 clock;  // seconds, and how much comes off a string that has just given way
+    vec4 ball;   // where in cells, how fast
+    vec4 figure;
+} pc;
+
+// One cell of moving air: xy how it moves, z how dense it is, w how much smoke it carries.
+// Nothing here can be run backwards.
+const float DT = 0.15, K = 0.2;
+
+vec4 cell(ivec2 p)
+{
+    p = clamp(p, ivec2(0), ivec2(pc.width, pc.height) - 1);
+    return state_in[uint(p.y) * pc.width + uint(p.x)];
+}
+
+vec4 between(vec2 p)
+{
+    p -= 0.5;
+    ivec2 i = ivec2(floor(p));
+    vec2 f = p - vec2(i);
+    return mix(mix(cell(i), cell(i + ivec2(1, 0)), f.x),
+        mix(cell(i + ivec2(0, 1)), cell(i + ivec2(1, 1)), f.x), f.y);
+}
+
+float curl(ivec2 p)
+{
+    return 0.5 * (cell(p + ivec2(1, 0)).y - cell(p - ivec2(1, 0)).y
+        - cell(p + ivec2(0, 1)).x + cell(p - ivec2(0, 1)).x);
+}
+
+void stir(inout vec4 c, vec2 at, vec4 what, float reach)
+{
+    vec2 off = at - what.xy;
+    c.xy = mix(c.xy, what.zw, 0.5 * exp(-dot(off, off) / (reach * reach)));
+}
+
+void main()
+{
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x >= int(pc.width) || p.y >= int(pc.height)) {
+        return;
+    }
+    vec2 at = vec2(p) + 0.5, size = vec2(pc.width, pc.height);
+    vec4 c = cell(p), l = cell(p - ivec2(1, 0)), r = cell(p + ivec2(1, 0));
+    vec4 d = cell(p - ivec2(0, 1)), u = cell(p + ivec2(0, 1));
+    if (c.z < 0.1) {
+        c = vec4(0, 0, 1, 0);
+        l = r = d = u = c;
+    }
+    vec4 dx = 0.5 * (r - l), dy = 0.5 * (u - d);
+    float dens = c.z - DT * dot(vec3(dx.z, dy.z, dx.x + dy.y), c.xyz);
+    vec4 n = between(at - DT * c.xy);
+    if (n.z < 0.1) {
+        n = c;
+    }
+    n.z = mix(n.z, dens, 0.5);
+    vec2 thin = 0.45 * (l + r + d + u - 4.0 * c).xy;
+    vec2 lift = vec2(0.35 * n.w * sin(0.05 * at.y + 0.9 * pc.clock.x), 0.7 * n.w);
+    n.xy += DT * (thin - K / DT * vec2(dx.z, dy.z) + lift);
+
+    vec2 lean = vec2(abs(curl(p + ivec2(0, 1))) - abs(curl(p - ivec2(0, 1))),
+        abs(curl(p - ivec2(1, 0))) - abs(curl(p + ivec2(1, 0))));
+    n.xy += DT * 2.6 * curl(p) * lean / (length(lean) + 1e-4);
+
+    float t = pc.clock.x;
+    vec2 vent = vec2(size.x * (0.5 + 0.03 * sin(0.7 * t)), 6.0);
+    vec2 off = at - vent;
+    float g = exp(-dot(off, off) / 60.0);
+    n.xy += g * vec2(0.8 * sin(2.3 * t), 1.0);
+    n.w = min(n.w + 0.05 * g, 1.0);
+
+    float along = smoothstep(0.19, 0.22, at.x / size.x) * smoothstep(0.81, 0.78, at.x / size.x);
+    float line = exp(-pow((at.y - size.y * 0.355) / 3.0, 2.0)) * along;
+    n.w = min(n.w + 0.25 * pc.clock.y * line, 1.0);
+
+    n.w = mix(n.w, 0.25 * (l.w + r.w + d.w + u.w), 0.12);
+    stir(n, at, pc.ball, 7.0);
+    stir(n, at, pc.figure, 10.0);
+
+    n.xy *= 0.9985;
+    n.w *= 0.9965;
+    if (p.x < 2 || p.x > int(pc.width) - 3) n.x = 0.0;
+    if (p.y < 2 || p.y > int(pc.height) - 3) n.y = 0.0;
+    state_out[uint(p.y) * pc.width + uint(p.x)]
+        = vec4(clamp(n.xy, -14.0, 14.0), clamp(n.z, 0.5, 3.0), n.w);
+}

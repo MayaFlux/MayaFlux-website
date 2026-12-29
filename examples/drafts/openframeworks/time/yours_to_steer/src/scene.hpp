@@ -5,6 +5,7 @@
 constexpr struct {
     int steps = 4800; ///< a second, when all is well
     std::array<int, 5> coarser { 1, 2, 4, 8, 12 }; ///< the last is more than the string can take
+    float picture = 1.0F / 60.0F; ///< seconds from one picture to the next
 } life;
 
 /** The newest value of something that is written at one place and read at many. */

@@ -5,6 +5,7 @@
 constexpr struct {
     int steps = 4800; ///< a second, when all is well
     std::array<int, 5> coarser { 1, 2, 4, 8, 12 }; ///< the last is more than the string can take
+    float picture = 1.0F / 60.0F; ///< seconds from one picture to the next
 } life;
 
 /** The newest value of something that is written at one place and read at many. */
@@ -54,11 +55,12 @@ struct Steering {
     }
 };
 
+/** The tenth of a second that a time is in. */
+inline int64_t tenth(double time) { return 10.0 * time; }
+
 /** Which tenths of a second have been rubbed out of the past. Asked and told from any thread. */
 struct Gaps {
     std::array<std::atomic<int64_t>, 128> gone {}; ///< the last twelve seconds or so
-
-    static int64_t tenth(double time) { return 10.0 * time; }
 
     void rub_out(double time)
     {
@@ -84,11 +86,13 @@ struct Scene {
     Gaps gaps;
     World then; ///< the past that is shown, on the clock of the picture
     bool past {}; ///< whether there is one, just there
+    std::atomic<double> shown { 0.0 }; ///< the time that then shows
 
     std::vector<std::unique_ptr<Future>> futures;
     Memory::SnapshotCell<Foresight> sight;
     std::atomic<float> foresight { 1.0F }; ///< from worn out to keen
     std::array<std::atomic<float>, 5> reach { 2.0F, 2.0F, 2.0F, 2.0F, 2.0F }; ///< seconds of each
+    std::array<std::atomic<glm::vec2>, 5> holes {}; ///< where a trail was rubbed out
     std::atomic<Wish> wish { Wish {} }; ///< what the figure has made up its mind to do
     Steering steering;
 
