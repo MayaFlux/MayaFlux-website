@@ -1,5 +1,5 @@
 ---
-// A sketch carried on in steps: the film with the list of steps under it, the text beside it and the program below. Choosing a step swaps all of them. Without script every step is open in turn.
+// A sketch carried on in steps: the film with the list of steps and the program's button under it, and the text beside it. A program docked on the page takes the whole width, and the text goes below it. Choosing a step swaps all of them. Without script every step is open in turn.
 import '../styles/study-colors.css';
 
 export interface Step {
@@ -177,9 +177,14 @@ const { label, steps } = Astro.props;
   .step-player.is-player {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: "film text" "list text" "code code";
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "film text" "list text" "code text";
     gap: 1rem 1.8rem;
+  }
+
+  :global(.step-player.is-player:has(.step:not([hidden]) .study-program[open])) {
+    grid-template-rows: none;
+    grid-template-areas: "film list" "code code" "text text";
   }
 
   .step-player.is-player .step-player__list {
@@ -194,7 +199,11 @@ const { label, steps } = Astro.props;
     .step-player.is-player {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
-      grid-template-areas: "film" "list" "text" "code";
+      grid-template-areas: "film" "list" "code" "text";
+    }
+
+    :global(.step-player.is-player:has(.step:not([hidden]) .study-program[open])) {
+      grid-template-areas: "film" "list" "code" "text";
     }
   }
 </style>
