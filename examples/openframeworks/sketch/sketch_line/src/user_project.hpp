@@ -42,9 +42,8 @@ struct Voice {
                 now[turn] += 0.02 * (wave[ear][turn] - now[turn]);
                 turn = (turn + 1) % life.stretch;
 
-                const double place = (1.0 - std::abs(2.0 * t - 1.0)) * (life.stretch - 1);
-                const size_t near = std::min<size_t>(place, life.stretch - 2);
-                return 0.25 * level * std::lerp(now[near], now[near + 1], place - near);
+                const double there_and_back = Kinesis::ping_pong(2.0 * t, 0.0, 1.0);
+                return 0.25 * level * Kinesis::sample_table(now, there_and_back);
             });
             (along >> read) | Audio[ear];
         }
@@ -363,15 +362,11 @@ void compose()
 
     const auto take = [path, desk, &held](double x, double y) {
         const auto touched = normalize_coords_aspect(x, y, desk);
-        const auto places = path->get_control_points();
-        float nearest = 9.0F;
-        for (size_t i = 0; i < places.size(); ++i) {
-            const float away = glm::distance(touched, places[i].position);
-            if (away < nearest) {
-                nearest = away;
-                held = i;
-            }
+        std::vector<glm::vec3> places;
+        for (const auto& place : path->get_control_points()) {
+            places.push_back(place.position);
         }
+        held = Kinesis::nearest_point(places, touched, 9.0F).value_or(held);
     };
 
     on_mouse_drag(desk, IO::MouseButtons::Left, pull, take);

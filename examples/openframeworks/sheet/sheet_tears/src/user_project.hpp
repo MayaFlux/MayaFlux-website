@@ -34,7 +34,7 @@ struct Sheet {
     float tension = cloth.tension;
     float reach = 0.0F;
     float seconds = 0.0F, rough = 0.0F;
-    uint32_t seed = 7;
+    Kinesis::Stochastic::Stochastic chance;
     std::array<std::vector<double>, 2> heard;
     std::array<double, 2> still {};
     std::array<std::vector<glm::vec4>, 2> frames;
@@ -189,8 +189,7 @@ struct Sheet {
                 tear();
                 tighten();
             }
-            seed = 1664525U * seed + 1013904223U;
-            rough += 0.25F * (seed / 2147483648.0F - 1.0F - rough);
+            rough += 0.25F * (chance(-1.0, 1.0) - rough);
             reach += 5e-5F * ((hand.holds ? cloth.pull : 0.0F) - reach);
             step();
             listen();
