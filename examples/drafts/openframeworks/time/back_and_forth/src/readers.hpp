@@ -1,7 +1,7 @@
 #pragma once
 
 #include "sheet.hpp"
-#include "throat.hpp"
+#include "air.hpp"
 
 /** @brief Somebody who reads, and where on the sheet. */
 struct Reader {
@@ -37,26 +37,26 @@ constexpr struct {
 struct Readers {
     struct Place {
         std::atomic<double> x {}, y {}, opens {}, turns {};
-        double side {}, away {}, dull {};
     };
     struct Seen {
         std::atomic<float> loud {}, pitch { 200.0F }, hiss {};
     };
 
     std::array<Throat, circle.count> throats;
+    Air air { throats, {} };
     std::array<Place, circle.count> places;
     std::array<Seen, circle.count> seen;
     std::array<std::atomic<bool>, circle.count> reads {};
     std::atomic<bool> held { false }; ///< whoever is on a vowel stays on it
     std::atomic<int> moved {}; ///< how often the low note has moved
 
-    void takes(const Words& words)
+    Readers()
     {
-        for (auto& throat : throats) {
-            throat = {};
-            throat.voice = words.voice;
-            throat.rate = words.rate;
-        }
+        air.hears = [this](int who, std::span<const double> voice) {
+            seen[who].loud = air.loud[who].load();
+            seen[who].hiss = hiss_of(voice);
+            seen[who].pitch = throats[who].height() > 0.0 ? throats[who].height() : 200.0;
+        };
     }
 
     /** @brief Asks the sheet where everybody is by now. */
@@ -66,41 +66,10 @@ struct Readers {
             const auto fold = sheet.at(circle.all[who].home);
             const auto at = circle.all[who].home + fold.moved;
             places[who].x = at.x;
-            places[who].y = at.y;
+            places[who].y = at.y; // what is higher up is further away
+            air.goes(who, at.x / 1.6F, Kinesis::map_clamped(at.y, -0.8F, 0.9F, 0.0F, 0.6F));
             places[who].opens = std::tanh(1.1 * fold.opens);
             places[who].turns = std::tanh(0.8 * fold.turns);
-        }
-    }
-
-    /** @brief One block for each ear. */
-    void speak(std::span<double> left, std::vector<double>& right)
-    {
-        right.assign(left.size(), 0.0);
-        std::ranges::fill(left, 0.0);
-        for (int who = 0; who < circle.count; ++who) {
-            auto& place = places[who];
-            auto& throat = throats[who];
-            const double step = 1.0 / throat.rate;
-            const double to = std::clamp(place.x / 1.6, -1.0, 1.0);
-            const double far = Kinesis::map_clamped(place.y.load(), -0.8, 0.9, 0.0, 0.6);
-            double sum = 0.0, rough = 0.0, last = 0.0;
-            for (size_t n = 0; n < left.size(); ++n) {
-                const double sample = throat.sample();
-                place.side = Kinesis::damp(place.side, to, 0.05, step);
-                place.away = Kinesis::damp(place.away, far, 0.05, step);
-                // What is higher up is further away: softer, and the high does not get as far.
-                place.dull += (sample - place.dull) * std::lerp(0.95, 0.14, place.away);
-                const double heard = 0.8 * place.dull * (1.0 - 0.6 * place.away);
-                const double side = 0.5 + 0.46 * place.side;
-                left[n] += heard * std::sqrt(1.0 - side);
-                right[n] += heard * std::sqrt(side);
-                sum += sample * sample;
-                rough += (sample - last) * (sample - last);
-                last = sample;
-            }
-            seen[who].loud = std::sqrt(sum / left.size());
-            seen[who].hiss = std::min(rough / (sum + 1e-6), 1.0);
-            seen[who].pitch = throat.height() > 0.0 ? throat.height() : 200.0;
         }
     }
 };
@@ -133,11 +102,6 @@ struct Turn {
     }
 };
 
-inline Kriya::SampleDelay wait(double seconds)
-{
-    return Kriya::SampleDelay { seconds_to_samples(seconds) };
-}
-
 /**
  * @brief Somebody reads some phrases, as well as the sheet lets them.
  *
@@ -155,8 +119,7 @@ inline Vruta::SoundRoutine reads(Turn given, const Words& words, int phrase, int
     Throat& throat = with.throats[me];
     const auto& place = with.places[me];
     const int all = std::ssize(words.phrases);
-    const double spoken = words.all.front().pitch;
-    const double low = spoken / std::max(std::round(spoken / circle.low), 1.0);
+    const double low = low_note(words.all.front().pitch, circle.low);
     const auto bend = [&place] { return std::exp2(folded.bends * place.turns); };
 
     for (int p = phrase; p < phrase + many; ++p) {

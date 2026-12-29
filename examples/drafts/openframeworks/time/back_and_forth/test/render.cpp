@@ -1,5 +1,6 @@
 #include "MayaFlux/Vruta/Scheduler.hpp"
 #include "score.hpp"
+#include "hear.hpp"
 #include <fstream>
 /** Plays the score into a file, with nothing heard. render VOICE.wav OUT.raw [DEAF: the sheet is not pushed] */
 int main(int argc, char* argv[])
@@ -17,7 +18,7 @@ int main(int argc, char* argv[])
     auto tasks = std::make_shared<Vruta::TaskScheduler>(48000);
     Table on;
     on.words = &words;
-    on.readers.takes(words);
+    on.readers.air.takes(words);
     on.readers.stand_on(on.sheet);
     int number = 0;
     std::array<int, circle.count> tasks_of {};
@@ -37,7 +38,7 @@ int main(int argc, char* argv[])
     double now = 0.0;
     for (int frame = 0; !over && now < 260.0; now += 400.0 / 48000.0, ++frame) {
         tasks->process_token(Vruta::ProcessingToken::SAMPLE_ACCURATE, 400);
-        on.readers.speak(left, right);
+        hear(on.readers.air, left, right);
         if (frame % 2 == 0) {
             if (argc > 3)
                 for (auto& seen : on.readers.seen)

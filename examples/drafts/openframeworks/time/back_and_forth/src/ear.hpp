@@ -3,6 +3,7 @@
 #include "readers.hpp"
 
 #include "MayaFlux/Kinesis/Covariation.hpp"
+#include "MayaFlux/Kinesis/FeatureExtent.hpp"
 #include "MayaFlux/Kinesis/MotionChannel.hpp"
 
 constexpr struct {
@@ -19,7 +20,7 @@ struct Ear {
         std::vector<double> past;
         float behind {}, sure {}; ///< moments behind another, and how certain that is
         float rib {}, seen {}; ///< a held note is seen as ribs, finer the higher it is
-        bool speaks {};
+        Kinesis::ThresholdLatch speaks { 0.16, 0.08 };
     };
     std::array<Heard, circle.count> voices;
     int moment {};
@@ -42,15 +43,14 @@ struct Ear {
 private:
     void rib(Heard& voice, float level, float pitch) const
     {
-        const bool speaks = level > (voice.speaks ? 0.08F : 0.16F);
+        const bool spoke = voice.speaks.engaged();
         const float finer = std::max(std::log2(pitch / 90.0F), 0.2F);
         voice.rib += linen.step * (0.35F + 0.75F * finer);
-        if (speaks && !voice.speaks) {
+        if (voice.speaks.update(level) && !spoke) {
             voice.rib = 0.0F;
         }
-        voice.speaks = speaks;
         const float wave = std::cos(2.0F * std::numbers::pi_v<float> * voice.rib);
-        voice.seen = level * (0.05F + 0.95F * glm::smoothstep(-0.45F, 0.55F, wave));
+        voice.seen = level * (0.05F + 0.95F * Kinesis::smoothstep(-0.45F, 0.55F, wave));
     }
 
     void judge(int who)
@@ -69,9 +69,9 @@ private:
                 }
             }
         }
-        const float sure = glm::smoothstep(0.5, 0.8, best);
-        voice.sure = glm::mix(voice.sure, sure, 0.08F);
-        const float late = behind;
-        voice.behind = glm::mix(voice.behind, sure * late, 0.05F);
+        const float sure = Kinesis::smoothstep(0.5, 0.8, best), late = behind;
+        const float since = circle.count * linen.step; // everybody has their turn
+        voice.sure = Kinesis::damp(voice.sure, sure, 1.0F, since);
+        voice.behind = Kinesis::damp(voice.behind, sure * late, 1.6F, since);
     }
 };

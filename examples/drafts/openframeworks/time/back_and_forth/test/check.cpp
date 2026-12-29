@@ -1,11 +1,12 @@
 #include "MayaFlux/Vruta/Scheduler.hpp"
 #include "score.hpp"
+#include "hear.hpp"
 #include <fstream>
 
 /** The sheet and the voices without a screen or a sound, lived through as fast as they go. */
 struct Quiet {
-    std::shared_ptr<Vruta::TaskScheduler> tasks = std::make_shared<Vruta::TaskScheduler>(48000);
     Table on;
+    std::shared_ptr<Vruta::TaskScheduler> tasks = std::make_shared<Vruta::TaskScheduler>(48000);
     std::array<int, circle.count> numbers {};
     std::vector<double> left = std::vector<double>(400), right;
     double now {}, loudest {};
@@ -15,7 +16,7 @@ struct Quiet {
     explicit Quiet(const Words& words)
     {
         on.words = &words;
-        on.readers.takes(words);
+        on.readers.air.takes(words);
         on.readers.stand_on(on.sheet);
         on.stop = [this](int who) { tasks->cancel_task(std::format("reader {}", numbers[who])); };
         on.read = [this, &words](int who, int phrase, int many) {
@@ -24,15 +25,12 @@ struct Quiet {
             tasks->add_task(std::make_shared<Vruta::SoundRoutine>(reads(Turn { on.readers, who }, words, phrase, many)), std::format("reader {}", number), true);
         };
     }
-    bool reading() const
-    {
-        return std::ranges::any_of(on.readers.reads, [](auto& r) { return r.load(); });
-    }
+    bool reading() const { return std::ranges::any_of(on.readers.reads, [](auto& r) { return r.load(); }); }
     void live(double seconds, std::function<bool()> until = [] { return false; }, std::function<void()> each = [] { })
     {
         for (const double end = now + seconds; now < end && !until(); now += 400.0 / 48000.0) {
             tasks->process_token(Vruta::ProcessingToken::SAMPLE_ACCURATE, 400);
-            on.readers.speak(left, right);
+            hear(on.readers.air, left, right);
             for (double s : left)
                 loudest = std::max(loudest, std::abs(s));
             if (++frame % 2 == 0) {
@@ -91,7 +89,8 @@ int main(int, char* argv[])
             q.on.read(2, 1, 3);
             q.live(120.0, [&] { return q.now > 0.2 && !q.reading(); }, [&] {
                 if (way > 0)
-                    q.on.sheet.push(circle.all[2].home, 0.5F, [&](glm::vec2 from) { return (way == 1 ? 9.0F : -9.0F) * from; }); });
+                    q.on.sheet.push(circle.all[2].home, 0.5F, [&](glm::vec2 from) { return (way == 1 ? 9.0F : -9.0F) * from; });
+            });
             hand[way] = q.now;
         }
         want(hand[1] > 1.3 * hand[0] && std::abs(hand[2] - hand[0]) > 1.0, std::format("a hand alone does it as well: {:.1f} s, drawn apart {:.1f} s, pressed together {:.1f} s", hand[0], hand[1], hand[2]));
@@ -123,7 +122,8 @@ int main(int, char* argv[])
         q.live(60.0, [] { return false; }, [&] {
             const glm::vec2 at { random(-1.7, 1.7), random(-1.0, 1.0) }, pull { random(-60.0, 60.0), random(-60.0, 60.0) };
             q.on.sheet.push(at, 0.38F, [pull](glm::vec2) { return pull; });
-            most = std::max(most, q.furthest()); });
+            most = std::max(most, q.furthest());
+        });
         want(most < 2.0F && q.loudest < 1.0, std::format("a minute of tearing at it: nothing moved further than {:.2f}, loudest {:.2f}", most, q.loudest));
         for (int who = 0; who < circle.count; ++who)
             q.on.stop(who);

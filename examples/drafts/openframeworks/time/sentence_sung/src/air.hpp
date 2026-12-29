@@ -51,6 +51,7 @@ struct Air {
     std::vector<Place> places;
     std::vector<std::atomic<float>> loud;
     std::function<void(int who, std::span<const double> voice)> hears; ///< every voice by itself
+    std::function<void(uint32_t frames)> moves; ///< before every block, for whoever is on their way
     std::shared_ptr<RelationNetwork> network = vega.RelationNetwork();
 
     Air(std::span<Throat> all, const Acoustics& like)
@@ -64,6 +65,9 @@ struct Air {
         }
         network->add<StepOperator>(
             [this](const auto&, std::span<RelationSlot> slots, uint32_t frames) {
+                if (moves) {
+                    moves(frames);
+                }
                 speak(slots, frames);
             });
         for (size_t who = 0; who < people.size(); ++who) {

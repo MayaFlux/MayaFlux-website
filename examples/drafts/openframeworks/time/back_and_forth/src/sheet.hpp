@@ -31,6 +31,9 @@ struct Sheet {
     };
 
     std::array<glm::vec2, linen.across * linen.up> moved {}, goes {};
+    /** The knots of the sheet are the corners of a lattice. */
+    Kinesis::Lattice2D weave { .resolution = { linen.across - 1, linen.up - 1 },
+        .bounds = Kinesis::AABB2D::from_ndc({}, { linen.width, linen.height }) };
     float home { 0.6F }; ///< how strongly it wants to lie flat
 
     /** @brief Pushes at everything near a place. The push is asked for by the way from there. */
@@ -50,8 +53,7 @@ struct Sheet {
 
     void move()
     {
-        const glm::vec2 cell { 2.0F * linen.width / (linen.across - 1),
-            2.0F * linen.height / (linen.up - 1) };
+        const auto cell = weave.cell_size();
         const glm::vec2 passes = linen.passes_on * linen.passes_on / (cell * cell);
         const float calms = std::exp(-linen.calm * linen.step);
         for (int row = 1; row + 1 < linen.up; ++row) {
@@ -73,20 +75,18 @@ struct Sheet {
 
     [[nodiscard]] Fold at(glm::vec2 where) const
     {
-        const float x = std::clamp((where.x / linen.width + 1.0F) * 0.5F * (linen.across - 1), 1.0F,
-            linen.across - 3.01F);
-        const float y = std::clamp((where.y / linen.height + 1.0F) * 0.5F * (linen.up - 1), 1.0F,
-            linen.up - 3.01F);
+        const auto cell = weave.cell_size();
+        const auto [x, y] = std::pair { std::clamp((where.x - weave.bounds.min.x) / cell.x, 1.0F,
+                                            linen.across - 3.01F),
+            std::clamp((where.y - weave.bounds.min.y) / cell.y, 1.0F, linen.up - 3.01F) };
         const int column = x, row = y;
         const auto beside = [&](int i) { return glm::mix(moved[i], moved[i + 1], x - column); };
         const auto between = [&](int side, int above) {
             const int i = index(column + side, row + above);
             return glm::mix(beside(i), beside(i + linen.across), y - row);
         };
-        const float columns = 0.25F * (linen.across - 1) / linen.width; // in twice their distance
-        const float rows = 0.25F * (linen.up - 1) / linen.height;
-        const auto wide = (between(1, 0) - between(-1, 0)) * columns;
-        const auto high = (between(0, 1) - between(0, -1)) * rows;
+        const auto wide = (between(1, 0) - between(-1, 0)) / (2.0F * cell.x);
+        const auto high = (between(0, 1) - between(0, -1)) / (2.0F * cell.y);
         return { .moved = between(0, 0), .opens = wide.x + high.y, .turns = wide.y - high.x };
     }
 
@@ -94,7 +94,6 @@ private:
     [[nodiscard]] int index(int column, int row) const { return row * linen.across + column; }
     [[nodiscard]] glm::vec2 place(int column, int row) const
     {
-        return { linen.width * (2.0F * column / (linen.across - 1) - 1.0F),
-            linen.height * (2.0F * row / (linen.up - 1) - 1.0F) };
+        return weave.corner_position(glm::uvec2(column, row));
     }
 };
