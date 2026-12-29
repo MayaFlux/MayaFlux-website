@@ -77,7 +77,7 @@ struct Room {
         }
     }
 
-    /** @brief Gives them something else to read, unless nobody says anything in it. */
+    /** @brief Gives them something else to read. If nobody says anything in it, they read on. */
     void takes(const std::shared_ptr<Kakshya::SoundStreamContainer>& recording, auto&& then)
     {
         if (!recording) {
@@ -95,6 +95,9 @@ struct Room {
 
         Words words(std::move(voice), Config::get_sample_rate());
         if (words.phrases.empty()) {
+            if (on.words) {
+                then();
+            }
             return;
         }
         stop_all();

@@ -163,6 +163,10 @@ export const sung = [
     src: '/video/onboarding/time-back-and-forth.mp4', poster: '/images/onboarding/time-back-and-forth.jpg',
     alt: 'A dark woven sheet with five glowing patches of red, yellow, green, blue and violet blocks. The blocks bend, twist into each other and are wound up into spirals, and then the sheet lets go and lies almost flat again',
     caption: 'It runs by itself. Nobody touches the sheet.' },
+  { id: 'time-meet', title: 'When do they meet?', accent: 'lavender', sound: true,
+    src: '/video/onboarding/time-when-do-they-meet.mp4', poster: '/images/onboarding/time-when-do-they-meet.jpg',
+    alt: 'Five coloured ropes wind round each other across a dark wall towards a thin ring. What lies ahead of them is there as thin lines. Where they arrive together there is a knot, and knot after knot it becomes one tangle',
+    caption: 'It runs by itself. Nobody has asked for these meetings.' },
 ];
 
 <StudyGuideIntro studiesId="subjects" explore="Pick a subject"
@@ -10780,13 +10784,22 @@ They grow when something else happens: the ball lands, a string gives way, one t
 
 </PieceSet>
 
-<PieceSet accent="coral" note="Your voice · 3 programs">
+<PieceSet accent="coral" note="Your voice · 4 programs">
 
 ## A sentence, sung
 
 Say something, and it is sung back to you by five of you.
 
 They are only ever saying what you said. But they stay on a vowel for as long as they like, stammer while they wait for the others, take a line from one to the next across the room, and come together again. It is a choir made of one sentence, and the sentence can be yours.
+
+### How to play
+
+All four start by themselves with a poem, and all four take your voice.
+
+- **Space** listens for eight seconds. Speak slowly, close to the microphone, with long vowels and a pause here and there: a pause ends a phrase, and phrases are what they have to work with. If it hears nobody, they go on with what they had.
+- **O** opens a recording instead. One person talking works best. Music behind it confuses them.
+- **The mouse** is different in each, and it is the first thing to try.
+- **Wear headphones.** Where somebody stands is half of it, and the microphone will not hear the speakers.
 
 <StepPlayer label="Programs about a voice" steps={sung}>
 
@@ -10801,6 +10814,13 @@ Press the space bar and talk for eight seconds. Or press O and open a recording:
 #### What they do with it
 
 One of them says a phrase and cannot leave the last vowel, and the others come in from across the room. Another phrase goes from one to the next, a syllable each. One sings alone, close to you, over a chord the others left standing far away. Then they are all in pieces, or they sink together until they stop.
+
+#### Play with it
+
+- Hold the mouse in the middle of a phrase, move up slowly, and let go when the chord is widest.
+- Give it one word, said once. Then a question. Then the same sentence whispered: without a voice there is no vowel to hold.
+- In `song.hpp`, fill `ways` with one of them eight times, `Way::SAGS` or `Way::PASSED`, and hear what that does to a whole poem.
+- Set every number in `moves` to `1.0` and the low note under the chords stays where it is.
 
 #### How long is a vowel
 
@@ -10836,6 +10856,13 @@ The space bar listens to you here too, O opens a recording, and C cuts everybody
 
 Some pick up at once and some let it ring. If nobody answers, whoever is calling asks again, shorter each time and in more of a hurry, and at last gives up. If several want the same person, one gets through and the others find the line engaged. People who are near each other talk. Over a long way they have to sing.
 
+#### Play with it
+
+- Connect two, pull the thread out in the middle of a word, wait, and connect them again.
+- Call the small grey one at the top right. Nobody ever gets an answer there. In `people.hpp`, change its patience from `99` to `1` and it picks up.
+- Have several call the same person at once, and see who gets through.
+- In `calls.hpp`, set `shouts` to `0.0` and everybody sings, near or far. Set it to `9.0` and everybody talks.
+
 #### The cloths
 
 Each hangs where its person is heard, and is woven of what they said. Talking pulls two of them together, waiting makes one sag, and when a call ends they swing back.
@@ -10869,6 +10896,13 @@ Take hold of the sheet and drag it. Whoever is lying there is taken along, is he
 
 Where the sheet is drawn apart, they cannot leave a vowel. Where it is pushed together there is no room, and they say the same syllable again, shorter each time. Where it turns, their voice turns with it, and if it turns far enough they say it backwards.
 
+#### Play with it
+
+- Wait until one of them is on a long vowel, and drag that place slowly to the other side of the picture. Listen with headphones.
+- Drag quickly back and forth in one place, let go, and hear it arrive at the others.
+- In `sheet.hpp`, set `passes_on` to `2.0F` and a fold is with everybody in less than a second. Set `calm` to `0.15F` and the sheet hardly comes to rest.
+- In `readers.hpp`, set `keeps` to `0.0`. The folds still bend the voices, but a vowel no longer grows by being sung.
+
 #### Who leads
 
 Nobody. A long vowel draws the sheet further apart, and so it becomes longer. The fold goes on to the others, takes a while to get there, and bends what they are saying by then. Your hand is only one more that pushes. The same few phrases take about four seconds on a flat sheet and three times as long on one they have folded themselves.
@@ -10885,6 +10919,44 @@ Take `sheet.hpp`. You can push it anywhere and ask it anywhere what it is like. 
   { path: 'src/ear.hpp', about: 'Hears who does what another did a while before.' },
   { path: 'src/picture.hpp', about: 'Hands the voices and the sheet to the graphics card.' },
   { path: 'data/shaders/sheet.frag', about: 'Compares every moment with every other and lays what comes of it on the sheet.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={sung[3]}>
+
+Press anywhere, and that is where all five of them will say the same word at the same time.
+
+#### What to do
+
+Until then each goes their own way through your sentence: one rests a lot, one stays on the vowels, one says things twice. The further away you press, the longer they have. Keep the button down and they stay on the last word until you let go. Press somewhere else before they are there, and all of them find another way.
+
+#### Play with it
+
+- Press at the far side, and close your eyes. You will not hear that they are on their way to each other until they are there.
+- Press again and again before they arrive. The ways they did not go stay as thin lines.
+- Press very near, several times in a row, and there is hardly time for a word between one meeting and the next.
+- In `leg.hpp`, set `tries` to `1`. Now nobody looks ahead, and before each meeting somebody has to stand there and wait, sometimes for a second.
+- In `walk.hpp`, each of them has five numbers for what they like: to talk, to repeat, to stay on a vowel, to speak backwards, to rest. Make somebody who only rests.
+
+#### How they know
+
+Nobody is sped up or slowed down. Somebody on their way is a plain value, with where they are and the chance they draw from inside it. So it can be copied, and the copy run ahead: it does now what they would do later. Each of them tries 240 ways to go on, which takes about a millisecond for all five, and goes the one that comes out right. What is left over is a breath.
+
+#### If you take one thing
+
+Take `walk.hpp`. Anything that goes its own way and still has to be somewhere at a certain moment can be found like this: a crowd that opens a door together, music that ends when the lift arrives, a ball that lands on the last note.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/meeting" files={[
+  { path: 'src/user_project.hpp', about: 'What happens when you press, what it listens to, and when they go on by themselves. Start here.' },
+  { path: 'src/walk.hpp', about: 'Somebody on their way as a value, and how a way is found by running copies ahead. It works by itself.' },
+  { path: 'src/leg.hpp', about: 'What was found, written down for all five: what to say when, and how the ropes run.' },
+  { path: 'src/voices.hpp', about: 'Lives through what was found, and lets each be heard where they are.' },
+  { path: 'src/score.hpp', about: 'Where and when they meet if nobody asks.' },
+  { path: 'src/picture.hpp', about: 'Hands the ropes to the graphics card, with how far they have come.' },
+  { path: 'data/shaders/ropes.frag', about: 'Lays the ropes, winds the knots and lights them.' },
   { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
   { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
 ]} />
