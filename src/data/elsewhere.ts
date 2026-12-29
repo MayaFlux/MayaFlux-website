@@ -14,6 +14,7 @@ export interface Place {
   title?: string;
   guide?: string;
   accent?: string;
+  poster?: string;
 }
 
 export interface Thread {
@@ -40,8 +41,16 @@ const familiar = (anchor: string, title: string, does: string): Place => ({
   href: `/personas/musician_starting/familiar/#${anchor}`, title, guide: 'Musician guide', accent: 'mint', does,
 });
 
-const openFrameworks = (anchor: string, title: string, accent: string, does: string): Place => ({
-  href: `/onboarding/openframeworks/#${anchor}`, title, guide: 'Coming from openFrameworks', accent, does,
+const openFrameworks = (anchor: string, title: string, accent: string, still: string, does: string): Place => ({
+  href: `/onboarding/openframeworks/#${anchor}`, title, guide: 'Coming from openFrameworks', accent,
+  poster: `/images/onboarding/${still}.jpg`, does,
+});
+
+/** The same, listed on that page only. */
+const alsoThere = (...place: Parameters<typeof openFrameworks>): Place => ({ ...openFrameworks(...place), own: true });
+
+const foundations = (lesson: string, anchor: string, title: string, does: string): Place => ({
+  href: `/tutorials/sculpting-data/foundations/${lesson}/#${anchor}`, title, guide: 'Foundations', accent: 'amber', does,
 });
 
 export const threads: Thread[] = [
@@ -77,8 +86,10 @@ export const threads: Thread[] = [
       { page: influence, section: 'lattice', does: 'Five functions sense each other and borrow one another’s colour.' },
       { page: influence, section: 'company', does: 'Six bodies light, pattern, voice and reshape one another.' },
       { page: vision, section: 'fireflies', does: 'Lights close to each other pull each other’s flash into step.' },
-      openFrameworks('marsh-closes', 'A marsh that closes in', 'lavender', 'A hundred and forty creatures sense one another and you, and come nearer while they are dark.'),
+      openFrameworks('marsh-closes', 'A marsh that closes in', 'lavender', 'marsh-closes', 'A hundred and forty creatures sense one another and you, and come nearer while they are dark.'),
       { page: touch, does: 'Parts join when they meet and tear when pulled, and each works on what the one before it made.' },
+      openFrameworks('time-switchboard', 'The switchboard', 'amber', 'time-switchboard', 'Five people call one another, wait, find the line engaged, and are cut off in the middle of a word.'),
+      alsoThere('step-others', 'Others arrive', 'mint', 'sketch-others', 'Seven bodies bend towards one another where they come close, and their colours run together.'),
     ],
   },
   {
@@ -91,6 +102,8 @@ export const threads: Thread[] = [
       { page: lines, section: 'folded', does: 'The pipe is bent by the strings, folded and fed back on itself.' },
       { page: influence, section: 'resonance', does: 'The light rings the room, and what rings colours the light.' },
       { page: ghosts, section: 'drone', does: 'The word lights the readers, and the readers strike the sound back.' },
+      openFrameworks('time-back-and-forth', 'Back and forth', 'mint', 'time-back-and-forth', 'What five voices sing folds a sheet, and the folds decide how they can sing on.'),
+      foundations('07-simulations-you-play', 'hands-on-the-fire', 'Hands on the fire', 'A fire is measured, and the measure and your hand together set how it burns on.'),
     ],
   },
   {
@@ -102,9 +115,12 @@ export const threads: Thread[] = [
       { page: pictures, does: 'A picture is read as a spectrogram: brightness is loudness and height is pitch.' },
       { page: influence, section: 'resonance', does: 'One light shades the walls, bows the strings and takes its colour from what rings.' },
       { page: influence, section: 'shadow', does: 'Two functions make two shadows, and their heights set the pitch of two voices.' },
-      openFrameworks('sheet-heard', 'A sheet, seen and heard', 'coral', 'How a sheet of cloth moves is what you see and what you hear, and tearing it tears both.'),
+      openFrameworks('sheet-heard', 'A sheet, seen and heard', 'coral', 'sheet-heard', 'How a sheet of cloth moves is what you see and what you hear, and tearing it tears both.'),
       { page: ghosts, section: 'voice', does: 'A poem, as it is told, cuts the windows that two dances are seen through.' },
       { page: touch, section: 'bend', does: 'A painted line is seen on a sheet and heard as a filter, and bending the sheet changes both.' },
+      alsoThere('step-heard', 'You hear it', 'coral', 'sketch-heard', 'The line you have drawn with the mouse is also the wave in the speakers.'),
+      openFrameworks('time-paint', 'Paint', 'rose', 'time-paint', 'A brushstroke is where a word is kept, and moving the paint changes when, how long and from where it is said.'),
+      foundations('06-sound-takes-shape', 'a-spine-of-time', 'A spine of time', 'A sound grows a thread in space, and its place, thickness and heat are what the sound was like.'),
     ],
   },
   {
@@ -128,7 +144,7 @@ export const threads: Thread[] = [
       familiar('string', 'The familiar things', 'A plucked string and a bell, each in a line or two.'),
       { page: influence, section: 'resonance', does: 'A light carried through a cavern bows strings and chooses which bell sounds.' },
       { page: influence, section: 'company', does: 'Six bodies blow reed pipes according to who is near.' },
-      openFrameworks('marsh-voices', 'Six voices in a marsh', 'mint', 'Six reed horns pass one written melody between them.'),
+      openFrameworks('marsh-voices', 'Six voices in a marsh', 'mint', 'marsh-voices', 'Six reed horns pass one written melody between them.'),
       { page: motion, section: 'family', does: 'Five voices, each with its own harmonics and echo, read aloud the sentences their bodies are made of.' },
     ],
   },
@@ -144,6 +160,8 @@ export const threads: Thread[] = [
       { page: ghosts, section: 'voice', does: 'The same poem, cut and laid out by likeness, chooses the moments of two dances.' },
       { page: touch, section: 'voice', does: 'A reading is cut into grains, and how loud, high and rough each one is shapes a body you can pull.' },
       { page: motion, section: 'family', does: 'The tissue a body faces is read as a note, and the note goes into its sentence.' },
+      openFrameworks('time-sung', 'A sentence, sung', 'coral', 'time-sentence-sung', 'The vowels in what you say are found, and five of you hold them as a chord.'),
+      foundations('03-cut-measure-recompose', 'retold-by-its-own-pieces', 'Retold by its own pieces', 'A recording is told again from its own phrases, each chosen because it sounds like the moment it replaces.'),
     ],
   },
   {
@@ -167,6 +185,8 @@ export const threads: Thread[] = [
         title: 'The grammar on its own', guide: 'Relations guide', accent: 'mint',
         does: 'How a word and its replacements sit inside a relation network, and how other rules read it.',
       },
+      openFrameworks('sheet-strips', 'Strips in the wind', 'amber', 'sheet-strips', 'Every thread of a sheet pulls on the next, and torn strips go on in the wind by the same rule.'),
+      alsoThere('time-place', 'The rest of the place', 'blue', 'time-rest-of-the-place', 'Cells that grow only when something else happens, beside smoke that never stops.'),
     ],
   },
   {
@@ -187,6 +207,10 @@ export const threads: Thread[] = [
       { page: ghosts, does: 'The last five seconds of a film are kept, and the picture is made of where they disagree.' },
       { page: vision, does: 'Eight moments of you, a short way apart, are read into one frame.' },
       { page: motion, section: 'family', does: 'A child echoes its parent, and the one in the middle keeps its past to return through.' },
+      openFrameworks('time-three', 'One person, three times', 'lavender', 'time-three-of-you', 'The one you were a moment ago stands on the same string as you, and the string feels it.'),
+      alsoThere('step-remembers', 'It remembers', 'lavender', 'sketch-remembers', 'A dot keeps its line, and a second one runs along where it has been.'),
+      foundations('02-sampling-and-taps', 'forking-the-past', 'Forking the past', 'Three readings of your voice trail behind you while you are still speaking, and any of it can be kept.'),
+      foundations('06-sound-takes-shape', 'the-potters-wheel-remembers', 'The potter’s wheel remembers', 'Sound presses into clay, and the clay stays pressed for longer than the sound lasts.'),
     ],
   },
   {
@@ -200,6 +224,9 @@ export const threads: Thread[] = [
       { page: motion, section: 'times', does: 'A creature is computed for whatever moment of its growth and its movement you ask for.' },
       { page: touch, section: 'cut', does: 'Carry a piece away from its hole, or slide its mark, and it shows another time.' },
       { page: motion, section: 'family', does: 'Each body says its sentence forward or back, and the middle one returns through its own past.' },
+      openFrameworks('time-swap', 'Swap it yourself', 'coral', 'time-swap-it-yourself', 'Drag then or not yet onto now, and everything goes on from there.'),
+      foundations('05-a-picture-made-of-many', 'time-is-not-one-place', 'Time is not one place', 'Six layers read one film at six different times, and a slow field decides which of them you see where.'),
+      foundations('05-a-picture-made-of-many', 'paint-time', 'Paint time', 'A painting that is never shown says how far back each part of a film is read.'),
     ],
   },
   {
@@ -214,6 +241,48 @@ export const threads: Thread[] = [
         does: 'Four voices of noise shape a form and draw two hundred thousand particles to it, and the form plays back into them.',
       },
       { page: motion, section: 'family', does: 'Keys, a grammar, neighbours and a growing form all write the numbers a body is made of.' },
+      openFrameworks('time-steer', 'Yours to steer', 'mint', 'time-yours-to-steer', 'Three handles say how strong what was, what is and what may come are, and the scene follows.'),
+    ],
+  },
+  {
+    id: 'what-may-come',
+    title: 'What may come',
+    idea: 'Something is worked out before it happens, and what is found there decides what will.',
+    places: [
+      openFrameworks('time-meet', 'When do they meet?', 'lavender', 'time-when-do-they-meet', 'Copies of five voices are run ahead by the hundred, and the ones that arrive together are the ones you hear.'),
+      alsoThere('time-three', 'One person, three times', 'lavender', 'time-three-of-you', 'When a ball is about to hit, four copies of the scene try what could be done.'),
+      openFrameworks('time-before', 'Before and after', 'amber', 'time-before-after', 'Dots show where a ball may go, and an earlier moment takes over when the present wears out.'),
+      { page: motion, section: 'times', does: 'A creature is computed for any moment you ask for, and not only for the next.' },
+    ],
+  },
+  {
+    id: 'somebody-speaking',
+    title: 'Somebody speaking',
+    idea: 'A voice is recorded or still talking, and what it said becomes something to cut, hold, bend and put elsewhere.',
+    places: [
+      openFrameworks('time-sung', 'A sentence, sung', 'coral', 'time-sentence-sung', 'You say a sentence, and five of you sing it, stay on its vowels and wait for one another.'),
+      alsoThere('time-switchboard', 'The switchboard', 'amber', 'time-switchboard', 'One begins your sentence, and whoever answers finishes it.'),
+      openFrameworks('time-paint', 'Paint', 'rose', 'time-paint', 'Words are taken out of somebody’s line and said where you have painted them.'),
+      { page: grains, does: 'A poem is cut where things begin, and told in the order of how its pieces sound.' },
+      { page: grains, section: 'live', does: 'You say a phrase, and it comes back in pieces, the quietest first.' },
+      { page: words, section: 'voice', does: 'Nobody speaks: a word asks for vowels, and five formants sing them.' },
+      { page: ghosts, section: 'voice', does: 'A poem, as it is told, cuts the windows that two dances are seen through.' },
+      { page: touch, section: 'voice', does: 'A reading shapes a body, and you can pull at it.' },
+      foundations('02-sampling-and-taps', 'forking-the-past', 'Forking the past', 'What you say trails behind you, each reading of it a little longer ago.'),
+    ],
+  },
+  {
+    id: 'take-hold-of-it',
+    title: 'Take hold of it',
+    idea: 'What you see can be pulled, cut or dragged while it runs, and it goes on from what you did to it.',
+    places: [
+      openFrameworks('sheet-tears', 'A sheet that tears', 'rose', 'sheet-tears', 'Pull at a sheet and it comes forward, until it rips along the weave.'),
+      alsoThere('time-wear', 'Wear it yourself', 'rose', 'time-wear-it-yourself', 'Rub a string thin and it tears, rub out the past and it cannot help any more.'),
+      openFrameworks('time-back-and-forth', 'Back and forth', 'mint', 'time-back-and-forth', 'Drag the sheet, and whoever lies there is taken along and has to sing on from there.'),
+      { page: touch, does: 'Parts of a picture are dropped into a frame, join when they meet and tear when pulled.' },
+      { page: touch, section: 'bend', does: 'A painted sheet is bent by hand, and what is heard bends with it.' },
+      { page: living, section: 'marble', does: 'Ink is combed through water that keeps moving.' },
+      foundations('07-simulations-you-play', 'hands-on-the-fire', 'Hands on the fire', 'A flame follows your pointer, and the faster you drag the hotter it burns.'),
     ],
   },
 ];

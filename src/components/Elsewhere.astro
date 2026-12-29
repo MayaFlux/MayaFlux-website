@@ -1,5 +1,5 @@
 ---
-// Where else the guides work with what this study works with, after its variations. Placed by StudyReading; the threads decide what it holds.
+// Where else the guides work with what this study works with, after its variations. Placed by StudyReading, or by a page of several works with its path; the threads decide what it holds.
 import { getEntry } from 'astro:content';
 import { threads } from '../data/elsewhere';
 import { destination } from '../data/elsewherePlaces';
@@ -7,17 +7,21 @@ import ElsewhereTab from './ElsewhereTab.astro';
 import '../styles/study-colors.css';
 
 interface Props {
-  studyId: string;
+  studyId?: string;
+  /** For a page that is not a study: the path its places begin with. */
+  path?: string;
 }
 
-const { studyId } = Astro.props;
+const { studyId, path } = Astro.props;
 const studyOf = async (page?: string) => (page ? (await getEntry('guides', page))?.data.study?.id : undefined);
 const groups = (await Promise.all(threads.map(async (thread) => {
   const owners = await Promise.all(thread.places.map((place) => studyOf(place.page)));
-  const here = thread.places.filter((_, index) => owners[index] === studyId);
+  const isHere = thread.places.map((place, index) =>
+    path ? !!place.href?.startsWith(path) : owners[index] === studyId);
+  const here = thread.places.filter((_, index) => isHere[index]);
   if (here.length === 0) return undefined;
   const elsewhere = thread.places.filter((place, index) =>
-    owners[index] !== studyId && !place.own);
+    !isHere[index] && !place.own && !(path && place.href?.startsWith('http')));
   return {
     thread,
     here: await Promise.all(here.map(destination)),
@@ -29,14 +33,14 @@ const groups = (await Promise.all(threads.map(async (thread) => {
 <section data-cross-reference class="elsewhere">
   <ElsewhereTab target="elsewhere" />
   <h2 id="elsewhere" class="elsewhere__heading">Elsewhere</h2>
-  <p class="elsewhere__lead">What this study works with also turns up in other studies, seen or heard from another side.</p>
+  <p class="elsewhere__lead">{path ? 'What the works on this page do' : 'What this study works with'} also turns up in {path ? 'the studies and lessons' : 'other studies'}, seen or heard from another side.</p>
   <div class="elsewhere__threads">
     {groups.map(({ thread, here, places }) => (
       <div class="elsewhere__thread">
         <p class="elsewhere__name">{thread.title}</p>
         <p class="elsewhere__idea">{thread.idea}</p>
         {here.map((place) => (
-          <p class="elsewhere__here" data-study-accent={place.accent}><span>Here: <a href={place.href}>{place.study ? place.name : 'The opening'}</a></span> {place.does}</p>
+          <p class="elsewhere__here" data-study-accent={place.accent}><span>Here: <a href={place.href}>{place.study || path ? place.name : 'The opening'}</a></span> {place.does}</p>
         ))}
         <ul>
           {places.map((place) => (
