@@ -59,9 +59,13 @@ const { accent, note } = Astro.props;
 
   /* A set that is read and not played: headings, lists and code straight in the panel. */
   .piece-set > :global(h3) {
-    margin: 2.4rem 0 0.6rem;
-    color: var(--text);
-    font: 400 1.55rem / 1.2 Georgia, "Times New Roman", serif;
+    max-inline-size: 50rem;
+    margin: 2.8rem 0 0.8rem;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid var(--set-edge);
+    color: var(--study-accent);
+    font: 400 1.75rem / 1.2 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.02em;
   }
 
   .piece-set > :global(ul) {
