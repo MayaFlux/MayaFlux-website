@@ -11016,9 +11016,7 @@ Take `paint.hpp` with `readers.hpp`. Put your own things on the strokes: the ste
 
 ## When there is no loop to fit into
 
-Say you are building a turntable that scans objects. A motor turns the plate five degrees. You wait until it stops shaking, take a picture, and check that the picture is sharp, which takes a second or two. If it is not, you take it again. Then the next five degrees, seventy two times. All the while there is a live view on the screen, and a button that says stop.
-
-Described like that, it is a short program:
+Say you are building a turntable that scans objects. Described, it is a short program:
 
 ```text
 for each of 72 angles
@@ -11030,73 +11028,52 @@ for each of 72 angles
     until it is sharp
 ```
 
-In a draw loop you cannot write it down that way, because `update()` has to return before the next frame. So the program becomes a list of states, a variable that says which one you are in, the time you entered it, a flag for whether the check is back, and a `switch` that sorts it out sixty times a second. It works, and people ship it every day. But the seventy two angles are no longer anywhere in the code.
+In a draw loop you cannot write it down that way, because `update()` has to return before the next frame. So it becomes a list of states, the time you entered each one, a flag for whether the check is back, and a `switch` that sorts it out sixty times a second. It works, and people ship it every day. But the seventy two angles are no longer anywhere in the code.
 
-A draw loop asks every part of a program the same question: what do you do this frame? For a picture that is redrawn, it is a good question. A turntable, a file, a sensor, a fit, a test and a conversation with a device have no answer to it, so you invent one for each.
+A draw loop asks every part of a program what it does this frame. For a picture that is redrawn, that is a good question. A turntable, a file, a sensor and a conversation have no answer to it, so you invent one for each. Take the question away, and this is what you get back.
 
-Take the question away, and this is what you get back.
+### Things in the order they happen
 
-### Code in the order it happens
+A function can wait in the middle and carry on from the next line, with its variables as it left them. So the turntable is the lines above, in C++, and there can be as many such functions as there are things going on. Each is started and later stopped, wherever it has got to, and the rest of the program does not have to be told.
 
-A function can wait in the middle and carry on from the next line, with its variables as it left them. So the turntable is the lines above, in C++. So is a projector showing forty calibration patterns to a camera, a lab protocol with a rest between trials, a device that must be greeted, asked and thanked in that order, or a kiosk that goes back to its first screen when nobody has touched it for a minute.
+- [The switchboard](#time-switchboard) is one call written from top to bottom, tried again, engaged, and cut in the middle of a word.
+- [Several lines, two instruments](/personas/musician_starting/lines/#lines-form) changes what is played while it plays.
+- [An endless chain](/personas/musician_starting/familiar/#chain) is the short form, for when you do not want to write a function that waits.
 
-You still get a loop. It is yours, it is about seventy two angles, and there can be as many of them as there are things going on.
+### Everything at its own pace
 
-When several go on at once you say how they belong together: start these two and go on when both are done, or start this one and do not wait for it.
+A stiff spring wants thousands of steps a second, a room warming up wants one a minute, and fitting a surface takes as long as it takes. None of that has to do with a monitor. Each can have its own pace, and long work can go on beside the rest: the program keeps the last good answer until the new one replaces it whole. The frame is still there for what is about the frame. It is one of the times in the program, and not the one all the others live in.
 
-### Steps the size of the problem
+- [The rest of the place](#time-place) has a string, smoke, painted stones and growing cells in one picture, and no two of them keep the same time.
+- [The sheet of cloth](#sheet-tears) under Graphics is computed 48,000 times a second and drawn when the screen asks.
+- [Who decides what comes next](/personas/musician_starting/words/) grows its score on a thread of its own and hands it over between two blocks of sound.
 
-A stiff spring wants thousands of steps a second. A room warming up wants one a minute. Neither has anything to do with a monitor.
+### Then and not yet
 
-When a simulation is stepped from the draw loop, its step is the display's until you separate them, and the usual separation is a loop inside the loop: so many small steps a frame, tuned on your machine. Put the program on a faster screen, or a slower laptop, and you tune it again, or it behaves like another system.
+If time is counted and not watched, you can hold it. What has been can be kept and read from anywhere. What is to come can be tried, since a part that is a plain value can be copied and run ahead. For the same reason, ten minutes in a room can be a test that runs without a screen, in however long its steps take to compute.
 
-Give the simulation a clock of its own and the step is a fact about the spring. The [sheet of cloth](#sheet-tears) under Graphics is computed 48,000 times a second and drawn when the screen asks.
+- [When do they meet?](#time-meet) looks at 240 futures of each of five voices and takes the ones that arrive together.
+- [One person, three times](#time-three) has then, now and four things that may happen in one scene.
+- [Ghosts](/personas/visual_artist_starting/ghosts/) keeps the last seconds of a film in the picture, and [Motion](/personas/visual_artist_starting/motion/#time-is-a-place) reads one movement at five moments at once.
+- [Forking the past](/tutorials/sculpting-data/foundations/02-sampling-and-taps/#forking-the-past) does it with your voice while you are still talking, and [What you have already played](/personas/musician_starting/past/) makes an instrument of it.
 
-### Answers that take a while
+### When it goes both ways
 
-Reading a large scan, fitting a surface, planning a path, looking for a face: some work takes two seconds, or twenty, and you do not know which beforehand.
+In a loop somebody is always first: input, then update, then draw. Parts that have their own time can push each other, and what comes back arrives when it arrives.
 
-It can simply take that long. The program goes on with the last good answer, and the new one replaces it whole when it is ready. You can show how far it has come, start it again because the input changed, or have four running and use each as it arrives.
-
-That changes what you attempt. You stop asking whether something fits in sixteen milliseconds, and ask whether it is worth waiting for.
-
-### Measurements that know when they were taken
-
-A camera sends thirty pictures a second, a motion sensor two hundred readings, a laser scanner ten sweeps. In a draw loop they all arrive "this frame", which is when you noticed them and not when they happened. If two hits land between two frames, their order and the gap between them are gone.
-
-Here a reading can keep the time it was made. Then you can ask for the picture that belongs to this sweep, and not for whichever came last. A program that draws thirty times a second can still know that one contact came four milliseconds before another.
-
-### Ten minutes in a test
-
-If time is counted and not watched, a program does not have to live through it. The scheduler that runs your sequence can be made in a unit test and stepped by hand. A protocol that lasts ten minutes in the room is then checked in however long its steps take to compute, on a machine with no screen and no sound card, and it goes the same way each time.
-
-So "it only fails after eight minutes" becomes a test. The code under test is the code that runs in the room.
-
-### Parts that come and go
-
-In a draw loop, `update()` knows everybody. Add a thing and you add its line there, in the right place, and its cost is added to everyone's frame. Take it out and you go looking for what it left behind.
-
-A part that carries its own time is started, and later it is stopped. The rest of the program does not have to be told. You can use it in the next project, or replace it while the program runs. And something that only matters twice a day can wait to be told, and not be asked sixty times a second whether it is needed yet.
-
-### And the frame?
-
-It is still there. A screen wants pictures at a steady rate, and MayaFlux sees to that. If something of yours really is about each frame, ask to be called each frame, and it is one line. It is one of the times in the program now, and not the one all the others live in.
-
-If your whole program is one picture redrawn from a few variables, a draw loop is a fine shape for it, and openFrameworks will get you there sooner.
-
-### "I can do all this with a thread"
-
-You can. openFrameworks gives you `ofThread`, and a channel to send results through, and C++ gives you the rest. Many good installations and tools are built that way.
-
-What you write each time is everything around it: who waits for whom, how it stops, how a result gets across without being read half finished. Then there is the last step. You are probably using openFrameworks because you want that result as a texture, in a shader, on the screen. Those belong to the thread that draws. So the answer waits in a queue until `update()` comes round to fetch it, and you are back in the loop you had left.
-
-In MayaFlux the waiting, the handing over and the things that receive are parts of one library. A mesh takes its next shape from whichever thread made it. Work for the graphics card can be sent from the thread that needs it.
+- [Back and forth](#time-back-and-forth) has voices that fold a sheet, and a sheet that decides how they read on.
+- [Paint](#time-paint) lets you take words out of somebody's line and put them where they have to go to say them.
+- [Hands on the fire](/tutorials/sculpting-data/foundations/07-simulations-you-play/#hands-on-the-fire) measures a fire, relates it to your hand, and feeds both back into it.
 
 ### What it asks of you
 
-- **Waiting and blocking are different things.** A function that waits lets everything else go on. One that sleeps, or computes for two seconds, holds up whatever shares its thread. On the thread of the sound you will hear it, and on the thread of the picture you will see it. Long work goes on a worker.
-- **Stopping happens between steps.** Nothing breaks into a calculation halfway. Give a long one places where it can stop.
-- **Coroutines look odd for a day or two.** Much of the time you will not write one, since repeating, sequences and cues have ready calls.
+You can do much of this with `ofThread`, and many good installations are built that way. What you write each time is everything around it: who waits for whom, how it stops, and how a result gets back to the thread that draws. Here that is part of the library. In return it asks for three things.
+
+- **Waiting and blocking are different.** A function that waits lets everything else go on. One that computes for two seconds holds up whatever shares its thread, so long work goes on a worker.
+- **Stopping happens between steps.** Give a long calculation places where it can stop.
+- **Coroutines look odd for a day or two.** Much of the time you will not write one.
+
+If your whole program is one picture redrawn from a few variables, a draw loop is a fine shape for it, and openFrameworks will get you there sooner.
 
 </PieceSet>
 
