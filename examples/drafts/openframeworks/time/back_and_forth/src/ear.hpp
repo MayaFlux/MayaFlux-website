@@ -1,73 +1,77 @@
 #pragma once
 
-#include "count.hpp"
+#include "readers.hpp"
 
 #include "MayaFlux/Kinesis/Covariation.hpp"
 #include "MayaFlux/Kinesis/MotionChannel.hpp"
 
 constexpr struct {
-    double step = 1.0 / 60.0; ///< seconds from one moment to the next
-    size_t remembers = 420; ///< moments it judges by, seven seconds
-    int reach = 80; ///< moments one may be behind another
-    int moments = 1024; ///< kept for the picture
+    size_t remembers { 360 }; ///< moments it judges by
+    int reach { 80 }; ///< moments one may be behind another
 } ear;
 
-/**
- * @brief Finds out who has to do with whom, only by listening.
- *
- * It is never told which ties the voices have. It hears five levels, and looks for one that does
- * what another did a while before.
- */
+/** @brief Finds out who does what another did a while before, only by listening. */
 struct Ear {
-    using Model = Kinesis::Stochastic::EstimateModel;
-
     struct Heard {
-        Kinesis::MotionChannel<double> channel { Model::EWM_VARIANCE, 1, 0.22, 4 };
+        Kinesis::MotionChannel<double> level {
+            Kinesis::Stochastic::EstimateModel::EWM_VARIANCE, 1, 0.12, 4
+        };
         std::vector<double> past;
-        float behind {}, sure {}; ///< moments behind the first of its kind, and how certain that is
+        float behind {}, sure {}; ///< moments behind another, and how certain that is
+        float rib {}, seen {}; ///< a held note is seen as ribs, finer the higher it is
+        bool speaks {};
     };
-
-    std::array<Heard, crowd.voices> voices;
-    float together {};
+    std::array<Heard, circle.count> voices;
     int moment {};
 
-    void hear(const std::array<double, crowd.voices>& levels)
+    void hear(const Readers& readers)
     {
-        for (int i = 0; i < crowd.voices; ++i) {
-            auto& voice = voices[i];
-            voice.channel.update(levels[i], ear.step);
-            const double level = voice.channel.history().newest();
+        for (int who = 0; who < circle.count; ++who) {
+            auto& voice = voices[who];
+            voice.level.update(std::min(9.0 * readers.seen[who].loud, 1.3), linen.step);
+            const float level = voice.level.history().newest();
             voice.past.push_back(level);
+            rib(voice, level, readers.seen[who].pitch);
             if (voice.past.size() > ear.remembers) {
                 voice.past.erase(voice.past.begin());
             }
         }
-        if (++moment % 12 == 0 && voices[0].past.size() == ear.remembers) {
-            relate();
-        }
+        judge(++moment % circle.count); // one voice in each moment, so that no moment is long
     }
 
 private:
-    void relate()
+    void rib(Heard& voice, float level, float pitch) const
     {
-        std::array<std::span<const double>, crowd.voices> all;
-        std::ranges::transform(voices, all.begin(), &Heard::past);
-        const float whole = Kinesis::coherence(all);
-        together = glm::mix(together, whole, 0.2F);
-
-        for (int i = 0; i < crowd.voices; ++i) {
-            float behind = 0.0F, sure = 0.0F;
-            for (int j = 0; j < crowd.voices; ++j) {
-                if (i == j) {
-                    continue;
-                }
-                const auto found = Kinesis::relation_lag(all[j], all[i], ear.reach);
-                const float strength = glm::smoothstep(0.55, 0.8, found.strength);
-                sure = std::max(sure, strength);
-                behind += j == 0 ? strength * found.lag : 0.0F;
-            }
-            voices[i].behind = glm::mix(voices[i].behind, behind, 0.25F);
-            voices[i].sure = glm::mix(voices[i].sure, sure, 0.25F);
+        const bool speaks = level > (voice.speaks ? 0.08F : 0.16F);
+        const float finer = std::max(std::log2(pitch / 90.0F), 0.2F);
+        voice.rib += linen.step * (0.35F + 0.75F * finer);
+        if (speaks && !voice.speaks) {
+            voice.rib = 0.0F;
         }
+        voice.speaks = speaks;
+        const float wave = std::cos(2.0F * std::numbers::pi_v<float> * voice.rib);
+        voice.seen = level * (0.05F + 0.95F * glm::smoothstep(-0.45F, 0.55F, wave));
+    }
+
+    void judge(int who)
+    {
+        auto& voice = voices[who];
+        if (voice.past.size() < ear.remembers) {
+            return;
+        }
+        double best = 0.0, behind = 0.0;
+        for (int other = 0; other < circle.count; ++other) {
+            if (other != who) {
+                const auto found = Kinesis::relation_lag(voices[other].past, voice.past, ear.reach);
+                if (found.strength > best) {
+                    best = found.strength;
+                    behind = found.lag;
+                }
+            }
+        }
+        const float sure = glm::smoothstep(0.5, 0.8, best);
+        voice.sure = glm::mix(voice.sure, sure, 0.08F);
+        const float late = behind;
+        voice.behind = glm::mix(voice.behind, sure * late, 0.05F);
     }
 };

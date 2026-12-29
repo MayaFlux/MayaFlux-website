@@ -1,55 +1,189 @@
 #pragma once
 
-#include "mouths.hpp"
 #include "picture.hpp"
 
-void settings() { }
+#include "MayaFlux/Kinesis/Discrete/Transform.hpp"
+
+/** @brief What the hand and the ear of the program are like. */
+constexpr struct {
+    double your_turn { 8.0 }; ///< seconds it listens to you
+    float reach { 0.38F }; ///< how much of the sheet the hand takes along
+    float grip { 46.0F };
+} touch;
+
+void settings()
+{
+    auto& input = Config::get_global_stream_info().input;
+    input.enabled = true;
+    input.channels = 1;
+}
+
+/** @brief The sheet with the voices on it, and the hand. */
+struct Room {
+    Table on;
+    Ear ear;
+    std::array<int, circle.count> numbers {}; ///< of what each of them is reading
+    int number {};
+    std::list<Words> read; ///< the ones before are kept, since somebody may still be saying them
+    std::vector<double> right;
+    std::shared_ptr<Kakshya::DynamicSoundStream> yours;
+    std::shared_ptr<Kriya::BufferPipeline> recorder;
+    bool listens {}, holds {};
+    glm::vec2 hand {}, goes {};
+
+    void open()
+    {
+        on.read = [this](int who, int phrase, int many) {
+            on.stop(who);
+            numbers[who] = ++number;
+            schedule_task(std::format("reader {}", number),
+                reads(Turn { on.readers, who }, *on.words, phrase, many), true);
+        };
+        on.stop = [this](int who) { cancel_task(std::format("reader {}", numbers[who])); };
+
+        auto left = vega.AudioBuffer() | Audio[0];
+        attach_quick_process([this](const std::shared_ptr<Buffers::AudioBuffer>& ear) {
+            on.readers.speak(ear->get_data(), right);
+        },
+            left);
+        auto other = vega.AudioBuffer() | Audio[1];
+        attach_quick_process([this](const std::shared_ptr<Buffers::AudioBuffer>& ear) {
+            std::ranges::copy(right, ear->get_data().begin());
+        },
+            other);
+    }
+
+    /** @brief One moment of all of it. */
+    void moment()
+    {
+        if (holds) {
+            on.sheet.push(hand, touch.reach, [this](glm::vec2) { return touch.grip * goes; });
+        }
+        goes *= 0.6F;
+        on.moment();
+        ear.hear(on.readers);
+    }
+
+    void drag(glm::vec2 to)
+    {
+        goes += to - hand;
+        hand = to;
+    }
+
+    void stop_all()
+    {
+        for (int who = 0; who < circle.count; ++who) {
+            on.stop(who);
+        }
+    }
+
+    /** @brief Gives them something else to read, unless nobody says anything in it. */
+    void takes(const std::shared_ptr<Kakshya::SoundStreamContainer>& recording, auto&& then)
+    {
+        if (!recording) {
+            return;
+        }
+        const size_t length = recording->get_num_frames();
+        const size_t channels = recording->get_num_channels();
+        std::vector<double> all(length * channels), voice(length);
+        recording->get_frames(std::span(all), 0, length);
+        for (size_t i = 0; i < length; ++i) {
+            voice[i] = all[i * channels];
+        }
+        const auto [least, most] = std::ranges::minmax(voice);
+        Discrete::linear(voice, 0.7 / std::max({ -least, most, 0.02 }), 0.0);
+
+        Words words(std::move(voice), Config::get_sample_rate());
+        if (words.phrases.empty()) {
+            return;
+        }
+        stop_all();
+        read.push_back(std::move(words));
+        schedule_task("begins", begins(read.back(), then), true);
+    }
+
+    /** @brief Hands them the new words between two blocks, when nobody says the old ones. */
+    Vruta::SoundRoutine begins(const Words& words, std::function<void()> then)
+    {
+        co_await Kriya::GetAudioPromise {};
+        co_await wait(0.4);
+        on.words = &words;
+        on.readers.held = false;
+        on.readers.takes(words);
+        then();
+    }
+
+    void listen(auto&& then)
+    {
+        if (listens) {
+            return;
+        }
+        listens = true;
+        yours = create_ring(touch.your_turn);
+        recorder = record(yours, 0, touch.your_turn).first;
+        const auto reads_it = [this, then] {
+            listens = false;
+            takes(yours->snapshot(seconds_to_samples(touch.your_turn)), then);
+        };
+        schedule_sequence({ { touch.your_turn + 0.2, reads_it } }, "you",
+            Vruta::ProcessingToken::FRAME_ACCURATE);
+    }
+};
 
 /**
  * @brief Back and forth.
  *
- * The five who count, and a picture of them that is bent by how long it feels to each. They follow
- * the bend with their words and pauses, and are heard, and that bends it again.
+ * Five people read from a sheet that they are lying on. What they sing folds it, and the folds
+ * decide how they can read on. Take hold of the sheet and drag it: whoever is there is taken along
+ * and has to live with it.
  *
- * 1 nobody minds the others, 2 all together, 3 one after the other, 4 the first to reach ten wins,
- * 5 whoever is overtaken starts again, 6 two race and three wait for the winner.
+ * Space listens to you for eight seconds and then that is what they read. O opens a recording.
  */
 void compose()
 {
     auto window = create_window({ .title = "Back and forth", .width = 1280, .height = 720 });
     window->show();
 
-    auto& count = make_persistent<Count>();
-    auto& mouths = make_persistent<Mouths>();
-    auto& heard = make_persistent<Ear>();
-    auto& felt = make_persistent<Fold>();
+    auto& here = make_persistent<Room>();
     auto& picture = make_persistent<Picture>(window);
+    auto& score = make_persistent<Kriya::EventChain>(get_scheduler(), "score");
+    here.open();
+    write_score(score, here.on);
+    score.forever();
+    const auto again = [&score] { score.start(); };
+    const auto stops = [&here, &score] {
+        score.cancel();
+        here.stop_all();
+        here.on.winds = 0.0F;
+        here.on.readers.held = false;
+    };
+    const auto poem = Config::project_root() + "/data/sound/because_i_could_not_stop.wav";
+    here.takes(vega.read_audio(poem), again);
 
-    mouths.open();
-    count.say = [&mouths](int who, int number) { mouths.say(who, number); };
-    count.hush = [&mouths](int who) { mouths.say(who, crowd.numbers); };
-    for (int i = 0; i < crowd.voices; ++i) {
-        schedule_task(std::format("voice {}", i), counts(count, i));
-    }
+    schedule_metro(
+        linen.step, [&] {
+            here.moment();
+            picture.show(here.ear, here.on);
+        },
+        "sheet", Vruta::ProcessingToken::FRAME_ACCURATE);
 
-    schedule_metro(ear.step, [&] {
-        std::array<double, crowd.voices> levels {};
-        std::ranges::transform(mouths.loud, levels.begin(), [](auto& loud) { return 9.0 * loud; });
-        heard.hear(levels);
-        felt.feel(heard);
-        for (int i = 0; i < crowd.voices; ++i) {
-            count.stretch[i] = felt.stretch(i);
-            mouths.speed[i] = 1.0 / felt.stretch(i);
+    const auto place = [window](double x, double y) {
+        const auto at = normalize_coords(x, y, window);
+        return glm::vec2(at.x * aspect_ratio(window), at.y);
+    };
+    on_mouse_drag(
+        window, IO::MouseButtons::Left,
+        [&here, place](double x, double y) { here.drag(place(x, y)); },
+        [&here, place](double x, double y) { here.hand = place(x, y); here.holds = true; },
+        [&here](double, double) { here.holds = false; });
+    on_key_pressed(window, IO::Keys::Space, [&here, stops, again] {
+        stops();
+        here.listen(again);
+    });
+    on_key_pressed(window, IO::Keys::O, [&here, stops, again] {
+        if (const auto recording = vega.read_audio()) {
+            stops();
+            here.takes(recording, again);
         }
-        picture.show(heard, felt, mouths.hiss);
-    },
-        "ear", Vruta::ProcessingToken::FRAME_ACCURATE);
-
-    const std::array keys { IO::Keys::N1, IO::Keys::N2, IO::Keys::N3, IO::Keys::N4, IO::Keys::N5,
-        IO::Keys::N6 };
-    const std::array ties { Ties::NONE, Ties::TOGETHER, Ties::HAND_ON, Ties::FIRST_WINS,
-        Ties::OVERTAKEN, Ties::NESTED };
-    for (size_t i = 0; i < keys.size(); ++i) {
-        on_key_pressed(window, keys[i], [&count, tie = ties[i]] { count.wanted = tie; });
-    }
+    });
 }

@@ -1,8 +1,8 @@
 #version 460
 
-// The last seconds against themselves, as long as they felt. The middle is now, and away from it is
-// longer ago, both across and up. Nothing here is a wave that was drawn: every bend is how long
-// some moment was to one of the voices.
+// Five voices, every moment against every other, on a sheet that they have folded. Now is where
+// somebody speaks, and away from it is longer ago, both across and up. The sheet is then pushed
+// and turned by what was sung, and by a hand, and it takes all of this with it.
 
 layout(location = 2) in vec3 in_placed_pos;
 layout(location = 0) out vec4 out_color;
@@ -10,15 +10,20 @@ layout(location = 0) out vec4 out_color;
 const int voices = 5;
 const int kept = 1024;
 
-// for every moment and voice: x level, y hiss, z how long it felt (-1 to 1), w how long to all
+// for every moment and voice: x level, y hiss, z how open the sheet was, w how it turned
 layout(std430, set = 1, binding = 0) readonly buffer Moments { vec4 moments[]; };
 
-// first: newest place, how much they are one, moments so far. Then for every voice: how far
-// behind it is, how sure that is.
-layout(std430, set = 1, binding = 1) readonly buffer Judged { vec4 judged[]; };
+// How far each part of the sheet has been moved.
+const ivec2 parts = ivec2(65, 37);
+const vec2 size = vec2(2.0, 1.12); // from the middle to the edges
+layout(std430, set = 1, binding = 1) readonly buffer Folds { vec2 folds[]; };
+
+// First: the newest moment, and where the middle is. Then for every voice: how far behind another
+// it is, how sure that is, and which part of the sheet it lies on.
+layout(std430, set = 1, binding = 2) readonly buffer Judged { vec4 judged[]; };
 
 const float reach = 270.0;  // moments from the middle to the upper edge
-const float bends = 46.0;   // moments a line moves where another moment felt long
+const float bends = 34.0;   // moments a line moves where another moment felt long
 const float twists = 0.55;  // how far a ring turns
 const float frays = 7.0;    // moments an s tears at its edge
 
@@ -54,14 +59,45 @@ float grain(vec2 p)
     return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y) - 0.5;
 }
 
+vec2 fold(ivec2 part)
+{
+    part = clamp(part, ivec2(0), parts - 1);
+    return folds[part.y * parts.x + part.x];
+}
+
+// How far the sheet is moved at a place, smooth enough to be lit.
+vec2 moved(vec2 at)
+{
+    vec2 p = (at / size * 0.5 + 0.5) * vec2(parts - 1) - 0.5;
+    ivec2 i = ivec2(floor(p));
+    vec2 f = fract(p), g = 1.0 - f;
+    vec2 a = 0.5 * g * g, b = 0.5 + f * g, c = 0.5 * f * f;
+    vec2 sum = vec2(0.0);
+    for (int y = 0; y < 3; ++y) {
+        for (int x = 0; x < 3; ++x) {
+            vec2 w = vec2(x == 0 ? a.x : x == 1 ? b.x : c.x, y == 0 ? a.y : y == 1 ? b.y : c.y);
+            sum += w.x * w.y * fold(i + ivec2(x, y));
+        }
+    }
+    return sum;
+}
+
 void main()
 {
-    vec2 at = in_placed_pos.xy / 0.8284;
+    vec2 here = in_placed_pos.xy / 0.8284;
 
-    // Each ring round the middle is one moment. It turns by how long that moment was to all of them.
+    // Which part of the sheet has come to lie here.
+    vec2 part = here - moved(here);
+    for (int i = 0; i < 3; ++i) {
+        part = here - moved(part);
+    }
+    vec2 way = here - part;
+    vec2 at = part - judged[0].zw;
+
+    // Each ring round the middle is one moment. It turns by how the sheet was turned then.
     float ring = length(at) * reach;
     float felt = moment(0, ring).w;
-    float turn = twists * felt * smoothstep(0.0, 90.0, ring);
+    float turn = 1.15 * twists * felt * smoothstep(0.0, 90.0, ring);
     at = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * at;
 
     vec2 age = abs(at) * reach;
@@ -87,8 +123,14 @@ void main()
         a.x = min(a.x, 1.3);
         b.x = min(b.x, 1.3);
 
+        // It is strongest where it lies.
+        vec2 from = part - judged[1 + v].zw;
+        float near = 0.10 + 0.95 * exp(-dot(from, from) / 0.55);
+        a.x *= near;
+        b.x *= mix(near, 1.0, 0.5);
+
         height += a.x * b.x;
-        colour += hues[v] * a.x * b.x;
+        colour += hues[v] * a.x * b.x * a.x * b.x; // the strongest keeps its colour
         row += a.x;
         column += b.x;
         rows += hues[v] * a.x;
@@ -96,23 +138,32 @@ void main()
         sure += judged[1 + v].y / float(voices);
     }
 
+    colour /= max(height, 0.02);
+
     // Threads between different voices, as strong as they were found to be one.
-    float threads = max(row * column - height, 0.0) * sure * 0.35;
+    float threads = max(row * column - height, 0.0) * sure * 0.22;
     colour += threads * mix(rows, columns, 0.5) / max(0.5 * (row + column), 0.2);
     height += threads;
 
+    // The sheet itself, which is there before anybody has said anything.
+    float broad = sin(part.x * 9.0 + 2.0 * sin(part.x * 2.3)) * sin(part.y * 7.0 + 1.0);
+    float linen = 0.5 + 0.35 * broad + 0.15 * cos(part.x * 420.0) * cos(part.y * 420.0);
+
     // Many at once pile up and do not burn out.
     colour /= 1.0 + 0.55 * height;
-    float hill = height / (1.0 + 0.35 * height);
+    float hill = height / (1.0 + 0.35 * height) + 0.05 * linen;
+    // Where it has been pushed it lies over itself.
+    hill += 1.9 * dot(way, vec2(0.6, 0.8)) + 1.1 * length(way);
 
-    vec2 slope = vec2(dFdx(hill), -dFdy(hill)) / max(fwidth(in_placed_pos.x), 1e-6) * 0.022;
+    vec2 slope = vec2(dFdx(hill), -dFdy(hill)) / max(fwidth(in_placed_pos.x), 1e-6) * 0.034;
     vec3 normal = normalize(vec3(-slope, 1.0));
     vec3 lamp = normalize(vec3(-0.5, 0.65, 0.55));
     float light = max(dot(normal, lamp), 0.0);
     float shine = pow(max(dot(reflect(-lamp, normal), vec3(0.0, 0.0, 1.0)), 0.0), 22.0);
 
     vec3 c = vec3(0.008, 0.010, 0.026) + 0.05 * (rows + columns) / (1.0 + 0.4 * (row + column));
-    c += colour * (0.18 + 1.45 * light) * smoothstep(0.0, 0.3, height);
+    c += vec3(0.030, 0.026, 0.044) * linen * light * light * 2.0;
+    c += 1.9 * colour * (0.20 + 1.45 * light) * smoothstep(0.0, 0.3, height);
     c += shine * hill * vec3(0.9, 0.85, 0.75) * 0.35;
     c *= exp(-0.0024 * ring);
 

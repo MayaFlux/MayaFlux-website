@@ -159,6 +159,10 @@ export const sung = [
     src: '/video/onboarding/time-switchboard.mp4', poster: '/images/onboarding/time-switchboard.jpg',
     alt: 'Five woven cloths of different sizes hang from pins on a dark wall, with threads between them. Two are dragged out towards each other until they meet, others sag while they wait, and when a thread goes they swing back',
     caption: 'It runs by itself. Nobody is at the board.' },
+  { id: 'time-back-and-forth', title: 'Back and forth', accent: 'mint', sound: true,
+    src: '/video/onboarding/time-back-and-forth.mp4', poster: '/images/onboarding/time-back-and-forth.jpg',
+    alt: 'A dark woven sheet with five glowing patches of red, yellow, green, blue and violet blocks. The blocks bend, twist into each other and are wound up into spirals, and then the sheet lets go and lies almost flat again',
+    caption: 'It runs by itself. Nobody touches the sheet.' },
 ];
 
 <StudyGuideIntro studiesId="subjects" explore="Pick a subject"
@@ -10778,7 +10782,7 @@ They grow when something else happens: the ball lands, a string gives way, one t
 
 <Fragment slot="theory">
 
-<PieceSet accent="coral" note="Your voice · 2 programs">
+<PieceSet accent="coral" note="Your voice · 3 programs">
 
 ## A sentence, sung
 
@@ -10849,6 +10853,40 @@ Take `calls.hpp`. A call is written from top to bottom, with nothing in it about
   { path: 'src/people.hpp', about: 'The five, how patient each of them is, and where they are heard.' },
   { path: 'src/picture.hpp', about: 'What a call does to two cloths.' },
   { path: 'data/shaders/cloths.frag', about: 'Weaves the cloths, hangs them up and pulls at them.' },
+  { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
+  { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={sung[2]}>
+
+Here the picture sings back. Five people read your sentence from a sheet they are lying on, and every word they say folds it.
+
+#### What to do
+
+Take hold of the sheet and drag it. Whoever is lying there is taken along, is heard from where you put them, and has to read on as well as the folds allow. Space listens to you and O opens a recording, as before.
+
+#### What a fold does
+
+Where the sheet is drawn apart, they cannot leave a vowel. Where it is pushed together there is no room, and they say the same syllable again, shorter each time. Where it turns, their voice turns with it, and if it turns far enough they say it backwards.
+
+#### Who leads
+
+Nobody. A long vowel draws the sheet further apart, and so it becomes longer. The fold goes on to the others, takes a while to get there, and bends what they are saying by then. Your hand is only one more that pushes. The same few phrases take about four seconds on a flat sheet and three times as long on one they have folded themselves.
+
+#### If you take one thing
+
+Take `sheet.hpp`. You can push it anywhere and ask it anywhere what it is like. Put sounds, letters, lamps or a crowd on it, and let what they do be what moves it.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/back_and_forth" files={[
+  { path: 'src/user_project.hpp', about: 'The hand on the sheet, what it listens to, and how all of it is put together. Start here.' },
+  { path: 'src/sheet.hpp', about: 'The sheet. Push it, and ask how it lies at some place. It works by itself.' },
+  { path: 'src/readers.hpp', about: 'How somebody reads in a fold, asked again at every syllable.' },
+  { path: 'src/score.hpp', about: 'How the voices push the sheet, who reads what, and how willing it is.' },
+  { path: 'src/ear.hpp', about: 'Hears who does what another did a while before.' },
+  { path: 'src/picture.hpp', about: 'Hands the voices and the sheet to the graphics card.' },
+  { path: 'data/shaders/sheet.frag', about: 'Compares every moment with every other and lays what comes of it on the sheet.' },
   { path: 'src/throat.hpp', about: 'One person who can say any part of a recording and stay on any vowel, as in the first program.' },
   { path: 'src/syllables.hpp', about: 'Finds the vowels in a recording, as in the first program.' },
 ]} />
