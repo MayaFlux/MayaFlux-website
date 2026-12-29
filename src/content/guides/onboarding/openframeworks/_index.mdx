@@ -136,6 +136,10 @@ export const time = [
     src: '/video/onboarding/time-yours-to-steer.mp4', poster: '/images/onboarding/time-yours-to-steer.jpg',
     alt: 'The same two people beside a panel with three curves, blue, orange and green. A handle on each curve is moved, and the dotted part of all three curves changes',
     caption: 'Played by a script, keys and panel both.' },
+  { id: 'time-wear', title: 'Wear it yourself', accent: 'rose', sound: true,
+    src: '/video/onboarding/time-wear-it-yourself.mp4', poster: '/images/onboarding/time-wear-it-yourself.jpg',
+    alt: 'The same scene and panel. The yellow string is rubbed thin in one place and tears, and its two red halves whip and fall while a whole string is already in its place. Later the blue person drops out of the picture, and comes back',
+    caption: 'Played by a script. The string tears after about four seconds, and the past runs out after nine.' },
 ];
 
 <StudyGuideIntro studiesId="subjects" explore="Pick a subject"
@@ -10583,7 +10587,7 @@ void main()
 
 <Subject id="time" title="Time" accent="lavender">
 
-<PieceSet accent="lavender" note="One place · 3 programs">
+<PieceSet accent="lavender" note="One place · 4 programs">
 
 ## One place, many times
 
@@ -10651,6 +10655,35 @@ Each curve is one time. To the left is how strong it has been, the handle is now
   { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins. It is a plain value too, so it can be run ahead, which is how the panel knows what is coming.' },
   { path: 'src/panel.hpp', about: 'The three curves and their handles, drawn and taken hold of with Forma.' },
   { path: 'src/stage.hpp', about: 'What is seen and heard of the three times, and how solid each of them is.' },
+  { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
+  { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
+]} />
+
+</PlayerStep>
+
+<PlayerStep step={time[3]}>
+
+The other mouse button rubs things out, and each time is lost in its own way.
+
+#### The string
+
+Rub it and it gets thin there, until it tears. The wear is part of the scene, so the futures have it too, and a red dot says where it will give way. The broken string is not removed. It goes on falling as a scene of its own, beside the one that took its place.
+
+#### What has been
+
+Rub the blue strip and those moments are gone. When the blue person gets to them there is nothing to stand on. They cannot help when the string tears, either.
+
+#### What may come
+
+Rub a trail and nobody looks further along it. Whatever lies beyond is taken to be safe.
+
+<ProgramFiles slot="program" example="drafts/openframeworks/time/wear_it_yourself" files={[
+  { path: 'src/user_project.hpp', about: 'Who lives in which time, and the hand that rubs. Start here.' },
+  { path: 'src/world.hpp', about: 'The world, now with a string that wears, tears and mends.' },
+  { path: 'src/scene.hpp', about: 'The three times, the moments that are missing, and the search for one with a string that holds.' },
+  { path: 'src/turns.hpp', about: 'How the three times hold each other back, so that none of them wins.' },
+  { path: 'src/panel.hpp', about: 'The three curves, their handles, and what each says of itself when you point at it.' },
+  { path: 'src/stage.hpp', about: 'What is seen and heard, the falling halves among it.' },
   { path: 'src/drawing.hpp', about: 'The cut-out figures, the ball and the evening.' },
   { path: 'src/voice.hpp', about: 'The string heard as a wave, and one short note.' },
 ]} />
