@@ -44,6 +44,9 @@ def parse_page(page: Path) -> Links:
     html = page.read_text()
     outside_code = re.sub(r"<pre\b[^>]*>.*?</pre>", "", html, flags=re.S | re.I)
     assert "{{<" not in outside_code, f"Hugo shortcode in {page}"
+    # Text typed straight into <code> gets typographic dashes and quotes, which break a copied command. Write <code>{'...'}</code>.
+    changed = re.findall(r"<code\b[^>]*>[^<]*[\u2013\u2014\u2018\u2019\u201c\u201d\u2026][^<]*</code>", outside_code)
+    assert not changed, f"Typographic characters in code in {page}: {changed}"
     links = Links()
     links.feed(html)
     duplicates = [identifier for identifier, count in links.ids.items() if count > 1]
