@@ -6,9 +6,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "predev": "python3 -B scripts/build-example-bundles.py",
+    "predev": "python3 -B scripts/build-example-bundles.py && python3 -B scripts/build-skill.py",
     "dev": "astro dev",
-    "prebuild": "python3 -B scripts/build-example-bundles.py",
+    "prebuild": "python3 -B scripts/build-example-bundles.py && python3 -B scripts/build-skill.py",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

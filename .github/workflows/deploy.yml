@@ -78,9 +78,11 @@ jobs:
 
       - name: Upload artifact
         if: env.MAYAFLUX_PUBLISH == '1'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
+          # The skill is in .well-known/, which is left out otherwise.
+          include-hidden-files: true
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import tarfile
 from collections import Counter
 from datetime import datetime
 from hashlib import sha256
@@ -106,6 +107,21 @@ def verify_public_baseline(sitemap_urls: set[str]) -> None:
         assert sha256((DIST / path).read_bytes()).hexdigest() == digest, f"Published asset changed: {path}"
 
 
+def verify_skill(llms: str) -> None:
+    folder = DIST / ".well-known/agent-skills"
+    index = json.loads((folder / "index.json").read_text())
+    assert index["$schema"] == "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
+    [skill] = index["skills"]
+    archive = DIST / skill["url"].lstrip("/")
+    assert skill["name"] == "mayaflux" and skill["type"] == "archive" and 0 < len(skill["description"]) <= 1024
+    assert skill["digest"] == "sha256:" + sha256(archive.read_bytes()).hexdigest()
+    with tarfile.open(archive) as packed:
+        names = packed.getnames()
+    assert "SKILL.md" in names and {"LICENSE-CODE", "LICENSE-TEXT"} <= set(names)
+    assert sorted(names) == sorted(path.relative_to(folder / "mayaflux").as_posix() for path in (folder / "mayaflux").rglob("*") if path.is_file())
+    assert "https://mayaflux.org/.well-known/agent-skills/mayaflux/SKILL.md" in llms
+
+
 def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     origin = "https://mayaflux.org"
     foundations = origin + "/tutorials/sculpting-data/foundations/"
@@ -123,6 +139,11 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     assert f"Sitemap: {origin}/sitemap.xml" in robots
     llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     assert llms.startswith("# MayaFlux\n")
+    # Weave --fetch-docs refuses the whole index when a list item is not one of the site's Markdown pages.
+    listed = [line for line in llms.splitlines() if line.startswith("- [")]
+    assert all(re.match(r"- \[.+?\]\(https://mayaflux\.org/[A-Za-z0-9/_.-]+/index\.md\)", line) for line in listed), "Weave cannot read llms.txt"
+    assert "https://github.com/MayaFlux/autonomous-guide" in llms and "Weave assist skill" in llms
+    verify_skill(llms)
     urls = re.findall(r"^- \[.+?\]\((https://mayaflux\.org/.+?/index\.md)\)(?:: .+)?$", llms, flags=re.M)
     assert len(urls) == len(set(urls)), "Duplicate Markdown URLs in llms.txt"
     discovery_html = (DIST / "discovery/index.html").read_text(encoding="utf-8")
@@ -174,9 +195,10 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         assert source in sitemap_urls, source
         assert f'rel="canonical" href="{source}"' in html, source
         assert f'type="text/markdown" href="{route}index.md"' in html, source
-        assert 'rel="describedby" href="/llms.txt"' in html, source
+        assert 'rel="describedby" type="text/plain" href="/llms.txt"' in html, source
         assert ('name="robots" content="noindex"' in html) != publish, source
         assert f"Source: [MayaFlux]({source})" in markdown, url
+        assert "/.well-known/agent-skills/mayaflux/SKILL.md)" in markdown, url
         if url.startswith((foundations, musician, visual, openframeworks)):
             assert "Compatibility: MayaFlux 0.6" in markdown, url
         if url.startswith(releases) and source != releases:

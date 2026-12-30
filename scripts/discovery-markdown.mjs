@@ -116,6 +116,7 @@ async function exportArticle(file) {
   const output = [
     `# ${markdown.turndown(serialize(title))}`,
     `Source: [MayaFlux](${source})`,
+    `For AI assistants: [all pages](${new URL('/llms.txt', source)}), [the MayaFlux skill](${new URL('/.well-known/agent-skills/mayaflux/SKILL.md', source)})`,
     ...(compatibility ? [`Compatibility: MayaFlux ${compatibility}`] : []),
     ...(version ? [`Release version: ${version}`] : []),
     ...(date ? [`Release date: ${date}`] : []),

@@ -7,6 +7,13 @@ interface DiscoverySection {
   links: { title: string; url: string; description?: string }[];
 }
 
+/** The skill for AI assistants. scripts/build-skill.py puts it on the site. */
+export const skill = {
+  entry: '/.well-known/agent-skills/mayaflux/SKILL.md',
+  index: '/.well-known/agent-skills/index.json',
+  source: 'https://github.com/MayaFlux/autonomous-guide',
+};
+
 export function discoveryMarkdownPath(url: string) {
   return `${url}index.md`;
 }

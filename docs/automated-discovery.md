@@ -10,6 +10,14 @@ Musician study exports group recordings and C++ under their musical examples. Ea
 
 `navigation.unlisted` still controls menus and section lists independently. The existing production indexing checks apply to the public HTML pages. `npm test` verifies the generated discovery files against the site's rendered routes.
 
+## The skill for AI assistants
+
+`scripts/build-skill.py` runs before each build and publishes the newest `mayaflux` skill from [MayaFlux/autonomous-guide](https://github.com/MayaFlux/autonomous-guide) in `/.well-known/agent-skills/`, in the [Agent Skills Discovery](https://github.com/cloudflare/agent-skills-discovery-rfc) format. A change to the skill reaches the site with the next deploy. To bring it sooner, run **Build and deploy Astro to Pages** on `main`. A published build stops when the skill cannot be fetched.
+
+`llms.txt`, the documentation index and every Markdown export point to the skill.
+
+`Weave --fetch-docs` reads `llms.txt` and refuses it when a list item links to anything but a Markdown page of this site. Write any other link there in a sentence. `npm test` checks this.
+
 ## Crawl freshness
 
 The sitemap derives `lastmod` from the latest Git commit for a page's authored source and the content it uses. That includes listed children, embedded lessons and groups, guide companions, and referenced public media. The Pages workflow checks out full history. Rebuilding the site keeps those dates stable. Release dates still control release ordering and feeds.

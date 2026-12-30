@@ -1,5 +1,5 @@
 ---
-import { discoveryMarkdownPath, discoverySections } from '../../data/discovery';
+import { discoveryMarkdownPath, discoverySections, skill } from '../../data/discovery';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 
 const sections = await discoverySections();
@@ -8,6 +8,14 @@ const sections = await discoverySections();
   description="Browse MayaFlux guides, studies, tutorials, and release notes, with Markdown exports.">
   <article class="container content standard-page">
     <h1>Documentation index</h1>
+    <section>
+      <h2>For AI assistants</h2>
+      <p>
+        The <a href={skill.entry}>MayaFlux skill</a> tells an assistant how to work with MayaFlux: the idioms that build, which thread
+        runs what, and how to check a piece. Weave <a href="/download/#skill">adds it to your tool</a>, and its source
+        is <a href={skill.source}>on GitHub</a>. <a href="/llms.txt">llms.txt</a> lists every page below as Markdown.
+      </p>
+    </section>
     {sections.map(({ title, links }) => (
       <section>
         <h2>{title}</h2>

@@ -15,6 +15,17 @@ const { title, description = 'Digital-First Multimedia Computation Framework', n
 const isHome = Astro.url.pathname === '/';
 const publish = import.meta.env.PROD && import.meta.env.MAYAFLUX_PUBLISH === '1';
 const menu = await mainMenu();
+/** What MayaFlux is, for search engines and assistants. */
+const about = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'MayaFlux',
+  description: 'A C++ framework for multimedia computation across audio, graphics, and other data.',
+  url: 'https://mayaflux.org/',
+  codeRepository: 'https://github.com/MayaFlux/MayaFlux',
+  programmingLanguage: 'C++',
+  runtimePlatform: ['macOS', 'Linux', 'Windows'],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -25,9 +36,10 @@ const menu = await mainMenu();
     {(!publish || noindex) && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={new URL(canonical, Astro.site).href} />}
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
-    {markdown && <link rel="describedby" href="/llms.txt" />}
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
     <title>{isHome ? 'MayaFlux' : `${title} | MayaFlux`}</title>
     <link rel="stylesheet" href="/css/style.css" />
+    {isHome && <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />}
   </head>
   <body>
     <nav class="navbar" aria-label="Main navigation">

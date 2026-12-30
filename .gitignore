@@ -6,4 +6,5 @@
 __pycache__/
 .DS_Store
 /public/downloads/
+/public/.well-known/agent-skills/
 /media/
