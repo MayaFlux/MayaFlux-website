@@ -37,6 +37,11 @@ const leads = (places: Awaited<ReturnType<typeof destination>>[]) =>
   <ElsewhereTab target="elsewhere" />
   <h2 id="elsewhere" class="elsewhere__heading">Elsewhere</h2>
   <p class="elsewhere__lead">{path ? 'What the works on this page do' : 'What this study works with'} also turns up in {path ? 'the studies and lessons' : 'other studies'}, seen or heard from another side.</p>
+  <fieldset class="elsewhere__view" data-markdown-exclude="true">
+    <legend>Show</legend>
+    <label><input type="radio" name="elsewhere-view" value="media" checked />Media</label>
+    <label><input type="radio" name="elsewhere-view" value="links" />Links only</label>
+  </fieldset>
   <div class="elsewhere__threads">
     {groups.map(({ thread, here, places }) => (
       <details class="elsewhere__thread">
@@ -123,7 +128,43 @@ const leads = (places: Awaited<ReturnType<typeof destination>>[]) =>
   }
 
   .elsewhere__lead {
-    margin-block: 0 1.4rem;
+    margin-block: 0 0.8rem;
+  }
+
+  .elsewhere__view {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    align-items: center;
+    margin: 0 0 1.1rem;
+    padding: 0;
+    border: 0;
+    color: var(--text-light);
+    font: 0.85rem / 1.5 var(--font-mono);
+  }
+
+  .elsewhere__view legend {
+    float: left;
+    padding: 0;
+  }
+
+  .elsewhere__view label {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .elsewhere__view input {
+    accent-color: var(--study-accent, currentColor);
+  }
+
+  .elsewhere:has([value="links"]:checked) :is(.elsewhere__still, .elsewhere__does, .elsewhere__listen) {
+    display: none;
+  }
+
+  .elsewhere:has([value="links"]:checked) .elsewhere__thread li {
+    padding-block: 0.35rem;
   }
 
   .elsewhere__threads {
