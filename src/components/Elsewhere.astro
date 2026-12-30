@@ -28,6 +28,9 @@ const groups = (await Promise.all(threads.map(async (thread) => {
     places: await Promise.all(elsewhere.map(destination)),
   };
 }))).filter((group) => group !== undefined);
+/** Where a closed thread leads, each guide or visual study named once. */
+const leads = (places: Awaited<ReturnType<typeof destination>>[]) =>
+  [...new Set(places.map(({ guide, study }) => (guide === 'Visual artist guide' && study) || guide))].join(', ');
 ---
 {groups.length > 0 && (
 <section data-cross-reference class="elsewhere">
@@ -36,8 +39,11 @@ const groups = (await Promise.all(threads.map(async (thread) => {
   <p class="elsewhere__lead">{path ? 'What the works on this page do' : 'What this study works with'} also turns up in {path ? 'the studies and lessons' : 'other studies'}, seen or heard from another side.</p>
   <div class="elsewhere__threads">
     {groups.map(({ thread, here, places }) => (
-      <div class="elsewhere__thread">
-        <p class="elsewhere__name">{thread.title}</p>
+      <details class="elsewhere__thread">
+        <summary>
+          <span class="elsewhere__name">{thread.title}</span>
+          <span class="elsewhere__leads" data-markdown-exclude="true">{`${places.length} ${places.length === 1 ? 'place' : 'places'}: ${leads(places)}`}</span>
+        </summary>
         <p class="elsewhere__idea">{thread.idea}</p>
         {here.map((place) => (
           <p class="elsewhere__here" data-study-accent={place.accent}><span>Here: <a href={place.href}>{place.study || path ? place.name : 'The opening'}</a></span> {place.does}</p>
@@ -61,7 +67,7 @@ const groups = (await Promise.all(threads.map(async (thread) => {
             </li>
           ))}
         </ul>
-      </div>
+      </details>
     ))}
   </div>
 </section>
@@ -123,8 +129,57 @@ const groups = (await Promise.all(threads.map(async (thread) => {
   .elsewhere__threads {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: 1.6rem;
+    gap: 0.8rem;
     align-items: start;
+  }
+
+  .elsewhere .elsewhere__thread {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: none;
+  }
+
+  /* An open thread takes the whole row, so its places sit side by side. */
+  .elsewhere .elsewhere__thread[open] {
+    grid-column: 1 / -1;
+    padding-block-end: 1rem;
+  }
+
+  .elsewhere__thread > :not(summary) {
+    margin-inline: 1rem;
+  }
+
+  .elsewhere .elsewhere__thread summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+    align-items: center;
+    margin: 0;
+    padding: 0.8rem 1rem;
+    opacity: 1;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .elsewhere__thread summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .elsewhere__thread summary::after {
+    grid-area: 1 / 2 / span 2;
+    color: var(--text-light);
+    content: "▸";
+  }
+
+  .elsewhere__thread[open] summary::after {
+    content: "▾";
+  }
+
+  .elsewhere__leads {
+    color: var(--text-light);
+    font: 0.92rem / 1.45 var(--elsewhere-serif);
   }
 
   .elsewhere .elsewhere__name {
@@ -134,13 +189,13 @@ const groups = (await Promise.all(threads.map(async (thread) => {
   }
 
   .elsewhere .elsewhere__idea {
-    margin: 0.25rem 0 0.6rem;
+    margin-block: 0.1rem 0.6rem;
     font-style: italic;
     opacity: 0.85;
   }
 
   .elsewhere .elsewhere__here {
-    margin: 0 0 0.6rem;
+    margin-block: 0 0.6rem;
     padding-inline-start: 0.6rem;
     border-inline-start: 3px solid var(--study-accent);
   }
@@ -156,8 +211,9 @@ const groups = (await Promise.all(threads.map(async (thread) => {
 
   .elsewhere .elsewhere__thread ul {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
     gap: 0.6rem;
-    margin: 0;
+    margin-block: 0;
     padding: 0;
     list-style: none;
   }
