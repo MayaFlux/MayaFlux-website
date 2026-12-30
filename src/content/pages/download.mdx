@@ -210,6 +210,31 @@ Weave assist report    # the same, with the end of the log for a bug report
 ## After installing
 
 <div class="weave-after weave-after--install">
+<section class="is-create">
+
+### Create a new project
+
+- In the app, choose **Create Project**, enter a name and pick a folder.
+- Or in a terminal: `Weave new MyProject <folder>`.
+- Then build it from the project folder:
+
+```bash
+cmake --preset release
+cmake --build --preset release
+```
+
+- The program is in the `build` folder, named after your project.
+- Something wrong? [Diagnostics](#diagnostics) checks the project for you.
+
+</section>
+<section class="is-folder">
+
+### Start from a folder of examples
+
+- Choose **Start from a folder** on the Create screen,
+- or run `Weave new --from <folder> <destination>`.
+
+</section>
 <section class="is-editor">
 
 ### Your editor
@@ -218,34 +243,48 @@ Weave assist report    # the same, with the end of the log for a bug report
 - One that reads CMake presets can use the project's `debug` and `release` presets directly.
 - Popular ones: CLion, Visual Studio 2022, Qt Creator, VS Code and Neovim.
 
-<div class="weave-split weave-split--even">
-<div>
+<details>
+<summary>
 
-#### In VS Code
+#### VS Code
+
+</summary>
 
 - New projects get the C/C++ and CMake Tools extensions and settings.
 - With those settings you build and run without picking a preset.
 - Pass `--no-vscode` to skip this.
 - For an existing project, choose **VS Code Setup** in **Manage Project**.
 
-</div>
-<div>
+**Live coding with [LilaCode](https://github.com/MayaFlux/lilacode).** It sends C++ from the editor to your running program.
 
-#### In Neovim
+1. Tick **Live coding (Lila)** when you create the project, or run `Weave manage <project> --with-lila` on one you have. Build it again.
+2. Build and install the extension. You need Git and [Node.js](https://nodejs.org/). On Windows, run `npm run build:windows-native` before `npm run package`.
+
+```bash
+git clone https://github.com/MayaFlux/lilacode.git
+cd lilacode
+npm ci
+npm run package
+code --install-extension lilacode-0.2.0.vsix
+```
+
+3. Run your program, open a C++ file, and press `Ctrl+Alt+E` to send the line, `Ctrl+Alt+S` the selection or `Ctrl+Alt+B` the whole file. LilaCode connects by itself.
+
+</details>
+<details>
+<summary>
+
+#### Neovim
+
+</summary>
 
 - [overseer.nvim](https://github.com/stevearc/overseer.nvim) runs the build as a task and puts errors in the quickfix list. Add the build tasks below, then use `:OverseerRun`.
 - [cmake-tools.nvim](https://github.com/Civitasv/cmake-tools.nvim) reads the presets by itself: `:CMakeGenerate`, `:CMakeBuild` and `:CMakeRun`.
-- Any other task runner works too. Give it the two `cmake` commands from your system's card above.
+- Any other task runner works too. Give it the two `cmake` commands above.
 - Configuring writes `build/compile_commands.json`, which clangd finds by itself.
 - For live coding there is [lila.nvim](https://github.com/MayaFlux/lila.nvim).
 
-</div>
-</div>
-
-<details>
-<summary>Build tasks for overseer</summary>
-
-Put this in your Neovim configuration, after `require('overseer').setup()`:
+**Build tasks for overseer.** Put this in your Neovim configuration, after `require('overseer').setup()`:
 
 ```lua
 local overseer = require 'overseer'
@@ -271,14 +310,23 @@ end
 overseer also reads `.vscode/tasks.json`, but the build tasks there need VS Code's CMake extension, so it leaves them out.
 
 </details>
+<details>
+<summary>
 
-</section>
-<section class="is-folder">
+#### Visual Studio
 
-### Start from a folder of examples
+</summary>
 
-- Choose **Start from a folder** on the Create screen,
-- or run `Weave new --from <folder> <destination>`.
+- Open the project folder. Visual Studio reads the presets.
+- If you want a solution file instead, choose the generator with `-G`, then open the solution in `cmake-build-vs` and build **Release**:
+
+```powershell
+cmake --preset release -G "Visual Studio 17 2022" -B cmake-build-vs
+```
+
+- A solution does not generate MayaFlux's reflection files. Use the presets as they are if your project needs them.
+
+</details>
 
 </section>
 <section class="is-manage">
@@ -314,7 +362,7 @@ Choose **Manage Project** in Weave and select your project folder. Everything he
 </div>
 
 </section>
-<details class="is-diagnostics">
+<details class="is-diagnostics" id="diagnostics">
 <summary>
 
 ### Diagnostics

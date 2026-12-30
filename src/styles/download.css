@@ -197,8 +197,12 @@
     grid-template-columns: 2fr 3fr;
   }
 
-  .content .weave-split--even {
+  .content .weave-after--install {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .content .weave-after--install > :not(.is-create, .is-folder) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -341,8 +345,27 @@
   background: none;
 }
 
+.content .weave-after .is-editor summary {
+  margin: 0;
+  opacity: 1;
+}
+
+.content .weave-after .is-editor summary h4 {
+  display: inline;
+  padding: 0;
+  border: 0;
+}
+
+.content .weave-after .is-editor details :is(ul, ol) {
+  margin-inline: 1.3rem 0;
+}
+
 .content .weave-after .is-editor pre {
   margin-block: 0.6rem 0.9rem;
+}
+
+.content .weave-after .is-create pre {
+  margin: 0 1.1rem;
 }
 
 .content .weave-after .is-diagnostics table {
