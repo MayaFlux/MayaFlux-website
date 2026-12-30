@@ -170,7 +170,7 @@ Run the executable named after your project from the `build\` folder.
 <details class="weave-stops" id="install-stops" data-study-accent="coral">
 <summary>
 
-## If the install stops
+### If the install stops
 
 </summary>
 
@@ -210,24 +210,16 @@ Weave assist report    # the same, with the end of the log for a bug report
 ## After installing
 
 <div class="weave-after weave-after--install">
-<section class="is-check">
-
-### Check a new project
-
-- Every project made with Weave {weaveVersion} has a validation script.
-- From the project folder, run `./validate.sh` on macOS or Linux, or `.\validate.bat` on Windows.
-- It checks the project's files, your tools and the MayaFlux installation.
-- After building, `./run-report.sh` or `.\run-report.bat` collects logs for a problem report.
-- In the app, the same two are **Validate Project** and **Run & Report** in **Manage Project**.
-
-</section>
 <section class="is-editor">
 
 ### Your editor
 
 - Any editor or IDE that works with C++ is fine.
 - One that reads CMake presets can use the project's `debug` and `release` presets directly.
-- Popular ones: CLion, Visual Studio 2022, Qt Creator and VS Code.
+- Popular ones: CLion, Visual Studio 2022, Qt Creator, VS Code and Neovim.
+
+<div class="weave-split weave-split--even">
+<div>
 
 #### In VS Code
 
@@ -235,6 +227,50 @@ Weave assist report    # the same, with the end of the log for a bug report
 - With those settings you build and run without picking a preset.
 - Pass `--no-vscode` to skip this.
 - For an existing project, choose **VS Code Setup** in **Manage Project**.
+
+</div>
+<div>
+
+#### In Neovim
+
+- [overseer.nvim](https://github.com/stevearc/overseer.nvim) runs the build as a task and puts errors in the quickfix list. Add the build tasks below, then use `:OverseerRun`.
+- [cmake-tools.nvim](https://github.com/Civitasv/cmake-tools.nvim) reads the presets by itself: `:CMakeGenerate`, `:CMakeBuild` and `:CMakeRun`.
+- Any other task runner works too. Give it the two `cmake` commands from your system's card above.
+- Configuring writes `build/compile_commands.json`, which clangd finds by itself.
+- For live coding there is [lila.nvim](https://github.com/MayaFlux/lila.nvim).
+
+</div>
+</div>
+
+<details>
+<summary>Build tasks for overseer</summary>
+
+Put this in your Neovim configuration, after `require('overseer').setup()`:
+
+```lua
+local overseer = require 'overseer'
+for _, preset in ipairs { 'debug', 'release' } do
+  overseer.register_template {
+    name = 'Build ' .. preset,
+    condition = {
+      callback = function(search)
+        return vim.fs.root(search.dir, 'CMakePresets.json') ~= nil
+      end,
+    },
+    builder = function()
+      return {
+        cmd = ('cmake --preset %s && cmake --build --preset %s'):format(preset, preset),
+        cwd = vim.fs.root(0, 'CMakePresets.json'),
+        components = { 'default', { 'on_output_quickfix', open_on_match = true } },
+      }
+    end,
+  }
+end
+```
+
+overseer also reads `.vscode/tasks.json`, but the build tasks there need VS Code's CMake extension, so it leaves them out.
+
+</details>
 
 </section>
 <section class="is-folder">
@@ -278,6 +314,26 @@ Choose **Manage Project** in Weave and select your project folder. Everything he
 </div>
 
 </section>
+<details class="is-diagnostics">
+<summary>
+
+### Diagnostics
+
+</summary>
+
+Weave can check a project and collect a report when something goes wrong. Use the app, the command line or the project's own scripts. They do the same.
+
+| | Check the project | Collect a report |
+| --- | --- | --- |
+| What it does | Checks the project's files, your tools and the MayaFlux installation | Runs the built project and collects its logs for a problem report |
+| In the app, under **Manage Project** | **Validate Project** | **Run & Report** |
+| Command line | `Weave manage <project> --validate` | `Weave manage <project> --run-report` |
+| In the project folder, macOS and Linux | `./validate.sh` | `./run-report.sh` |
+| In the project folder, Windows | `.\validate.bat` | `.\run-report.bat` |
+
+Build the project before you collect a report.
+
+</details>
 </div>
 
 <details class="weave-skill" id="skill" data-study-accent="lavender">

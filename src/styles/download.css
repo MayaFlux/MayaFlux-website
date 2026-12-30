@@ -187,37 +187,18 @@
   font: 1.05rem / 1.6 var(--get-serif);
 }
 
-.content .weave-after > section {
+.content .weave-after > section,
+.content .weave-split > div {
   min-inline-size: 0;
 }
 
 @media (min-width: 52rem) {
-  .content .weave-after--install {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "check editor"
-      "folder editor"
-      "manage manage";
-  }
-
-  .content .weave-after .is-check {
-    grid-area: check;
-  }
-
-  .content .weave-after .is-editor {
-    grid-area: editor;
-  }
-
-  .content .weave-after .is-folder {
-    grid-area: folder;
-  }
-
-  .content .weave-after .is-manage {
-    grid-area: manage;
-  }
-
   .content .weave-split {
     grid-template-columns: 2fr 3fr;
+  }
+
+  .content .weave-split--even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -272,7 +253,8 @@
   }
 }
 
-.content .weave-after > section {
+.content .weave-after > section,
+.content .weave-after > .is-diagnostics {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--heading) 30%, var(--border));
   border-radius: 6px;
@@ -320,13 +302,68 @@
 
 .content .weave-stops {
   margin-block-end: 3rem;
+  padding-block: 0.9rem;
 }
 
-.content .weave-stops h2 {
+.content .is-diagnostics summary {
+  display: flex;
+  margin: 0;
+  padding-block: 0;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline-end: 1.1rem;
+  background: color-mix(in srgb, var(--heading) 14%, var(--bg-alt));
+  opacity: 1;
+  cursor: pointer;
+  list-style: none;
+}
+
+.content .is-diagnostics summary h3 {
+  background: none;
+}
+
+.content .is-diagnostics > p,
+.content .weave-after .is-editor details {
+  margin: 0;
+  padding: 0.85rem 1.1rem;
+}
+
+.content .weave-after > .is-diagnostics {
+  margin: 0;
+  padding: 0;
+}
+
+.content .weave-after .is-editor details {
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+
+.content .weave-after .is-editor pre {
+  margin-block: 0.6rem 0.9rem;
+}
+
+.content .weave-after .is-diagnostics table {
+  inline-size: calc(100% - 2.2rem);
+  margin: 0 1.1rem;
+}
+
+@media (max-width: 40rem) {
+  .content .weave-after .is-diagnostics table {
+    font-size: 0.85rem;
+  }
+
+  .content .weave-after .is-diagnostics :is(th, td) {
+    padding: 0.5rem;
+  }
+}
+
+.content .weave-stops h3 {
   margin: 0;
   color: var(--heading);
-  font: 400 clamp(1.7rem, 3vw, 2.1rem) / 1.15 var(--get-serif);
-  letter-spacing: -0.02em;
+  font: 600 1.2rem / 1.3 var(--get-serif);
 }
 
 .content .weave-stops__grid {
@@ -356,31 +393,30 @@
   }
 }
 
-.content .weave-stops table {
+.content :is(.weave-stops, .is-diagnostics) table {
   inline-size: 100%;
   border: 1px solid color-mix(in srgb, var(--heading) 30%, var(--border));
   border-collapse: collapse;
   background: var(--code-bg);
 }
 
-.content .weave-stops th,
-.content .weave-stops td {
+.content :is(.weave-stops, .is-diagnostics) :is(th, td) {
   padding: 0.65rem 0.8rem;
   border-block-end: 1px solid var(--border);
   text-align: start;
   vertical-align: top;
 }
 
-.content .weave-stops th {
+.content :is(.weave-stops, .is-diagnostics) th {
   background: color-mix(in srgb, var(--heading) 14%, var(--bg-alt));
   color: var(--heading);
 }
 
-.content .weave-stops td:first-child {
+.content :is(.weave-stops, .is-diagnostics) td:first-child {
   font-weight: 600;
 }
 
-.content .weave-stops td code {
+.content :is(.weave-stops, .is-diagnostics) td code {
   border: 0;
   background: none;
   padding: 0;
@@ -431,11 +467,13 @@
 }
 
 .content .weave-stops summary::-webkit-details-marker,
+.content .is-diagnostics summary::-webkit-details-marker,
 .content .weave-skill summary::-webkit-details-marker {
   display: none;
 }
 
 .content .weave-stops summary::after,
+.content .is-diagnostics summary::after,
 .content .weave-skill summary::after {
   color: var(--text-light);
   content: "▸";
@@ -443,6 +481,7 @@
 }
 
 .content .weave-stops[open] summary::after,
+.content .is-diagnostics[open] summary::after,
 .content .weave-skill[open] summary::after {
   content: "▾";
 }
