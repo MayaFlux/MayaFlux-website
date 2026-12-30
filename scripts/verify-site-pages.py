@@ -193,22 +193,24 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     musician_directory = DIST / urlparse(musician).path.strip("/")
     musician_overview = (musician_directory / "index.md").read_text(encoding="utf-8")
     assert all(f"]({url})" in musician_overview for url in [*study_pages, familiar])
-    assert "```cpp" not in musician_overview and "/audio/musician/" not in musician_overview
+    assert "```cpp" not in musician_overview and "/audio/musician/" not in musician_overview and "media.mayaflux.org" not in musician_overview
     for name in (*study_ids, "familiar"):
         source = PROJECT / f"src/content/guides/personas/musician/{name}.mdx"
         export = (musician_directory / name / "index.md").read_text(encoding="utf-8")
         fences = r"^```cpp\n[\s\S]*?^```$"
         assert re.findall(fences, export, flags=re.M) == re.findall(fences, source.read_text(), flags=re.M), name
         assert "Open wide view" not in export and "Dock on page" not in export
+    media = {path: "https://media.mayaflux.org/" + entry["object"]
+             for path, entry in json.loads((PROJECT / "src/data/media.json").read_text()).items()}
     grains = (musician_directory / "grains/index.md").read_text(encoding="utf-8")
     mirror = grains.split("### Walk the path, then walk it back", 1)[1].split("\n### ", 1)[0]
     assert all(value in mirror for value in (
         musician + "grains/#grains-mirror", musician + "grains/#grains-cloud",
-        origin + "/audio/musician/grains-mirror.wav", "**program change**",
+        media["/audio/musician/grains-mirror.wav"], "**program change**",
     ))
     for name in ("form", "ghosts", "influence", "living", "motion", "touch", "vision"):
         export = (DIST / "personas/visual_artist_starting" / name / "index.md").read_text(encoding="utf-8")
-        assert "**Recording** [" in export and "/video/visual/" in export, name
+        assert "**Recording** [" in export and "https://media.mayaflux.org/video/visual/" in export, name
         assert "Open wide view" not in export and "Dock on page" not in export, name
     source = (PROJECT / "src/content/guides/onboarding/openframeworks/_index.mdx").read_text(encoding="utf-8")
     export = (DIST / "onboarding/openframeworks/index.md").read_text(encoding="utf-8")
@@ -227,7 +229,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     words = (musician_directory / "words/index.md").read_text(encoding="utf-8")
     drone = words.split("### A drone with nothing struck", 1)[1]
     assert all(value in drone for value in (
-        musician + "words/#words-drone", origin + "/audio/musician/words-drone.wav", "grown once and read around",
+        musician + "words/#words-drone", media["/audio/musician/words-drone.wav"], "grown once and read around",
     ))
 
 

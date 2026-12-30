@@ -124,7 +124,7 @@ def main():
             assert example["recordings"] and all(recording["label"] for recording in example["recordings"])
             if example["href"] == musician + "grains/#grains-mirror":
                 assert example["programKind"] == "patch"
-                assert example["recordings"][0]["href"].endswith("/grains-mirror.wav")
+                assert example["recordings"][0]["href"].startswith("https://media.mayaflux.org/audio/musician/grains-mirror.")
             else:
                 assert example["programKind"] == "complete"
 
@@ -139,7 +139,7 @@ def main():
         example = node["example"]
         assert nodes["passage:" + example["href"]]["text"] == example["title"]
         assert example["programKind"] == "complete" and example["programHref"].startswith(OPENFRAMEWORKS)
-        assert len(example["recordings"]) == 1 and "/video/onboarding/" in example["recordings"][0]["href"]
+        assert len(example["recordings"]) == 1 and example["recordings"][0]["href"].startswith("https://media.mayaflux.org/video/onboarding/")
 
     def related(target, relationship):
         return [

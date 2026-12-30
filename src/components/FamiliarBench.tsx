@@ -4,6 +4,8 @@ import { assemble, piece, pieces, recording, routes, stations, type Choice, type
 interface Props {
   /** Highlighted code for every part, keyed by its source. */
   lit: Record<string, string>;
+  /** Where each film is served from, keyed by the choice it shows. */
+  films: Record<string, string>;
 }
 
 const order: Station[] = ['start', 'look', 'time', 'hand'];
@@ -50,7 +52,7 @@ function Film({ film, poster, label }: { film: string; poster: string; label: st
   return <video ref={player} src={film} poster={poster} aria-label={label} width={720} height={720} muted loop playsInline preload="metadata" />;
 }
 
-export default function FamiliarBench({ lit }: Props) {
+export default function FamiliarBench({ lit, films }: Props) {
   const [routeId, setRouteId] = useState<string | null>(routes[0].id);
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<Choice>(routes[0].steps[0].choice);
@@ -178,7 +180,7 @@ export default function FamiliarBench({ lit }: Props) {
         </div>
         <figure className="bench__sketch">
           {shot.film
-            ? <Film key={shot.film} film={shot.film} poster={shot.poster} label={sees} />
+            ? <Film key={shot.film} film={films[shot.id]} poster={shot.poster} label={sees} />
             : <img src={shot.poster} alt={sees} width={720} height={720} />}
           <figcaption>
             <strong>You should see</strong> {sees}

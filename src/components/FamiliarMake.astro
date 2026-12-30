@@ -1,7 +1,7 @@
 ---
 import { codeToHtml } from 'shiki';
 import FamiliarBench from './FamiliarBench.tsx';
-import { assemble, pieces } from '../data/familiarBench';
+import { assemble, choices, pieces, recording } from '../data/familiarBench';
 import '../styles/study-colors.css';
 import '../styles/familiar-bench.css';
 
@@ -13,5 +13,7 @@ for (const start of pieces.start) for (const look of pieces.look) for (const tim
       .replace('</code></pre>', '\n</code></pre>');
   }
 }
+// The build points these at R2, which it can only do for names written in the page.
+const films = Object.fromEntries(choices.map(recording).flatMap(({ id, film }) => film ? [[id, film]] : []));
 ---
-<FamiliarBench client:load lit={lit} />
+<FamiliarBench client:load lit={lit} films={films} />

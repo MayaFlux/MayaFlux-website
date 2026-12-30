@@ -4,6 +4,7 @@ import { unified } from '@astrojs/markdown-remark';
 import react from '@astrojs/react';
 import knowledgeIndex from './scripts/knowledge-index.mjs';
 import discoveryMarkdown from './scripts/discovery-markdown.mjs';
+import media from './scripts/media.mjs';
 import releaseInlineCode from './scripts/release-inline-code.mjs';
 
 export default defineConfig({
@@ -17,7 +18,7 @@ export default defineConfig({
       `/onboarding/openframeworks/${page}`, '/onboarding/openframeworks/',
     ])),
   },
-  integrations: [mdx({ processor: unified({ remarkPlugins: [releaseInlineCode] }) }), react(), knowledgeIndex(), discoveryMarkdown()],
+  integrations: [mdx({ processor: unified({ remarkPlugins: [releaseInlineCode] }) }), react(), media(), knowledgeIndex(), discoveryMarkdown()],
   markdown: {
     syntaxHighlight: 'shiki',
     shikiConfig: {

@@ -47,6 +47,7 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm test
+      - run: npm run media:check
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:browser
 

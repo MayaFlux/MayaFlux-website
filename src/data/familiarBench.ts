@@ -266,8 +266,8 @@ export const choices: Choice[] = [...new Map(pieces.start.flatMap(({ id: start }
   .map((choice) => [stepId(choice), choice])).values()];
 
 /** The recording of a choice. One that keeps still has a still. */
-export function recording(choice: Choice): { poster: string; film?: string } {
+export function recording(choice: Choice): { id: string; poster: string; film?: string } {
   const id = stepId(shown(choice));
   const poster = `/images/visual/familiar-${id}.jpg`;
-  return id.endsWith('still-none') ? { poster } : { poster, film: `/video/visual/familiar-${id}.mp4` };
+  return id.endsWith('still-none') ? { id, poster } : { id, poster, film: `/video/visual/familiar-${id}.mp4` };
 }
