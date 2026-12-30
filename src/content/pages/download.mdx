@@ -258,16 +258,7 @@ cmake --build --preset release
 **Live coding with [LilaCode](https://github.com/MayaFlux/lilacode).** It sends C++ from the editor to your running program.
 
 1. Tick **Live coding (Lila)** when you create the project, or run `Weave manage <project> --with-lila` on one you have. Build it again.
-2. Build and install the extension. You need Git and [Node.js](https://nodejs.org/). On Windows, run `npm run build:windows-native` before `npm run package`.
-
-```bash
-git clone https://github.com/MayaFlux/lilacode.git
-cd lilacode
-npm ci
-npm run package
-code --install-extension lilacode-0.2.0.vsix
-```
-
+2. Download the `.vsix` file from [LilaCode's latest release](https://github.com/MayaFlux/lilacode/releases/latest). In the Extensions view, open the `...` menu, choose **Install from VSIX...** and pick the file.
 3. Run your program, open a C++ file, and press `Ctrl+Alt+E` to send the line, `Ctrl+Alt+S` the selection or `Ctrl+Alt+B` the whole file. LilaCode connects by itself.
 
 </details>
