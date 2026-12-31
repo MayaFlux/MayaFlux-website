@@ -252,12 +252,12 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
             code = (PROJECT / "examples" / match[1] / path).read_text(encoding="utf-8").rstrip()
             programs.append(f"```cpp\n{code}\n```")
     # The ideas show some lines of a program, and film it, which is not an example to open.
-    beside_films = ("```cpp\ninline Vruta::SoundRoutine talk(", "```cpp\n    schedule_metro(1.0 / life.steps, live(scene)", "```cpp\nconst float down = side", "```cpp\n        const float across", "```cpp\n        frame[i] = {")
+    beside_films = ("```cpp\ninline Vruta::SoundRoutine talk(", "```cpp\n    schedule_metro(1.0 / life.steps, live(scene)", "```cpp\nconst float down = side", "```cpp\n        const float across", "```cpp\n        frame[i] = {", "```cpp\n{ Second, {", "```cpp\nconst double u = x / length", "```cpp\nbores.emplace_back(")
     shown = [one for one in re.findall(r"^```cpp\n[\s\S]*?^```$", export, flags=re.M) if not one.startswith(beside_films)]
     assert shown == programs
-    assert "/video/onboarding/time-calls" in export and "/video/onboarding/time-paces" in export and "/video/onboarding/relations-sheet" in export
-    # Three films, and the places of the sheet by themselves
-    assert export.count("**Recording** [") - 4 == export.count("[View this example on MayaFlux]") == 32
+    assert "/video/onboarding/time-calls" in export and "/video/onboarding/time-paces" in export and "/video/onboarding/relations-sheet" in export and "/video/onboarding/relations-body" in export
+    # Four films, and the places of the sheet by themselves
+    assert export.count("**Recording** [") - 5 == export.count("[View this example on MayaFlux]") == 32
     assert "Open wide view" not in export and "Full screen" not in export
     words = (musician_directory / "words/index.md").read_text(encoding="utf-8")
     drone = words.split("### A drone with nothing struck", 1)[1]
