@@ -364,6 +364,31 @@
     "size": 39092729,
     "sha256": "bd29ff3e2be12410486f6a7ef0ed615a17490d770bb4de22f6835711e6684f0f"
   },
+  "/video/onboarding/max-alike.mp4": {
+    "object": "video/onboarding/max-alike.ad8b62bdd4fc.mp4",
+    "size": 2008941,
+    "sha256": "ad8b62bdd4fc5531fa5a7b46519e7c8450515cdd1923b27c717a5c1a3866b3b7"
+  },
+  "/video/onboarding/max-board.mp4": {
+    "object": "video/onboarding/max-board.9f978c52978d.mp4",
+    "size": 5476216,
+    "sha256": "9f978c52978da5e3e9afb597e6741ab31742836b87d133eec8e74d34dd8a6734"
+  },
+  "/video/onboarding/max-kept.mp4": {
+    "object": "video/onboarding/max-kept.d19bc6ffa0f6.mp4",
+    "size": 4040027,
+    "sha256": "d19bc6ffa0f671dd43015f2b8f14a90b000c12cdcb8e16be903970a10f4d237d"
+  },
+  "/video/onboarding/max-swapped.mp4": {
+    "object": "video/onboarding/max-swapped.b103e062c5c6.mp4",
+    "size": 3844836,
+    "sha256": "b103e062c5c6f0c668c73c42640f31349191d300e0593fd3cc6dc0bb2249da9d"
+  },
+  "/video/onboarding/max-three.mp4": {
+    "object": "video/onboarding/max-three.4a1e9365bcce.mp4",
+    "size": 2466413,
+    "sha256": "4a1e9365bcce22294d0196a88ef434670e1bf1ec1c13559e10ed31159accf0f6"
+  },
   "/video/onboarding/relations-body.mp4": {
     "object": "video/onboarding/relations-body.3e0ff066260b.mp4",
     "size": 4358319,
