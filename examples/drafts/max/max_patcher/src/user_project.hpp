@@ -1,0 +1,276 @@
+#pragma once
+
+#include "chart.hpp"
+
+void settings()
+{
+}
+
+/** @brief The card under a point, the last laid first. */
+inline std::optional<size_t> card_at(const Board& board, glm::vec2 at, float around = 0.0F)
+{
+    for (size_t i = board.cards.size(); i-- > 0;) {
+        const glm::vec2 in = at - board.cards[i].at + around;
+        if (board.cards[i].there && glm::all(glm::greaterThanEqual(in, glm::vec2(0)))
+            && glm::all(glm::lessThan(in, size.card + 2 * around))) {
+            return i;
+        }
+    }
+    return std::nullopt;
+}
+
+/** @brief A cord begun at the outlet under a point. */
+inline std::optional<Cord> cord_from(const Board& board, glm::vec2 at)
+{
+    const auto which = card_at(board, at, size.reach);
+    if (!which) {
+        return std::nullopt;
+    }
+    const Card& card = board.cards[*which];
+    if (glm::distance(at, outlet(card, {})) < size.reach * 0.6F) {
+        return Cord { .from = *which };
+    }
+    for (size_t i = 0; i < heard_names.size(); ++i) {
+        const Heard heard { static_cast<uint8_t>(i) };
+        if (glm::distance(at, outlet(card, heard)) < size.reach * 0.6F) {
+            return Cord { .from = *which, .heard = heard };
+        }
+    }
+    return std::nullopt;
+}
+
+/** @brief The inlet for a property nearest a point of a card. */
+inline Shaped inlet_near(const Card& card, glm::vec2 at)
+{
+    Shaped nearest {};
+    for (size_t i = 0; i < shaped_names.size(); ++i) {
+        const Shaped shapes { static_cast<uint8_t>(i) };
+        if (glm::distance(at, inlet(card, shapes)) < glm::distance(at, inlet(card, nearest))) {
+            nearest = shapes;
+        }
+    }
+    return nearest;
+}
+
+inline void left_down(Board& board, glm::vec2 at)
+{
+    board.hand = at;
+    if ((board.pulling = cord_from(board, at))) {
+        return;
+    }
+    if (const auto which = card_at(board, at)) {
+        board.moving = which;
+        board.grip = board.cards[*which].at - at;
+        press(board, *which);
+    }
+}
+
+inline void left_move(Board& board, glm::vec2 at)
+{
+    board.hand = at;
+    if (board.moving) {
+        board.cards[*board.moving].at = glm::clamp(at + board.grip, glm::vec2(10), size.window - size.card - glm::vec2(10, 60));
+    }
+}
+
+inline void left_up(Board& board, glm::vec2 at)
+{
+    board.moving.reset();
+    if (auto cord = std::exchange(board.pulling, std::nullopt)) {
+        if (const auto to = card_at(board, at, size.reach)) {
+            cord->to = *to;
+            cord->shapes = inlet_near(board.cards[*to], at);
+            if (!cord->heard) {
+                cord->shapes = {};
+            }
+            connect(board, *cord);
+        }
+    }
+}
+
+/** @brief Pull out the cord under a point, or take the card there off the board. */
+inline void right_down(Board& board, glm::vec2 at)
+{
+    for (const Cord& cord : board.cords) {
+        const auto near = Kinesis::stroke_bounds(points_of(board, cord), size.reach * 0.6F);
+        if (near(at)) {
+            disconnect(board, [gone = cord](const Cord& one) { return one == gone; });
+            return;
+        }
+    }
+    if (const auto which = card_at(board, at)) {
+        take_off(board, *which);
+    }
+}
+
+/** @brief A grain taken in the grain space, or on its stage, comes to the board. */
+inline void bring_in(Board& board)
+{
+    auto picked = board.grains->selected();
+    if (picked == board.picked) {
+        return;
+    }
+    if (picked.size() <= 6) {
+        for (const size_t chunk : picked) {
+            const auto spot = board.grains->spot(chunk).value_or(glm::vec3(0.0F));
+            const glm::vec2 at = (glm::vec2(spot.x, -spot.y) * 0.42F + 0.5F) * size.window - size.card * 0.5F;
+            lay(board, chunk, glm::clamp(at, glm::vec2(10), size.window - size.card - glm::vec2(10, 60)));
+        }
+    }
+    board.picked = std::move(picked);
+}
+
+/** @brief Something to begin with: a round of five, and a second round of what they pass to each other. */
+inline void begin_with(Board& board)
+{
+    constexpr size_t count = 5;
+    const auto& all = board.chunks.all;
+    if (all.size() < count) {
+        return;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        const auto from = all.begin() + all.size() * i / count;
+        const auto to = all.begin() + all.size() * (i + 1) / count;
+        const auto loudest = std::ranges::max_element(from, to, {}, [](const Chunk& chunk) {
+            return chunk.values[std::to_underlying(Heard::LOUD)];
+        });
+        const float turn = glm::two_pi<float>() * i / count - 2.4F;
+        lay(board, loudest - all.begin(), glm::vec2(646, 360) + glm::vec2(480, 270) * glm::vec2(std::cos(turn), std::sin(turn)));
+    }
+    for (size_t i = 0; i < count; ++i) {
+        connect(board, { .from = i, .to = (i + 1) % count });
+    }
+    connect(board, { .from = 0, .to = 2, .heard = Heard::BRIGHT, .shapes = Shaped::SPEED });
+    connect(board, { .from = 2, .to = 4, .heard = Heard::LONG, .shapes = Shaped::SHARE });
+    connect(board, { .from = 4, .to = 1, .heard = Heard::LONG, .shapes = Shaped::SPEED });
+    connect(board, { .from = 1, .to = 3, .heard = Heard::HIGH, .shapes = Shaped::PLACE });
+    connect(board, { .from = 1, .to = 0, .heard = Heard::BRIGHT, .shapes = Shaped::SPEED });
+}
+
+/** @brief The board as one element: what is drawn, and what hands do to it. */
+inline Forma::Geometry::Form<float> board_form(const std::shared_ptr<Board>& board)
+{
+    const auto draw = [board](float, std::vector<uint8_t>& out, Forma::Element& element) {
+        Verts verts;
+        draw_board(verts, *board);
+        Forma::Geometry::write_verts(out, verts);
+        element.contains = [](glm::vec2) { return true; };
+    };
+    const auto wire = [board](Forma::Context& pointer, uint32_t id, const auto&) {
+        const auto to = [board](void (*act)(Board&, glm::vec2)) {
+            return [board, act](uint32_t, glm::vec2 at) { act(*board, to_pixel(at)); };
+        };
+        pointer.subscribe_drag(id, IO::MouseButtons::Left, to(left_move), to(left_down), to(left_up));
+        pointer.on_press(id, IO::MouseButtons::Right, to(right_down));
+        pointer.on_move(id, [board](uint32_t, glm::vec2 at) { board->hand = to_pixel(at); });
+    };
+    return { draw, Portal::Graphics::PrimitiveTopology::TRIANGLE_LIST, 0, wire };
+}
+
+/** The names of the ports, which stand beside the card under the hand. */
+struct Names {
+    std::vector<uint32_t> heard;
+    std::vector<uint32_t> shaped;
+    glm::vec2 at { -1, -1 };
+};
+
+inline Kinesis::AABB2D text_box(glm::vec2 at, glm::vec2 wide)
+{
+    return { .min = to_ndc({ at.x, at.y + wide.y }), .max = to_ndc({ at.x + wide.x, at.y }) };
+}
+
+inline Names write_names(Forma::Surface& surface)
+{
+    Names names;
+    const auto add = [&](const char* name) {
+        return Forma::readout(surface, text_box({ -400, 0 }, { 100, 18 }),
+            std::make_shared<Forma::MappedState<float>>(), [name](float) { return std::string(name); });
+    };
+    for (const char* name : heard_names) {
+        names.heard.push_back(add(name));
+    }
+    for (const char* name : shaped_names) {
+        names.shaped.push_back(add(name));
+    }
+    return names;
+}
+
+inline void place_names(Forma::Surface& surface, Names& names, const Board& board)
+{
+    const auto which = card_at(board, board.hand, size.reach);
+    const glm::vec2 at = which ? board.cards[*which].at : glm::vec2(-600, 0);
+    if (at == names.at) {
+        return;
+    }
+    names.at = at;
+    for (size_t i = 0; i < names.heard.size(); ++i) {
+        surface.reposition(names.heard[i], text_box(at + glm::vec2(size.card.x + 12, 19 + i * 16), { 100, 18 }));
+    }
+    for (size_t i = 0; i < names.shaped.size(); ++i) {
+        surface.reposition(names.shaped[i], text_box(at + glm::vec2(-86, 19 + i * 16), { 100, 18 }));
+    }
+}
+
+/**
+ * @brief A flow chart whose boxes are pieces of a sound.
+ *
+ * The recording is cut where it is quietest, and every piece is measured. In
+ * the grain space each is a point: take one there and it lies on the board. At
+ * its right is what is heard in it, and at its left what can be shaped.
+ *
+ * A white cord passes the sound: when this one is over, that one goes on. A
+ * coloured cord passes a property: how bright this one was is how fast that one
+ * plays. A piece passes on how it really sounded, so a round changes as it goes.
+ *
+ * Press a card to start there. Drag from a port to another card for a cord, drag
+ * a card to move it. Right press pulls out a cord, or takes a card away. Space
+ * stops everything.
+ */
+void compose()
+{
+    const std::string given = "data/sound/jabberwocky.wav";
+    const uint64_t longest = 45 * Config::get_sample_rate();
+    const auto stream = std::filesystem::exists(given)
+        ? get_io_manager()->load_audio_bounded(given, longest, true)
+        : choose_audio_bounded(longest, true);
+    if (!stream) {
+        return;
+    }
+
+    auto board = store(std::make_shared<Board>());
+    board->chunks = cut_up(stream);
+    board->voiced = std::make_shared<Voiced::VoicedWorkflow>(get_scheduler(), get_buffer_manager(),
+        Voiced::VoicedOptions { .io = get_io_manager() });
+    board->sound = board->voiced->add(stream, "sound");
+    board->sound->grains.emplace_back("chunks", board->chunks.grains);
+    board->voiced->show();
+
+    board->grains = std::make_shared<Granular::GrainView>(get_scheduler(), get_buffer_manager(), board->sound,
+        [voiced = board->voiced](std::shared_ptr<Kakshya::DynamicSoundStream> made, std::string name) {
+            voiced->add(std::move(made), std::move(name));
+        });
+    board->grains->use(board->chunks.grains);
+    make_voices(*board);
+    begin_with(*board);
+
+    const uint32_t wide = size.window.x;
+    const uint32_t tall = size.window.y;
+    auto window = create_window({ "Board", wide, tall });
+    auto surface = Forma::create_surface({ .window = window, .name = "board" });
+    const auto state = Forma::create<float>(surface, board_form(board), 0.0F).state;
+    Forma::readout(surface, text_box({ 20, 850 }, { 1460, 34 }), std::make_shared<Forma::MappedState<float>>(),
+        [](float) {
+            return std::string("press a card to start   drag from a port   white: the sound goes on   "
+                               "colour: a property   right press: pull out   Space: stop");
+        });
+    auto names = std::make_shared<Names>(write_names(surface));
+
+    surface.each_frame("board", [board, state, names, surface]() mutable {
+        bring_in(*board);
+        go_on(*board);
+        place_names(surface, *names, *board);
+        state->write(0.0F);
+    });
+    on_key_pressed(window, IO::Keys::Space, [board] { silence(*board); });
+    window->show();
+}

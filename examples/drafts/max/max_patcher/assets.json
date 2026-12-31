@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "librivox_jabberwocky",
+      "description": "Lewis Carroll's Jabberwocky, read by ARC for LibriVox Weekly Poetry. Thirty seconds, two channels. Public domain.",
+      "tags": [
+        "audio"
+      ],
+      "source": {
+        "kind": "url"
+      },
+      "files": [
+        {
+          "url": "https://mayaflux.org/audio/visual/touch-voice.wav",
+          "to": "sound/jabberwocky.wav",
+          "sha256": "c8c8a6f9e9134dbf2ad217e06d3a6eed411293ec99930904a14c267d78bb318b",
+          "size_bytes": 5760166
+        },
+        {
+          "url": "https://commons.wikimedia.org/w/index.php?title=Template%3ALibriVox_public_domain&action=raw&oldid=358284517",
+          "to": "licenses/librivox_jabberwocky.txt",
+          "sha256": "be446f3b4451568e676c0d9b702aa94da5579e60fa7b8326efddb60093a7181f",
+          "size_bytes": 645
+        }
+      ],
+      "license": {
+        "spdx": "LicenseRef-LibriVox-Public-Domain",
+        "notice": "licenses/librivox_jabberwocky.txt"
+      }
+    }
+  ]
+}
