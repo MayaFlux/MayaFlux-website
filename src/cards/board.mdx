@@ -1,0 +1,60 @@
+import ExampleDownload from '../components/ExampleDownload.astro';
+import FilmParts from '../components/FilmParts.astro';
+import FilmHands from '../components/FilmHands.astro';
+import MediaFrame from '../components/MediaFrame.astro';
+import ProgramFiles from '../components/ProgramFiles.astro';
+import StudyProgram from '../components/StudyProgram.astro';
+
+<ExampleDownload bundle="max-board" label="Download the board" float={false} />
+
+## The board
+
+The board you played in the idea, as a program, with all of the poem and all of the dance to choose from. It begins with five bits of the voice in a round. The film shows it being corded from nothing.
+
+<FilmParts label="Every time round the first bit of the voice, drawn as long as it lasted" seconds={62.9}
+  rounds={[6.98, 9.19, 11.41, 13.62, 15.81, 17.3, 18.78, 20.93, 23.8, 25.87, 27.05, 29.03, 31.9, 33.97, 35.15, 37.05, 39.84, 41.82, 42.91, 44.81, 47.6, 49.58, 50.67, 52.57, 55.36, 57.34]}
+  parts={[
+    { at: 0, title: 'White', text: 'Five cords put five bits of the poem in a round, and it goes round the same each time.' },
+    { at: 12, title: 'Colour', text: 'How bright one was is how fast another goes. From here no two rounds need be alike.' },
+    { at: 25, title: 'She comes in', text: 'A stretch of the dance, brought up from the foot. The voice says when, how light, and where.' },
+    { at: 35, title: 'And answers', text: 'How much she moves is how fast one of the five speaks.' },
+    { at: 58, title: 'Pulled out', text: 'One white cord less. What was under way finishes, and it comes to rest.' },
+  ]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/max-board.mp4" poster="/images/onboarding/max-board.jpg"
+  alt="A dark board with waveforms of a voice in boxes, and white and coloured cords drawn between them one after another. Beside it a window where a dancer of 1898 appears, to the left and to the right, in time with the voice"
+  caption="Corded by a script, while it plays. The player starts with the sound on." />
+
+</FilmParts>
+
+<FilmHands line="Nothing on it processes anything. What you play is what they are to each other."
+  see={['Each arc under the film is one time round the same five bits. They are as wide as they lasted.', 'A bead runs along a cord for as long as the box it comes from is heard. A thick cord carries a lot.']}
+  title="What your hands do"
+  keys={[
+    ['Press', 'A box, to start from it.'],
+    ['Drag', 'From a dot at the right of a box to another box: white for the sound, a colour for what was found. Anywhere else on a box moves it.'],
+    ['Right press', 'Pulls out a cord, or takes a box away.'],
+    ['Foot', 'Press a stretch of the dance to bring it up.'],
+    ['Space', 'Stops everything.'],
+  ]} />
+
+## Two windows that were already there
+
+Two more windows open beside the board, and both ship with MayaFlux. **Voiced** has the whole reading. **The grain space** has every bit of it as a point you can turn round and hear. Take a point there and it lies on your board. Put a white cord in here and it is a line there, because both write it on the bit itself.
+
+That is what we mean by a place to work. The board is about 1,200 lines, and it did not have to bring its own editor, its own way to hear a sound or its own three dimensions. It asked the ones that were there, and wrote back into them.
+
+<StudyProgram id="board-program" title="The board, all of it">
+
+<ProgramFiles example="max/max_board" files={[
+  { path: 'src/user_project.hpp', about: 'What hands do, what is on the board to begin with, and which windows open. Start here.' },
+  { path: 'src/board.hpp', about: 'The boxes and the cords, and how one goes on to the next. What a cord does is in shape_of, and it is the same for a voice and a dance.' },
+  { path: 'src/chunks.hpp', about: 'Where the reading is cut and what is measured in it. The names of the dots are at the top, with how far each reaches. Ranks are here too.' },
+  { path: 'src/film.hpp', about: 'The same for the film: cut where it is stillest, and measured in the same five places.' },
+  { path: 'src/chart.hpp', about: 'What it looks like. Nothing that sounds depends on it.' },
+  { path: 'data/shaders/moment.frag', about: 'Shows one moment of the film, or a plain colour.' },
+]} />
+
+</StudyProgram>
+
+**Put your own in.** Change the two file names in `compose()`. A door and a tree will do. If you want another dot, add its name at the top of `chunks.hpp`, measure it in `cut_up`, and say what it is in a film.

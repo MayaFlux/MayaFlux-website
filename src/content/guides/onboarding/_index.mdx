@@ -63,16 +63,19 @@ export const entries = [
     id: 'max',
     title: 'Max',
     accent: 'amber',
-    status: 'rewrite',
-    statusLabel: 'Old. We will make a new one, as we did for Pure Data.',
-    question: 'What do I take with me when I leave the patcher?',
+    status: 'available',
+    statusLabel: 'Work in progress. One way in so far.',
+    question: 'What if the boxes were the sound?',
     body: [
-      'What you know from patching is what the Pure Data guide starts from too, so begin there. The old guide is an essay on the patcher and on gen~, and it stays here until the new one is made.',
+      'A flow chart with nothing in it that processes. The boxes are bits of a poem being read and of a dance, and the cords carry the sound itself, or something found in it. What Max shares with Pure Data is in the Pure Data guide.',
     ],
-    primary: { label: 'Start with the Pure Data guide', href: '/onboarding/pure_data/' },
+    primary: { label: 'Open the Max guide', href: '/onboarding/max_msp/' },
     groups: [
-      { label: 'The old guide', links: [
-        { label: 'Thinking past the patcher', href: '/onboarding/max_msp/' },
+      { label: 'What is in it', links: [
+        { label: 'What is in the box?', href: '/onboarding/max_msp/#board', note: 'A board where a voice lights a dancer, and how she moves is how fast it speaks.' },
+      ] },
+      { label: 'If you want bodies and strings first', links: [
+        { label: 'The Pure Data guide', href: '/onboarding/pure_data/' },
       ] },
     ],
   },

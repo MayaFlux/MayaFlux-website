@@ -236,6 +236,15 @@
         "src/cards/pulse.mdx"
       ],
       "from_library": []
+    },
+    {
+      "id": "max-board",
+      "title": "The board",
+      "folder": "max",
+      "cards": [
+        "src/cards/board.mdx"
+      ],
+      "from_library": []
     }
   ]
 }

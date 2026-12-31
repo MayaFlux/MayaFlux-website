@@ -1,0 +1,38 @@
+/* The page takes on the look of the ideas, so that the programs beside them are not a manual to them. */
+body:has(#cards) { background: #111; }
+
+article:has(> #cards) > h1,
+#cards .rooms__programs > h2 {
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-shadow: none;
+}
+
+#cards .rooms__programs > h2 { margin-block: 5rem 1rem; font-size: clamp(1.8rem, 3.8vw, 3rem); }
+#cards .rooms__programs > h2:first-child { margin-block-start: 3rem; }
+
+article:has(> #cards) > p,
+#cards .rooms__programs > :is(p, ul) {
+  max-inline-size: 62ch;
+  font: 1.12rem / 1.62 Georgia, "Times New Roman", serif;
+}
+
+/* Docked on the page, a long file scrolls in a box of its own. */
+#cards [data-files-scroll] details pre {
+  max-block-size: min(75vh, 46rem);
+  overflow: auto;
+}
+
+/* A screen is seldom as wide as a film, and nothing should be cut off its sides. */
+#cards video:fullscreen {
+  object-fit: contain;
+}
+
+@media (max-width: 40rem) {
+  #cards.is-tabs .subject-tabs__bar ul {
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  }
+}
