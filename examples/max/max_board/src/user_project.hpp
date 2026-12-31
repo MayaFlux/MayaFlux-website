@@ -1,5 +1,6 @@
 #pragma once
 
+#include "horn.hpp"
 #include "swap.hpp"
 
 void settings()
@@ -345,9 +346,7 @@ void compose()
     board->voiced = std::make_shared<Voiced::VoicedWorkflow>(get_scheduler(), get_buffer_manager(),
         Voiced::VoicedOptions { .io = get_io_manager() });
     static_cast<Recording&>(*board) = open_recording(board->voiced, stream, "poem");
-    if (const std::string horn = "data/sound/marsh-horn.wav"; std::filesystem::exists(horn)) {
-        board->other = open_recording(board->voiced, get_io_manager()->load_audio_bounded(horn, longest, true), "horn");
-    }
+    board->other = open_recording(board->voiced, blow_horn(), "horn");
     board->voiced->activate(board->sound);
     board->voiced->show();
     board->film = open_film("data/films/ella-lola.webm");

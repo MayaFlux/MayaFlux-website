@@ -30,28 +30,6 @@
       }
     },
     {
-      "id": "marsh_horn",
-      "description": "The reed horn of One breath, the first layer of the marsh on MayaFlux's openFrameworks page. Eighteen seconds, two channels, made with MayaFlux.",
-      "tags": [
-        "audio"
-      ],
-      "source": {
-        "kind": "url"
-      },
-      "files": [
-        {
-          "url": "https://mayaflux.org/audio/onboarding/marsh-horn.wav",
-          "to": "sound/marsh-horn.wav",
-          "sha256": "1d093767fca05d51582c7931614e9347e208b379b9f6b2775d2b6f2b027c5dcd",
-          "size_bytes": 3445838
-        }
-      ],
-      "license": {
-        "spdx": "LicenseRef-MayaFlux",
-        "url": "https://mayaflux.org/onboarding/openframeworks/"
-      }
-    },
-    {
       "id": "ella_lola_film",
       "description": "Ella Lola, a la Trilby (1898), Thomas A. Edison, Inc., Library of Congress copy. Public domain.",
       "tags": [

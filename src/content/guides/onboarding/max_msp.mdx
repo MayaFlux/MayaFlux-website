@@ -111,7 +111,9 @@ Alike means alike in what the board listens for: how loud a piece is among the o
 
 ## Take the sound out
 
-What have you made, if the sound can be taken out of it? Press **R**, and the poem goes. A single horn from [the marsh](/onboarding/openframeworks/#marsh-breath) comes in under the same board. Press it again, and the poem is back.
+What have you made, if the sound can be taken out of it? Press **R**, and the poem goes. A horn comes in under the same board. Press it again, and the poem is back.
+
+The horn was never recorded. The program blows it when it starts, a reed on a pipe like those of [the marsh](/onboarding/openframeworks/#marsh-breath), and keeps what it hears. From there on it is a recording like any other: it is cut where it is quietest, and lies in Voiced and in a space.
 
 <ThreePlaces film="max-swapped" data="threeSwapped"
   alt="A poem and a horn lie one above the other in a recording window. A board of seven boxes plays pieces of the poem, then the same board with the same cords plays pieces of the horn, and then the poem again. The space of points changes with the recording"
@@ -128,7 +130,7 @@ What have you made, if the sound can be taken out of it? Press **R**, and the po
 
 No cord was changed, because none of them carries a number of decibels or hertz. A box knows where its piece stood among the others: how loud, how bright, how high, how rough and how long. It asks the horn for the piece that stands there, and "how bright this one was" means as much in the horn as it did in the poem.
 
-It is not the same music. The first round takes 1.6 seconds with either of them. Then the poem goes on with 2.6, 1.8 and 0.9, and the horn with 4.1, 3.3 and 0.7, since every piece passes on how it really went. What stays is what you made: what follows what, and what each of them is to the others.
+It is not the same music. In the film the rounds of the poem take 1.6, 2.6, 1.8 and 0.9 seconds, and those of the horn 1.4, 1.0, 2.6 and 2.3, since every piece passes on how it really went. Put the poem back, and it is 1.6, 2.6, 1.8 and 0.9 again. What stays is what you made: what follows what, and what each of them is to the others.
 
 </OpenRoom>
 
@@ -165,6 +167,7 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
   { path: 'src/board.hpp', about: 'The boxes and the cords, and how one goes on to the next. What a cord does is in shape_of, and it is the same for a voice and a dance.' },
   { path: 'src/ask.hpp', about: 'What is like a piece, and how the answer becomes a strip and a round.' },
   { path: 'src/swap.hpp', about: 'How the recording is taken out, and how a box finds its piece in another.' },
+  { path: 'src/horn.hpp', about: 'The horn, and the tune it is blown with. Write it another one.' },
   { path: 'src/chunks.hpp', about: 'Where the reading is cut and what is measured in it. The names of the dots are at the top, with how far each reaches. Ranks are here too.' },
   { path: 'src/film.hpp', about: 'The same for the film: cut where it is stillest, and measured in the same five places.' },
   { path: 'src/chart.hpp', about: 'What it looks like. Nothing that sounds depends on it.' },
@@ -188,11 +191,11 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
 
 ### To change
 
-- **Put your own in.** The poem, the horn and the film are named in `compose()`. A door and a tree will do.
+- **Put your own in.** The poem and the film are named in `compose()`, and the horn is made there. A door and a tree will do.
 - **Add a dot.** Give it a name at the top of `chunks.hpp`, measure it in `cut_up`, and say what it is in a film.
 - **Add a window.** Give it the same list of pieces, and read which one is taken.
 
-The voice is Lewis Carroll's Jabberwocky, read for LibriVox, and the dance is Ella Lola, à la Trilby, filmed at Edison's studio in 1898. Both are in the public domain. The horn is ours.
+The voice is Lewis Carroll's Jabberwocky, read for LibriVox, and the dance is Ella Lola, à la Trilby, filmed at Edison's studio in 1898. Both are in the public domain.
 
 </OpenRoom>
 
