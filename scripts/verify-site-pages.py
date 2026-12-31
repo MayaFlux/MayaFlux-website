@@ -309,6 +309,8 @@ def main() -> None:
     download = (DIST / "download" / "index.html").read_text()
     news = (DIST / "releases" / "news" / "the_shape_of_material" / "index.html").read_text()
     assert home.count('class="made__film" href="https://youtu.be/') == 6
+    for reading in ("A row of numbers", "As a sound, read from left to right", "As a picture, sixteen to a line"):
+        assert reading in home, f"The landing page lost one reading of its numbers: {reading}"
     for guide in ("/personas/", "/personas/musician_starting/", "/personas/visual_artist_starting/", "/onboarding/", "/onboarding/openframeworks/",
                   "/onboarding/pure_data/", "/tutorials/sculpting-data/foundations/"):
         assert f'href="{guide}"' in home, f"The landing page does not lead to {guide}"

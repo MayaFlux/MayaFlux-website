@@ -1,166 +1,84 @@
 ---
-// A film of one body of the marsh that plays one breath on three pipes, above the pipe itself and the tones in it, beside the lines that make the pipe and the skin from the same four numbers. The lines are read from the example, the pipe is drawn as Bore::radius has it, and the rest was logged while it was filmed (examples/drafts/openframeworks/graphics/marsh_flawed/test). Without script the film, its own pipe and the code are there.
-import { Code } from 'astro:components';
-import program from '/examples/openframeworks/marsh/marsh_flawed/src/user_project.hpp?raw';
-import shader from '/examples/openframeworks/marsh/marsh_flawed/data/shaders/body.vert?raw';
-import log from '../data/bodyBreath.json';
+// One row of numbers from a recording the reader may just have heard, read four ways.
+import waves from '../data/homeWaves.json';
+import Waveform from './Waveform.astro';
+import '../styles/study-colors.css';
 
-const GROUPS = [
-  { whose: 'both', name: 'The body: a bulge, where it is, a dent, and where that is', source: program, lang: 'cpp', shown: [[177, 178]], holds: ['{ Second, { 2.816'] },
-  { whose: 'heard', name: 'The pipe it plays', source: program, lang: 'cpp', shown: [[155, 157], [162, 163]], holds: ['bulge * std::exp', 'vega.DuctNetwork(length, shape)'] },
-  { whose: 'seen', name: 'The skin it has', source: program, lang: 'cpp', shown: [[818, 818]], holds: ['bores.emplace_back(b.bulge'] },
-  { whose: 'seen', name: '', source: shader, lang: 'glsl', shown: [[46, 47], [49, 50]], holds: ['bulge * leans', 'dent * (1.0 - leans)'] },
-] as const;
-const TAKES = [
-  { name: 'Its own', says: 'Several notes at once for two seconds. Then it settles on one, at 160 Hz.', bulge: true, dent: true },
-  { name: 'Without the bulge', says: 'Another note, at 205 Hz, and a stranger beside it at first.', bulge: false, dent: true },
-  { name: 'Without either', says: 'One note, at 102 Hz, from beginning to end.', bulge: false, dent: false },
-];
-
-const groups = GROUPS.map(({ source, shown, holds, ...group }) => {
-  const lines = source.split('\n');
-  const rows = shown.flatMap(([from, to], n) => [...(n ? [''] : []), ...lines.slice(from - 1, to)]);
-  for (const one of holds) if (!rows.join('\n').includes(one)) throw new Error(`SameNumbers: "${one}" has moved in marsh_flawed`);
-  const margin = Math.min(...rows.filter(Boolean).map((text) => text.search(/\S/)));
-  // Code takes one line break off the end, and what is copied needs one.
-  return { ...group, code: `${rows.map((text) => text.slice(margin)).join('\n')}\n\n` };
-});
-
-// Bore::radius, for the pipe called Second. Read from the program, so that the drawing is of the pipe that is heard.
-const [length, base, flare, bulge, where, wide, dent, there] = program.match(/\{ Second, \{ ([\d., e-]+)/)![1].split(',').map(Number);
-const radius = (u: number, take: (typeof TAKES)[number]) => Math.min(0.06, Math.max(0.0016,
-  base + flare * length * u + (take.bulge ? bulge : 0) * Math.exp(-(((u - where) / wide) ** 2)) - (take.dent ? dent : 0) * Math.exp(-(((u - there) / 0.05) ** 2))));
-const TALL = 1250;
-const pipe = (take: (typeof TAKES)[number]) => {
-  const at = Array.from({ length: 201 }, (_, i) => i / 200);
-  const side = (way: number) => (u: number) => `${(u * 1000).toFixed(0)} ${(80 + way * radius(u, take) * TALL).toFixed(1)}`;
-  return `M${at.map(side(-1)).join('L')}L${at.reverse().map(side(1)).join('L')}z`;
-};
-const pipes = TAKES.map(pipe);
+const row = waves.pieces;
+const wide = 16;
+// Each number is how far a point stands from the middle, going round three times.
+const point = (v: number, n: number) => { const a = (n / row.length) * Math.PI * 6 - Math.PI / 2; const r = 8 + v * 40; return `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`; };
 ---
-<same-numbers class="same-numbers" data-takes={JSON.stringify(log.takes)} data-seconds={log.seconds} data-pipes={JSON.stringify(pipes)} data-says={JSON.stringify(TAKES.map(({ says }) => says))}
-  data-lost={JSON.stringify([[], ['0.01197'], ['0.01197', '0.004032']])}>
-  <div class="same-numbers__seen">
-    <video controls playsinline preload="none" poster="/images/onboarding/relations-body.jpg" src="/video/onboarding/relations-body.mp4"
-      aria-label="A pale green body lies on dark water and lights up as it plays. First it is swollen and dented with dark bruises, then pinched at one end, then smooth and even"></video>
-    <div class="same-numbers__takes" role="group" aria-label="Which pipe" hidden>
-      {TAKES.map(({ name }, n) => <button type="button" data-take={n} aria-pressed={n === 0 ? 'true' : 'false'}>{name}</button>)}
-    </div>
-    <p data-says>{TAKES[0].says}</p>
-    <svg viewBox="0 0 1000 160" role="img" aria-label="The pipe from its reed on the left to its bell on the right, drawn three and a half times as wide as it is">
-      <defs><linearGradient id="same-numbers-air">{Array.from({ length: 12 }, (_, i) => <stop offset={i / 11} stop-color="#8fe3bd" stop-opacity="0.12" />)}</linearGradient></defs>
-      <path class="own" d={pipes[0]} />
-      <path class="pipe" d={pipes[0]} fill="url(#same-numbers-air)" />
+<div class="same">
+  <figure data-study-accent="mint">
+    <div class="same__numbers" aria-hidden="true">{row.map((v) => <span>{v.toFixed(2).replace(/^0/, '')}</span>)}</div>
+    <figcaption>A row of numbers</figcaption>
+  </figure>
+  <figure data-study-accent="mint">
+    <div class="same__sound"><Waveform peaks={row} /></div>
+    <figcaption>As a sound, read from left to right</figcaption>
+  </figure>
+  <figure data-study-accent="amber">
+    <svg viewBox="0 0 16 9" shape-rendering="crispEdges" aria-hidden="true">
+      {row.map((v, n) => <rect x={n % wide} y={Math.floor(n / wide)} width="1" height="1" fill="currentColor" opacity={(0.04 + 0.96 * v).toFixed(2)} />)}
     </svg>
-    <canvas width="1060" height="190" aria-hidden="true"></canvas>
-    <p class="same-numbers__scale" aria-hidden="true">{[200, 400, 600, 800, 1000].map((hz) => <span style={`left:${((hz - log.from) / (log.to - log.from)) * 100}%`}>{hz}{hz === 1000 ? ' Hz' : ''}</span>)}</p>
-  </div>
-  <div class="same-numbers__code">
-    {groups.map(({ whose, name, code, lang }) => <div data-whose={whose}>{name && <p>{name}</p>}<Code code={code} lang={lang} theme="github-dark-dimmed" /></div>)}
-  </div>
-</same-numbers>
-
-<script>
-  for (const root of document.querySelectorAll<HTMLElement>('same-numbers')) {
-    const film = root.querySelector('video')!, canvas = root.querySelector('canvas')!, pen = canvas.getContext('2d')!, pipe = root.querySelector('.pipe')!;
-    const says = root.querySelector<HTMLElement>('[data-says]:not(same-numbers)')!, stops = [...root.querySelectorAll('stop')];
-    const box = root.querySelector<HTMLElement>('.same-numbers__takes')!, buttons = [...box.querySelectorAll('button')];
-    const read = (name: string) => JSON.parse(root.dataset[name]!);
-    const takes: number[] = read('takes'), pipes: string[] = read('pipes'), words: string[] = read('says'), lost: string[][] = read('lost');
-    let log: { every: number; tones: number[][]; air: number[][] } | undefined, raf = 0, take = 0;
-    box.hidden = false;
-
-    // The numbers of the bulge and the dent, wherever they stand in the first lines
-    const numbers = [...root.querySelectorAll<HTMLElement>('[data-whose="both"] .line span')].filter(({ textContent }) => lost[2].includes(textContent!.trim()));
-    numbers.forEach((one) => one.classList.add('is-number'));
-
-    const load = async () => { log ??= (await import('../data/bodyBreath.json')).default; };
-    const show = () => {
-      if (!log) return;
-      const at = film.currentTime, now = Math.max(0, takes.findLastIndex((begins) => at >= begins - 0.02));
-      if (now !== take) {
-        take = now;
-        pipe.setAttribute('d', pipes[take]);
-        says.textContent = words[take];
-        buttons.forEach((one, n) => one.setAttribute('aria-pressed', String(n === take)));
-        numbers.forEach((one) => one.classList.toggle('is-lost', lost[take].includes(one.textContent!.trim())));
-      }
-      const step = Math.min(at * log.every, log.tones.length - 1.001), i = Math.floor(step), share = step - i;
-      const mix = (rows: number[][], k: number) => (rows[i][k] * (1 - share) + rows[i + 1][k] * share) / 99;
-      stops.forEach((stop, k) => stop.setAttribute('stop-opacity', (0.12 + 0.88 * mix(log!.air, k)).toFixed(2)));
-      const { width, height } = canvas, count = log.tones[0].length;
-      pen.clearRect(0, 0, width, height);
-      pen.beginPath();
-      pen.moveTo(0, height);
-      for (let k = 0; k < count; ++k) pen.lineTo(((k + 0.5) / count) * width, height - 3 - mix(log.tones, k) * (height - 8));
-      pen.lineTo(width, height);
-      pen.fillStyle = '#ff9676';
-      pen.fill();
-    };
-    const run = () => { show(); raf = film.paused || film.ended ? 0 : requestAnimationFrame(run); };
-    film.addEventListener('play', async () => { await load(); if (!raf) run(); });
-    film.addEventListener('seeked', async () => { await load(); show(); });
-    buttons.forEach((button, n) => button.addEventListener('click', () => {
-      const go = () => { film.currentTime = takes[n] + 0.02; };
-      if (film.readyState) go();
-      else film.addEventListener('loadedmetadata', go, { once: true });
-      void film.play();
-    }));
-  }
-</script>
+    <figcaption>As a picture, sixteen to a line</figcaption>
+  </figure>
+  <figure data-study-accent="lavender">
+    <svg viewBox="-39 0 178 100" aria-hidden="true">
+      <polyline points={row.map(point).join(' ')} />
+      {row.map((v, n) => { const [x, y] = point(v, n).split(' '); return <circle cx={x} cy={y} r={(0.4 + v * 1.1).toFixed(2)} />; })}
+    </svg>
+    <figcaption>As a form, going round a middle</figcaption>
+  </figure>
+</div>
 
 <style>
-  .same-numbers {
-    --trace-width: min(100vw - 6rem, 82rem);
+  .same {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.4rem;
-    align-items: start;
-    inline-size: var(--trace-width);
-    margin-inline: calc(50% - var(--trace-width) / 2);
-    margin-block: 1.6rem 2rem;
-    padding: 1rem;
-    border: 1px solid var(--set-edge, var(--border));
-    border-radius: 10px;
-    background: #0d0f12;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.4rem 0.9rem;
   }
 
-  .same-numbers video { display: block; inline-size: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: #000; }
-  .same-numbers__takes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.8rem; }
-  .same-numbers__takes[hidden] { display: none; }
-  .same-numbers__takes button {
-    padding: 0.25rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: 99px;
-    background: none;
+  .same figure {
+    margin: 0;
+    color: var(--study-accent);
+  }
+
+  .same figure > :first-child {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    background: color-mix(in srgb, var(--study-accent) 9%, #0a0a0a);
+  }
+
+  .same__numbers {
+    display: grid !important;
+    grid-template-columns: repeat(16, 1fr);
+    place-items: center;
+    padding: 0.4rem;
     color: var(--text-light);
-    font: inherit;
-    font-size: 0.82rem;
-    cursor: pointer;
+    font: clamp(0.42rem, 0.62vw, 0.56rem) / 1 var(--font-mono);
   }
 
-  .same-numbers__takes button[aria-pressed="true"] { border-color: var(--text-light); background: rgb(255 255 255 / 10%); color: var(--text); }
-  .same-numbers__seen p { margin: 0.6rem 0 0; color: var(--text); font: 1.02rem / 1.4 Georgia, "Times New Roman", serif; }
-  .same-numbers svg { display: block; inline-size: 100%; }
-  .same-numbers .own { fill: none; stroke: #f2c14e; stroke-width: 1.5; stroke-dasharray: 5 6; opacity: 0.8; }
-  .same-numbers .pipe { stroke: #cfd4da; stroke-width: 2.5; }
-  .same-numbers canvas { display: block; inline-size: 100%; margin-block-start: 0.4rem; border-block-end: 1px solid var(--border); background: rgb(255 255 255 / 3%); }
-  .same-numbers__seen p.same-numbers__scale { position: relative; block-size: 1.3rem; margin: 0.1rem 0 0; color: var(--text-light); font-size: 0.85rem; }
-  .same-numbers__scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .same__sound {
+    padding: 1rem 0;
+  }
 
-  .same-numbers [data-whose="both"] { --who: #f2c14e; }
-  .same-numbers [data-whose="heard"] { --who: #ff9676; }
-  .same-numbers [data-whose="seen"] { --who: #6fd3b0; }
-  .same-numbers__code > div { padding-inline-start: 0.8rem; border-inline-start: 3px solid var(--who); }
-  .same-numbers__code > div + div { margin-block-start: 1.3rem; }
-  .same-numbers__code > [data-whose="seen"] + [data-whose="seen"] { margin-block-start: 0; padding-block-start: 0.7rem; }
-  .same-numbers__code p { margin: 0; color: var(--who); font: 600 1rem / 1.5 Georgia, "Times New Roman", serif; }
-  .same-numbers__code :global(pre) { margin: 0; padding: 0.1rem 0; overflow: auto hidden; border: 0; background: none !important; font-size: 0.71rem; line-height: 1.8; }
-  .same-numbers__code :global(pre code) { font-size: inherit; line-height: inherit; }
-  .same-numbers__code :global(.is-number) { border-radius: 3px; background: rgb(242 193 78 / 28%); }
-  .same-numbers__code :global(.is-lost) { background: none; opacity: 0.6; text-decoration: line-through 2px #ff6f61; }
+  .same polyline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.35;
+    opacity: 0.7;
+  }
 
-  @media (max-width: 62rem) {
-    .same-numbers { --trace-width: 100%; grid-template-columns: minmax(0, 1fr); padding: 0.7rem; }
+  .same circle {
+    fill: currentColor;
+  }
+
+  .same figcaption {
+    margin-block-start: 0.5rem;
+    color: var(--text);
+    font-size: 1.02rem;
   }
 </style>
