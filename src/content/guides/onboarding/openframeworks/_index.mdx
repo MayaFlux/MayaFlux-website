@@ -21,6 +21,7 @@ import SubjectTabs from '../../../../components/SubjectTabs.astro';
 import Subject from '../../../../components/Subject.astro';
 import Elsewhere from '../../../../components/Elsewhere.astro';
 import ProgramFiles from '../../../../components/ProgramFiles.astro';
+import CallTrace from '../../../../components/CallTrace.astro';
 
 export const steps = [
   { id: 'step-follows', title: 'It follows you', accent: 'lime',
@@ -11032,6 +11033,12 @@ A draw loop asks every part of a program what it does this frame. For a picture 
 ### Things in the order they happen
 
 A function can wait in the middle and carry on from the next line, with its variables as it left them. So the turntable is the lines above, in C++, and there can be as many such functions as there are things going on. Each is started and later stopped, wherever it has got to, and the rest of the program does not have to be told.
+
+Here is one from this page. It is a call on [the switchboard](#time-switchboard), and the lines are the program's own, with some left out. Three calls are in it at once, and each has a mark on the line it is waiting on.
+
+<CallTrace />
+
+Green asks four times, each time shorter and each time after a longer wait, and gives up. All of that is two loops, one in the other. Yellow is cut off at twelve seconds, in the middle of what was being said. Look for the line that deals with it, and there is none: the function ends where it stands, and what it was holding is let go. Then blue calls back, and they go on from the word where they were stopped, because that is a number, and it was kept.
 
 - [The switchboard](#time-switchboard) is one call written from top to bottom, tried again, engaged, and cut in the middle of a word.
 - [Several lines, two instruments](/personas/musician_starting/lines/#lines-form) changes what is played while it plays.

@@ -1,0 +1,194 @@
+---
+// A film of the switchboard beside the function its calls run through, with a mark for each call on the line it has reached. The lines are read from the example, and the times are those the program logged while it was filmed (examples/drafts/openframeworks/time/switchboard/test/traced.py). Without script the film, the calls along it and the code are all there, and nothing is marked.
+import { Code } from 'astro:components';
+import source from '/examples/openframeworks/voices/switchboard/src/calls.hpp?raw';
+import calls from '../data/callTrace.json';
+
+/** The lines shown, by number in the file. What is between them is left out, and a dotted line says so. */
+const SHOWN = [146, 147, 164, 176, 177, 180, 191, 193, 194, 195, 196, 201, 202, 211, 212, 214, 219, 220, 222, 223, 236, 253, 264, 265, 266, 267, 268, 269, 270, 277, 279, 283, 285];
+const SECONDS = 30.4;
+const WHO = [
+  { name: 'Green', color: '#4fc79f', about: 'calls somebody who never answers' },
+  { name: 'Yellow', color: '#e9b545', about: 'calls blue, and is cut off' },
+  { name: 'Blue', color: '#7fb0ff', about: 'calls back, and they go on' },
+];
+
+const lines = source.split('\n');
+const missing = calls.flatMap(({ line }) => line).find((one) => !SHOWN.includes(one));
+if (missing) throw new Error(`CallTrace: a call was on line ${missing}, which is not shown`);
+if (!lines[145].includes('talk(Seat given)') || !lines[284].startsWith('}')) throw new Error('CallTrace: talk() has moved in calls.hpp. Film and log it again.');
+
+const rows: { text: string; line?: number }[] = [];
+SHOWN.forEach((line, n) => {
+  if (n && line !== SHOWN[n - 1] + 1) {
+    rows.push({ text: '' });
+  }
+  rows.push({ text: lines[line - 1], line });
+});
+// Code takes one line break off the end, and what is copied needs one.
+const shown = `${rows.map(({ text }) => text).join('\n')}\n\n`;
+const numbered = {
+  name: 'numbered-lines',
+  line(node: any, at: number) {
+    const row = rows[at - 1];
+    if (!row) return;
+    if (row.line) node.properties['data-line-at'] = row.line;
+    else node.properties['data-left-out'] = '';
+  },
+};
+const x = (at: number) => +((at / SECONDS) * 1000).toFixed(1);
+---
+<call-trace class="call-trace" data-seconds={SECONDS}>
+  <div class="call-trace__seen">
+    <video controls playsinline preload="none" poster="/images/onboarding/time-calls.jpg" src="/video/onboarding/time-calls.mp4"
+      aria-label="Five woven cloths on a dark wall. The green one is pulled out on a thread to a small grey one and sags. The yellow and the blue one are drawn together, fall apart when their thread goes, and are drawn together again until they are one cloth"></video>
+    <svg viewBox="0 0 1000 150" role="img" aria-label="The three calls along the film: green waits and gives up, yellow is cut off, blue calls back and they finish">
+      {calls.map(({ at, ends, cut }, n) => (
+        <g style={`--who: ${WHO[n].color}`}>
+          <line class="whole" x1={x(at[0])} x2={x(ends)} y1={26 + n * 46} y2={26 + n * 46} />
+          {at.map((one) => <line class="wait" x1={x(one)} x2={x(one)} y1={17 + n * 46} y2={35 + n * 46} />)}
+          {cut && <path class="cut" d={`M${x(ends) - 9} ${15 + n * 46}l18 22m0 -22l-18 22`} />}
+        </g>
+      ))}
+      <line class="now" x1="0" x2="0" y1="0" y2="150" visibility="hidden" />
+    </svg>
+    <ul>
+      {WHO.map(({ name, color, about }, n) => (
+        <li data-call={n} style={`--who: ${color}`}><strong>{name}</strong> <span data-about={about}>{about}</span></li>
+      ))}
+    </ul>
+  </div>
+  <div class="call-trace__code"><Code code={shown} lang="cpp" theme="github-dark-dimmed" transformers={[numbered]} /></div>
+  <script type="application/json" set:html={JSON.stringify(calls.map(({ at, line, ends, cut }) => ({ at, line, ends, cut })))} />
+</call-trace>
+
+<script>
+  /** What a call is doing while it waits on each line. */
+  const DOING: Record<number, string> = {
+    177: 'asks', 193: 'waits on the last vowel', 202: 'lets go', 211: 'waits before trying again', 220: 'gives up',
+    265: 'sings a word', 267: 'stays on its vowel', 269: 'lets the other one in', 279: 'on one vowel, together', 283: 'leaves it',
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('call-trace')) {
+    const calls: { at: number[]; line: number[]; ends: number; cut: boolean }[] = JSON.parse(root.querySelector('script')!.textContent!);
+    const film = root.querySelector('video')!, svg = root.querySelector('svg')!, now = root.querySelector('.now')!;
+    const said = [...root.querySelectorAll<HTMLElement>('[data-call]')];
+    const code = root.querySelector('pre')!;
+    const rows = new Map([...root.querySelectorAll<HTMLElement>('[data-line-at]')].map((row) => [Number(row.dataset.lineAt), row]));
+    const marks = said.map((row) => {
+      const mark = document.createElement('i');
+      mark.className = 'call-trace__mark';
+      mark.style.setProperty('--who', row.style.getPropertyValue('--who'));
+      mark.hidden = true;
+      code.append(mark);
+      return mark;
+    });
+    const seconds = Number(root.dataset.seconds);
+    let raf = 0;
+
+    const show = () => {
+      const at = film.currentTime;
+      now.setAttribute('transform', `translate(${(at / seconds) * 1000} 0)`);
+      now.removeAttribute('visibility');
+      const on = calls.map((call) => (at < call.at[0] || at >= call.ends ? undefined : call.line[call.at.findLastIndex((one) => one <= at)]));
+      rows.forEach((row) => row.classList.remove('is-reached'));
+      calls.forEach((call, n) => {
+        const line = on[n], row = line === undefined ? undefined : rows.get(line);
+        marks[n].hidden = !row;
+        said[n].toggleAttribute('data-on', !!row);
+        const words = said[n].querySelector<HTMLElement>('span')!;
+        words.textContent = row ? DOING[line!] : at < call.at[0] ? words.dataset.about! : call.cut ? 'was cut off, on whatever line it was' : 'is over';
+        if (!row) return;
+        row.classList.add('is-reached');
+        // Two on one line stand beside each other
+        const beside = on.slice(0, n).filter((other) => other === line).length;
+        marks[n].style.transform = `translate(${6 + beside * 11}px, ${row.offsetTop + row.offsetHeight / 2 - 5}px)`;
+      });
+    };
+    const run = () => { show(); raf = film.paused || film.ended ? 0 : requestAnimationFrame(run); };
+    film.addEventListener('play', () => { if (!raf) run(); });
+    film.addEventListener('seeked', show);
+
+    // A press on the calls takes the film there.
+    svg.addEventListener('click', (event) => {
+      const box = svg.getBoundingClientRect(), to = ((event.clientX - box.left) / box.width) * seconds;
+      const go = () => { film.currentTime = to; };
+      if (film.readyState) go();
+      else film.addEventListener('loadedmetadata', go, { once: true });
+      void film.play();
+    });
+  }
+</script>
+
+<style>
+  .call-trace {
+    --trace-width: min(100vw - 6rem, 82rem);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 1.4rem;
+    align-items: start;
+    inline-size: var(--trace-width);
+    margin-inline: calc(50% - var(--trace-width) / 2);
+    margin-block: 1.6rem 2rem;
+    padding: 1rem;
+    border: 1px solid var(--set-edge, var(--border));
+    border-radius: 10px;
+    background: #0d0f12;
+  }
+
+  .call-trace__seen { position: sticky; inset-block-start: 7.5rem; }
+  .call-trace video { display: block; inline-size: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: #000; }
+  .call-trace svg { display: block; inline-size: 100%; margin-block: 0.9rem 0.4rem; cursor: pointer; }
+  .call-trace .whole { stroke: var(--who); stroke-width: 10; opacity: 0.28; }
+  .call-trace .wait { stroke: var(--who); stroke-width: 2.5; }
+  .call-trace .cut { fill: none; stroke: var(--text); stroke-width: 3.5; }
+  .call-trace .now { stroke: var(--text); stroke-width: 2; }
+
+  .call-trace ul { margin: 0; padding: 0; list-style: none; font: 1.05rem / 1.5 Georgia, "Times New Roman", serif; }
+  .call-trace li { margin: 0; color: var(--text-light); }
+  .call-trace li::marker { content: ""; }
+  .call-trace li strong { color: var(--who); font-weight: 600; }
+  .call-trace li[data-on] { color: var(--text); }
+
+  .call-trace__code :global(pre) {
+    position: relative;
+    margin: 0;
+    padding: 0.2rem 0;
+    overflow: auto hidden;
+    border: 0;
+    background: none !important;
+    font-size: 0.76rem;
+    line-height: 1.62;
+  }
+
+  .call-trace__code :global(pre code) { display: grid; inline-size: max-content; min-inline-size: 100%; font-size: inherit; line-height: inherit; }
+  .call-trace__code :global(.line) { box-sizing: border-box; min-inline-size: 100%; padding-inline: 2.7rem 0.8rem; }
+  .call-trace__code :global([data-left-out]) {
+    block-size: 0.6rem;
+    background: repeating-linear-gradient(90deg, #4a4f57 0 2px, transparent 2px 9px) 2.7rem 50% / 100% 1px no-repeat;
+  }
+
+  .call-trace__code :global(.is-reached) { background: rgb(255 255 255 / 9%); }
+
+  .call-trace__code :global(.call-trace__mark) {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: var(--who);
+    transition: transform 90ms ease-out;
+  }
+
+  .call-trace__code :global(.call-trace__mark[hidden]) { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .call-trace__code :global(.call-trace__mark) { transition: none; }
+  }
+
+  @media (max-width: 62rem) {
+    .call-trace { --trace-width: 100%; grid-template-columns: minmax(0, 1fr); }
+    .call-trace__seen { inset-block-start: calc(var(--heading-offset, 7.5rem) - 1px); z-index: 1; padding-block-end: 0.3rem; background: #0d0f12; }
+    .call-trace ul { display: none; }
+  }
+</style>
