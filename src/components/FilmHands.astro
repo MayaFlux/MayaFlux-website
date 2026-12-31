@@ -1,7 +1,7 @@
 ---
 // What stands under a film: one line to keep, what to look for, and what your hands do.
 interface Props {
-  line: string;
+  line?: string;
   see: string[];
   /** What the hands are for, said as a heading. */
   title: string;
@@ -11,7 +11,7 @@ interface Props {
 const { line, see, title, keys } = Astro.props;
 ---
 <div class="film-hands">
-  <p class="film-hands__line">{line}</p>
+  {line && <p class="film-hands__line">{line}</p>}
   <div>
     <h3>What you see</h3>
     {see.map((one) => <p>{one}</p>)}

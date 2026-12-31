@@ -242,7 +242,7 @@
       "title": "The board",
       "folder": "max",
       "cards": [
-        "src/cards/board.mdx"
+        "src/content/guides/onboarding/max_msp.mdx"
       ],
       "from_library": []
     }

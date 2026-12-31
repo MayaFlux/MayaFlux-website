@@ -1,0 +1,17 @@
+---
+// A small copy of the board to play in the page, by the program's rules on the program's own measurements (src/data/boardMeasures.json). It has the look of the ideas on the Pure Data page. A rule changed in the program has to change in card-idea-board.js.
+import '../styles/card-ideas.css';
+---
+<div class="card-idea small-board" data-idea="board">
+<figure class="board"><svg id="idea-board" viewBox="0 0 1000 560" role="group" aria-label="A board with three bits of a reading and one of a dance, joined by cords"></svg></figure>
+<div class="row" data-markdown-exclude="true"><button id="idea-boardstop">Stop</button><span class="row" id="idea-boardset" style="margin:0"><button data-c="white" aria-pressed="false">Only white cords</button><button data-c="all" aria-pressed="true">Colours too</button><button data-c="none" aria-pressed="false">None, I will do it</button></span></div>
+<p class="lead" id="idea-boardsay" aria-live="off"></p>
+</div>
+
+<script>
+  import '../scripts/card-idea-board.js';
+</script>
+
+<style>
+  .small-board:not(#_) { padding-block-end: 1.5rem; }
+</style>

@@ -1,0 +1,38 @@
+---
+// One tab of a page that opens with something of its own and goes on in SubjectTabs with the id "cards", in the look of the cards (card-rooms.css). Its first heading is the name of the tab, so with tabs it is only there for links and for whoever has the page read to them.
+import '../styles/study-colors.css';
+import '../styles/card-rooms.css';
+import type { SubjectTab } from './SubjectTabs.astro';
+
+type Props = SubjectTab;
+
+const { id, accent } = Astro.props;
+---
+<section id={id} data-subject-panel data-study-accent={accent}><div class="rooms__programs open-room"><slot /></div></section>
+
+<style is:global>
+  article:has(> #cards .open-room) > h2,
+  #cards .open-room > h3 {
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-shadow: none;
+  }
+
+  article:has(> #cards .open-room) > h2 { margin-block: 2.2rem 0.8rem; font-size: clamp(1.8rem, 3.8vw, 3rem); }
+  #cards .open-room > h3 { margin-block: 2.6rem 0.8rem; font-size: 1.7rem; }
+  #cards .open-room > ul { padding-inline-start: 1.2rem; }
+
+  #cards.is-tabs .open-room > h2:first-child {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #cards.is-tabs .open-room > h2:first-child + p { margin-block-start: 1.8rem; }
+</style>

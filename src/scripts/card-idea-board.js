@@ -1,5 +1,5 @@
 // @ts-nocheck
-// The figures of the idea behind the board. The rules and the measurements are those of the MayaFlux program on the card.
+// The small board in the Max page. The rules and the measurements are those of the MayaFlux program there.
 // The browser only says when a bit begins, how fast and how loud. What is heard is the reading and what is seen is the film.
 import { asset } from './asset.js';
 import { audio } from './strokes.js';
@@ -305,58 +305,7 @@ const dancer = (parent, x, y, wide, tall) => {
     watch.disconnect();
     void fetchReading().then(draw);
   }).observe(svg);
-  // It stops when its room is put away.
-  const room = svg.closest('[data-view-panel]');
+  // It stops when its tab is left.
+  const room = svg.closest('[data-subject-panel]');
   if (room) new MutationObserver(() => { if (room.hidden) stop(); }).observe(room, { attributeFilter: ['hidden'] });
-}
-
-// How loud is loud
-{
-  const svg = $('#idea-loud'), slider = $('#idea-much'), told = $('#idea-muchsay');
-  const loud = SOUNDS.ordered[0], moves = FILMS.ordered[0];
-  const of = (all, share) => all[Math.round(share * (all.length - 1))];
-  const X = (share) => 30 + share * 700, decibel = (log) => 20 * log / Math.LN10;
-  let seek;
-  const draw = () => {
-    svg.replaceChildren();
-    const share = slider.value / 100;
-    [[loud, 'the voice', '#f08a4b', 60, decibel, -60, 0], [moves, 'the dance', '#8bbfe8', 200, Math.exp, 0, 20]].forEach(([all, name, fill, y, unit, low, high]) => {
-      const now = of(all, share);
-      el(svg, 'text', { x: 30, y: y - 28 }, name);
-      all.forEach((log, i) => {
-        const raw = X(clamp((unit(log) - low) / (high - low), 0, 1)), even = X(i / (all.length - 1));
-        el(svg, 'path', { d: `M${raw} ${y - 14}V${y}L${even} ${y + 40}V${y + 54}`, fill: 'none', stroke: log === now ? SOUND : fill, 'stroke-width': log === now ? 3 : 1, opacity: log === now ? 1 : 0.4 });
-      });
-    });
-    el(svg, 'text', { x: 30, y: 292 }, 'the least');
-    el(svg, 'text', { x: 730, y: 292, 'text-anchor': 'end' }, 'the most');
-    seek = dancer(svg, 770, 40, 210, 158);
-    seek(FILMS.all.find(({ logs }) => logs[0] === of(moves, share)).from);
-    const dB = decibel(of(loud, share));
-    told.textContent = `${dB < -70 ? 'silence' : `${Math.round(dB)} decibels`.replace('-', '−')}, and ${Math.exp(of(moves, share)).toFixed(1)} steps of 255`;
-  };
-  slider.addEventListener('input', draw);
-  $('#idea-muchplay').addEventListener('click', async () => {
-    const c = audio(), share = slider.value / 100;
-    await fetchReading();
-    const heard = SOUNDS.all.find(({ logs }) => logs[0] === of(loud, share)), seen = FILMS.all.find(({ logs }) => logs[0] === of(moves, share)), at = c.currentTime + 0.03;
-    say(heard, { level: 1, speed: 1, place: 0.5, part: 1 }, at);
-    const run = () => { const into = c.currentTime - at; if (into < seen.lasts) { seek(seen.from + Math.max(into, 0)); requestAnimationFrame(run); } };
-    run();
-  });
-  draw();
-}
-
-// The rounds of the film in the other room, as they were played: when each began, and how fast its first bit went
-{
-  const svg = $('#idea-rounds');
-  const rounds = [[6.98, 1], [9.19, 1], [11.41, 1], [13.62, 1.1], [15.81, 1.1], [17.3, 1.1], [18.78, 1.1], [20.93, 0.61], [23.8, 0.61], [25.87, 1.62], [27.05, 1.62], [29.03, 0.61], [31.9, 0.61], [33.97, 1.62], [35.15, 1.62], [37.05, 0.61], [39.84, 0.61], [41.82, 1.62], [42.91]];
-  const X = (at) => 10 + (at - 6.98) / (42.91 - 6.98) * 980;
-  el(svg, 'line', { x1: 10, x2: 990, y1: 210, y2: 210, stroke: LINE });
-  rounds.slice(0, -1).forEach(([at, speed], i) => {
-    const tall = speed * 105;
-    el(svg, 'rect', { x: X(at), y: 210 - tall, width: X(rounds[i + 1][0]) - X(at) - 4, height: tall, rx: 3, fill: i < 3 ? '#3d4650' : '#8bbfe8', opacity: i < 3 ? 1 : 0.85 });
-  });
-  el(svg, 'text', { x: 10, y: 238 }, 'only white cords');
-  el(svg, 'text', { x: X(13.62), y: 238 }, 'then what they pass to each other');
 }
