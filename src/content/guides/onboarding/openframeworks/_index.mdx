@@ -22,6 +22,8 @@ import Subject from '../../../../components/Subject.astro';
 import Elsewhere from '../../../../components/Elsewhere.astro';
 import ProgramFiles from '../../../../components/ProgramFiles.astro';
 import CallTrace from '../../../../components/CallTrace.astro';
+import OneAngle from '../../../../components/OneAngle.astro';
+import PaceTrace from '../../../../components/PaceTrace.astro';
 
 export const steps = [
   { id: 'step-follows', title: 'It follows you', accent: 'lime',
@@ -11028,6 +11030,8 @@ for each of 72 angles
 
 In a draw loop you cannot write it down that way, because `update()` has to return before the next frame. So it becomes a list of states, the time you entered each one, a flag for whether the check is back, and a `switch` that sorts it out sixty times a second. It works, and people ship it every day. But the seventy two angles are no longer anywhere in the code.
 
+<OneAngle />
+
 A draw loop asks every part of a program what it does this frame. For a picture that is redrawn, that is a good question. A turntable, a file, a sensor and a conversation have no answer to it, so you invent one for each. Take the question away, and this is what you get back.
 
 ### Things in the order they happen
@@ -11047,6 +11051,12 @@ Green asks four times, each time shorter and each time after a longer wait, and 
 ### Everything at its own pace
 
 A stiff spring wants thousands of steps a second, a room warming up wants one a minute, and fitting a surface takes as long as it takes. None of that has to do with a monitor. Each can have its own pace, and long work can go on beside the rest: the program keeps the last good answer until the new one replaces it whole. The frame is still there for what is about the frame. It is one of the times in the program, and not the one all the others live in.
+
+Below is half a minute of [The rest of the place](#time-place), with what each of its parts was doing, and the lines that start them. The lines run once, one after another, and are done. What they started goes on, each in its own time.
+
+<PaceTrace />
+
+The string takes fewer steps while the present is weak, down to a few hundred a second. That is too few to hold it, so it breaks, and whoever stands by puts back one from before. The stones on the right are clear after six seconds, and get no work at all until something moves them. The cells have no pace: they wait, and grow when something has happened. Look at a tenth of a second to see the pictures come one at a time, and everything that goes on between two of them.
 
 - [The rest of the place](#time-place) has a string, smoke, painted stones and growing cells in one picture, and no two of them keep the same time.
 - [The sheet of cloth](#sheet-tears) under Graphics is computed 48,000 times a second and drawn when the screen asks.

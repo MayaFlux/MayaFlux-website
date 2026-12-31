@@ -252,10 +252,11 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
             code = (PROJECT / "examples" / match[1] / path).read_text(encoding="utf-8").rstrip()
             programs.append(f"```cpp\n{code}\n```")
     # The theory shows some lines of one program, and films it, which is not an example to open.
-    shown = [one for one in re.findall(r"^```cpp\n[\s\S]*?^```$", export, flags=re.M) if not one.startswith("```cpp\ninline Vruta::SoundRoutine talk(")]
+    beside_films = ("```cpp\ninline Vruta::SoundRoutine talk(", "```cpp\n    schedule_metro(1.0 / life.steps, live(scene)")
+    shown = [one for one in re.findall(r"^```cpp\n[\s\S]*?^```$", export, flags=re.M) if not one.startswith(beside_films)]
     assert shown == programs
-    assert "/video/onboarding/time-calls" in export
-    assert export.count("**Recording** [") - 1 == export.count("[View this example on MayaFlux]") == 32
+    assert "/video/onboarding/time-calls" in export and "/video/onboarding/time-paces" in export
+    assert export.count("**Recording** [") - 2 == export.count("[View this example on MayaFlux]") == 32
     assert "Open wide view" not in export and "Full screen" not in export
     words = (musician_directory / "words/index.md").read_text(encoding="utf-8")
     drone = words.split("### A drone with nothing struck", 1)[1]

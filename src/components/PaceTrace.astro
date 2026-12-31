@@ -1,0 +1,219 @@
+---
+// A film of "The rest of the place" above what each of its parts was doing, beside the lines that started them. The lines are read from the example, and the times are those the program logged while it was filmed (examples/drafts/openframeworks/time/rest_of_the_place/test). Without script the film, the whole of each lane and the code are there, and nothing moves.
+import { Code } from 'astro:components';
+import source from '/examples/openframeworks/place/rest_of_the_place/src/user_project.hpp?raw';
+import log from '../data/paces.json';
+import { lanesOf, pathOf, type LaneName } from '../scripts/paces';
+
+const PARTS: { name: LaneName; title: string; about: string; color: string; lines: [number, number]; holds: string }[] = [
+  { name: 'string', title: 'The string', about: '600 to 4,800 steps a second', color: '#f2c14e', lines: [215, 215], holds: '"now"' },
+  { name: 'ahead', title: 'What may come', about: 'tried about nine times a second', color: '#5fd3a2', lines: [216, 216], holds: '"ahead"' },
+  { name: 'picture', title: 'The picture', about: 'when the screen asks', color: '#8fb4ff', lines: [217, 219], holds: 'stage.picture' },
+  { name: 'left', title: 'Stones on the left', about: 'painted until they are clear', color: '#e88b5a', lines: [223, 223], holds: 'paint(' },
+  { name: 'right', title: 'Stones on the right', about: 'painted until they are clear', color: '#c9a08a', lines: [223, 223], holds: 'paint(' },
+  { name: 'cells', title: 'The cells', about: 'grow when something has happened', color: '#9ccc52', lines: [227, 234], holds: 'cells.grow()' },
+  { name: 'broken', title: 'Whoever stands by', about: 'waits for the string to break', color: '#ff6f61', lines: [237, 243], holds: 'take_over(scene)' },
+];
+/** The lines shown, by number in the file. A dotted line stands for what is left out. */
+const SHOWN = [[215, 219], [221, 224], [226, 234], [236, 243]];
+const SCALES = [{ name: 'The whole film', span: 0 }, { name: 'Two seconds', span: 2 }, { name: 'A tenth of a second, slowed down', span: 0.1 }];
+
+const lines = source.split('\n');
+for (const { lines: [from, to], holds } of PARTS) {
+  if (!lines.slice(from - 1, to).join('\n').includes(holds)) throw new Error(`PaceTrace: ${holds} is no longer on lines ${from} to ${to} of user_project.hpp`);
+}
+const rows = SHOWN.flatMap(([from, to], n) => [...(n ? [{ text: '', line: 0 }] : []), ...lines.slice(from - 1, to).map((text, i) => ({ text, line: from + i }))]);
+// Code takes one line break off the end, and what is copied needs one.
+const shown = `${rows.map(({ text }) => text).join('\n')}\n\n`;
+const numbered = {
+  name: 'numbered-lines',
+  line(node: any, at: number) {
+    const row = rows[at - 1];
+    if (!row) return;
+    if (row.line) node.properties['data-line-at'] = row.line;
+    else node.properties['data-left-out'] = '';
+  },
+};
+const lanes = lanesOf(log);
+const seconds = log.end / 1e4;
+---
+<pace-trace class="pace-trace" data-seconds={seconds}>
+  <video controls playsinline preload="none" poster="/images/onboarding/time-paces.jpg" src="/video/onboarding/time-paces.mp4"
+    aria-label="Two figures throw a ball across a string between two cliffs, before a cloud of smoke. Now and then the string snaps into a red zigzag and is put back. Below it green cells grow"></video>
+  <div class="pace-trace__lanes">
+    <div class="pace-trace__scales" role="group" aria-label="How much time is shown" hidden>
+      {SCALES.map(({ name, span }, n) => <button type="button" data-span={span} aria-pressed={n === 0 ? 'true' : 'false'}>{name}</button>)}
+    </div>
+    {PARTS.map(({ name, title, about, color, lines: [from, to] }) => (
+      <div class="pace-trace__lane" data-lane={name} data-from={from} data-to={to} style={`--who: ${color}`}>
+        <p><strong>{title}</strong> <span data-about={about}>{about}</span></p>
+        <svg viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path d={pathOf(lanes[name], 0, seconds)} /></svg>
+      </div>
+    ))}
+    <i class="pace-trace__now" hidden></i>
+  </div>
+  <div class="pace-trace__code"><Code code={shown} lang="cpp" theme="github-dark-dimmed" transformers={[numbered]} /></div>
+</pace-trace>
+
+<script>
+  import { lanesOf, lastBy, pathOf, stepsOver, type Lane, type LaneName } from '../scripts/paces';
+
+  const SLOW = 1 / 16; // as slow as a browser will play a film
+
+  for (const root of document.querySelectorAll<HTMLElement>('pace-trace')) {
+    const film = root.querySelector('video')!, now = root.querySelector<HTMLElement>('.pace-trace__now')!;
+    const box = root.querySelector<HTMLElement>('.pace-trace__lanes')!, pre = root.querySelector('pre')!;
+    const scales = root.querySelector<HTMLElement>('.pace-trace__scales')!, buttons = [...scales.querySelectorAll('button')];
+    const seconds = Number(root.dataset.seconds);
+    const lineAt = (n: string) => root.querySelector<HTMLElement>(`[data-line-at="${n}"]`)!;
+    const parts = [...root.querySelectorAll<HTMLElement>('[data-lane]')].map((row, n, all) => {
+      const bar = document.createElement('i');
+      bar.className = 'pace-trace__bar';
+      bar.style.setProperty('--who', row.style.getPropertyValue('--who'));
+      // Two parts that one line starts stand beside each other
+      const beside = all.slice(0, n).filter((other) => other.dataset.from === row.dataset.from).length;
+      pre.append(bar);
+      return { row, bar, beside, name: row.dataset.lane as LaneName, svg: row.querySelector('svg')!, path: row.querySelector('path')!, words: row.querySelector<HTMLElement>('span')! };
+    });
+    const whole = parts.map(({ path }) => path.getAttribute('d')!);
+    let lanes: Record<LaneName, Lane> | undefined;
+    let span = 0, raf = 0, wasMuted = false;
+    scales.hidden = false;
+
+    const doing = (name: LaneName, lane: Lane, at: number, i: number) => {
+      const since = i < 0 ? Infinity : at - lane.to[i];
+      if (name === 'string') return `${(Math.round(stepsOver(lane, Math.max(0, at - 0.25), at + 0.01) / 100) * 100).toLocaleString('en')} steps a second`;
+      if (name === 'ahead') return i < 0 ? 'has not looked yet' : `the last look took ${((lane.to[i] - lane.from[i]) * 1000).toFixed(1)} ms`;
+      if (name === 'picture') return `${lastBy(lane, at) - lastBy(lane, at - 1)} in the last second`;
+      if (name === 'left' || name === 'right') return since < 0.1 ? 'being painted' : 'clear, so there is nothing to do';
+      if (name === 'cells') return since < 1 ? `something happened, and they grew ${since.toFixed(2)} s ago` : 'wait for something to happen';
+      return since < 1 ? `put back a string from before, ${since.toFixed(2)} s ago` : 'waits for the string to break';
+    };
+
+    const show = () => {
+      if (!lanes) return;
+      const at = film.currentTime, from = span ? at - span / 2 : 0, to = span ? at + span / 2 : seconds;
+      // What has just run still glows for a moment: of the film, so for less of it when it is slow
+      const glows = span === 0.1 ? 0.012 : 0.35;
+      const strip = parts[0].svg.getBoundingClientRect(), around = box.getBoundingClientRect();
+      now.hidden = false;
+      now.style.insetInlineStart = `${strip.left - around.left + ((at - from) / (to - from)) * strip.width}px`;
+      now.style.insetBlockStart = `${parts[0].row.offsetTop}px`;
+      const lit = new Map<string, number>();
+      parts.forEach(({ row, bar, name, path, words }, n) => {
+        const lane = lanes![name], i = lastBy(lane, at);
+        const glow = i < 0 ? 0 : at < lane.to[i] ? 1 : Math.max(0, 1 - (at - lane.to[i]) / glows);
+        if (span) path.setAttribute('d', pathOf(lane, from, to));
+        else if (path.getAttribute('d') !== whole[n]) path.setAttribute('d', whole[n]);
+        bar.style.opacity = String(glow);
+        row.style.setProperty('--glow', glow.toFixed(2));
+        const text = doing(name, lane, at, i);
+        if (words.textContent !== text) words.textContent = text;
+        for (let line = Number(row.dataset.from); line <= Number(row.dataset.to); ++line) lit.set(String(line), Math.max(glow, lit.get(String(line)) ?? 0));
+      });
+      lit.forEach((glow, line) => lineAt(line).style.setProperty('--glow', glow.toFixed(2)));
+    };
+    const place = () => parts.forEach(({ row, bar, beside }) => {
+      const first = lineAt(row.dataset.from!), last = lineAt(row.dataset.to!);
+      bar.style.insetInlineStart = `${8 + beside * 8}px`;
+      bar.style.insetBlockStart = `${first.offsetTop + 2}px`;
+      bar.style.blockSize = `${last.offsetTop + last.offsetHeight - first.offsetTop - 4}px`;
+    });
+    const run = () => { show(); raf = film.paused || film.ended ? 0 : requestAnimationFrame(run); };
+    const ready = async () => {
+      if (lanes) return;
+      lanes = lanesOf((await import('../data/paces.json')).default);
+      place();
+    };
+    new ResizeObserver(() => { place(); show(); }).observe(pre);
+    film.addEventListener('play', async () => { await ready(); if (!raf) run(); });
+    film.addEventListener('seeked', async () => { await ready(); show(); });
+
+    for (const button of buttons) button.addEventListener('click', async () => {
+      await ready();
+      const slowed = span === 0.1;
+      span = Number(button.dataset.span);
+      buttons.forEach((one) => one.setAttribute('aria-pressed', String(one === button)));
+      if (span === 0.1 && !slowed) { wasMuted = film.muted; film.muted = true; }
+      if (span !== 0.1 && slowed) film.muted = wasMuted;
+      film.playbackRate = span === 0.1 ? SLOW : 1;
+      show();
+      if (film.paused) void film.play();
+    });
+
+    // A press on a lane takes the film there.
+    for (const { svg } of parts) svg.addEventListener('click', (event) => {
+      const strip = svg.getBoundingClientRect(), along = (event.clientX - strip.left) / strip.width;
+      const to = Math.min(seconds, Math.max(0, span ? film.currentTime + (along - 0.5) * span : along * seconds));
+      const go = () => { film.currentTime = to; };
+      if (film.readyState) go();
+      else film.addEventListener('loadedmetadata', go, { once: true });
+      void film.play();
+    });
+  }
+</script>
+
+<style>
+  .pace-trace {
+    --trace-width: min(100vw - 6rem, 82rem);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.4rem;
+    align-items: start;
+    inline-size: var(--trace-width);
+    margin-inline: calc(50% - var(--trace-width) / 2);
+    margin-block: 1.6rem 2rem;
+    padding: 1rem;
+    border: 1px solid var(--set-edge, var(--border));
+    border-radius: 10px;
+    background: #0d0f12;
+  }
+
+  .pace-trace video { grid-column: 1; display: block; inline-size: 100%; aspect-ratio: 20 / 9; border-radius: 6px; background: #000; }
+  .pace-trace__lanes { position: relative; margin-block-start: 1rem; }
+  .pace-trace__scales { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-end: 0.8rem; }
+  .pace-trace__scales[hidden] { display: none; }
+  .pace-trace__scales button {
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: none;
+    color: var(--text-light);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .pace-trace__scales button[aria-pressed="true"] { border-color: var(--text-light); background: rgb(255 255 255 / 10%); color: var(--text); }
+
+  .pace-trace__lane p { position: relative; z-index: 1; background: #0d0f12; margin: 0 0 0.1rem; color: var(--text-light); font: 1rem / 1.4 Georgia, "Times New Roman", serif; }
+  .pace-trace__lane strong { color: var(--who); font-weight: 600; }
+  .pace-trace__lane svg { display: block; inline-size: 100%; block-size: 1.15rem; margin-block-end: 0.5rem; background: rgb(255 255 255 / 4%); cursor: pointer; }
+  .pace-trace__lane path { fill: var(--who); }
+  .pace-trace__now { position: absolute; inset-block-end: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--text); opacity: 0.75; pointer-events: none; }
+  .pace-trace__now[hidden] { display: none; }
+
+  .pace-trace__code { grid-column: 2; grid-row: 1 / span 2; }
+  .pace-trace__code :global(pre) {
+    position: relative;
+    margin: 0;
+    padding: 0.2rem 0;
+    overflow: auto hidden;
+    border: 0;
+    background: none !important;
+    font-size: 0.74rem;
+    line-height: 1.75;
+  }
+
+  .pace-trace__code :global(pre code) { display: grid; inline-size: max-content; min-inline-size: 100%; font-size: inherit; line-height: inherit; }
+  .pace-trace__code :global(.line) { box-sizing: border-box; min-inline-size: 100%; padding-inline: 0.9rem 0.4rem; background: rgb(255 255 255 / calc(var(--glow, 0) * 10%)); }
+  .pace-trace__code :global([data-left-out]) { block-size: 0.9rem; }
+  .pace-trace__code :global(.pace-trace__bar) { position: absolute; inline-size: 4px; border-radius: 2px; background: var(--who); opacity: 0; }
+
+  @media (max-width: 62rem) {
+    .pace-trace { --trace-width: 100%; grid-template-columns: minmax(0, 1fr); }
+    .pace-trace__code { grid-column: 1; grid-row: auto; margin-block-start: 1rem; }
+    .pace-trace video { position: sticky; inset-block-start: calc(var(--heading-offset, 7.5rem) - 1px); z-index: 2; }
+  }
+</style>
