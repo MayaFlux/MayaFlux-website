@@ -8,6 +8,7 @@ struct Card {
     bool film {};
     glm::vec2 at {};
     Values passes {}; ///< What it passes on: as it last sounded
+    Values stands {}; ///< Where its chunk stood among the others when it was laid
     Shape shape;
     uint64_t begins {};
     uint64_t ends {};
@@ -32,22 +33,27 @@ struct Question {
     std::shared_ptr<std::vector<Grain>> grains; ///< The same, as a list any window can show
 };
 
-/** The board: which chunks lie on it, what is corded to what, and the voices that sound them. */
-struct Board {
-    std::shared_ptr<Voiced::VoicedWorkflow> voiced;
-    std::shared_ptr<Granular::GrainView> grains;
+/** One recording: its chunks, the space it is seen in, the voices that sound it, and what was asked about it. */
+struct Recording {
     Sound sound;
     Chunks chunks;
+    std::shared_ptr<Granular::GrainView> grains;
+    std::vector<std::shared_ptr<Kriya::SamplingPipeline>> outputs;
+    std::vector<Question> questions;
+    std::vector<size_t> picked;
+    std::optional<size_t> lit; ///< The chunk last shown as taken, in every window
+};
+
+/** The board: which chunks lie on it and what is corded to what. The recording they are of can be taken out. */
+struct Board : Recording {
+    Recording other;
+    std::shared_ptr<Voiced::VoicedWorkflow> voiced;
     std::shared_ptr<Film> film;
     Chunks scenes; ///< The film cut up, once it is whole
 
     std::vector<Card> cards;
     std::vector<Cord> cords;
     std::vector<std::pair<size_t, uint64_t>> due; ///< Cards, and the sample each begins at
-    std::vector<std::shared_ptr<Kriya::SamplingPipeline>> outputs;
-    std::vector<Question> questions;
-    std::vector<size_t> picked;
-    std::optional<size_t> lit; ///< The chunk last shown as taken, in every window
     uint64_t sounded {}; ///< How many chunks have been played
 
     std::optional<size_t> moving;
@@ -70,17 +76,17 @@ inline uint64_t now()
 }
 
 /** @brief Two voices for every card there can be, on two outputs, so that nothing is made while it plays. */
-inline void make_voices(Board& board)
+inline void make_voices(Recording& of)
 {
     for (uint32_t output = 0; output < 2; ++output) {
-        auto voices = create_sampler_from_stream(board.sound->stream, output);
+        auto voices = create_sampler_from_stream(of.sound->stream, output);
         for (size_t slot = 0; slot < most.cards * 2; ++slot) {
             auto slice = voices->slice_from_range(0, 64);
-            slice.source_channel = std::min(output, board.sound->stream->get_num_channels() - 1);
+            slice.source_channel = std::min(output, of.sound->stream->get_num_channels() - 1);
             voices->load(slot, slice);
         }
         voices->build();
-        board.outputs.push_back(voices);
+        of.outputs.push_back(voices);
     }
 }
 
@@ -223,7 +229,7 @@ inline std::optional<size_t> lay(Board& board, size_t chunk, glm::vec2 at, bool 
     if (chunk >= all.size() || board.cards.size() >= most.cards) {
         return std::nullopt;
     }
-    board.cards.push_back({ .chunk = chunk, .film = film, .at = at, .passes = all[chunk].values });
+    board.cards.push_back({ .chunk = chunk, .film = film, .at = at, .passes = all[chunk].values, .stands = all[chunk].values });
     return board.cards.size() - 1;
 }
 

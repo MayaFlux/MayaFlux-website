@@ -1,4 +1,4 @@
-"""Put the three windows trio.sh filmed into one film, and what was logged into src/data. Usage: three.py <folder of the take> <site> <film> <data>, as max-three threePlaces or max-alike threeAlike
+"""Put the three windows trio.sh filmed into one film, and what was logged into src/data. Usage: three.py <folder of the take> <site> <film> <data>, as max-three threePlaces, max-alike threeAlike or max-swapped threeSwapped
 
 Voiced is above on the left, the space above on the right, the board below on the left. The fourth corner is empty: the page writes there.
 """
@@ -39,9 +39,10 @@ for at, piece in zip(drawn, shown[:, 1].astype(int)):
     if piece != last and piece >= 0:
         taken.append([round(float(at), 3), int(piece)])
         last = piece
+whole = {late: max((one[1] + one[2] for one in places if (one[0] >= 1000) == late), default=1) for late in (False, True)}
 for number, begins, length, vx, vy, sx, sy, bx, by in places:
     if any(piece == number for _, piece in taken):
-        pieces[int(number)] = {"at": round(begins, 2), "wide": round(length / 30 * 0.36, 4), "voiced": share(voiced(vx, vy)), "space": share(space(sx, sy)), "board": share(board(bx, by))}
+        pieces[int(number)] = {"at": round(begins, 2), "wide": round(length / whole[number >= 1000] * 0.36, 4), "voiced": share(voiced(vx, vy)), "space": share(space(sx, sy)), "board": share(board(bx, by))}
 speeds = [[float(one[0]), int(one[3]), float(one[4])] for one in (line.split() for line in open(take / "trio.txt"))]
 hands = []
 for sample, where, x, y, drag in np.loadtxt(take / "hands.txt"):
@@ -61,9 +62,14 @@ if (take / "lanes.txt").exists():
 
 size = WIDE * HIGH * 3 // 2
 raw, quiet = ["-f", "rawvideo", "-pix_fmt", "yuv420p"], ["ffmpeg", "-v", "error", "-y"]
-mix = (f"[0]scale=960:540:flags=lanczos[v];[1]crop=960:540:{CROP[0]}:{CROP[1]}[s];[2]crop=1500:844:0:0,scale=960:540:flags=lanczos[b];"
+# With a second recording there is a second space, seen while that recording is in
+swaps = [int(line) for line in open(take / "swaps.txt")] if (take / "swaps.txt").exists() else []
+other = ["-i", take / "w3.mp4"] if swaps else []
+turns = [int(np.searchsorted(shown[:, 0], at)) for at in swaps]
+seen = f"[3]crop=960:540:{CROP[0]}:{CROP[1]}[t];[s0][t]overlay=0:0:enable='between(n,{turns[0]},{turns[1] - 1})'[s];" if swaps else "[s0]null[s];"
+mix = (f"[0]scale=960:540:flags=lanczos[v];[1]crop=960:540:{CROP[0]}:{CROP[1]}[s0];{seen}[2]crop=1500:844:0:0,scale=960:540:flags=lanczos[b];"
        f"color=0x0d0f12:s={WIDE}x{HIGH}:r=60[g];[g][v]overlay=0:0:shortest=1[a];[a][s]overlay=960:0[c];[c][b]overlay=0:540")
-frames = subprocess.Popen([*quiet, "-i", take / "w0.mp4", "-i", take / "w1.mp4", "-i", take / "w2.mp4", "-filter_complex", mix, *raw, "-"], stdout=subprocess.PIPE)
+frames = subprocess.Popen([*quiet, "-i", take / "w0.mp4", "-i", take / "w1.mp4", "-i", take / "w2.mp4", *other, "-filter_complex", mix, *raw, "-"], stdout=subprocess.PIPE)
 made = subprocess.Popen([*quiet, *raw, "-s", f"{WIDE}x{HIGH}", "-r", str(FPS), "-i", "-", "-i", take / "heard.wav", "-af", "volume=7dB", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", site / f"media/video/onboarding/{film}.mp4"], stdin=subprocess.PIPE)
 tick, now = 0, frames.stdout.read(size)

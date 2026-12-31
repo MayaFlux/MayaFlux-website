@@ -1,7 +1,7 @@
 #!/bin/sh
-# usage: check/trio.sh <the project> <folder> [alike]. Films every window of the board on a screen nobody sees, with its sound sent nowhere.
-P=$1; S=$2; N=${3:-trio}; T=Trio; [ $N = alike ] && T=Alike; H=$(cd "$(dirname "$0")" && pwd)
-mkdir -p "$S"; cp -r "$P"/cmake "$P"/CMakeLists.txt "$P"/CMakePresets.json "$P"/community.cmake "$P"/data "$S/"; mkdir -p "$S/src"; cp "$P"/src/main.cpp "$H"/../../../../max/max_board/src/*.hpp "$H/trio.hpp" "$H/alike.hpp" "$S/src/"
+# usage: check/trio.sh <the project> <folder> [alike|swapped]. Films every window of the board on a screen nobody sees, with its sound sent nowhere.
+P=$1; S=$2; N=${3:-trio}; T=Trio; [ $N = alike ] && T=Alike; [ $N = swapped ] && T=Swapped; H=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$S"; cp -r "$P"/cmake "$P"/CMakeLists.txt "$P"/CMakePresets.json "$P"/community.cmake "$P"/data "$S/"; mkdir -p "$S/src"; cp "$P"/src/main.cpp "$H"/../../../../max/max_board/src/*.hpp "$H/trio.hpp" "$H/alike.hpp" "$H/swapped.hpp" "$S/src/"
 sed "s/drive.hpp/$N.hpp/; s/, window, screen, drive = Drive {}/, drive = std::make_shared<$T>()/; s/drive.step(\*board, window, screen)/drive->step(*board)/" "$H/patch.py" > "$S/patch.py"
 sed -i 's/assert "drive.step"/assert "drive->step"/' "$S/patch.py"
 python3 -I "$S/patch.py" "$S/src/user_project.hpp" || exit 1

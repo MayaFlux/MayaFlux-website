@@ -104,12 +104,18 @@ inline Chunks cut_up(const std::shared_ptr<Kakshya::DynamicSoundStream>& stream)
     quiet.method = ExtractionMethod::QUIET_PIECES;
     quiet.quiet_min_distance = reach.shortest * Config::get_sample_rate();
 
-    Chunks out;
-    out.grains = std::make_shared<std::vector<Grain>>(
-        Granular::SegmentGrains(stream).cut(quiet).found().data);
-
     std::vector<double> samples(stream->get_num_frames());
     stream->get_channel_frames(samples, 0, 0);
+
+    // Every channel is cut at quiet places of its own, so one of them says where, and a chunk is of all of them
+    const auto one = std::make_shared<Kakshya::DynamicSoundStream>(stream->get_sample_rate(), 1);
+    one->write_frames(samples);
+    Chunks out;
+    out.grains = std::make_shared<std::vector<Grain>>(Granular::SegmentGrains(one).cut(quiet).found().data);
+    for (Grain& grain : *out.grains) {
+        grain.source_region.end_coordinates.back() = stream->get_num_channels() - 1;
+    }
+
     std::vector<Kakshya::Region> regions;
     for (const Grain& grain : *out.grains) {
         out.all.push_back(chunk_of(grain, samples));

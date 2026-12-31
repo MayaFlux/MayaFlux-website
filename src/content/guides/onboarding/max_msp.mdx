@@ -22,6 +22,7 @@ import ThreePlaces from '../../../components/ThreePlaces.astro';
 export const tabs = [
   { id: 'board', title: 'What follows what', hint: 'The board, corded while it plays', accent: 'blue' },
   { id: 'ask', title: 'Ask it', hint: 'What else sounds like this?', accent: 'coral' },
+  { id: 'swap', title: 'Take the sound out', hint: 'And put another in, under the same board', accent: 'lavender' },
   { id: 'try', title: 'Try it', hint: 'A small one, here in the page', accent: 'amber' },
   { id: 'program', title: 'The program', hint: 'To download, play and change', accent: 'mint' },
 ];
@@ -35,8 +36,8 @@ In a patch, a sound passes through what you built and out at the other end. Here
 <ThreePlaces film="max-three" data="threePlaces"
   alt="Three windows at once. A recording with a strip of pieces under it, a dark space with a point for every piece, and a board where some of them are boxes joined by cords. The piece that is played is lit in all three"
   lines={[
-    { where: 'voiced', name: 'Voiced', does: 'the whole reading, to cut and mark', line: 'board->sound->grains.emplace_back("chunks", board->chunks.grains);' },
-    { where: 'space', name: 'The grain space', does: 'every piece as a point, to look through', line: 'board->grains->use(board->chunks.grains);' },
+    { where: 'voiced', name: 'Voiced', does: 'the whole reading, to cut and mark', line: 'made.sound->grains.emplace_back("chunks", made.chunks.grains);' },
+    { where: 'space', name: 'The grain space', does: 'every piece as a point, to look through', line: 'made.grains->use(made.chunks.grains);' },
     { where: 'board', name: 'The board', does: 'what follows what', line: 'board.sound->grain_taken.emplace(board.chunks.grains, chunk);' },
   ]}
   parts={[
@@ -108,6 +109,31 @@ Alike means alike in what the board listens for: how loud a piece is among the o
 
 <OpenRoom {...tabs[2]}>
 
+## Take the sound out
+
+What have you made, if the sound can be taken out of it? Press **R**, and the poem goes. A single horn from [the marsh](/onboarding/openframeworks/#marsh-breath) comes in under the same board. Press it again, and the poem is back.
+
+<ThreePlaces film="max-swapped" data="threeSwapped"
+  alt="A poem and a horn lie one above the other in a recording window. A board of seven boxes plays pieces of the poem, then the same board with the same cords plays pieces of the horn, and then the poem again. The space of points changes with the recording"
+  lines={[
+    { where: 'voiced', name: 'Voiced', does: 'holds both recordings', line: 'std::swap(static_cast<Recording&>(board), board.other);' },
+    { where: 'space', name: 'The grain space', does: 'has the other points, and the same lines between them', line: 'link_grains(board, cord);' },
+    { where: 'board', name: 'The board', does: 'stays, and every box asks for its piece again', line: 'card.chunk = standing_at(board.chunks, card.stands, taken);' },
+  ]}
+  parts={[
+    { at: 0, name: 'The poem', says: 'Five pieces of the voice and two of the dance, with seventeen cords.', hand: 'board' },
+    { at: 12, name: 'The horn', says: 'The same boxes and the same seventeen cords. Each box has found the piece of the horn that stands where its own did.' },
+    { at: 24, name: 'The poem again', says: 'Every box has found its own piece again, and it goes as it went the first time.' },
+  ]} />
+
+No cord was changed, because none of them carries a number of decibels or hertz. A box knows where its piece stood among the others: how loud, how bright, how high, how rough and how long. It asks the horn for the piece that stands there, and "how bright this one was" means as much in the horn as it did in the poem.
+
+It is not the same music. The first round takes 1.6 seconds with either of them. Then the poem goes on with 2.6, 1.8 and 0.9, and the horn with 4.1, 3.3 and 0.7, since every piece passes on how it really went. What stays is what you made: what follows what, and what each of them is to the others.
+
+</OpenRoom>
+
+<OpenRoom {...tabs[3]}>
+
 ## Try it
 
 Three pieces of the voice and one of the dance, by the same rules. Press a box to start. Drag from a dot at its right to another box for a cord, and press a cord to pull it out.
@@ -124,7 +150,7 @@ And there is no filter on this board, and no way to build one. For a new sound o
 
 </OpenRoom>
 
-<OpenRoom {...tabs[3]}>
+<OpenRoom {...tabs[4]}>
 
 ## The program
 
@@ -138,6 +164,7 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
   { path: 'src/user_project.hpp', about: 'What hands do, what is on the board to begin with, and which windows open. Start here.' },
   { path: 'src/board.hpp', about: 'The boxes and the cords, and how one goes on to the next. What a cord does is in shape_of, and it is the same for a voice and a dance.' },
   { path: 'src/ask.hpp', about: 'What is like a piece, and how the answer becomes a strip and a round.' },
+  { path: 'src/swap.hpp', about: 'How the recording is taken out, and how a box finds its piece in another.' },
   { path: 'src/chunks.hpp', about: 'Where the reading is cut and what is measured in it. The names of the dots are at the top, with how far each reaches. Ranks are here too.' },
   { path: 'src/film.hpp', about: 'The same for the film: cut where it is stillest, and measured in the same five places.' },
   { path: 'src/chart.hpp', about: 'What it looks like. Nothing that sounds depends on it.' },
@@ -155,16 +182,17 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
     ['Right press', 'Pulls out a cord, or takes a box away.'],
     ['Foot', 'Press a stretch of the dance to bring it up.'],
     ['A', 'Asks what sounds like the box under the pointer.'],
+    ['R', 'Takes the recording out and puts the other one in.'],
     ['Space', 'Stops everything.'],
   ]} />
 
 ### To change
 
-- **Put your own in.** Change the two file names in `compose()`. A door and a tree will do.
+- **Put your own in.** The poem, the horn and the film are named in `compose()`. A door and a tree will do.
 - **Add a dot.** Give it a name at the top of `chunks.hpp`, measure it in `cut_up`, and say what it is in a film.
 - **Add a window.** Give it the same list of pieces, and read which one is taken.
 
-The voice is Lewis Carroll's Jabberwocky, read for LibriVox. The dance is Ella Lola, à la Trilby, filmed at Edison's studio in 1898. Both are in the public domain.
+The voice is Lewis Carroll's Jabberwocky, read for LibriVox, and the dance is Ella Lola, à la Trilby, filmed at Edison's studio in 1898. Both are in the public domain. The horn is ours.
 
 </OpenRoom>
 

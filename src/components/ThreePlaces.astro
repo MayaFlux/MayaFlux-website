@@ -5,7 +5,7 @@ import { Code } from 'astro:components';
 interface Props {
   /** Its film and its log: media/video/onboarding/<film>.mp4 and src/data/<data>.json. */
   film: string;
-  data: 'threePlaces' | 'threeAlike';
+  data: 'threePlaces' | 'threeAlike' | 'threeSwapped';
   alt: string;
   /** A line of the program for each window, and what the window is for. */
   lines: { where: 'voiced' | 'space' | 'board'; name: string; does: string; line: string }[];
@@ -75,7 +75,7 @@ for (const { line } of LINES) if (!program.includes(line)) throw new Error(`Thre
         line.setAttribute('points', [points[1], points[0], points[2]].map(([x, y]) => `${x * 1920},${y * 1080}`).join(' '));
         root.style.setProperty('--fresh', Math.max(0, 1 - since / 0.5).toFixed(2));
         const speed = log.speeds.findLast(([begins, chunk]) => chunk === taken[1] && begins <= at + 0.12)?.[2] ?? 1;
-        now.textContent = `Now: piece ${taken[1]}, from ${piece.at.toFixed(1)} s into the reading, at ${speed.toFixed(1)} times its speed`;
+        now.textContent = `Now: piece ${taken[1] % 1000} of the ${taken[1] < 1000 ? 'reading' : 'horn'}, from ${piece.at.toFixed(1)} s, at ${speed.toFixed(1)} times its speed`;
       }
       // The answer to the last question, numbered from the most alike
       const question = log.questions.findLast(({ at: asked }) => asked <= at);

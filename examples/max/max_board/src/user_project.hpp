@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ask.hpp"
+#include "swap.hpp"
 
 void settings()
 {
@@ -288,6 +288,22 @@ inline std::pair<std::shared_ptr<Core::Window>, std::shared_ptr<Forma::MappedSta
     return { window, Forma::create<float>(surface, film_buffer(surface, *board->film), form, 0.0F).state };
 }
 
+/** @brief Load a recording, cut it up, and open it in Voiced and in a space of its own. */
+inline Recording open_recording(const std::shared_ptr<Voiced::VoicedWorkflow>& voiced, const std::shared_ptr<Kakshya::DynamicSoundStream>& stream, const std::string& name)
+{
+    Recording made;
+    made.chunks = cut_up(stream);
+    made.sound = voiced->add(stream, name);
+    made.sound->grains.emplace_back("chunks", made.chunks.grains);
+    make_voices(made);
+    made.grains = std::make_shared<Granular::GrainView>(get_scheduler(), get_buffer_manager(), made.sound,
+        [voiced](std::shared_ptr<Kakshya::DynamicSoundStream> rendered, std::string called) {
+            voiced->add(std::move(rendered), std::move(called));
+        }, "Grains of the " + name);
+    made.grains->use(made.chunks.grains);
+    return made;
+}
+
 /**
  * @brief A flow chart whose boxes are pieces of a sound and of a film.
  *
@@ -307,6 +323,9 @@ inline std::pair<std::shared_ptr<Core::Window>, std::shared_ptr<Forma::MappedSta
  * too, so it is a strip in Voiced, and a round on the board from the most alike
  * to the least. Any of them can be asked about in turn.
  *
+ * Press R to take the recording out and put another in. The cards and the cords stay,
+ * and every card finds the chunk that stands where its own did.
+ *
  * Press a card to start there. Drag from a port to another card for a cord, drag
  * a card to move it. Right press pulls out a cord, or takes a card away. Space
  * stops everything.
@@ -323,24 +342,19 @@ void compose()
     }
 
     auto board = store(std::make_shared<Board>());
-    board->chunks = cut_up(stream);
     board->voiced = std::make_shared<Voiced::VoicedWorkflow>(get_scheduler(), get_buffer_manager(),
         Voiced::VoicedOptions { .io = get_io_manager() });
-    board->sound = board->voiced->add(stream, "sound");
-    board->sound->grains.emplace_back("chunks", board->chunks.grains);
+    static_cast<Recording&>(*board) = open_recording(board->voiced, stream, "poem");
+    if (const std::string horn = "data/sound/marsh-horn.wav"; std::filesystem::exists(horn)) {
+        board->other = open_recording(board->voiced, get_io_manager()->load_audio_bounded(horn, longest, true), "horn");
+    }
+    board->voiced->activate(board->sound);
     board->voiced->show();
-
-    board->grains = std::make_shared<Granular::GrainView>(get_scheduler(), get_buffer_manager(), board->sound,
-        [voiced = board->voiced](std::shared_ptr<Kakshya::DynamicSoundStream> made, std::string name) {
-            voiced->add(std::move(made), std::move(name));
-        });
-    board->grains->use(board->chunks.grains);
     board->film = open_film("data/films/ella-lola.webm");
     if (!board->film) {
         MF_ERROR(Journal::Component::USER, Journal::Context::Init, "This needs its film, data/films/ella-lola.webm");
         return;
     }
-    make_voices(*board);
     begin_with(*board);
 
     const uint32_t wide = size.window.x;
@@ -352,7 +366,7 @@ void compose()
     Forma::readout(surface, text_box({ 20, 850 }, { 1460, 34 }), std::make_shared<Forma::MappedState<float>>(),
         [](float) {
             return std::string("press a card to start   drag from a port   white: go on   "
-                               "colour: a property   right press: pull out   A: what is like it?   Space: stop");
+                               "colour: a property   right press: pull out   A: what is like it?   R: other recording   Space: stop");
         });
     auto names = std::make_shared<Names>(write_names(surface));
 
@@ -367,6 +381,7 @@ void compose()
         shown->write(0.0F);
     });
     on_key_pressed(window, IO::Keys::Space, [board] { silence(*board); });
+    on_key_pressed(window, IO::Keys::R, [board] { swap_recording(*board); });
     on_key_pressed(window, IO::Keys::A, [board] {
         if (const auto which = card_at(*board, board->hand); which && !board->cards[*which].film) {
             ask(*board, board->cards[*which].chunk);
