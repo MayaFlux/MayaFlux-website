@@ -1,0 +1,196 @@
+import GrowingProgram from '../components/GrowingProgram.astro';
+import PdPatch from '../components/PdPatch.astro';
+import Disclosure from '../components/Disclosure.astro';
+import ProgramFiles from '../components/ProgramFiles.astro';
+import StudyProgram from '../components/StudyProgram.astro';
+import { patches } from '../data/pulsePatches';
+
+## Late for what?
+
+One line that remembers its last two samples, and it is a skin. Then a hand, and then a counter that is told, each time it is done, how far to count next.
+
+There is no drum in here to load, and no row of steps. Every sound is made in front of you from sums and that one line, and everything that happens is one node telling another.
+
+<GrowingProgram
+  label="From one line to a pulse that is not even"
+  example="drafts/pure_data"
+  accent="mint"
+  whole={30}
+  steps={[
+    { id: 'pulse/line', title: 'One line', patch: patches.line,
+      say: 'You could type this one into fexpr~. What it is now is made from what it was one sample ago and two samples ago, and three numbers say how much of each. That is enough to swing and die away.',
+      hear: 'something small being tapped, once a second.',
+      sound: { src: '/audio/onboarding/pulse-line.m4a', label: 'This program, for six seconds.' } },
+    { id: 'pulse/tight', title: 'It tightens', patch: patches.tight,
+      say: 'One more term: take away a little of the last sample, cubed. Near the middle that is nothing, and far out it is a lot, which is how a skin gets tighter as it is pushed. So a hard tap starts high and falls, and nobody has drawn that.',
+      hear: 'soft taps that stay where they are, and hard ones that drop.',
+      sound: { src: '/audio/onboarding/pulse-tight.m4a', label: 'This program, for eight seconds.' } },
+    { id: 'pulse/skin', title: 'A skin', patch: patches.skin,
+      say: 'Here it leaves fexpr~. The line becomes a function that you give a pitch and a length, a skin swings in five ways at once, and + adds them up.',
+      hear: 'a drum, tapped softly and harder.',
+      sound: { src: '/audio/onboarding/pulse-skin.m4a', label: 'This program, for eight seconds.' } },
+    { id: 'pulse/hand', title: 'A hand', patch: patches.hand,
+      say: 'Bass, tone and slap are not three sounds. They are one skin, met in three ways: for how long, how roughly, and which of its swings are under the hand. Every stroke rewrites the numbers in the five lines while they ring.',
+      hear: 'the palm, then fingers together, then fingers loose.',
+      sound: { src: '/audio/onboarding/pulse-hand.m4a', label: 'This program, for eight seconds.' } },
+    { id: 'pulse/count', title: 'A counter', patch: patches.count,
+      say: 'It counts samples. When it is done it says so, and the hand comes down. This is how it is usually left, and why a counter is said to sound like a machine.',
+      hear: 'threes, every one as long as the last.',
+      sound: { src: '/audio/onboarding/pulse-count.m4a', label: 'This program, for eight seconds.' } },
+    { id: 'pulse/uneven', title: 'Not equal', patch: patches.uneven,
+      say: 'The same counter. Each time it is done, it is told how far to count next: 22, then 34, then 44 in every hundred. Rainer Polak measured these in Suku, played on jembe in Mali. They are not a wrong 33.',
+      hear: 'two quick ones, and a long way round.',
+      sound: { src: '/audio/onboarding/pulse-uneven.m4a', label: 'This program, for eight seconds.' } },
+    { id: 'pulse/strokes', title: 'Counting strokes', patch: patches.strokes,
+      say: 'A second counter, which knows nothing about time. It moves on when there has been a stroke, so it always knows where in the line it is, however long that took. A low drum listens to it for the beat.',
+      hear: 'a line of twelve, leaning on its beat.',
+      sound: { src: '/audio/onboarding/pulse-strokes.m4a', label: 'This program, for twelve seconds.' } },
+    { id: 'pulse/across', title: 'Across the room', patch: patches.across,
+      say: 'Every stroke sets out from one side for the other, and has as long to get there as its own gap. So the quick ones are thrown, and the slow ones have hardly left before they are gone. The same three numbers are a movement now.',
+      hear: 'strokes from side to side, some of them thrown right over. Wear headphones.',
+      sound: { src: '/audio/onboarding/pulse-across.m4a', label: 'This program, for twelve seconds.' } },
+    { id: 'pulse/heat', title: 'It heats up', patch: patches.heat,
+      say: 'The beat gets shorter by the same share each second, as this music does on its way to a climax. Nobody keeps the time for it: the strokes add up their own gaps, and ask how short a beat is by now.',
+      hear: 'the same line from a walk to nearly a run. It leans just as far.',
+      sound: { src: '/audio/onboarding/pulse-heat.m4a', label: 'This program, for twenty six seconds.' } },
+  ]}
+/>
+
+**Put your own in.** `parts` is three numbers that add up to one. Tap something you know, measure it, and write down what you find. The line of twelve is ours, so change that too.
+
+## Nobody tells the second one when
+
+A second drummer joins, and has no line to play. There is one bit, and it says whether there is room just now. It is asked for every sample, so it can turn over anywhere, and it does.
+
+When it comes on, one hand falls. When it goes off, the other does. The pace runs up and falls back here, and nobody has told the second drummer about that either.
+
+<GrowingProgram
+  label="From one bit to two drums that weave"
+  example="drafts/pure_data"
+  accent="mint"
+  whole={30}
+  after="pulse/heat"
+  steps={[
+    { id: 'weave/between', title: 'Where there is room', patch: patches.between,
+      say: 'It wants eighty thousandths of a second to itself, before and after. In the long gap there is plenty, and both hands come down. In the middle one they fall close together, or not at all, and in the short one never.',
+      hear: 'a second, higher drum in the holes of the first. When the pace runs up, it is squeezed out of all but the longest.',
+      sound: { src: '/audio/onboarding/weave-between.m4a', label: 'This program, for twenty six seconds.' } },
+    { id: 'weave/drift', title: 'More room, and less', patch: patches.drift,
+      say: 'How much room it wants is a TimeMap now, going slowly up and down. Its two hands slide together until they are one, and then there are none. Nothing in the program says that it should ever stop.',
+      hear: 'two hands, one, silence, and then so many that it leads.',
+      sound: { src: '/audio/onboarding/weave-drift.m4a', label: 'This program, for thirty eight seconds. The second drum is away from about thirty to thirty five.' } },
+    { id: 'weave/listens', title: 'And one that listens', patch: patches.listens,
+      say: 'Another bit, and it knows nothing of counters. It hears both skins, and turns over when the second comes out on top. Then a piece of iron is struck. Change how either drum is touched, and the iron plays something else.',
+      hear: 'iron, where one drum rises out of the other.',
+      sound: { src: '/audio/onboarding/weave-listens.m4a', label: 'This program, for thirty eight seconds.' } },
+  ]}
+>
+
+<Disclosure title="The skin, in a file of its own">
+
+It is the one you built above, line for line. All three programs keep it in `skin.hpp`, so that what is in front of you is only who plays when.
+
+<ProgramFiles example="drafts/pure_data/weave/listens" files={[
+  { path: 'src/skin.hpp', about: 'Five swings, three touches, and the hand.' },
+]} />
+
+</Disclosure>
+
+</GrowingProgram>
+
+<Disclosure title={`What this would actually be in ${props.patcher}`}>
+
+The small charts above are maps, and leave out everything a map leaves out. This is the last step, "And one that listens", as it could be patched with the objects Pd comes with. It is here to show how much there is to it, whichever way you write it down, and not as the one right way to patch it. Boxes with a lighter edge open into another window.
+
+<PdPatch file="drafts/pure_data/weave/patch/listens.pd" about="All of it. Four skins, two of them crossing the room, and the question between them." />
+
+<PdPatch file="drafts/pure_data/weave/patch/gap.pd" about="The uneven three, and the pace that runs up and falls back. Each time it is over it works out how long the next one is." />
+
+<PdPatch file="drafts/pure_data/weave/patch/room.pd" about="The second drummer. Once the length of a gap is known, so is the hole in it, and two delays are enough." />
+
+<PdPatch file="drafts/pure_data/weave/patch/skin.pd" about="One skin: a hand, and five swings under it." />
+
+<PdPatch file="drafts/pure_data/weave/patch/hand.pd" about="The three touches, and how the hand comes down." />
+
+<PdPatch file="drafts/pure_data/weave/patch/swing.pd" about="The line you began with. There are twenty of these open when it plays, and each is worked out again for every sample." />
+
+<PdPatch file="drafts/pure_data/weave/patch/across.pd" about="From one ear to the other, for as long as the gap is." />
+
+<PdPatch file="drafts/pure_data/weave/patch/asks.pd" about="Which of the two is louder. Both skins are followed sample by sample, but the answer leaves as a message, and that waits for the end of a block of 64." />
+
+In MayaFlux the swing is a `Polynomial`, the gap a `Counter`, and the room and the question are each a `Logic`. Its answer is an event in the very sample it turns over, so the iron can be struck from there.
+
+</Disclosure>
+
+**Put your own in.** `room` is how much air the second one needs. Give each of its hands a different need, or ask the bit something else altogether: is the low drum still ringing?
+
+## The rhythm that nobody plays
+
+Two pieces of metal, tuned alike. Bend one of them by a hair, so little that you might not notice if it were alone, and something begins to beat between them. Bend it back, and the beating slows down and stands still.
+
+You cannot find that rhythm in the program. There is no stroke for it and no count. It is what two things do that are nearly the same.
+
+<GrowingProgram
+  label="Three programs whose rhythm is the difference between two metals"
+  example="drafts/pure_data"
+  accent="mint"
+  whole={30}
+  steps={[
+    { id: 'metal/ring', title: 'Ring', patch: patches.ring, builds: [],
+      say: 'It is still the line you began with, and now it listens to itself. If it is louder than it should be it keeps a little less, and if it is too quiet a little more, so it can ring for ever. The counter says how loud, by how far it has got.',
+      hear: 'a beating that runs, slows, stops and runs again.',
+      sound: { src: '/audio/onboarding/metal-ring.m4a', label: 'This program, for twenty six seconds.' } },
+    { id: 'metal/clash', title: 'Clash', patch: patches.clash,
+      say: 'The same program with other numbers: higher, a shorter breath, and a real blow at each end of it. The blows fall in the uneven three. What beats after them does as it likes.',
+      hear: 'blows you could count, and between them something you could not.',
+      sound: { src: '/audio/onboarding/metal-clash.m4a', label: 'This program, for twenty six seconds.' } },
+    { id: 'metal/three', title: 'Three pairs', patch: patches.three,
+      say: 'Ring, clash, and a pair higher still. Each has a breath of its own and crosses the room for as long as that breath is. None of them knows of the others.',
+      hear: 'three kinds of beating, going past each other.',
+      sound: { src: '/audio/onboarding/metal-three.m4a', label: 'This program, for thirty eight seconds. Wear headphones.' } },
+  ]}
+>
+
+<Disclosure title="The metal, in a file of its own">
+
+<ProgramFiles example="drafts/pure_data/metal/three" files={[
+  { path: 'src/metal.hpp', about: 'The line that listens to itself, four of them to a piece of metal.' },
+]} />
+
+</Disclosure>
+
+</GrowingProgram>
+
+## Where it can go
+
+This one is not a next step. It is somewhere to be heading, made of what you have already met: a skin, a counter that is told how far, a bit that asks for room, and metal.
+
+<div data-study-accent="mint">
+
+<figure>
+<audio controls preload="none" src="/audio/onboarding/courtyard.m4a" aria-label="The whole of it, once through"></audio>
+<figcaption>The whole of it, once through, in seventy six seconds.</figcaption>
+</figure>
+
+</div>
+
+The metal is there first. A drum starts under it, and when its line comes round there is a clash, and a second drummer begins to look for room. The pace heats up, and a higher pair hangs over it. The second drummer is squeezed out for a while, and gets back in. Then they stop dead, on the first stroke of a line, and what is left is the metal.
+
+Who comes and who waits for whom is one `EventChain`, in `score.hpp`, and you can read it from top to bottom. Some of its steps wait for so many seconds. The ones that matter wait for the music: *when the line comes round*, *when they have stopped*.
+
+<div data-study-accent="mint" data-files-scroll>
+
+<StudyProgram id="courtyard-program" title="All of it">
+
+<ProgramFiles example="drafts/pure_data/courtyard" files={[
+  { path: 'src/score.hpp', about: 'Who comes, who waits for whom, and how it ends. Start here.' },
+  { path: 'src/drums.hpp', about: 'The four drums you built above. They wait to be told to begin, and stop on the first stroke of a line.' },
+  { path: 'src/pair.hpp', about: 'Two metals tuned alike, which can come and go.' },
+  { path: 'src/metal.hpp', about: 'The line that listens to itself.' },
+  { path: 'src/skin.hpp', about: 'Five swings, three touches, and the hand.' },
+  { path: 'src/user_project.hpp', about: 'The score is written, and started.' },
+]} />
+
+</StudyProgram>
+
+</div>

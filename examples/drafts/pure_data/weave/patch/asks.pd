@@ -1,0 +1,15 @@
+#N canvas 80 80 691 310 12;
+#X text 20 14 has the second one come out on top?;
+#X obj 20 50 inlet~;
+#X obj 370 50 inlet~;
+#X obj 20 100 fexpr~ max(abs(\$x1) \, 0.9994 * \$y1[-1]);
+#X obj 370 100 fexpr~ max(abs(\$x1) \, 0.9994 * \$y1[-1]);
+#X obj 20 150 -~;
+#X obj 20 200 threshold~ 0.03 0 -0.03 0;
+#X obj 20 250 outlet;
+#X connect 1 0 3 0;
+#X connect 2 0 4 0;
+#X connect 3 0 5 0;
+#X connect 4 0 5 1;
+#X connect 5 0 6 0;
+#X connect 6 0 7 0;

@@ -91,7 +91,7 @@ const { id, label, subjects } = Astro.props;
           changed();
         });
       });
-      showView(panel, 'examples');
+      showView(panel, panel.dataset.opensOn ?? 'examples');
     });
 
     // A link to anything inside a subject opens the subject and the view it is in.

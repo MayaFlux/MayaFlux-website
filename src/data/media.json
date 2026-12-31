@@ -164,6 +164,146 @@
     "size": 5759054,
     "sha256": "ecdeb0a05f53c6406449648ec923a0688ba158eec7a077c186eab7fa159d3694"
   },
+  "/audio/onboarding/courtyard.m4a": {
+    "object": "audio/onboarding/courtyard.1e6d665cb361.m4a",
+    "size": 1838399,
+    "sha256": "1e6d665cb361463667587b257edf4e534b092f9d57f44ce5e6f1340b4d8aa79b"
+  },
+  "/audio/onboarding/led-to-the-gong.m4a": {
+    "object": "audio/onboarding/led-to-the-gong.c3d5f9b97d99.m4a",
+    "size": 1551677,
+    "sha256": "c3d5f9b97d99520764789c0b1769fcdbc4d0ec0d95378e77fe281bfd5a04977e"
+  },
+  "/audio/onboarding/metal-clash.m4a": {
+    "object": "audio/onboarding/metal-clash.9bf8a93fb77c.m4a",
+    "size": 626977,
+    "sha256": "9bf8a93fb77cbb159ac4c800877846d5fc5b292090ffd3f1f44aefde776b3bec"
+  },
+  "/audio/onboarding/metal-ring.m4a": {
+    "object": "audio/onboarding/metal-ring.69db4eaec092.m4a",
+    "size": 619447,
+    "sha256": "69db4eaec092e01dec7c1b9ed1bad4c49b30566f00f456e170170350d0bc743a"
+  },
+  "/audio/onboarding/metal-three.m4a": {
+    "object": "audio/onboarding/metal-three.3530fc871d32.m4a",
+    "size": 918769,
+    "sha256": "3530fc871d32e213bbd3180d229c7bc14e1bfc1c9e5cc019aa8508a04f599349"
+  },
+  "/audio/onboarding/one-line-and-a-gong.wav": {
+    "object": "audio/onboarding/one-line-and-a-gong.6fa090aa6f70.wav",
+    "size": 2879566,
+    "sha256": "6fa090aa6f70a0a2069a5a8009eb35eee73ed044a02367a680017445cafecd74"
+  },
+  "/audio/onboarding/pulse-across.m4a": {
+    "object": "audio/onboarding/pulse-across.8b16f87d99ad.m4a",
+    "size": 213666,
+    "sha256": "8b16f87d99ad12a54f4f1aebf4e7212bf073ccfebb7d31e726f50e5ab0458331"
+  },
+  "/audio/onboarding/pulse-count.m4a": {
+    "object": "audio/onboarding/pulse-count.86b28681c8a2.m4a",
+    "size": 141671,
+    "sha256": "86b28681c8a25e8cae8417e15cee10c0d0fefd487543719a5b3fd2ab0b9ff8ec"
+  },
+  "/audio/onboarding/pulse-hand.m4a": {
+    "object": "audio/onboarding/pulse-hand.29477b927248.m4a",
+    "size": 73587,
+    "sha256": "29477b927248d875482a2c39bc20815d9df73abe845e23d25881b4b364534dd1"
+  },
+  "/audio/onboarding/pulse-heat.m4a": {
+    "object": "audio/onboarding/pulse-heat.55f326928535.m4a",
+    "size": 492250,
+    "sha256": "55f3269285351c4759239e62223f7579b735675a12f4598eeb98887905faeab8"
+  },
+  "/audio/onboarding/pulse-line.m4a": {
+    "object": "audio/onboarding/pulse-line.96170670c21a.m4a",
+    "size": 36169,
+    "sha256": "96170670c21a8061dc6cec762a2f426116036cb80c84e9d88e75de91307b2881"
+  },
+  "/audio/onboarding/pulse-skin.m4a": {
+    "object": "audio/onboarding/pulse-skin.48b60421039b.m4a",
+    "size": 77901,
+    "sha256": "48b60421039b96e0084ec4b7364dcee24d73b5e99863946764cc22e40870dedb"
+  },
+  "/audio/onboarding/pulse-strokes.m4a": {
+    "object": "audio/onboarding/pulse-strokes.01f472e004e6.m4a",
+    "size": 214595,
+    "sha256": "01f472e004e6e6ffb6965ea1f100408af2f919af74168d561a04ffdb7fac226a"
+  },
+  "/audio/onboarding/pulse-tight.m4a": {
+    "object": "audio/onboarding/pulse-tight.11794e135535.m4a",
+    "size": 67896,
+    "sha256": "11794e1355355841f5a861210c47856deb1deac61eaa17e3a26245f39da9d9d3"
+  },
+  "/audio/onboarding/pulse-uneven.m4a": {
+    "object": "audio/onboarding/pulse-uneven.d4a9bd86da54.m4a",
+    "size": 140112,
+    "sha256": "d4a9bd86da54dbc21c520917949721ceed9b91a32f88f12219f28d4cfe23e990"
+  },
+  "/audio/onboarding/sitar-answer.m4a": {
+    "object": "audio/onboarding/sitar-answer.57426c465013.m4a",
+    "size": 774668,
+    "sha256": "57426c4650137c5d5f408fb92d0f00a0bec62b9775666f8cd5a17bc8651e010c"
+  },
+  "/audio/onboarding/sitar-bend.m4a": {
+    "object": "audio/onboarding/sitar-bend.bd5a964695bd.m4a",
+    "size": 242513,
+    "sha256": "bd5a964695bd529d5625eef3f06e3481c70cc886e01d0ad7c93dd0d562200899"
+  },
+  "/audio/onboarding/sitar-breath.m4a": {
+    "object": "audio/onboarding/sitar-breath.c22464dbe5f6.m4a",
+    "size": 162557,
+    "sha256": "c22464dbe5f631a030bb71936f554b3a7199ad5acb37721a2e9c0efd91373211"
+  },
+  "/audio/onboarding/sitar-bridge.m4a": {
+    "object": "audio/onboarding/sitar-bridge.f72ee90664a2.m4a",
+    "size": 205657,
+    "sha256": "f72ee90664a28fedf044d646fb579846fe7cbac16dfbab5112fc4c7e3f96e556"
+  },
+  "/audio/onboarding/sitar-press.m4a": {
+    "object": "audio/onboarding/sitar-press.a26488fc39dc.m4a",
+    "size": 773735,
+    "sha256": "a26488fc39dcf550888dc235d8a2b7361fa926e51fc79608443439ec9e0549a2"
+  },
+  "/audio/onboarding/sitar-reply.m4a": {
+    "object": "audio/onboarding/sitar-reply.1a516f0ef408.m4a",
+    "size": 770623,
+    "sha256": "1a516f0ef408092c19dd83f72149c44b53b7266a90eba8cbfaa82590bcccb24c"
+  },
+  "/audio/onboarding/sitar-resonators.m4a": {
+    "object": "audio/onboarding/sitar-resonators.abc73d67735c.m4a",
+    "size": 547733,
+    "sha256": "abc73d67735cca5688e17197ec01b23b2afafc7fae35f949ac9af8f36865ac06"
+  },
+  "/audio/onboarding/sitar-string.m4a": {
+    "object": "audio/onboarding/sitar-string.bca69c8fd9e1.m4a",
+    "size": 206290,
+    "sha256": "bca69c8fd9e1194612788333f30aeedc3ea8c8958eb2f1dfed65a8999811f0fd"
+  },
+  "/audio/onboarding/weave-between.m4a": {
+    "object": "audio/onboarding/weave-between.bc365a93f309.m4a",
+    "size": 516843,
+    "sha256": "bc365a93f309990fa22efcfe47083e1791945626c9459494e0decbd28ab02048"
+  },
+  "/audio/onboarding/weave-drift.m4a": {
+    "object": "audio/onboarding/weave-drift.eb57f2cf7336.m4a",
+    "size": 748539,
+    "sha256": "eb57f2cf73362b610024c96b135b62bd9d66d70e091be32a3df06c69daa66606"
+  },
+  "/audio/onboarding/weave-listens.m4a": {
+    "object": "audio/onboarding/weave-listens.03714c7fb487.m4a",
+    "size": 755929,
+    "sha256": "03714c7fb487b1fc0b55193cbe5a4eb1bcb0f7c2b59ddf95a607e62eaaf7592a"
+  },
+  "/video/onboarding/gamelan-seen.mp4": {
+    "object": "video/onboarding/gamelan-seen.66956c5a80ca.mp4",
+    "size": 4229894,
+    "sha256": "66956c5a80cac3f135681cd223d8c627bb6640fb91217cff00034191f87488be"
+  },
+  "/video/onboarding/gamelan-whole.mp4": {
+    "object": "video/onboarding/gamelan-whole.fb72508d46a0.mp4",
+    "size": 24958999,
+    "sha256": "fb72508d46a0ae684c032a7232692b2c3d5cf895f9effc63a47a530e04144d34"
+  },
   "/video/onboarding/marsh-breath.mp4": {
     "object": "video/onboarding/marsh-breath.008cc8d510ed.mp4",
     "size": 11103908,
@@ -233,6 +373,41 @@
     "object": "video/onboarding/sheet-wind.ec18eb5f07cd.mp4",
     "size": 18482548,
     "sha256": "ec18eb5f07cd8570babc7a8f6ebc0a8c597a3276e45e089bc5815deead4d233d"
+  },
+  "/video/onboarding/sitar-evening.mp4": {
+    "object": "video/onboarding/sitar-evening.b484b45b3c11.mp4",
+    "size": 29723880,
+    "sha256": "b484b45b3c111b7b86d943c89445ec5dc6e558648bdc4da57659c72ccb049b87"
+  },
+  "/video/onboarding/sitar-pulled.mp4": {
+    "object": "video/onboarding/sitar-pulled.b04b734a4e2a.mp4",
+    "size": 2850645,
+    "sha256": "b04b734a4e2a0f5b113d5db6e30e905e2ecc70f1ef950f6bdd1dff5f842ddb6b"
+  },
+  "/video/onboarding/sitar-raga.mp4": {
+    "object": "video/onboarding/sitar-raga.c40975e45262.mp4",
+    "size": 3972338,
+    "sha256": "c40975e45262254cbe47c12e3b1b89fc4d960c51c2d1b72c2e44e7ae0fa375a3"
+  },
+  "/video/onboarding/sitar-stretched.mp4": {
+    "object": "video/onboarding/sitar-stretched.6aa67a6129c4.mp4",
+    "size": 3023506,
+    "sha256": "6aa67a6129c414396845f1d63cc93042250196093b56ede99ed5396cd849d351"
+  },
+  "/video/onboarding/sitar-taala.mp4": {
+    "object": "video/onboarding/sitar-taala.c05f34d7a14a.mp4",
+    "size": 5534893,
+    "sha256": "c05f34d7a14a831e737ff19fc9347ce5404e701be9f1b05af39bfbc2a9c946db"
+  },
+  "/video/onboarding/sitar-tied.mp4": {
+    "object": "video/onboarding/sitar-tied.13091faca83f.mp4",
+    "size": 2154095,
+    "sha256": "13091faca83fa2737ffc8f24c0c76790392cea0b3c570c08bd1eaec83a4300c3"
+  },
+  "/video/onboarding/sitar-woven.mp4": {
+    "object": "video/onboarding/sitar-woven.3a0bb205928e.mp4",
+    "size": 3691797,
+    "sha256": "3a0bb205928ee3a16665acd205dbee036bb03b523f966f0dbb21fbfb91fc1822"
   },
   "/video/onboarding/sketch-alone.mp4": {
     "object": "video/onboarding/sketch-alone.8b6cbc1741c6.mp4",

@@ -1,0 +1,164 @@
+import GrowingProgram from '../components/GrowingProgram.astro';
+import PdPatch from '../components/PdPatch.astro';
+import Disclosure from '../components/Disclosure.astro';
+import FilmParts from '../components/FilmParts.astro';
+import FilmHands from '../components/FilmHands.astro';
+import MediaFrame from '../components/MediaFrame.astro';
+import StudyProgram from '../components/StudyProgram.astro';
+import ProgramFiles from '../components/ProgramFiles.astro';
+import { patches } from '../data/gamelanPatches';
+
+## Strike something
+
+A bell, and then a little more each time, until it is a row of bronze keys with a line to play and a gong to arrive at. Every step is the whole program, with the same thing drawn as a patch. What is new is marked in both.
+
+The words in the boxes say what happens. They are not objects to look up. Thick cords carry sound.
+
+<GrowingProgram
+  label="From one bell to a line and a gong"
+  example="drafts/pure_data"
+  steps={[
+    { id: 'first/bell', title: 'A bell', patch: patches.bell,
+      say: 'Something that rings, and one stroke.',
+      hear: 'one bell, struck once and left to ring.',
+      drawn: { bodies: 'bell', count: 1 } },
+    { id: 'first/again', title: 'Struck again', patch: patches.again,
+      say: 'The stroke goes into a pattern: how hard each one is, what to do with it, and how long to wait. Three strengths, round and round.',
+      hear: 'the same bell, one strong stroke and two softer ones, for as long as you let it.',
+      drawn: { bodies: 'bell', count: 1 } },
+    { id: 'first/tones', title: 'A few tones', patch: patches.tones,
+      say: 'The pattern does not mind what is in its list. Now it holds pitches, and the bell is retuned before each stroke.',
+      hear: 'three tones from one bell. Each stroke bends whatever was still ringing.',
+      drawn: { bodies: 'bell', count: 1 } },
+    { id: 'first/key', title: 'Bronze', patch: patches.key,
+      say: 'What it is made of is a list too. These are the sounds inside a struck metal bar, each a multiple of the lowest, and any list you write is a body you can strike.',
+      hear: 'the same tones from a bronze bar.',
+      drawn: { bodies: 'keys', count: 1 } },
+    { id: 'first/row', title: 'Six keys', patch: patches.row,
+      say: 'One key for each tone, so nothing has to be retuned. The tuning is measured from Kyahi Kanyut Mesem, a gamelan in Solo, and the line says which key comes next.',
+      hear: 'a line of sixteen strokes, every key ringing over the next.',
+      drawn: { bodies: 'keys', count: 6 } },
+    { id: 'first/hand', title: 'The other hand', patch: patches.hand,
+      say: 'A player strikes with one hand and stops the last key with the other. So does this.',
+      hear: 'the same line, one clear tone after another.',
+      drawn: { bodies: 'keys', count: 6, hand: true } },
+    { id: 'first/gong', title: 'To the gong', patch: patches.gong,
+      say: 'The key and the row get names of their own, the higher sounds in the metal are gone sooner, and a gong rings each time the line comes round.',
+      hear: 'the line, and the gong it is always on its way to.',
+      drawn: { bodies: 'keys', count: 6, gong: true, hand: true },
+      sound: { src: '/audio/onboarding/one-line-and-a-gong.wav', label: 'This program, playing for half a minute.' } },
+  ]}
+/>
+
+<Disclosure title={`What this would actually be in ${props.patcher}`}>
+
+The small charts above are maps. They leave out everything a map leaves out, so please do not weigh one against the program beside it.
+
+This is the last step, "To the gong", as it could be patched with the objects Pd comes with. It is here to show how much there is to it, whichever way you write it down, and not as the one right way to patch it. Boxes with a lighter edge open into another window.
+
+<PdPatch file="drafts/pure_data/patch/to_the_gong.pd" about="The line, its order kept in a table, and the gong when it comes round." />
+
+<PdPatch file="drafts/pure_data/patch/row.pd" about="Six keys. A stroke stops all of them and then strikes one, which is the other hand." />
+
+<PdPatch file="drafts/pure_data/patch/bar.pd" about="One bronze key. It holds the six sounds in the metal, struck together, never twice equally hard." />
+
+<PdPatch file="drafts/pure_data/patch/mode.pd" about="One of those sounds: how high it is, how long it rings, how it is struck and how it is stopped. There are 43 of these open when it plays." />
+
+<PdPatch file="drafts/pure_data/patch/gong.pd" about="The gong, seven of the same." />
+
+In MayaFlux the last three are `ModalNetwork`: a body and the list of sounds in it. The row and the line are the rest of the program.
+
+</Disclosure>
+
+## Now lead it
+
+The last program plays by itself. This one waits for you. There are four rows now, and the first one you call begins at once. After that nobody comes or goes the moment you ask: they wait for the gong.
+
+So you are always asking a little ahead.
+
+<GrowingProgram
+  label="Leading four rows and a gong"
+  example="drafts/pure_data"
+  after="first/gong"
+  steps={[
+    { id: 'lead/keys', title: 'With your keys', patch: patches.keys,
+      say: 'An empty window, there for the keyboard. Slow the line down and the small quick row finds room for twice as many strokes, then twice as many again. Nobody tells it to.',
+      hear: 'nothing, until you call somebody.',
+      keys: [
+        ['1 2 3 4', 'Call the middle row, the low row, the pots or the quick row. Again sends them away.'],
+        ['↑ ↓', 'Quicker, slower.'],
+        ['Space', 'The next time round is the last, and takes longer and longer.'],
+        ['A S D F G H', 'The middle row, for you to strike.'],
+      ],
+      sound: { src: '/audio/onboarding/led-to-the-gong.m4a', label: 'This program, its keys pressed by a script: the low row first, then the middle, the quick one and the pots, slower from 26 seconds, quicker again from 44, and the last round.' } },
+    { id: 'lead/seen', title: 'And see it', patch: patches.seen,
+      say: 'A dot for every key and a large one for the gong. A row you have called shows a little before it plays, and every stroke lights up and fades.',
+      hear: 'the same, with the same keys.',
+      film: { src: '/video/onboarding/gamelan-seen.mp4', poster: '/images/onboarding/gamelan-seen.jpg',
+        alt: 'A large bronze dot above four rows of six smaller ones on black. Rows turn from dim to lit as they are called, and the dots flash along the line and fade',
+        caption: 'The same script pressing the same keys. The player starts with the sound on.' } },
+  ]}
+/>
+
+<Disclosure title={`And what leading it would be in ${props.patcher}`}>
+
+The rows, the keys and the gong are the windows from before. Three things are new: somebody who may be sent away, a hand that fills whatever room there is, and the part that listens to you and to the gong.
+
+<PdPatch file="drafts/pure_data/patch/leading.pd" about="Your keys, the pace, the last round, and who hears which note." />
+
+<PdPatch file="drafts/pure_data/patch/seat.pd" about="One player's place. Your call waits here until the gong lets it through." />
+
+<PdPatch file="drafts/pure_data/patch/fill.pd" about="The quick row: as many strokes as fit before the next note." />
+
+The pots are a row and a key again, with four sounds in place of six. The dots of the second program would be drawn in Gem, a library you add to Pd, and that window is not here.
+
+</Disclosure>
+
+## Where it can go
+
+This one is not a next step. It is somewhere to be heading, made of what you have already met: struck metal, one line, a quick player who fills the room there is, and a gong that everybody is on the way to.
+
+<div data-study-accent="amber">
+
+<FilmParts label="The form of the film: five times to the gong, the third and fourth much longer than the others" seconds={78.2}
+  rounds={[0.4, 5.9, 15.8, 37.5, 59.6, 69]}
+  parts={[
+    { at: 0, title: 'Nine instruments', text: 'The players are people of a sort. Each one is a little early or a little late in a way of their own, and never for long.' },
+    { at: 5.9, title: 'It opens', text: 'The way to the gong gets longer, and the quick player finds more to do on it.' },
+    { at: 25.2, title: 'Wide open', text: 'One note of the line holds eight of the quickest player’s.' },
+    { at: 57.8, title: 'It closes', text: 'The line gathers, and there is room for fewer again.' },
+    { at: 69, title: 'The last gong', text: 'Everybody has arrived, and it rings out.' },
+  ]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/gamelan-whole.mp4" poster="/images/onboarding/gamelan-whole.jpg"
+  alt="Bronze bars, pots and hanging gongs on a dark wooden floor, seen from above. A lamp moves round them, keys glow and shiver as they are struck, and the light comes to rest over the largest gong each time it sounds"
+  caption="It leads itself here, and nobody is touching it. The player starts with the sound on." />
+
+</FilmParts>
+
+<FilmHands line="Each arc is one way to the gong. It is the same sixteen notes every time."
+  see={['The lamp goes round with the line and stands over the gong when it is due, so you can see how far away it is.', 'What was struck glows, and shivers a little.']}
+  title="You can lead it"
+  keys={[
+    ['Drag', 'On the floor: to the right the line opens, to the left it closes.'],
+    ['Press', 'On a key, to strike it.'],
+    ['T', 'Tunes everything to another gamelan, one from Jogjakarta, while it is still ringing.'],
+    ['Space', 'Begins again.'],
+  ]} />
+
+<StudyProgram id="whole-program" title="To the gong, all of it">
+
+<ProgramFiles example="drafts/pure_data/whole" files={[
+  { path: 'src/user_project.hpp', about: 'The window, the two ears, your hand, and the beginning. Start here.' },
+  { path: 'src/evening.hpp', about: 'Who plays, who leads, and what your hand does to them. The slow curve it follows when it leads itself is here too.' },
+  { path: 'src/players.hpp', about: 'What each player does: the line, the quick going round between its notes, and the marks on the way to the gong.' },
+  { path: 'src/gamelan.hpp', about: 'The line, the pace, and the nine instruments with how long each rings, how loud it is and where it stands.' },
+  { path: 'src/bronze.hpp', about: 'What is inside the metal, and the two hands on it. The bell from the first step has grown into this.' },
+  { path: 'src/tuning.hpp', about: 'Two measured tunings, neither of them the right one. Put your own beside them.' },
+  { path: 'src/picture.hpp', about: 'Where everything lies on the floor, and what the shader is told about it. Nothing that sounds depends on it.' },
+  { path: 'data/shaders/bronze.frag', about: 'The floor, the lamp and the metal.' },
+]} />
+
+</StudyProgram>
+
+</div>

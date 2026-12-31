@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import type { Entry } from './siteStructure';
 
 const dates = new Map<string, string | undefined>();
-const mediaPath = /(?:^|[\s"'(<])\/(?!\/)([\w./%+-]+\.(?:avif|gif|jpe?g|png|svg|webp|mp3|wav|mp4|webm|zip))(?=[\s"')>#?]|$)/gi;
+const mediaPath = /(?:^|[\s"'(<])\/(?!\/)([\w./%+-]+\.(?:avif|gif|jpe?g|png|svg|webp|mp3|m4a|flac|wav|mp4|webm|zip))(?=[\s"')>#?]|$)/gi;
 
 function trackedDate(path: string) {
   if (!dates.has(path)) {

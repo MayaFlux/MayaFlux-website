@@ -1,0 +1,14 @@
+#N canvas 80 80 600 310 12;
+#X text 20 14 one bit says whether the string is touching \, and it clicks when that turns;
+#X obj 20 50 inlet~;
+#X obj 110 100 fexpr~ if(\$y1[-1] > 0 \, \$x1[0] > 0.008 \, \$x1[0] > 0.02);
+#X obj 110 140 rzero~ 1;
+#X obj 110 180 *~ 0.02;
+#X obj 20 220 -~;
+#X obj 20 260 outlet~;
+#X connect 1 0 2 0;
+#X connect 2 0 3 0;
+#X connect 3 0 4 0;
+#X connect 1 0 5 0;
+#X connect 4 0 5 1;
+#X connect 5 0 6 0;

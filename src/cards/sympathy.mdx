@@ -1,0 +1,217 @@
+import GrowingProgram from '../components/GrowingProgram.astro';
+import Disclosure from '../components/Disclosure.astro';
+import ProgramFiles from '../components/ProgramFiles.astro';
+import FilmParts from '../components/FilmParts.astro';
+import FilmHands from '../components/FilmHands.astro';
+import MediaFrame from '../components/MediaFrame.astro';
+import PdPatch from '../components/PdPatch.astro';
+import StudyProgram from '../components/StudyProgram.astro';
+import { patches } from '../data/sympathyPatches';
+
+## Nobody draws the envelope
+
+A reed on a cone, and some strings over a curved bridge. It takes the sliding fingers of a shehnai and the waiting strings of a sitar, where some strings are never plucked and ring because the others do. It learns from both, and is a copy of neither.
+
+<GrowingProgram
+  label="From one breath to a reed and strings that shape each other"
+  example="drafts/pure_data"
+  accent="coral"
+  steps={[
+    { id: 'sitar/breath', title: 'A breath', patch: patches.breath,
+      say: 'A reed, a cone, and a steady breath. The air in the cone decides the note, and the reed only lets the breath in and out.',
+      hear: 'one long note that does not end.',
+      sound: { src: '/audio/onboarding/sitar-breath.m4a', label: 'This program, for eight seconds.' } },
+    { id: 'sitar/bend', title: 'It slides', patch: patches.bend,
+      say: 'The fingers make the cone longer and shorter while it sounds, and the lips never hold still. After a silence a note starts slack, windy and a little flat, until they close on it.',
+      hear: 'a phrase whose notes are slid into, air at the front of each breath, and a slow shake on the long ones.',
+      sound: { src: '/audio/onboarding/sitar-bend.m4a', label: 'This program, once through the phrase.' } },
+    { id: 'sitar/string', title: 'A string', patch: patches.string, builds: [],
+      say: 'Put the breath away for a moment. This string is nothing but feedback: what it did one swing ago, a little softer, again and again. Pull it once and let go.',
+      hear: 'a plain string, in both ears, dying away evenly.',
+      sound: { src: '/audio/onboarding/sitar-string.m4a', label: 'This program, plucked twice.' } },
+    { id: 'sitar/bridge', title: 'It touches', patch: patches.bridge,
+      say: 'A bridge just under the string. One bit says whether it is touching, and each time that bit turns over the string gets a small click. Those clicks go round with everything else.',
+      hear: 'the same pluck, opening up as it dies. It is brightest about a second after your finger has left.',
+      sound: { src: '/audio/onboarding/sitar-bridge.m4a', label: 'This program, plucked twice.' } },
+    { id: 'sitar/answer', title: 'Nobody plucks', patch: patches.answer, builds: [1, 3],
+      say: 'Twelve strings, and no finger. Each asks one question of the reed, for every sample: are you louder than I am? When the answer changes, it clicks. A string whose own swing agrees with the clicks grows, and the others only rattle.',
+      hear: 'the phrase with a bright, rough halo. In the silences, the note it has just left goes on.',
+      sound: { src: '/audio/onboarding/sitar-answer.m4a', label: 'This program, twice through the phrase.' } },
+    { id: 'sitar/press', title: 'And back again', patch: patches.press,
+      say: 'Now the strings press on the reed. The louder they ring, the less breath gets in, so what the reed woke up is what holds it down.',
+      hear: 'long notes that give way a little under their own echo.',
+      sound: { src: '/audio/onboarding/sitar-press.m4a', label: 'This program, twice through the phrase.' } },
+    { id: 'sitar/reply', title: 'The sitar speaks', patch: patches.reply,
+      say: 'The strings that were waiting are plucked too, in the breaths the reed leaves. They were a sitar all along.',
+      hear: 'two players. Each is heard in what the other does next.',
+      sound: { src: '/audio/onboarding/sitar-reply.m4a', label: 'This program, twice through the phrase.' } },
+  ]}
+/>
+
+<Disclosure title={`What this would actually be in ${props.patcher}`}>
+
+The small charts above are maps, and leave out everything a map leaves out. This is the step called "And back again", as it could be patched with the objects Pd comes with. It is here to show what holds on to what, whichever way you write it down.
+
+The cone is not in it. Here the reed sits on a straight pipe, which is a few boxes in Pd and sounds hollower. There are eight strings and not twelve, and they are the same strings.
+
+<PdPatch file="drafts/pure_data/sitar/patch/holding.pd" about="All of it. The phrase is kept in a table. The reed goes into every string, and how loud they all ring comes back to its breath." />
+
+<PdPatch file="drafts/pure_data/sitar/patch/string.pd" about="One string: what it did one swing ago, a little softer and a little duller, over a bridge, with the answers added." />
+
+<PdPatch file="drafts/pure_data/sitar/patch/bridge.pd" about="The bridge. One bit, which remembers itself from sample to sample." />
+
+<PdPatch file="drafts/pure_data/sitar/patch/answers.pd" about="The question each string asks of the reed, for every sample." />
+
+<PdPatch file="drafts/pure_data/sitar/patch/reed.pd" about="The reed. The pipe is what it did half a swing ago, turned over. The block of 16 is there so that it can be that short." />
+
+In MayaFlux the string is a `FeedbackProcessor`, the question a `LogicProcessor`, and the reed on its cone a `DuctNetwork`.
+
+</Disclosure>
+
+**Put your own in.** The phrase is a list of notes, each a place to go, a breath and a length. The strings are a list of twelve tunings. Change `2.0` in `press` to `20.0` and the strings win: they hold the reed nearly shut, and little more than air gets through until the next breath.
+
+## The same strings, by ear and not by question
+
+The strings above ask a question with a yes or a no. These listen to all of it: forty eight resonators, four for each string, tuned to the same pitches.
+
+<GrowingProgram
+  label="The same strings as tuned resonators"
+  example="drafts/pure_data"
+  accent="coral"
+  after="sitar/press"
+  steps={[
+    { id: 'sitar/resonators', title: 'Tuned resonators', patch: patches.resonators,
+      say: 'The feedback and the logic are gone, and a ResonatorNetwork is in their place. It is shorter, and it is another instrument.',
+      hear: 'a darker, smoother ring that is far pickier about which note it answers.',
+      sound: { src: '/audio/onboarding/sitar-resonators.m4a', label: 'This program, twice through the phrase.' } },
+  ]}
+/>
+
+## Now nobody writes the phrase
+
+Until here the reed played what was written. From here it is silent until you press, and your hand is its breath.
+
+No phrase is stored anywhere in what follows, until you keep one of your own at the end. It begins with cords, as a patch does, and then lets go of them.
+
+<GrowingProgram
+  label="From cords to paths that wear in"
+  example="drafts/pure_data"
+  accent="coral"
+  steps={[
+    { id: 'sitar/tied', title: 'Tied',
+      say: 'Nine tones, and cords between them. Hold one, and the reed sets out from there along any cord that leaves it, for as long as you hold. What is tied to what is the music. One road leads up here, and another leads down.',
+      hear: 'nothing, until you hold a tone. Then phrases nobody wrote, which still belong together.',
+      film: { src: '/video/onboarding/sitar-tied.mp4', poster: '/images/onboarding/sitar-tied.jpg',
+        alt: 'Nine pale dots joined by curved coral threads. A light runs along them from dot to dot while the pointer holds one, and the threads are cut and tied again',
+        caption: 'A scripted hand, as in all six films here. It holds a tone three times, ties a cord twice in between, and at the end cuts them all and puts them back. The large tone is home.' },
+      keys: [['Hold', 'A tone, and the reed walks. Let go, and it stops.'], ['Drag', 'To another tone, and a cord is tied. Where there is one already, it is cut.'], ['C', 'Cut them all, and tie your own.'], ['R', 'The cords it began with.']] },
+    { id: 'sitar/pulled', title: 'Pulled',
+      say: 'No cords. Every tone draws every other, and the nearer they stand the more. What was just heard draws less for a while, so it does not go round in one place. The table is the same one: a cord was a one or a nought in it, and now there is everything between.',
+      hear: 'the music leaning towards whatever you bring close.',
+      film: { src: '/video/onboarding/sitar-pulled.mp4', poster: '/images/onboarding/sitar-pulled.jpg',
+        alt: 'The same nine dots joined by many threads, clear between near ones and faint between far ones. The threads change as the pointer carries a dot across',
+        caption: 'A high tone is brought down to the low ones while it sounds, and later home is moved. Then everything goes back.' },
+      keys: [['Hold', 'A tone, and the reed walks from there. Take it somewhere else while it sounds.'], ['R', 'Everything back where it stood.']] },
+    { id: 'sitar/woven', title: 'Woven',
+      say: 'Now you are the reed. Hold, and move from tone to tone. Between two of them the pitch is between them too. Every step you take leaves a strand and wears a path, and the sitar goes only where a path is worn. It chooses among your ways and puts them together as you did not.',
+      hear: 'yourself, and then somebody who was listening. When your paths have faded it has nowhere to go, and stops.',
+      film: { src: '/video/onboarding/sitar-woven.mp4', poster: '/images/onboarding/sitar-woven.jpg',
+        alt: 'The pointer moves between nine dots and leaves glowing coral threads. Amber ones follow along the same ways, and all of them fade',
+        caption: 'Coral is the hand, amber the sitar. It is left alone after each time, and at 27 seconds every path is cleared.' },
+      keys: [['Hold', 'To breathe, and move to play.'], ['C', 'Clear every path. The sitar rings out and stops.']] },
+    { id: 'sitar/stretched', title: 'Stretched',
+      say: 'The tones can be moved, and a long way takes longer. The sitar has to travel its thread, and is heard when the light arrives. So where things stand is its rhythm: close together it hurries, far apart it waits.',
+      hear: 'the same answers, quicker or slower with every tone you move.',
+      film: { src: '/video/onboarding/sitar-stretched.mp4', poster: '/images/onboarding/sitar-stretched.jpg',
+        alt: 'The same woven threads. One dot is carried close to another, and the bundle between them becomes short and tight',
+        caption: 'At 14 seconds one tone is brought close to home, and the sitar is quick between them. The paths are cleared at 27.' },
+      keys: [['Hold', 'To breathe, and move to play.'], ['Right drag', 'Move a tone. What is woven to it follows, and so does the time.'], ['C', 'Clear every path.'], ['R', 'Everything back where it stood.']] },
+    { id: 'sitar/raga', title: 'In a raga',
+      say: 'How high a tone stands is now its pitch, and the ragas you tick say where it may stand. Move one, and it settles on the nearest pitch that can be approached: going up by the tones a raga rises by, coming down by the ones it falls by. Tick two, and a tone may belong to either. What they share is where you can cross over.',
+      hear: 'the same paths on another ground, and strings that slide to it while they ring.',
+      film: { src: '/video/onboarding/sitar-raga.mp4', poster: '/images/onboarding/sitar-raga.jpg',
+        alt: 'A list of six ragas with boxes to tick, and woven threads between nine coloured dots. The dots move and change colour with the ticks, and a column of small beads stands beside a dot while it is carried',
+        caption: 'The same path in Bhimpalasi, then with Malkauns beside it, then in Yaman. At 28 seconds, with Yaman and Malkauns, one tone is taken up and down again. The beads are where it could settle.' },
+      keys: [['Tick', 'One raga, several, or none. With none, a tone stays wherever you put it.'], ['Hold', 'To breathe, and move to play.'], ['Right drag', 'Move a tone. Up and down is its pitch, and how far apart things are is still the time.'], ['C', 'Clear every path.'], ['R', 'Every tone back where it began, as near as the ragas allow.']] },
+    { id: 'sitar/taala', title: 'In a taala',
+      say: 'The same tones, seen a second way. Tab stretches each into a strand, from one sam to the next, and what you draw there is a phrase that comes back every round. In the space you leave, the sitar wanders where you have been, and tries to be at the first tone of your phrase when it is due. Say a phrase three times, or let another grow out of its middle, and no round is quite the last one again.',
+      hear: 'something you know coming back, and never the same way in to it.',
+      film: { src: '/video/onboarding/sitar-taala.mp4', poster: '/images/onboarding/sitar-taala.jpg',
+        alt: 'Woven threads between nine dots stretch into nine level strands. A phrase is put down on them tone by tone, is said three times, and grows two branches, while amber lines wander in the space before it',
+        caption: 'The quick one, after so much that was slow. One phrase, said three times, with two that grow out of it and one to answer. It crosses from Bhimpalasi to Yaman, and the round goes from six seconds to little more than two.' },
+      keys: [['Tab', 'From the ground to the round, and back. What you play on the ground is forgotten, and what you draw in the round is kept.'], ['Hold', 'In the round, draw a phrase from left to right. Begin on another, and it grows out of it.'], ['Shift', 'Put a phrase down tone by tone, on half matras. Let go to keep it.'], ['1 2 3 4', 'Point at a phrase, and it is said so many times. It ends where it ended.'], ['Right drag', 'Move a phrase, or on the ground a tone. Off the bottom, a phrase is let go.'], ['↑ ↓', 'Quicker, slower.'], ['C', 'Clear what you are looking at.']] },
+  ]}
+>
+
+<Disclosure title="The players, the threads, the ragas and the phrases, in files of their own">
+
+The reed is the one you built above. The strings are too, with a longer ring and a bridge that suits each one's pitch, so that a high string opens up as slowly as a low one. All six programs keep them in `players.hpp`, and what draws the threads in `threads.hpp`, so that what is in front of you is only the ground and your hand.
+
+<ProgramFiles example="drafts/pure_data/sitar/taala" files={[
+  { path: 'src/ragas.hpp', about: 'What each raga rises and falls by, and the tuning. It is the least that can be written down about a raga, and not the raga. Correct it, or add your own.' },
+  { path: 'src/taalas.hpp', about: 'How many matras each part of a taala has, and which part is empty. The time everybody shares is here too. Correct this as well.' },
+  { path: 'src/ground.hpp', about: 'The nine tones, where they may stand, and how worn the way between them is.' },
+  { path: 'src/phrases.hpp', about: 'What you keep: its shape, where in the round it is said, how often, and what grew out of it.' },
+  { path: 'src/arrival.hpp', about: 'How to wander and still be somewhere in time. It knows nothing about music.' },
+  { path: 'src/sitar.hpp', about: 'It says your phrases when they are due, and wanders in between.' },
+  { path: 'src/choice.hpp', about: 'The lists you tick.' },
+  { path: 'src/players.hpp', about: 'The reed on its cone, a string for each tone, and all of them holding each other. From the ragas on, a string can be tuned while it rings.' },
+  { path: 'src/threads.hpp', about: 'Each thread is one ribbon, and each tone a knot. All of it is one mesh, made again for every frame.' },
+  { path: 'data/shaders/thread.frag', about: 'The soft edge, and the light around it.' },
+]} />
+
+</Disclosure>
+
+</GrowingProgram>
+
+**Put your own ground in.** A raga here is one line in `ragas.hpp`: a name, a colour, the tones it rises by and the tones it falls by. Add yours, and it has a box to tick. If you play, correct what is there. The tuning is one short list in the same file. A taala is one entry in `taalas.hpp`: how long its parts are, and which is empty.
+
+## An evening
+
+This one is not a next step. It is somewhere to be heading, made of what you have already met: a reed, some strings, a phrase, and everybody on the way to sam.
+
+<div data-study-accent="coral">
+
+<FilmParts label="The form of the evening: four breaths that nobody counts, then sixteen sams that come closer and closer together" seconds={98}
+  before={[2, 7.6, 15, 22.7, 33.3]}
+  rounds={[33.3, 39, 44.5, 49.6, 54.3, 58.7, 62.9, 66.8, 70.5, 73.9, 77, 79.9, 82.6, 85.1, 87.6, 90.1]}
+  parts={[
+    { at: 0, title: 'It is found', text: 'No time to count yet. The reed finds the phrase from its end backwards, one tone more with every breath, and the sitar says it after.' },
+    { at: 33.3, title: 'A round', text: 'Two skins come in, and the phrase is the way into every sam.' },
+    { at: 54.3, title: 'Turned over', text: 'A tone is struck twice, or dwelt on, or reached by way of its neighbour. The beginning is carried up a step at a time.' },
+    { at: 70.5, title: 'Another raga', text: 'What the two share stays. Every other string slides to its new place while it rings.' },
+    { at: 79.9, title: 'Traded', text: 'One says it, the other says it back, in shorter and shorter parts.' },
+    { at: 87.6, title: 'Three times', text: 'Together, into sam, and they stop.' },
+  ]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/sitar-evening.mp4" poster="/images/onboarding/sitar-evening.jpg"
+  alt="Strings over dark red wood and bowed brass frets, seen close, running to a bridge of bone. A lamp moves along them. Plucked strings blur into veils of light, and the melody of the reed drifts across as smoke"
+  caption="Nobody is touching it. All of it comes out of one phrase of seven notes. The player starts with the sound on." />
+
+</FilmParts>
+
+<FilmHands line="Nothing is played that is not made from the phrase. No two evenings are the same."
+  see={['The smoke is where the reed has been, so you can see the line you have just heard.', 'The lamp is over the bridge on sam.']}
+  title="You can give it the phrase"
+  keys={[
+    ['Hold', 'The reed is yours, and the others go on. Move up and down.'],
+    ['Let go', 'What you said in one breath is the phrase from the next round. If it was over, there is a new evening out of that.'],
+    ['Space', 'Begins again.'],
+  ]} />
+
+<StudyProgram id="evening-program" title="An evening, all of it">
+
+<ProgramFiles example="drafts/pure_data/sitar/evening" files={[
+  { path: 'src/user_project.hpp', about: 'The window, your hand, and the beginning. Start here.' },
+  { path: 'src/evening.hpp', about: 'What happens, in what order, and who plays it. What you say with the reed becomes the phrase here.' },
+  { path: 'src/phrase.hpp', about: 'What can become of a phrase. Change this, and it is another evening.' },
+  { path: 'src/players.hpp', about: 'The reed and the strings you built above, and a drone.' },
+  { path: 'src/skins.hpp', about: 'Two skins and four strokes.' },
+  { path: 'src/ragas.hpp', about: 'The same short table as before. Correct it, or put your own beside it.' },
+  { path: 'src/picture.hpp', about: 'What the shader is told, once a frame. Nothing that sounds depends on it.' },
+  { path: 'data/shaders/evening.frag', about: 'The wood, the brass, the bone, the strings, the lamp and the smoke.' },
+]} />
+
+</StudyProgram>
+
+</div>

@@ -1,0 +1,137 @@
+#include "skin.hpp"
+
+void settings()
+{
+}
+
+/** @brief Two counters and one bit, which is on while there is room for a second hand. */
+struct Drums {
+    Skin jembe {
+        { 76.0, 0.075 },
+        { 312.0, 0.06 },
+        { 497.0, 0.042 },
+        { 668.0, 0.034 },
+        { 905.0, 0.026 },
+    };
+
+    Skin low {
+        { 88.0, 0.17 },
+        { 141.0, 0.1 },
+        { 197.0, 0.1 },
+        { 262.0, 0.06 },
+        { 345.0, 0.04 },
+    };
+
+    Skin second {
+        { 88.0, 0.07 },
+        { 371.0, 0.05 },
+        { 590.0, 0.04 },
+        { 794.0, 0.03 },
+        { 1076.0, 0.02 },
+    };
+
+    std::shared_ptr<Counter> gap = vega.Counter(seconds_to_samples(0.192));
+
+    std::shared_ptr<Counter> strokes = vega.Counter(12);
+
+    std::shared_ptr<Logic> inside
+        = vega.Logic(Kinesis::Discrete::window_comparator, 3) | Audio[{ 0, 1 }];
+
+    std::shared_ptr<Constant> from = vega.Constant(0.0);
+    std::shared_ptr<Constant> until = vega.Constant(0.0);
+
+    Kinesis::TimeMap beat
+        = Kinesis::TimeMaps::triangle(0.36, 0.577, -0.02, 0.577);
+
+    double gone = 0.0; ///< all the gaps so far, added up
+
+    Drums()
+    {
+        counts();
+        plays();
+        weaves();
+    }
+
+    /** @brief Each time the gap is over there is a stroke, and a new gap. */
+    void counts()
+    {
+        gap->on_wrap([this](auto&) {
+            gone += lasts();
+            strokes->process_sample();
+            gap->set_modulo(seconds_to_samples(lasts()));
+
+            const double air = 0.08 / lasts();
+            from->set_constant(air);
+            until->set_constant(1.0 - air);
+        });
+    }
+
+    /** @brief From this stroke to the next, in seconds. */
+    double lasts() const
+    {
+        const std::array parts { 0.22, 0.34, 0.44 };
+
+        return beat(gone) * parts[strokes->get_count() % 3];
+    }
+
+    /** @brief A line of twelve on the jembe, and the low one on every beat. */
+    void plays()
+    {
+        strokes->on_increment([this](auto&) {
+            const auto& [bass, tone, slap] = with;
+
+            const std::array line {
+                tone, tone, slap,
+                tone, tone, slap,
+                bass, tone, slap,
+                tone, slap, slap
+            };
+
+            const auto now = strokes->get_count();
+            jembe.strike(line[now], get_uniform_random(0.75, 1.0));
+
+            crosses(jembe, now % 2 == 0);
+            crosses(second, now % 2 == 1);
+        });
+
+        strokes->on_count(0, [this](auto&) { low.strike(with.bass); });
+        strokes->on_count(3, [this](auto&) { low.strike(with.bass, 0.6); });
+        strokes->on_count(6, [this](auto&) { low.strike(with.bass, 0.6); });
+        strokes->on_count(9, [this](auto&) { low.strike(with.bass, 0.6); });
+    }
+
+    /** @brief One hand comes down when there is room, and the other when there is none again. */
+    void weaves()
+    {
+        inside->exclude_output_from_graph();
+        inside->set_input_nodes({ gap, from, until });
+
+        inside->on_change_to(true, [this](auto&) {
+            second.strike(with.slap, 0.7);
+        });
+
+        inside->on_change_to(false, [this](auto&) {
+            second.strike(with.tone, 0.5);
+        });
+    }
+
+    /** @brief From one ear to the other, for as long as it is until the next stroke. */
+    void crosses(const Skin& skin, bool to_the_right)
+    {
+        const double seconds = lasts();
+
+        auto left = Kinesis::TimeMaps::linear(0.15, 1.0, seconds);
+        auto right = Kinesis::TimeMaps::linear(1.0, 0.15, seconds);
+
+        if (to_the_right) {
+            std::swap(left, right);
+        }
+
+        route_node(skin.sound, { { 0, left }, { 1, right } }, seconds);
+    }
+};
+
+void compose()
+{
+    make_persistent<Drums>();
+}

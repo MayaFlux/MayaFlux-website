@@ -1,0 +1,84 @@
+---
+// The cards for people who come from a patcher, as tabs with a way on to the next. The Pure Data and Max pages show the same cards, and each card is told which one it speaks to.
+import SubjectTabs, { type SubjectTab } from './SubjectTabs.astro';
+import PracticeCard from './PracticeCard.astro';
+import Gamelan from '../cards/gamelan.mdx';
+import Sympathy from '../cards/sympathy.mdx';
+import Pulse from '../cards/pulse.mdx';
+import GamelanIdea from '../cards/ideas/gamelan.astro';
+import SympathyIdea from '../cards/ideas/sympathy.astro';
+import PulseIdea from '../cards/ideas/pulse.astro';
+
+interface Props { patcher: 'Pd' | 'Max'; }
+
+const { patcher } = Astro.props;
+
+// A new card is a file in src/cards/, its idea in src/cards/ideas/, and a line here. Until it has an idea it opens on its programs.
+const cards: (SubjectTab & { Body: typeof Gamelan; Idea?: typeof GamelanIdea; first: string })[] = [
+  { id: 'gamelan', title: 'To the gong', hint: 'Struck bronze, one line, and everybody on the way to the gong', accent: 'amber', Body: Gamelan, Idea: GamelanIdea, first: 'A bell' },
+  { id: 'sympathy', title: 'Shehnai and sitar', hint: 'A reed and strings that shape each other, and a ground to improvise on', accent: 'coral', Body: Sympathy, Idea: SympathyIdea, first: 'A breath' },
+  { id: 'pulse', title: 'Late for what?', hint: 'Two counters, a line of fexpr~, and a pulse that was never even', accent: 'mint', Body: Pulse, Idea: PulseIdea, first: 'One line' },
+];
+---
+<SubjectTabs id="cards" label="The cards" subjects={cards}>
+  {cards.map(({ Body, Idea, ...card }, n) => (
+    <PracticeCard {...card} idea={!!Idea} next={cards[n + 1]} previous={cards[n - 1]}>
+      {Idea && <Idea slot="idea" />}
+      <Body patcher={patcher} />
+    </PracticeCard>
+  ))}
+</SubjectTabs>
+
+<script>
+  import '../scripts/card-ideas.js';
+  import '../scripts/card-idea-pulse.js';
+
+  // A card or a room that is put away stops what it was playing.
+  const away = new MutationObserver((changes) => {
+    for (const { target } of changes) {
+      if ((target as HTMLElement).hidden) (target as HTMLElement).querySelectorAll('audio').forEach((sound) => sound.pause());
+    }
+  });
+  document.querySelectorAll('#cards :is([data-subject-panel], [data-view-panel])').forEach((card) => away.observe(card, { attributeFilter: ['hidden'] }));
+</script>
+
+<style is:global>
+  /* The page takes on the look of the ideas, so that the programs beside them are not a manual to them. */
+  body:has(#cards) { background: #111; }
+
+  article:has(> #cards) > h1,
+  #cards .rooms__programs > h2 {
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-shadow: none;
+  }
+
+  #cards .rooms__programs > h2 { margin-block: 5rem 1rem; font-size: clamp(1.8rem, 3.8vw, 3rem); }
+  #cards .rooms__programs > h2:first-child { margin-block-start: 3rem; }
+
+  article:has(> #cards) > p,
+  #cards .rooms__programs > :is(p, ul) {
+    max-inline-size: 62ch;
+    font: 1.12rem / 1.62 Georgia, "Times New Roman", serif;
+  }
+
+  /* Docked on the page, a long file scrolls in a box of its own. */
+  #cards [data-files-scroll] details pre {
+    max-block-size: min(75vh, 46rem);
+    overflow: auto;
+  }
+
+  /* A screen is seldom as wide as a film, and nothing should be cut off its sides. */
+  #cards video:fullscreen {
+    object-fit: contain;
+  }
+
+  @media (max-width: 40rem) {
+    #cards.is-tabs .subject-tabs__bar ul {
+      grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+// What stands under a film: one line to keep, what to look for, and what your hands do.
+interface Props {
+  line: string;
+  see: string[];
+  /** What the hands are for, said as a heading. */
+  title: string;
+  keys: [string, string][];
+}
+
+const { line, see, title, keys } = Astro.props;
+---
+<div class="film-hands">
+  <p class="film-hands__line">{line}</p>
+  <div>
+    <h3>What you see</h3>
+    {see.map((one) => <p>{one}</p>)}
+  </div>
+  <div>
+    <h3>{title}</h3>
+    <dl>{keys.map(([key, does]) => <div><dt><kbd>{key}</kbd></dt><dd>{does}</dd></div>)}</dl>
+  </div>
+</div>
+
+<style>
+  .film-hands {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem clamp(1.5rem, 5vw, 5rem);
+    margin-block: 0 3rem;
+    font: 1.08rem / 1.55 Georgia, "Times New Roman", serif;
+  }
+
+  .film-hands .film-hands__line {
+    grid-column: 1 / -1;
+    max-inline-size: 24ch;
+    margin: 4rem 0 1.5rem auto;
+    color: var(--text);
+    font: 400 clamp(1.7rem, 3.6vw, 2.9rem) / 1.18 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .film-hands h3 {
+    margin: 0 0 0.7rem;
+    color: var(--text);
+    font: 400 1.4rem / 1.2 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.015em;
+  }
+
+  .film-hands p { margin: 0 0 0.7rem; }
+  .film-hands dl { margin: 0; }
+
+  .film-hands dl > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding-block: 0.55rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .film-hands dd { margin: 0; }
+
+  .film-hands kbd {
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font: 0.82rem / 1.5 var(--font-mono);
+  }
+
+  @media (max-width: 52rem) {
+    .film-hands { grid-template-columns: minmax(0, 1fr); }
+    .film-hands .film-hands__line { margin-inline: 0; }
+  }
+</style>

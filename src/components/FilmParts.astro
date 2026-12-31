@@ -1,0 +1,118 @@
+---
+// A film with its form drawn under it, and what happens in it set out by moment. Each arc is one time round, drawn to the film's own time. A moment takes the film there, and is marked while the film is in it. The film goes in the slot. Without script the drawing and the words are still there.
+interface Props {
+  label: string;
+  /** Seconds the film lasts. */
+  seconds: number;
+  /** Where each time round begins, in seconds, and where the last one lands. */
+  rounds: number[];
+  /** The same for what comes before anybody counts. */
+  before?: number[];
+  parts: { at: number; title: string; text: string }[];
+}
+
+const { label, seconds, rounds, before = [], parts } = Astro.props;
+const x = (at: number) => +((at / seconds) * 1000).toFixed(1);
+const clock = (at: number) => `${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, '0')}`;
+const spans = (at: number[]) => at.slice(1).map((to, n) => [at[n], to]);
+const all = [...spans(before), ...spans(rounds)];
+const widest = Math.max(...all.map(([from, to]) => to - from));
+const arc = ([from, to]: number[]) => `M${x(from)} 112A${x(to - from) / 2} ${(100 * (to - from)) / widest} 0 0 1 ${x(to)} 112`;
+---
+<film-parts class="film-parts" data-seconds={seconds}>
+  <slot />
+  <svg viewBox="-8 0 1016 130" role="img" aria-label={label}>
+    <path class="ground" d="M0 112H1000" />
+    {spans(before).map((span) => <path class="uncounted" d={arc(span)} />)}
+    {spans(rounds).map((span) => <path d={arc(span)} />)}
+    {rounds.map((at) => <circle cx={x(at)} cy="112" r="5" />)}
+    <path class="now" d="M0 0V124" visibility="hidden" />
+  </svg>
+  <ol style={`--parts: ${parts.length}`}>
+    {parts.map(({ at, title, text }) => (
+      <li data-at={at}>
+        <button type="button"><small>{clock(at)}</small> {title}</button>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ol>
+</film-parts>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('film-parts')) {
+    const film = root.querySelector('video');
+    if (!film) continue;
+    const parts = [...root.querySelectorAll<HTMLElement>('li')];
+    const now = root.querySelector<SVGPathElement>('.now')!;
+    const starts = parts.map(({ dataset }) => Number(dataset.at));
+
+    const mark = () => {
+      const at = film.currentTime;
+      const index = starts.findLastIndex((start) => at >= start - 0.05);
+      now.removeAttribute('visibility');
+      now.setAttribute('transform', `translate(${(at / Number(root.dataset.seconds)) * 1000} 0)`);
+      parts.forEach((part, n) => part.toggleAttribute('data-now', n === index));
+    };
+    film.addEventListener('timeupdate', mark);
+    film.addEventListener('seeked', mark);
+
+    parts.forEach((part, n) => part.querySelector('button')!.addEventListener('click', () => {
+      const go = () => { film.currentTime = starts[n]; };
+      if (film.readyState) go();
+      else film.addEventListener('loadedmetadata', go, { once: true });
+      void film.play();
+    }));
+  }
+</script>
+
+<style>
+  .film-parts { display: block; margin-block: 1.4rem 0; }
+  .film-parts svg { display: block; inline-size: 100%; margin-block: 2rem 0.6rem; overflow: visible; }
+  .film-parts path { fill: none; stroke: color-mix(in srgb, var(--study-accent) 75%, var(--bg)); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .film-parts .ground { stroke: var(--border); stroke-width: 1; }
+  .film-parts .uncounted { stroke-dasharray: 2 6; }
+  .film-parts .now { stroke: var(--text); stroke-width: 1; }
+  .film-parts circle { fill: var(--study-accent); }
+
+  .film-parts ol {
+    display: grid;
+    grid-template-columns: repeat(var(--parts), minmax(0, 1fr));
+    gap: 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .film-parts li { margin: 0; border-block-start: 1px solid var(--border); }
+  .film-parts li::marker { content: ""; }
+  .film-parts li[data-now] { border-color: var(--text); }
+
+  .film-parts button {
+    display: grid;
+    gap: 0.15rem;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: 0.8rem 0 0.4rem;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: 400 1.4rem / 1.2 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.015em;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .film-parts button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .film-parts button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .film-parts small { color: var(--text-light); font: 0.82rem / 1.4 var(--font-mono); letter-spacing: 0; }
+  .film-parts p { margin: 0; color: var(--text-light); font: 1.02rem / 1.5 Georgia, "Times New Roman", serif; }
+  .film-parts li[data-now] p { color: var(--text); }
+
+  @media (max-width: 62rem) {
+    .film-parts ol { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  }
+
+  @media (max-width: 40rem) {
+    .film-parts ol { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+// What a program does, drawn as a patch: boxes, messages, numbers and cords, thick where sound runs. Boxes that were not in `before` are marked.
+export interface Box {
+  id: string;
+  says: string;
+  x: number;
+  y: number;
+  w?: number;
+  kind?: 'object' | 'message' | 'number' | 'bang' | 'comment';
+}
+/** A cord finds its own way, unless it says where along its boxes it leaves and lands. */
+export type Cord = readonly [from: string, to: string, how?: 'sound' | 'side-left' | 'side-right' | '', leaves?: number, lands?: number];
+export interface Patch { size: [number, number]; boxes: Box[]; cords: readonly Cord[]; }
+
+interface Props { patch: Patch; before?: Patch; }
+
+const { patch, before } = Astro.props;
+const high = 24;
+const wide = ({ says, w, kind }: Box) => (kind === 'bang' ? high : w ?? says.length * 7.3 + 18);
+const at = new Map(patch.boxes.map((box) => [box.id, box]));
+const box = (id: string) => {
+  const found = at.get(id);
+  if (!found) throw new Error(`PatchChart: a cord goes to ${id}, which is not in the patch`);
+  return found;
+};
+const middle = (one: Box) => one.x + wide(one) / 2;
+// A cord meets a wide box above or below its narrow end, and never runs outside either.
+const cords = patch.cords.map(([from, to, how, leaves, lands]) => {
+  const [a, b] = [box(from), box(to)];
+  const inside = (one: Box, x: number) => Math.min(Math.max(x, one.x + 10), one.x + wide(one) - 10);
+  const narrow = wide(a) < wide(b) ? middle(a) : middle(b);
+  let [x1, x2] = [inside(a, narrow), inside(b, narrow)];
+  x1 = leaves ?? x1;
+  x2 = lands ?? x2;
+  if (how === 'side-left') { x1 = a.x + 6; x2 = b.x + 8; }
+  if (how === 'side-right') { x1 = a.x + wide(a) - 4; x2 = b.x + wide(b) - 8; }
+  const [y1, y2] = [a.y + high, b.y];
+  const path = how?.startsWith('side') ? `M${x1} ${y1} L${x2} ${y1 + 22} L${x2} ${y2}` : `M${x1} ${y1} L${x2} ${y2}`;
+  return { path, sound: how === 'sound' };
+});
+const known = new Set(before?.boxes.map(({ id, says }) => `${id} ${says}`));
+const fresh = ({ id, says, kind }: Box) => before && kind !== 'comment' && !known.has(`${id} ${says}`);
+const outline = (one: Box) => {
+  const [l, t, r, b] = [one.x, one.y, one.x + wide(one), one.y + high];
+  if (one.kind === 'message') return `M${l} ${t} H${r} L${r - 5} ${t + 5} V${b - 5} L${r} ${b} H${l} Z`;
+  if (one.kind === 'number') return `M${l} ${t} H${r - 7} L${r} ${t + 7} V${b} H${l} Z`;
+  return `M${l} ${t} H${r} V${b} H${l} Z`;
+};
+const name = (id: string) => box(id).says || 'one stroke';
+const reads = patch.cords.map(([from, to]) => `${name(from)} to ${name(to)}`).join('; ');
+---
+<figure class:list={['patch-chart', { 'patch-chart--wide': patch.size[0] > 500 }]}>
+  <div class="patch-chart__scroll">
+    <svg viewBox={`0 0 ${patch.size.join(' ')}`} role="img" aria-label={`Drawn as a patch: ${reads}`}>
+      {cords.map(({ path, sound }) => <path class:list={['cord', { sound }]} d={path} />)}
+      {patch.boxes.map((one) => (
+        <g class:list={[one.kind ?? 'object', { fresh: fresh(one) }]}>
+          {one.kind !== 'comment' && <path class="box" d={outline(one)} />}
+          {one.kind === 'bang' && <circle class="box" cx={one.x + high / 2} cy={one.y + high / 2} r="9" />}
+          <text x={one.x + (one.kind === 'comment' ? 0 : 8)} y={one.y + 16}>{one.says}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+</figure>
+
+<style>
+  .patch-chart { margin: 0; }
+  .patch-chart__scroll { overflow-x: auto; }
+
+  svg {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 25rem;
+  }
+
+  .patch-chart--wide svg {
+    min-inline-size: 44rem;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+  }
+
+  .cord { fill: none; stroke: #8b949e; stroke-width: 1; }
+  .cord.sound { stroke-width: 3; }
+  .box { fill: #0d0f12; stroke: #8b949e; stroke-width: 1; }
+  .fresh .box { stroke: var(--study-accent); fill: color-mix(in srgb, var(--study-accent) 14%, #0d0f12); }
+  text { fill: var(--text); font: 12px var(--font-mono); }
+  .comment text { fill: var(--text-light); }
+</style>

@@ -1,0 +1,358 @@
+---
+// One program that grows, a step at a time. Each step is a whole file read from examples/, with the lines that are new since the step before marked, and a picture of what is there to be struck. What is in the slot, such as the files the steps share, closes the card. Without script every step is open in turn.
+import { Code } from 'astro:components';
+import MediaFrame from './MediaFrame.astro';
+import PatchChart, { type Patch } from './PatchChart.astro';
+import '../styles/study-colors.css';
+
+interface Step {
+  /** The step's folder under `example`. */
+  id: string;
+  title: string;
+  /** The steps it is made from, by number from 0. The one before it, unless said. Lines and boxes in none of them are marked, and nothing is when the list is empty. */
+  builds?: number[];
+  /** What changes here, in a sentence or two. */
+  say: string;
+  /** What the reader should hear. */
+  hear: string;
+  /** What is there to be struck. */
+  drawn?: { bodies: 'bell' | 'keys'; count: number; gong?: boolean; hand?: boolean };
+  /** The same program laid out as a patch. */
+  patch?: Patch;
+  /** A film of the program running, or 'planned' while there is none. */
+  film?: 'planned' | { src: string; poster: string; alt: string; caption: string };
+  /** What to press, and what it does. */
+  keys?: [string, string][];
+  /** A recording of the program, only where there is one. */
+  sound?: { src: string; label: string };
+}
+
+interface Props {
+  /** The folder under examples/ that holds one folder for each step. */
+  example: string;
+  label: string;
+  accent?: string;
+  /** The step, on this page, that the first one here carries on from. */
+  after?: string;
+  /** A program with more lines than this scrolls in its box. */
+  whole?: number;
+  steps: Step[];
+}
+
+const { example, label, accent = 'amber', after, whole = 80, steps } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sources = import.meta.glob<string>('/examples/**/user_project.hpp', { query: '?raw', import: 'default' });
+
+/** The lines of `now` that are not carried over from `before`, by number. */
+const added = (before: string[], now: string[]) => {
+  const same = Array.from({ length: before.length + 1 }, () => new Array<number>(now.length + 1).fill(0));
+  for (let i = before.length - 1; i >= 0; i--) {
+    for (let j = now.length - 1; j >= 0; j--) {
+      same[i][j] = before[i] === now[j] ? same[i + 1][j + 1] + 1 : Math.max(same[i + 1][j], same[i][j + 1]);
+    }
+  }
+  const fresh = new Set<number>();
+  for (let i = 0, j = 0; j < now.length;) {
+    if (i < before.length && before[i] === now[j]) { i++; j++; }
+    else if (i < before.length && same[i + 1][j] >= same[i][j + 1]) i++;
+    else fresh.add(++j);
+  }
+  return fresh;
+};
+
+const program = async (id: string) => {
+  const read = sources[`/examples/${example}/${id}/src/user_project.hpp`];
+  if (!read) throw new Error(`GrowingProgram: no program for ${id} in examples/${example}`);
+  return (await read()).trimEnd();
+};
+const programs = await Promise.all(steps.map(({ id }) => program(id)));
+const first = after && await program(after);
+const parts = steps.map((step, n) => {
+  const now = programs[n].split('\n');
+  const builds = step.builds ?? (n ? [n - 1] : []);
+  const before = first && !n ? [first] : builds.map((one) => programs[one]);
+  const [fresh = new Set<number>(), ...others] = before.map((one) => added(one.split('\n'), now));
+  for (const line of fresh) if (others.some((other) => !other.has(line))) fresh.delete(line);
+  const known = builds.flatMap((one) => steps[one].patch?.boxes ?? []);
+  const beforePatch: Patch | undefined = known.length ? { size: [0, 0], boxes: known, cords: [] } : undefined;
+  const mark = {
+    name: 'fresh-lines',
+    line(this: any, node: any, line: number) {
+      if (fresh.has(line) && now[line - 1].trim() && !now[line - 1].startsWith('#include')) this.addClassToHast(node, 'is-fresh');
+    },
+  };
+  // Code takes one line break off the end, and a copied file needs one.
+  return { ...step, beforePatch, code: `${programs[n]}\n\n`, mark };
+});
+const heights = [104, 98, 92, 86, 80, 74];
+---
+<growing-program class="growing" data-study-accent={accent} role="group" aria-label={label}>
+  <div class="growing__walk" data-markdown-exclude="true" hidden>
+    <ol>
+      {parts.map(({ title }, n) => (
+        <li><button type="button" data-step={n}><span>{n + 1}</span> {title}</button></li>
+      ))}
+    </ol>
+    <button type="button" class="growing__next" data-next>Next</button>
+  </div>
+  {parts.map(({ title, say, hear, drawn, patch, beforePatch, film, keys, sound, code, mark }, n) => (
+    <section data-part={title}>
+      <div class="growing__say">
+        <h3>{title}</h3>
+        <p>{say}</p>
+      </div>
+      {patch && patch.size[0] > 500 && <div class="growing__patch"><PatchChart patch={patch} before={beforePatch} /></div>}
+      <div class:list={['growing__code', { 'growing__code--long': code.split('\n').length > whole }]}>
+        <Code code={code} lang="cpp" theme="github-dark-dimmed" transformers={[mark]} />
+      </div>
+      <div class="growing__side">
+        {film && (film === 'planned' ? <MediaFrame kind="planned" /> : <MediaFrame kind="loop" sound {...film} />)}
+        {drawn && <svg viewBox={drawn.gong ? '0 14 320 186' : '0 14 320 130'} aria-hidden="true">
+          {drawn.bodies === 'bell'
+            ? <path class="body" d="M160 38 C126 38 128 92 104 122 L216 122 C192 92 194 38 160 38 Z" />
+            : Array.from({ length: drawn.count }, (_, i) => {
+                const x = 160 + (i - (drawn.count - 1) / 2) * 32;
+                return <rect class:list={['body', { rests: drawn.hand && i !== 2 }]} x={x - 12} y={82 - heights[i] / 2} width="24" height={heights[i]} rx="4" />;
+              })}
+          {drawn.gong && <><circle class="body" cx="160" cy="168" r="26" /><circle class="boss" cx="160" cy="168" r="8" /></>}
+        </svg>}
+        <p><strong>You should hear</strong> {hear}</p>
+        {patch && patch.size[0] <= 500 && <div class="growing__beside"><PatchChart patch={patch} before={beforePatch} /></div>}
+        {keys && (
+          <dl>
+            {keys.map(([key, does]) => <div><dt>{key.split(' ').map((one) => <kbd>{one}</kbd>)}</dt><dd>{does}</dd></div>)}
+          </dl>
+        )}
+        {sound && (
+          <figure>
+            <audio controls preload="none" src={`${base}${sound.src}`} aria-label={sound.label}></audio>
+            <figcaption>{sound.label}</figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+  ))}
+  {Astro.slots.has('default') && <div class="growing__files"><slot /></div>}
+</growing-program>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('growing-program')) {
+    const parts = [...root.querySelectorAll<HTMLElement>('[data-part]')];
+    const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    let active = 0;
+
+    const show = (index: number) => {
+      active = index;
+      parts.forEach((part, n) => {
+        part.hidden = n !== index;
+        if (n !== index) part.querySelectorAll<HTMLMediaElement>('audio, video').forEach((media) => media.pause());
+      });
+      steps.forEach((step, n) => {
+        if (n === index) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      });
+      next.disabled = index === parts.length - 1;
+      // Bring the first new line into view, inside the program only.
+      const code = parts[index].querySelector('pre')!;
+      const fresh = code.querySelector<HTMLElement>('.is-fresh');
+      code.scrollTop = fresh ? fresh.getBoundingClientRect().top - code.getBoundingClientRect().top + code.scrollTop - 90 : 0;
+    };
+
+    steps.forEach((step, n) => step.addEventListener('click', () => show(n)));
+    next.addEventListener('click', () => show(active + 1));
+    root.querySelector<HTMLElement>('.growing__walk')!.hidden = parts.length < 2;
+    root.dataset.ready = '';
+    show(0);
+  }
+</script>
+
+<style>
+  .growing {
+    --growing-width: min(100vw - 6rem, 80rem);
+    display: block;
+    inline-size: var(--growing-width);
+    margin-inline: calc(50% - var(--growing-width) / 2);
+    margin-block: 1.4rem 3rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-alt);
+  }
+
+  .growing__walk:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .growing__walk ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .growing__walk li { margin: 0; }
+
+  .growing__walk button {
+    min-block-size: 2.75rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .growing__walk button span { color: var(--text-light); }
+  .growing__walk button[aria-current] { border-color: var(--study-accent); }
+  .growing__walk button[aria-current] span { color: var(--study-accent); }
+  .growing__walk .growing__next { padding-inline: 1.3rem; border-color: var(--text); }
+  .growing__walk .growing__next:disabled { opacity: 0.3; cursor: default; }
+
+  .growing :is(button, audio):focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  .growing section:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 0.9rem 1.4rem;
+    margin-block-start: 1rem;
+  }
+
+  .growing:not([data-ready]) section + section {
+    margin-block-start: 2.5rem;
+  }
+
+  .growing__say, .growing__patch { grid-column: 1 / -1; min-inline-size: 0; }
+  .growing__patch { padding-block: 0.6rem; }
+  .growing__beside { margin-block-start: 1.2rem; }
+
+  .growing__say h3 {
+    margin: 0 0 0.3rem;
+    color: color-mix(in srgb, var(--study-accent) 65%, #fff);
+    font: 600 1.3rem / 1.3 Georgia, "Times New Roman", serif;
+  }
+
+  .growing__say p, .growing__side p {
+    margin: 0;
+    font: 1.12rem / 1.5 Georgia, "Times New Roman", serif;
+    text-wrap: pretty;
+  }
+
+  .growing__code { min-inline-size: 0; }
+
+  .growing__code :global(pre) {
+    margin: 0;
+    max-block-size: none;
+    padding: 0.9rem 0;
+    overflow: auto hidden;
+    border: 0;
+    border-radius: 8px;
+    background-color: #0d0f12 !important;
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  /* A small program is seen whole. Only one of several screens scrolls. */
+  .growing__code--long :global(pre) {
+    max-block-size: 34rem;
+    overflow: auto;
+  }
+
+  .growing__files { margin-block-start: 1.2rem; }
+  .growing__files :global(.tutorial-detail) { margin-block: 0; }
+
+  .growing__files :global(pre) {
+    max-block-size: 34rem;
+    overflow: auto;
+  }
+
+  .growing__code :global(pre code) {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .growing__code :global(.line) {
+    display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: 100%;
+    padding-inline: 0.9rem;
+    border-inline-start: 3px solid transparent;
+  }
+
+  .growing__code :global(.line.is-fresh) {
+    border-color: var(--study-accent);
+    background: color-mix(in srgb, var(--study-accent) 11%, transparent);
+  }
+
+  .growing__side > svg {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 15rem;
+    margin: 0 auto 0.8rem;
+  }
+
+  .growing__side .body {
+    fill: color-mix(in srgb, var(--study-accent) 55%, var(--bg-alt));
+  }
+
+  .growing__side .rests {
+    fill: color-mix(in srgb, var(--study-accent) 18%, var(--bg-alt));
+  }
+
+  .growing__side .boss { fill: var(--study-accent); }
+
+  .growing__side dl { margin: 1rem 0 0; }
+
+  .growing__side dl > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding-block: 0.4rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .growing__side dt { display: flex; flex-wrap: wrap; align-content: start; gap: 0.25rem; }
+  .growing__side dd { margin: 0; font: 1rem / 1.45 Georgia, "Times New Roman", serif; }
+
+  .growing__side kbd {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    font: 0.82rem / 1.5 var(--font-mono);
+  }
+
+  .growing__side figure { margin: 1rem 0 0; }
+  .growing__side :global(.media-frame) { margin: 0 0 0.9rem; }
+  .growing__side audio { display: block; inline-size: 100%; }
+
+  .growing__side figcaption {
+    margin-block-start: 0.4rem;
+    color: var(--text-light);
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 62rem) {
+    .growing { --growing-width: 100%; }
+    .growing section:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+    .growing__side > svg { max-inline-size: 14rem; }
+  }
+
+  @media (max-width: 40rem) {
+    .growing { padding: 0.7rem; }
+    .growing__walk:not([hidden]) { align-items: stretch; flex-direction: column; }
+  }
+</style>

@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 const HOST = 'https://media.mayaflux.org/';
 const LOCAL = fileURLToPath(new URL('../media', import.meta.url));
 const MANIFEST = new URL('../src/data/media.json', import.meta.url);
-const TYPES = { '.mp4': 'video/mp4', '.wav': 'audio/wav' };
+const TYPES = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.flac': 'audio/flac' };
 // A path on this site, not the end of a full address.
-const PATHS = /(?<![A-Za-z0-9_.-])\/(?:video|audio)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:mp4|wav)/g;
+const PATHS = /(?<![A-Za-z0-9_.-])\/(?:video|audio)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:mp4|webm|wav|m4a|flac)/g;
 
 const manifest = async () => JSON.parse(await readFile(MANIFEST, 'utf8'));
 

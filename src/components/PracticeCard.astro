@@ -1,0 +1,126 @@
+---
+// One card inside PatcherCards, with two rooms: its idea, which it opens on, and its programs, demos and code in the slot. Links to the cards on either side are at its foot. Without script the programs follow the idea.
+import '../styles/study-colors.css';
+import '../styles/card-ideas.css';
+import type { SubjectTab } from './SubjectTabs.astro';
+
+interface Props extends SubjectTab { next?: SubjectTab; previous?: SubjectTab; /** The first program, named on the way over to them. */ first: string; idea: boolean; }
+
+const { id, title, accent, next, previous, first, idea } = Astro.props;
+---
+<section class="rooms" id={id} data-subject-panel data-opens-on={idea ? 'idea' : 'examples'} data-study-accent={accent}>
+  <p class="rooms__title">{title}</p>
+  {idea && <div class="subject__views rooms__doors" role="group" aria-label={`${title}: what to show`} data-markdown-exclude="true">
+    <button type="button" data-view="idea" aria-pressed="true">The idea</button>
+    <button type="button" data-view="examples" aria-pressed="false">Programs, demos, code</button>
+  </div>}
+  {idea && <div data-view-panel="idea">
+    <div class="card-idea" data-idea={id}><slot name="idea" /></div>
+    <a class="rooms__on" href={`#${id}-programs`} data-markdown-exclude="true"><small>Now make it</small><strong>{first}</strong></a>
+  </div>}
+  <div class="rooms__programs" id={`${id}-programs`} data-view-panel="examples"><slot /></div>
+  <nav class="practice-on" aria-label={`From ${title}`} data-markdown-exclude="true">
+    {previous && (
+      <a href={`#${previous.id}`} data-study-accent={previous.accent}><small>Back to</small><strong>{previous.title}</strong></a>
+    )}
+    {next && (
+      <a class="practice-on__next" href={`#${next.id}`} data-study-accent={next.accent}>
+        <small>Next</small><strong>{next.title}</strong><span>{next.hint}</span>
+      </a>
+    )}
+  </nav>
+</section>
+
+<script>
+  // The same address twice is no change of address, so the way over to the programs is opened here.
+  for (const way of document.querySelectorAll<HTMLAnchorElement>('.rooms__on')) {
+    way.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const room = way.closest('.rooms')!;
+      history.replaceState(null, '', way.hash);
+      room.querySelector<HTMLButtonElement>('.rooms__doors [data-view="examples"]')!.click();
+      room.scrollIntoView({ block: 'start' });
+    });
+  }
+</script>
+
+<style>
+  .rooms { scroll-margin-block-start: calc(var(--heading-offset, 0px) + 0.5rem); }
+
+  .rooms__title {
+    margin: 3rem 0 0;
+    font: 400 clamp(2.2rem, 5vw, 3.6rem) / 1 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.04em;
+  }
+
+  /* With tabs, the tab is the title. */
+  :global(.is-tabs) .rooms__title, .rooms__doors { display: none; }
+
+  :global(.is-tabs) .rooms__doors {
+    display: flex;
+    gap: 2.2rem;
+    margin-block-start: 1.6rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .rooms__doors button {
+    min-block-size: 44px;
+    margin-block-end: -1px;
+    padding: 0.5rem 0;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: none;
+    color: var(--text-light);
+    font: 400 1.35rem / 1.3 Georgia, "Times New Roman", serif;
+    cursor: pointer;
+  }
+
+  .rooms__doors button:hover { color: var(--text); }
+  .rooms__doors button[aria-pressed="true"] { border-color: color-mix(in srgb, var(--study-accent) 60%, var(--border)); color: var(--text); }
+  .rooms__doors button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .rooms__on {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1.4rem;
+    border-block-start: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .rooms__on small { color: var(--text-light); font: 600 0.82rem / 1.4 var(--font-mono); }
+  .rooms__on strong { font: 400 clamp(1.8rem, 3.8vw, 3rem) / 1.15 Georgia, "Times New Roman", serif; letter-spacing: -0.028em; }
+  .rooms__on strong::after { content: " →"; }
+  .rooms__on:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .rooms__on:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+
+  .practice-on {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-block-start: 4rem;
+  }
+
+  .practice-on a {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    flex: 1 1 16rem;
+    max-inline-size: 30rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-block-start: 2px solid color-mix(in srgb, var(--study-accent) 60%, var(--border));
+    border-radius: 8px;
+    background: var(--bg-alt);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .practice-on__next { margin-inline-start: auto; }
+  .practice-on a:hover { background: color-mix(in srgb, var(--text) 4%, var(--bg-alt)); }
+  .practice-on a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .practice-on small { color: var(--text-light); font: 600 0.82rem / 1.4 var(--font-mono); }
+  .practice-on strong { font: 400 1.6rem / 1.15 Georgia, "Times New Roman", serif; letter-spacing: -0.02em; }
+  .practice-on span { color: var(--text-light); font: 1rem / 1.4 Georgia, "Times New Roman", serif; }
+</style>

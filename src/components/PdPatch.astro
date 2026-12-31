@@ -1,0 +1,112 @@
+---
+// A Pure Data file drawn as Pure Data draws it, read from examples/. Knows the boxes, messages, toggles, comments and cords these patches use.
+interface Props {
+  /** The file, under examples/. */
+  file: string;
+  about: string;
+}
+
+const { file, about } = Astro.props;
+const sources = import.meta.glob<string>('/examples/**/*.pd', { query: '?raw', import: 'default' });
+const read = sources[`/examples/${file}`];
+if (!read) throw new Error(`PdPatch: no ${file} in examples/`);
+const name = file.split('/').at(-1)!;
+const own = new Set(Object.keys(sources).filter((path) => path.startsWith(`/examples/${file.slice(0, file.lastIndexOf('/'))}/`)).map((path) => path.split('/').at(-1)!.slice(0, -3)));
+
+const records = (await read()).split(/(?<!\\);\n/).filter(Boolean);
+const plain = (text: string) => text.replace(/ \\, /g, ', ').replace(/\\; /g, '; ').replace(/\\(.)/g, '$1');
+const boxes = records.filter((line) => /^#X (obj|msg|text) /.test(line)).map((line) => {
+  const [, kind, x, y, rest] = line.match(/^#X (\w+) (\d+) (\d+) (.*)$/s)!;
+  const toggle = rest.startsWith('tgl ');
+  const says = toggle ? '' : plain(rest);
+  return { kind, x: +x, y: +y, says, toggle, w: toggle ? 20 : Math.max(says.length * 7.4 + 9, 26), first: rest.split(' ')[0] };
+});
+const cords = records.filter((line) => line.startsWith('#X connect ')).map((line) => line.split(' ').slice(2).map(Number));
+
+const letters = ({ says }: { says: string }) => says.split(' ').slice(1);
+const highest = (says: string) => Math.max(1, ...[...says.matchAll(/\$[fisvx](\d)/g)].map(([, n]) => +n));
+/** How many places a box has below it and above it, which is where cords are spread. */
+const outlets = (box: typeof boxes[number]) => {
+  if (box.kind === 'msg') return 1;
+  switch (box.first) {
+    case 'select': case 'route': return letters(box).length + 1;
+    case 't': case 'unpack': return letters(box).length;
+    case 'gap': return 3;
+    case 'hand': return 6;
+    case 'moses': case 'across': case 'threshold~': case 'keyname': return 2;
+    case 'expr': return box.says.split(';').length;
+    default: return 1;
+  }
+};
+const inlets = (box: typeof boxes[number]) => {
+  if (box.kind === 'msg' || box.toggle) return 1;
+  switch (box.first) {
+    case 'select': return letters(box).length === 1 ? 2 : 1;
+    case 'pack': return letters(box).length;
+    case 'expr': case 'expr~': case 'fexpr~': return highest(box.says);
+    case '+~': case '-~': case 'swing': case 'asks': case 'room': case 'string': case 'answers': case 'reed': return 2;
+    case 'seat': case 'fill': case 'f': case '+': case '*': case '/': case '*~': case 'spigot': case 'moses': case 'metro': case 'delay': case 'osc~': case 'dac~': case 'mod': return 2;
+    case 'clip': case 'across': return 3;
+    default: return 1;
+  }
+};
+const high = 20;
+const across = (box: typeof boxes[number], place: number, places: number) => box.x + 4 + (places > 1 ? (place * (box.w - 8)) / (places - 1) : 0);
+const sounds = ({ first, kind }: typeof boxes[number], out: number) => kind === 'obj' && ((first.endsWith('~') && !['samplerate~', 'threshold~'].includes(first)) || (first === 'hand' && !out) || ['skin', 'swing', 'across', 'mode', 'bar', 'pot', 'row', 'pots', 'gong', 'string', 'bridge', 'answers', 'reed'].includes(first));
+const outline = ({ kind, x, y, w }: typeof boxes[number]) => (kind === 'msg'
+  ? `M${x} ${y} H${x + w + 4} L${x + w} ${y + 4} V${y + high - 4} L${x + w + 4} ${y + high} H${x} Z`
+  : `M${x} ${y} H${x + w} V${y + high} H${x} Z`);
+const right = Math.max(...boxes.map(({ x, w }) => x + w + 20));
+const bottom = Math.max(...boxes.map(({ y }) => y)) + high + 16;
+---
+<figure class="pd-patch">
+  <figcaption><strong>{name}</strong> {about}</figcaption>
+  <div class="pd-patch__scroll" tabindex="0" role="region" aria-label={`${name}, drawn`}>
+    <svg viewBox={`0 0 ${right} ${bottom}`} width={right} height={bottom} role="img" aria-label={`The patch ${name}: ${about}`}>
+      {cords.map(([from, out, to, into]) => {
+        const [a, b] = [boxes[from], boxes[to]];
+        return <line class:list={{ sound: sounds(a, out) }} x1={across(a, out, outlets(a))} y1={a.y + high} x2={across(b, into, inlets(b))} y2={b.y} />;
+      })}
+      {boxes.map((box) => (
+        <g class:list={[box.kind, { own: box.kind === 'obj' && own.has(box.first) }]}>
+          {box.kind !== 'text' && <path d={outline(box)} />}
+          <text x={box.x + (box.kind === 'text' ? 0 : 4)} y={box.y + 14}>{box.says}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+</figure>
+
+<style>
+  .pd-patch {
+    display: inline-grid;
+    grid-template-columns: minmax(0, max-content);
+    max-inline-size: 100%;
+    margin: 0.6rem 1.4rem 1.2rem 0;
+    vertical-align: top;
+  }
+
+  figcaption {
+    margin-block-end: 0.5rem;
+    font: 1.05rem / 1.5 Georgia, "Times New Roman", serif;
+    text-wrap: pretty;
+    max-inline-size: 28rem;
+  }
+
+  figcaption strong { font: 600 0.92rem / 1.4 var(--font-mono); }
+
+  .pd-patch__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #0d0f12;
+  }
+
+  svg { display: block; max-inline-size: none; }
+  line { stroke: #8b949e; stroke-width: 1; }
+  line.sound { stroke-width: 2.5; }
+  path { fill: #161a1f; stroke: #8b949e; stroke-width: 1; }
+  .own path { fill: #262b33; stroke: #c9d1d9; }
+  text { fill: #e6e9ee; font: 12px var(--font-mono); }
+  .text text { fill: #9aa4af; }
+</style>

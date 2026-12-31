@@ -1,304 +1,240 @@
 ---
-title: "Rosetta Stone: Unlearning to Relearn:"
+title: "Coming from another tool"
 url: "/onboarding/"
+description: "Guides for people who already make things in openFrameworks, Pure Data, Max, SuperCollider, Processing or p5.js, and want to see what they can carry on into MayaFlux."
 navigation:
   kind: "section"
   unlisted: true
+compatibility: "0.6.1"
+automatedDiscovery: true
+markdownExport: false
 ---
 
-import Card from '../../../components/Card.astro';
+import PersonaHub from '../../../components/PersonaHub.astro';
 
-<Card class="wide">
-<p>
-You already know how to think creatively in computational space.
-</p>
+export const entries = [
+  {
+    id: 'openframeworks',
+    title: 'openFrameworks',
+    accent: 'lime',
+    status: 'available',
+    statusLabel: 'Work in progress. Graphics and Time are written.',
+    question: 'Can one sheet of cloth be the picture and the sound?',
+    body: [
+      'It begins with the sketch everybody has made, a dot that follows the pointer, and carries on from there: the dot remembers, it is heard, it gets a body, others arrive. Then come larger works, each built in layers, with films and whole programs to download.',
+    ],
+    primary: { label: 'Open the openFrameworks guide', href: '/onboarding/openframeworks/' },
+    groups: [
+      { label: 'What is in it', links: [
+        { label: 'One very basic sketch, carried on', href: '/onboarding/openframeworks/#one-very-basic-sketch-carried-on' },
+        { label: 'A sheet, seen and heard', href: '/onboarding/openframeworks/#a-sheet-seen-and-heard' },
+        { label: 'A marsh at night', href: '/onboarding/openframeworks/#a-marsh-at-night' },
+        { label: 'One place, many times', href: '/onboarding/openframeworks/#one-place-many-times' },
+        { label: 'A sentence, sung', href: '/onboarding/openframeworks/#a-sentence-sung' },
+      ] },
+      { label: 'If you want the familiar things first', links: [
+        { label: 'Forms, lamps, particles, loops, pictures and controls in a few lines', href: '/personas/visual_artist_starting/familiar/' },
+      ] },
+    ],
+  },
+  {
+    id: 'pure-data',
+    title: 'Pure Data',
+    accent: 'coral',
+    status: 'available',
+    statusLabel: 'Work in progress. Three ways in.',
+    question: 'What if the strings shape the reed that wakes them?',
+    body: [
+      'Each way in begins with one small sound, a bell, a breath or a tap on a skin, and adds one thing at a time until it is something to play. Every step is a whole program, with what is new in it marked, and the first ones are drawn as a patch as well.',
+    ],
+    primary: { label: 'Open the Pure Data guide', href: '/onboarding/pure_data/' },
+    groups: [
+      { label: 'What is in it', links: [
+        { label: 'To the gong', href: '/onboarding/pure_data/#gamelan', note: 'From one bell to a row of bronze keys, and then a gamelan you lead.' },
+        { label: 'Shehnai and sitar', href: '/onboarding/pure_data/#sympathy', note: 'A reed and strings that shape each other, a ground to improvise on, and an evening out of one phrase.' },
+        { label: 'Late for what?', href: '/onboarding/pure_data/#pulse', note: 'A pulse that was never even, drums that wait for room, and a rhythm that nobody plays.' },
+      ] },
+      { label: 'If you want the familiar things first', links: [
+        { label: 'Oscillators, envelopes, filters and clocks in a line or two', href: '/personas/musician_starting/familiar/' },
+      ] },
+    ],
+  },
+  {
+    id: 'max',
+    title: 'Max',
+    accent: 'amber',
+    status: 'rewrite',
+    statusLabel: 'Old. We will make a new one, as we did for Pure Data.',
+    question: 'What do I take with me when I leave the patcher?',
+    body: [
+      'What you know from patching is what the Pure Data guide starts from too, so begin there. The old guide is an essay on the patcher and on gen~, and it stays here until the new one is made.',
+    ],
+    primary: { label: 'Start with the Pure Data guide', href: '/onboarding/pure_data/' },
+    groups: [
+      { label: 'The old guide', links: [
+        { label: 'Thinking past the patcher', href: '/onboarding/max_msp/' },
+      ] },
+    ],
+  },
+  {
+    id: 'supercollider',
+    title: 'SuperCollider',
+    accent: 'lavender',
+    status: 'planned',
+    statusLabel: 'Not written yet.',
+    question: 'Can a score hear what it is playing, and change its mind?',
+    body: [
+      'You already write sound and time as text, and you are used to changing it while it runs. In MayaFlux the pattern, the instrument and every sample in it are in the same program and can reach each other, and a running project can take new C++ while it plays.',
+    ],
+    groups: [
+      { label: 'Until the guide exists', links: [
+        { label: 'Who decides what comes next', href: '/personas/musician_starting/words/' },
+        { label: 'Several lines, two instruments', href: '/personas/musician_starting/lines/' },
+        { label: 'Take a recording to pieces', href: '/personas/musician_starting/grains/' },
+      ] },
+    ],
+  },
+  {
+    id: 'processing',
+    title: 'Processing',
+    accent: 'blue',
+    status: 'planned',
+    statusLabel: 'Not written yet.',
+    question: 'What can a sketch remember?',
+    body: [
+      'You know what it is to have an idea in the morning and see it move by noon. Keep that. The first sketch of the openFrameworks guide starts where yours do, with a dot and a pointer, and by its second step the path you drew is material.',
+    ],
+    groups: [
+      { label: 'Until the guide exists', links: [
+        { label: 'One very basic sketch, carried on', href: '/onboarding/openframeworks/#one-very-basic-sketch-carried-on' },
+        { label: 'Ghosts: keep where things have been', href: '/personas/visual_artist_starting/ghosts/' },
+        { label: 'Form: from a rule', href: '/personas/visual_artist_starting/form/' },
+      ] },
+    ],
+  },
+  {
+    id: 'p5js',
+    title: 'p5.js',
+    accent: 'mint',
+    status: 'planned',
+    statusLabel: 'Not written yet.',
+    question: 'Can I take hold of what I drew, and hear it?',
+    body: [
+      'You make things that answer whoever opens them. Here the answer can go through a picture, a sound and a body at once, because all of them are the same kind of data. MayaFlux runs on your computer and not in a browser.',
+    ],
+    groups: [
+      { label: 'Until the guide exists', links: [
+        { label: 'Touch: take hold of the picture', href: '/personas/visual_artist_starting/touch/' },
+        { label: 'Play a picture', href: '/personas/musician_starting/pictures/' },
+        { label: 'A sheet, seen and heard', href: '/onboarding/openframeworks/#a-sheet-seen-and-heard' },
+      ] },
+    ],
+  },
+  {
+    id: 'elsewhere',
+    title: 'Coming from none of these?',
+    accent: 'rose',
+    status: 'general',
+    statusLabel: 'Available.',
+    body: [
+      'Then start from what you do and not from what you did it with. Foundations asks for nothing but a sound, a picture or a film of your own.',
+    ],
+    primary: { label: 'Start Foundations', href: '/tutorials/sculpting-data/foundations/' },
+    groups: [
+      { label: 'By practice', links: [
+        { label: 'Guides for musicians, visual artists and others', href: '/personas/' },
+      ] },
+    ],
+    wide: true,
+  },
+];
 
-<p>
-Not because you learned it somewhere else, but because the tools you've used trained you to think in specific patterns: patterns that made sense for those tools' architectures, their historical constraints, their commercial compromises.
-</p>
+<PersonaHub entries={entries}>
 
-<p>
-This isn't about "migration guides" or "feature comparison tables." Those documents assume the goal is to recreate what you already do, just in a different environment. That's not the goal.
-</p>
+<div slot="lead">
 
-<p>
-<strong>The goal is to recognize which patterns you learned are computational truths, and which are artifacts of tools that were built to solve yesterday's problems.</strong>
-</p>
-</Card>
+<div class="persona-lead__grid">
 
-<Card>
-<h2>These Aren't Translations</h2>
+<section>
 
-<p>
-When you learn a human language, you don't just memorize word for word translations. You learn to <em>think</em> in that language: its idioms, its grammar, its ways of structuring ideas that don't map 1:1 to your native tongue.
-</p>
+<p class="persona-lead__key">You already know how to think in computational space.</p>
 
-<p>
-The documents that follow work the same way. They don't tell you "in Pure Data you use [metro], in MayaFlux you use Kriya::metro." That's missing the point.
-</p>
+<p>The tools you have used taught you. Each of them was a brilliant answer to a time and a place, and MayaFlux would not exist without them. What they showed you is yours, and it comes with you.</p>
 
-<p>
-They tell you: "Pure Data taught you that time is discrete ticks at control rate. MayaFlux asks: what if time is just another processing precision you choose, like sample rate or frame rate or whatever computational resolution your idea requires?"
-</p>
+</section>
 
-<p>
-<strong>The shift isn't about syntax. It's about possibility space.</strong>
-</p>
-</Card>
+<section>
 
-<Card>
-<h2>What You're Actually Unlearning</h2>
+<p class="persona-lead__key">Some of what you learned is how computation works. Some of it is how that tool was built.</p>
 
-<p>
-Every tool you've used made architectural decisions that became invisible to you:
-</p>
+<p>From the inside the two feel the same. After enough years, both are simply how things are. These guides are for finding out which is which, with your own hands.</p>
 
-<p>
-<strong>Pure Data:</strong> Separated audio rate from control rate because that's how analog hardware worked. Digital computation has no such boundary.
-</p>
+</section>
 
-<p>
-<strong>SuperCollider:</strong> Separated the language from the server because network audio was the goal. Your code doesn't need that boundary.
-</p>
+<section>
 
-<p>
-<strong>p5.js:</strong> Made you clear and redraw every frame because that's how display hardware worked in 1985. Modern GPUs process data pipelines, not draw calls.
-</p>
+<p class="persona-lead__key">These are not translations.</p>
 
-<p>
-<strong>openFrameworks:</strong> Built on OpenGL because that was the graphics API available. OpenGL ended at 4.6, and Vulkan took over. Your creative ideas didn't end with it.
-</p>
+<p>There is no table of equivalents. Each guide starts from something you have made before and carries it on, until it is somewhere you had no reason to go.</p>
 
-<p>
-<strong>Max/MSP:</strong> Made everything visual because WYSIWYG was revolutionary in 1988. Text is actually more precise for complex logic.
-</p>
-
-<p>
-None of these were <em>wrong</em> choices. They were brilliant solutions to the constraints of their time.
-</p>
-
-<p>
-<strong>But you don't have those constraints anymore.</strong>
-</p>
-
-<p>
-MayaFlux doesn't exist because those tools are "bad." It exists because computational substrate has evolved, and new paradigms become possible when you're not maintaining backward compatibility with architectures from decades ago.
-</p>
-</Card>
-
-<Card>
-<h2>This Is About Mental Models, Not Features</h2>
-
-<p>
-You don't need to "learn MayaFlux" before reading these. You need to be willing to question assumptions you didn't know you had.
-</p>
-
-<p>
-When Pure Data made you think "audio and control are different domains," that became invisible. It's just "how things work." These documents make those invisible assumptions visible, then ask: "is that actually true, or just true for Pure Data?"
-</p>
-
-<p>
-When SuperCollider made you write SynthDefs that got sent to a server, that separation became natural. "Of course synthesis happens on the server, control happens in the language." These documents ask: "what if everything just... runs where you write it?"
-</p>
-
-<p>
-When p5.js made you write a draw() loop, that became "how graphics work." These documents ask: "what if you never draw anything, and instead define how data should flow to the GPU?"
-</p>
-
-<p>
-<strong>The "features" are just consequences of different mental models.</strong>
-</p>
-
-<p>
-Once you see <em>why</em> your current tools work the way they do, and recognize that those reasons were historical accidents, not computational laws, the MayaFlux API becomes obvious. You're not memorizing a new syntax. You're thinking in a paradigm where those old boundaries don't exist.
-</p>
-</Card>
-
-<Card>
-<h2>How to Read These</h2>
-
-<p>
-Pick the tool that shaped your thinking the most. Not the one you're "most expert" in. The one whose patterns feel most <em>natural</em> to you.
-</p>
-
-<p>
-That's the tool whose assumptions are most deeply embedded in how you think about creative computing.
-</p>
-
-<p>
-Read that document. Not to memorize mappings, but to watch your own assumptions surface and dissolve.
-</p>
-
-<p>
-You'll recognize patterns: "oh, I always thought X was necessary because..." And then you'll see: "...but that was just Y's architecture, not a computational requirement."
-</p>
-
-<p>
-<strong>That moment: that's what these documents are for.</strong>
-</p>
-
-<p>
-Once you've had it, the MayaFlux API isn't something you "learn." It's something you recognize as the obvious way to express ideas you already had but couldn't fully articulate in tools that weren't built for them.
-</p>
-</Card>
-
-<Card>
-<h2>You Already Know How to Do This</h2>
-
-<p>
-Every creative practitioner does this constantly.
-</p>
-
-<p>
-A painter trained in oil learns watercolor: not by finding "oil equivalents" in water based media, but by recognizing which techniques were paint specific and which were about light, form, composition.
-</p>
-
-<p>
-A jazz musician learning classical doesn't just "translate" their improvisational vocabulary. They recognize which patterns were jazz specific (call and response, swing feel) and which were music universal (harmonic progression, melodic contour).
-</p>
-
-<p>
-<strong>You already know how to distinguish tool specific patterns from domain truths.</strong>
-</p>
-
-<p>
-These documents just make that process explicit for creative computation.
-</p>
-</Card>
-
-# Choose Your Starting Tool
-
-<div class="card-grid">
-
-<Card class="vertical">
-<h3><a href="pure_data/">From Pure Data</a></h3>
-<p>
-<strong>What you learned:</strong> Message passing, control rate vs audio rate, event driven patching
-</p>
-<p>
-<strong>What changes:</strong> Data flows continuously; transformations happen at every sample; "rates" are just processing precisions you choose
-</p>
-<p>
-<em>"Metro isn't a metronome. It's time evaluated at whatever precision your idea requires."</em>
-</p>
-</Card>
-
-<Card class="vertical">
-<h3><a href="max_msp/">From Max/MSP</a></h3>
-<p>
-<strong>What you learned:</strong> Visual patching, message dispatch, object libraries
-</p>
-<p>
-<strong>What changes:</strong> Explicit pipelines you compose with code. Git friendly text instead of opaque binaries. Cross domain coordination that Max makes painful.
-</p>
-<p>
-<em>"Same compositional thinking, but your patches are version controlled code."</em>
-</p>
-</Card>
-
-<Card class="vertical">
-<h3><a href="openframeworks/">From openFrameworks (WIP)</a></h3>
-<p>
-<strong>What you learned:</strong> A loop to fill in, good tools to call from it, and a lot of code of your own to join them
-</p>
-<p>
-<strong>What changes:</strong> Sound, image, time and input are not separate departments. One can be the other, and neither has to lead. Three pieces, each built in seven steps with films and programs.
-</p>
-<p>
-<em>"One sheet of cloth is the picture and the sound. Tear it and both of them tear."</em>
-</p>
-</Card>
-
-<Card class="vertical">
-<h3><span class="planned-link">From SuperCollider (Planned)</span></h3>
-<p>
-<strong>What you learned:</strong> SynthDefs on the server, Patterns in the language, OSC boundaries between thought and sound
-</p>
-<p>
-<strong>What changes:</strong> No server. Everything you write runs right where you write it. Complete access to every computational step.
-</p>
-<p>
-<em>"Nodes aren't UGens. They're transformations you can reach inside and modify."</em>
-</p>
-</Card>
-
-<Card class="vertical">
-<h3><span class="planned-link">From p5.js (Planned)</span></h3>
-<p>
-<strong>What you learned:</strong> setup() once, draw() every frame, imperative rendering loops
-</p>
-<p>
-<strong>What changes:</strong> No draw calls. Define how geometry gets generated; GPU processes it. Data pipelines, not rendering commands.
-</p>
-<p>
-<em>"You don't draw particles. You define how particle data flows to the GPU."</em>
-</p>
-</Card>
-
-
-<Card class="vertical">
-<h3><span class="planned-link">From Processing (Planned)</span></h3>
-<p>
-<strong>What you learned:</strong> Creative coding as educational scaffolding, simplified APIs, "code as sketch"
-</p>
-<p>
-<strong>What changes:</strong> Full computational power without training wheels. Same creative immediacy, but nothing's hidden "for your own good."
-</p>
-<p>
-<em>"Processing taught you to think computationally. MayaFlux removes the guardrails."</em>
-</p>
-</Card>
+</section>
 
 </div>
 
-<Card class="wide">
-<h2>What Happens After</h2>
+</div>
 
-<p>
-You'll read one of these. Something will click differently than you expected.
-</p>
+<div slot="ideas">
 
-<p>
-Not "oh, I know how to translate my workflow now." More like "wait, I've been accepting limitations that weren't actually necessary."
-</p>
+<h2 id="philosophy">What these guides are for</h2>
 
-<p>
-Then you'll have a moment where you think about something you've always wanted to build but couldn't quite articulate in your current tools. And you'll realize: "oh. MayaFlux could actually do that."
-</p>
+<div class="persona-ideas__grid">
 
-<p>
-<strong>That's when you start building.</strong>
-</p>
+<section>
 
-<p>
-Not because you "learned MayaFlux." Because you recognized that your creative ideas were never tool specific: you just needed substrate that didn't constrain them to yesterday's architectures.
-</p>
-</Card>
+### Not word for word
 
-<Card class="wide">
-<h2>These Documents Are Incomplete</h2>
+When you learn a language you do not memorise replacements for words. You learn to think in it: its idioms, its grammar, the things it can say that yours cannot. The same is true here. What is worth coming for is what you had no words for.
 
-<p>
-Deliberately.
-</p>
+</section>
 
-<p>
-They don't cover every feature. They don't explain every API call. They don't give you a comprehensive migration path.
-</p>
+<section>
 
-<p>
-Because that's not the point. The point is the mental shift. Once you have that, the API documentation makes sense. The examples become obvious. The patterns emerge naturally.
-</p>
+### What became invisible
 
-<p>
-<strong>Start with the paradigm shift. The implementation details come after.</strong>
-</p>
+Every tool decides some things early. Where time is counted. What is a sound and what is a picture. Who runs the loop. They have to be decided, and they were decided well. But a decision you have lived with for ten years no longer looks like one. A guide puts it back in front of you, so that this time you can decide.
 
-<p>
-Welcome. Pick your starting tool. Be willing to question everything you thought was "just how things work."
-</p>
+</section>
 
-<p>
-The substrate will meet you there.
-</p>
-</Card>
+<section>
+
+### You have done this before
+
+A painter trained in oil does not learn watercolour by looking for the oil in it. They find out which part of what they knew was about paint, and which was about light, form and composition. A musician who moves from one tradition to another does the same. You know how to tell the craft from the material.
+
+</section>
+
+<section>
+
+### Choose the one that feels natural
+
+Not the tool you know best. The one whose ways feel so natural that you would not call them ways. That is where the most has become invisible, and where the most is waiting.
+
+</section>
+
+<section>
+
+### Nothing to forget
+
+Nobody is asking you to leave a tool, or to think less of it. What you made there was real, and so is what you can still make there. This is only a place where some of what had to be decided for you is open again.
+
+</section>
+
+</div>
+
+<p class="persona-ideas__close">Pick the one that shaped you. Be willing to question what you thought was just how things work. The substrate will meet you there.</p>
+
+<p class="persona-ideas__back"><a href="#persona-guides">Back to the guides ↑</a></p>
+
+</div>
+
+</PersonaHub>

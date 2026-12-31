@@ -26,8 +26,8 @@ MANIFEST = PROJECT / "src/data/media.json"
 KEYS = Path.home() / ".config/mayaflux/r2.env"
 HOST = "media.mayaflux.org"
 BUCKET = "mayaflux-media"
-TYPES = {".mp4": "video/mp4", ".wav": "audio/wav"}
-NAME = re.compile(r"/(?:video|audio)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:mp4|wav)")
+TYPES = {".mp4": "video/mp4", ".webm": "video/webm", ".wav": "audio/wav", ".m4a": "audio/mp4", ".flac": "audio/flac"}
+NAME = re.compile(r"/(?:video|audio)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:mp4|webm|wav|m4a|flac)")
 REFERENCE = re.compile(r"(?<![A-Za-z0-9_.-])" + NAME.pattern)
 DIST_LIMIT = 500_000_000
 
@@ -39,7 +39,7 @@ def load_manifest() -> dict[str, dict]:
 def describe(file: Path) -> tuple[str, dict]:
     path = "/" + file.relative_to(MEDIA).as_posix()
     if not NAME.fullmatch(path):
-        raise SystemExit(f"Name media/{path[1:]} with letters, digits, - and _, as .mp4 or .wav in video/ or audio/.")
+        raise SystemExit(f"Name media/{path[1:]} with letters, digits, - and _, as {', '.join(TYPES)} in video/ or audio/.")
     with file.open("rb") as stream:
         digest = file_digest(stream, "sha256").hexdigest()
     stem, extension = path[1:].rsplit(".", 1)
