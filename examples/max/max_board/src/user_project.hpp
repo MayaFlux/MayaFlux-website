@@ -1,6 +1,6 @@
 #pragma once
 
-#include "chart.hpp"
+#include "ask.hpp"
 
 void settings()
 {
@@ -129,11 +129,11 @@ inline void bring_in(Board& board)
     board.picked = std::move(picked);
 
     // In Voiced, and it starts here
-    const auto& taken = board.sound->grain_taken;
-    if (taken && taken->first == board.chunks.grains && taken->second != board.lit) {
-        board.lit = taken->second;
-        if (!std::ranges::contains(board.picked, taken->second)) {
-            if (const auto which = bring(board, taken->second)) {
+    const auto taken = taken_chunk(board);
+    if (taken && taken != board.lit) {
+        board.lit = taken;
+        if (board.sound->grain_taken->first != board.chunks.grains || !std::ranges::contains(board.picked, *taken)) {
+            if (const auto which = bring(board, *taken)) {
                 press(board, *which);
             }
         }
@@ -303,6 +303,10 @@ inline std::pair<std::shared_ptr<Core::Window>, std::shared_ptr<Forma::MappedSta
  * one and it lies on the board. It has the same ports. How much it moves is where
  * a sound has how loud it is, and any cord goes from one to the other.
  *
+ * Press A over a sound to ask what else is like it. The answer is a list of chunks
+ * too, so it is a strip in Voiced, and a round on the board from the most alike
+ * to the least. Any of them can be asked about in turn.
+ *
  * Press a card to start there. Drag from a port to another card for a cord, drag
  * a card to move it. Right press pulls out a cord, or takes a card away. Space
  * stops everything.
@@ -348,7 +352,7 @@ void compose()
     Forma::readout(surface, text_box({ 20, 850 }, { 1460, 34 }), std::make_shared<Forma::MappedState<float>>(),
         [](float) {
             return std::string("press a card to start   drag from a port   white: go on   "
-                               "colour: a property   right press: pull out   Space: stop");
+                               "colour: a property   right press: pull out   A: what is like it?   Space: stop");
         });
     auto names = std::make_shared<Names>(write_names(surface));
 
@@ -363,6 +367,11 @@ void compose()
         shown->write(0.0F);
     });
     on_key_pressed(window, IO::Keys::Space, [board] { silence(*board); });
+    on_key_pressed(window, IO::Keys::A, [board] {
+        if (const auto which = card_at(*board, board->hand); which && !board->cards[*which].film) {
+            ask(*board, board->cards[*which].chunk);
+        }
+    });
     window->show();
     screen->show();
 }

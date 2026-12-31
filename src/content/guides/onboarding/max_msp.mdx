@@ -21,6 +21,7 @@ import ThreePlaces from '../../../components/ThreePlaces.astro';
 
 export const tabs = [
   { id: 'board', title: 'What follows what', hint: 'The board, corded while it plays', accent: 'blue' },
+  { id: 'ask', title: 'Ask it', hint: 'What else sounds like this?', accent: 'coral' },
   { id: 'try', title: 'Try it', hint: 'A small one, here in the page', accent: 'amber' },
   { id: 'program', title: 'The program', hint: 'To download, play and change', accent: 'mint' },
 ];
@@ -31,7 +32,20 @@ This page is being written. What Max shares with Pure Data, the bodies, the stri
 
 In a patch, a sound passes through what you built and out at the other end. Here it stays where it is, and you open it: as the recording, to cut and mark; as a space, with a point for every piece; as a board, for what follows what.
 
-<ThreePlaces />
+<ThreePlaces film="max-three" data="threePlaces"
+  alt="Three windows at once. A recording with a strip of pieces under it, a dark space with a point for every piece, and a board where some of them are boxes joined by cords. The piece that is played is lit in all three"
+  lines={[
+    { where: 'voiced', name: 'Voiced', does: 'the whole reading, to cut and mark', line: 'board->sound->grains.emplace_back("chunks", board->chunks.grains);' },
+    { where: 'space', name: 'The grain space', does: 'every piece as a point, to look through', line: 'board->grains->use(board->chunks.grains);' },
+    { where: 'board', name: 'The board', does: 'what follows what', line: 'board.sound->grain_taken.emplace(board.chunks.grains, chunk);' },
+  ]}
+  parts={[
+    { at: 0, name: 'It goes round', says: 'Five pieces of a poem, corded in a round on the board. Whichever is played is lit in all three windows.' },
+    { at: 9, name: 'Pressed in the space', says: 'A point is pressed in the space. It lies on the board now.', hand: 'space' },
+    { at: 11.9, name: 'Corded on the board', says: 'A white cord is drawn to it on the board. In the space that is a line between two points.', hand: 'board' },
+    { at: 16.4, name: 'Pressed in Voiced', says: 'Another piece is pressed in the recording itself. It comes to the board, and starts.', hand: 'voiced' },
+    { at: 19.9, name: 'Corded in', says: 'It is corded in too, and plays its part from here on.', hand: 'board' },
+  ]} />
 
 All three were given the same list of pieces, and that is all that joins them. Which piece is being played is written on the sound itself, where any window can read it. Two of the windows ship with MayaFlux and have never heard of the third. The board was written for this page.
 
@@ -69,6 +83,31 @@ The arcs under the film are the rounds: the same five pieces, drawn as long as t
 
 <OpenRoom {...tabs[1]}>
 
+## Ask it
+
+Where does a list of pieces come from? The first was cut where the reader is quietest. The next ones you ask for. Put your hand on a piece and press **A**: what else sounds like this?
+
+<ThreePlaces film="max-alike" data="threeAlike"
+  alt="A recording, a space of points and an empty board. One piece is pressed in the recording and lies on the board. Then five more join it in a round, and a strip with only those six appears under the recording. One of them is asked about in turn, and a second round grows out of the first"
+  lines={[
+    { where: 'voiced', name: 'Voiced', does: 'has it as a strip of its own', line: 'lists.emplace_back(std::format("like {}", about), question.grains);' },
+    { where: 'space', name: 'The grain space', does: 'marks where they are', line: 'board.grains->select(question.alike);' },
+    { where: 'board', name: 'The board', does: 'lays them in a round', line: 'lay_round(board, question.alike);' },
+  ]}
+  parts={[
+    { at: 0, name: 'One piece', says: 'The board is empty. A piece is pressed in the recording, and lies there alone.', hand: 'voiced' },
+    { at: 4.2, name: 'What is like it?', says: 'Five are found, numbered from the most alike. They go round, and they are a strip under the recording.', hand: 'board' },
+    { at: 16.1, name: 'And like this one?', says: 'The last of the five is asked about. It leaves the round for a new one, so the first round now leads into the second.', hand: 'board' },
+  ]} />
+
+The answer is not a number. It is a list of pieces, as the first one was, so whatever could be done with that can be done with this. You can hear it, cord it, press it in its own strip, or ask about any piece in it.
+
+Alike means alike in what the board listens for: how loud a piece is among the others, how bright, how high and how rough. It knows nothing of words. Sometimes it is right in a way you would not have thought of, and sometimes it is only right by its own lights. What it listens for is one line in `ask.hpp`, and it is yours to change.
+
+</OpenRoom>
+
+<OpenRoom {...tabs[2]}>
+
 ## Try it
 
 Three pieces of the voice and one of the dance, by the same rules. Press a box to start. Drag from a dot at its right to another box for a cord, and press a cord to pull it out.
@@ -85,7 +124,7 @@ And there is no filter on this board, and no way to build one. For a new sound o
 
 </OpenRoom>
 
-<OpenRoom {...tabs[2]}>
+<OpenRoom {...tabs[3]}>
 
 ## The program
 
@@ -98,6 +137,7 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
 <ProgramFiles example="max/max_board" files={[
   { path: 'src/user_project.hpp', about: 'What hands do, what is on the board to begin with, and which windows open. Start here.' },
   { path: 'src/board.hpp', about: 'The boxes and the cords, and how one goes on to the next. What a cord does is in shape_of, and it is the same for a voice and a dance.' },
+  { path: 'src/ask.hpp', about: 'What is like a piece, and how the answer becomes a strip and a round.' },
   { path: 'src/chunks.hpp', about: 'Where the reading is cut and what is measured in it. The names of the dots are at the top, with how far each reaches. Ranks are here too.' },
   { path: 'src/film.hpp', about: 'The same for the film: cut where it is stillest, and measured in the same five places.' },
   { path: 'src/chart.hpp', about: 'What it looks like. Nothing that sounds depends on it.' },
@@ -114,6 +154,7 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
     ['Drag', 'From a dot at the right of a box to another box: white for the sound, a colour for what was found. Anywhere else on a box moves it.'],
     ['Right press', 'Pulls out a cord, or takes a box away.'],
     ['Foot', 'Press a stretch of the dance to bring it up.'],
+    ['A', 'Asks what sounds like the box under the pointer.'],
     ['Space', 'Stops everything.'],
   ]} />
 

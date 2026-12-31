@@ -25,6 +25,13 @@ struct Cord {
     bool operator==(const Cord&) const = default;
 };
 
+/** What was asked about a chunk: which others are most like it. */
+struct Question {
+    size_t about {};
+    std::vector<size_t> alike; ///< The one asked about first, then from most to least alike
+    std::shared_ptr<std::vector<Grain>> grains; ///< The same, as a list any window can show
+};
+
 /** The board: which chunks lie on it, what is corded to what, and the voices that sound them. */
 struct Board {
     std::shared_ptr<Voiced::VoicedWorkflow> voiced;
@@ -38,6 +45,7 @@ struct Board {
     std::vector<Cord> cords;
     std::vector<std::pair<size_t, uint64_t>> due; ///< Cards, and the sample each begins at
     std::vector<std::shared_ptr<Kriya::SamplingPipeline>> outputs;
+    std::vector<Question> questions;
     std::vector<size_t> picked;
     std::optional<size_t> lit; ///< The chunk last shown as taken, in every window
     uint64_t sounded {}; ///< How many chunks have been played

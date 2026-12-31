@@ -1,32 +1,31 @@
 ---
 // A film of the three windows of the board, with whichever piece of the sound is played ringed in all of them, the hand that uses each, and the lines that give all three the same pieces. The lines are read from the example. The rest was logged while it was filmed (examples/drafts/max/max_board/check, trio.sh and three.py). Without script the film, its parts and the code are there.
 import { Code } from 'astro:components';
-import program from '/examples/max/max_board/src/user_project.hpp?raw';
-import board from '/examples/max/max_board/src/board.hpp?raw';
 
-const LINES = [
-  { where: 'voiced', name: 'Voiced', does: 'the whole reading, to cut and mark', source: program, line: 'board->sound->grains.emplace_back("chunks", board->chunks.grains);' },
-  { where: 'space', name: 'The grain space', does: 'every piece as a point, to look through', source: program, line: 'board->grains->use(board->chunks.grains);' },
-  { where: 'board', name: 'The board', does: 'what follows what', source: board, line: 'board.sound->grain_taken.emplace(board.chunks.grains, chunk);' },
-];
+interface Props {
+  /** Its film and its log: media/video/onboarding/<film>.mp4 and src/data/<data>.json. */
+  film: string;
+  data: 'threePlaces' | 'threeAlike';
+  alt: string;
+  /** A line of the program for each window, and what the window is for. */
+  lines: { where: 'voiced' | 'space' | 'board'; name: string; does: string; line: string }[];
+  /** What happens, from when on, and which window the hand is in. */
+  parts: { at: number; name: string; says: string; hand?: 'voiced' | 'space' | 'board' }[];
+}
+
+const { film, data, alt, lines: LINES, parts: PARTS } = Astro.props;
+const program = Object.values(import.meta.glob('/examples/max/max_board/src/*.hpp', { query: '?raw', import: 'default', eager: true })).join('\n');
 // Code takes one line break off the end, and what is copied needs one.
-for (const { source, line } of LINES) if (!source.includes(line)) throw new Error(`ThreePlaces: "${line}" is no longer in the board`);
-
-const PARTS = [
-  { at: 0, name: 'It goes round', says: 'Five pieces of a poem, corded in a round on the board. Whichever is played is lit in all three windows.' },
-  { at: 9, name: 'Pressed in the space', says: 'A point is pressed in the space. It lies on the board now.', hand: 'space' },
-  { at: 11.9, name: 'Corded on the board', says: 'A white cord is drawn to it on the board. In the space that is a line between two points.', hand: 'board' },
-  { at: 16.4, name: 'Pressed in Voiced', says: 'Another piece is pressed in the recording itself. It comes to the board, and starts.', hand: 'voiced' },
-  { at: 19.9, name: 'Corded in', says: 'It is corded in too, and plays its part from here on.', hand: 'board' },
-];
+for (const { line } of LINES) if (!program.includes(line)) throw new Error(`ThreePlaces: "${line}" is no longer in the board`);
 ---
-<three-places class="three-places" data-parts={JSON.stringify(PARTS)}>
+<three-places class="three-places" data-parts={JSON.stringify(PARTS)} data-log={data}>
   <div class="three-places__film">
     <div class="three-places__screen">
-    <video controls playsinline preload="none" poster="/images/onboarding/max-three.jpg" src="/video/onboarding/max-three.mp4"
-      aria-label="Three windows at once. A recording with a strip of pieces under it, a dark space with a point for every piece, and a board where some of them are boxes joined by cords. The piece that is played is lit in all three"></video>
+    <video controls playsinline preload="none" poster={`/images/onboarding/${film}.jpg`} src={`/video/onboarding/${film}.mp4`}
+      aria-label={alt}></video>
     <svg viewBox="0 0 1920 1080" aria-hidden="true"><polyline /><path class="hand" d="M0 0l0 34l9 -8l7 15l7 -3l-7 -15l12 -1z" visibility="hidden" /></svg>
     {LINES.map(({ where }) => <i data-ring={where} hidden></i>)}
+    {Array.from({ length: 12 }, () => <b hidden></b>)}
     </div>
     <div class="three-places__code">
       <p class="three-places__now" data-now>Press play</p>
@@ -42,7 +41,8 @@ const PARTS = [
 </three-places>
 
 <script>
-  type Log = { taken: [number, number][]; speeds: [number, number, number][]; hands: number[][]; pieces: Record<string, { at: number; wide: number; voiced: number[]; space: number[]; board: number[] }> };
+  type Log = { lanes: [number, number][]; questions: { at: number; alike: number[][] }[]; taken: [number, number][]; speeds: [number, number, number][]; hands: number[][]; pieces: Record<string, { at: number; wide: number; voiced: number[]; space: number[]; board: number[] }> };
+  const logs = import.meta.glob<{ default: unknown }>('../data/three*.json');
   const PLACES = ['voiced', 'space', 'board'] as const;
 
   for (const root of document.querySelectorAll<HTMLElement>('three-places')) {
@@ -51,8 +51,9 @@ const PARTS = [
     const codes = PLACES.map((where) => root.querySelector<HTMLElement>(`[data-where="${where}"]`)!);
     const now = root.querySelector('[data-now]')!, says = root.querySelector('[data-says]')!, buttons = [...root.querySelectorAll('button')];
     const parts: { at: number; says: string; hand?: string }[] = JSON.parse(root.dataset.parts!);
+    const numbers = [...root.querySelectorAll<HTMLElement>('.three-places__screen b')];
     let log: Log | undefined, raf = 0, part = 0;
-    const load = async () => { log ??= (await import('../data/threePlaces.json')).default as unknown as Log; };
+    const load = async () => { log ??= (await logs[`../data/${root.dataset.log}.json`]()).default as Log; };
 
     const show = () => {
       if (!log) return;
@@ -61,7 +62,9 @@ const PARTS = [
       rings.forEach((ring) => { ring.hidden = !taken; });
       line.toggleAttribute('hidden', !taken);
       if (taken) {
-        const piece = log.pieces[taken[1]], since = at - taken[0];
+        const piece = { ...log.pieces[taken[1]] }, since = at - taken[0];
+        const lane = log.lanes.findLast(([begins]) => begins <= at);
+        if (lane) piece.voiced = [piece.voiced[0], lane[1]];
         PLACES.forEach((where, n) => {
           const [x, y] = piece[where];
           rings[n].style.left = `${(where === 'voiced' ? x : where === 'board' ? x + 0.0347 : x) * 100}%`;
@@ -74,6 +77,17 @@ const PARTS = [
         const speed = log.speeds.findLast(([begins, chunk]) => chunk === taken[1] && begins <= at + 0.12)?.[2] ?? 1;
         now.textContent = `Now: piece ${taken[1]}, from ${piece.at.toFixed(1)} s into the reading, at ${speed.toFixed(1)} times its speed`;
       }
+      // The answer to the last question, numbered from the most alike
+      const question = log.questions.findLast(({ at: asked }) => asked <= at);
+      numbers.forEach((number, n) => {
+        const one = question?.alike[(n % 6)], onBoard = n >= 6;
+        number.hidden = !one || n % 6 === 0;
+        if (!one) return;
+        number.textContent = String(n % 6);
+        number.toggleAttribute('data-on-board', onBoard);
+        number.style.left = `${one[onBoard ? 3 : 1] * 100}%`;
+        number.style.top = `${one[onBoard ? 4 : 2] * 100}%`;
+      });
       const held = log.hands.findLast(([when]) => when <= at);
       if (held && at - held[0] < 0.6) {
         hand.setAttribute('transform', `translate(${held[1] * 1920} ${held[2] * 1080}) scale(1.25)`);
@@ -134,6 +148,23 @@ const PARTS = [
   .three-places [data-ring][hidden] { display: none; }
   .three-places [data-ring="voiced"] { block-size: 3%; aspect-ratio: auto; border-radius: 3px; }
   .three-places [data-ring="board"] { inline-size: 7.5%; block-size: 6.9%; aspect-ratio: auto; border-radius: 5px; }
+
+  .three-places b {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 1.5cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-160%, -60%);
+    background: #8fe3bd;
+    color: #0d0f12;
+    font: 700 1cqi / 1 var(--font-mono);
+    pointer-events: none;
+  }
+
+  .three-places b[data-on-board] { transform: translate(-50%, -50%); }
+  .three-places b[hidden] { display: none; }
 
   .three-places__code { position: absolute; inset: 51.5% 0 7% 51.5%; display: flex; flex-direction: column; justify-content: center; gap: 1.4cqi; }
   .three-places__code p { margin: 0; color: var(--text-light); font: 1.3cqi / 1.4 Georgia, "Times New Roman", serif; }
