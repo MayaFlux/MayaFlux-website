@@ -239,6 +239,11 @@
     "size": 140112,
     "sha256": "d4a9bd86da54dbc21c520917949721ceed9b91a32f88f12219f28d4cfe23e990"
   },
+  "/audio/onboarding/relations-sheet-places.m4a": {
+    "object": "audio/onboarding/relations-sheet-places.315c0fc2a541.m4a",
+    "size": 3582382,
+    "sha256": "315c0fc2a541c7b015923fd53c77f5750ab5f5868d5172b2339aa91b198607f8"
+  },
   "/audio/onboarding/sitar-answer.m4a": {
     "object": "audio/onboarding/sitar-answer.57426c465013.m4a",
     "size": 774668,
@@ -358,6 +363,16 @@
     "object": "video/onboarding/marsh-whole.bd29ff3e2be1.mp4",
     "size": 39092729,
     "sha256": "bd29ff3e2be12410486f6a7ef0ed615a17490d770bb4de22f6835711e6684f0f"
+  },
+  "/video/onboarding/relations-body.mp4": {
+    "object": "video/onboarding/relations-body.3e0ff066260b.mp4",
+    "size": 4358319,
+    "sha256": "3e0ff066260b9ed01b60b002ddb32c4709fc627691172b0ef4cb29181df310f1"
+  },
+  "/video/onboarding/relations-sheet.mp4": {
+    "object": "video/onboarding/relations-sheet.645b5d0eb21b.mp4",
+    "size": 21494182,
+    "sha256": "645b5d0eb21bea5eca8e1eaeb81d691a2b00f0ddfaf38599fda7ed5018eeb4d0"
   },
   "/video/onboarding/sheet-frame.mp4": {
     "object": "video/onboarding/sheet-frame.8063bb8b69a8.mp4",
