@@ -19,6 +19,8 @@ FENCE = re.compile(r"```(cpp|glsl)\n(.*?)\n```", re.S)
 PATCH = re.compile(r'<StudyVariation\b[^>]*\bprogramKind="patch"[^>]*>.*?</StudyVariation>', re.S)
 # ProgramFiles shows files of an example by path, read when the page is built.
 PROGRAM_FILES = re.compile(r'<ProgramFiles\b[^>]*?\bexample="([^"]+)" files=\{\[(.*?)\]\}', re.S)
+# GrowingProgram shows the program of each of its steps, by folder.
+GROWING = re.compile(r'<GrowingProgram\b.*?\bexample="([^"]+)"(.*?)\n  \]\}', re.S)
 SHADER_SUFFIXES = {".vert", ".frag", ".comp", ".geom", ".tesc", ".tese", ".glsl"}
 
 
@@ -40,6 +42,16 @@ def check(bundle):
         for m in PROGRAM_FILES.finditer((ROOT / card).read_text(encoding="utf-8"))
         for path in re.findall(r"\bpath: '([^']+)'", m.group(2))
     }
+    steps = {
+        EXAMPLES / m.group(1) / step
+        for card in bundle["cards"]
+        for m in GROWING.finditer((ROOT / card).read_text(encoding="utf-8"))
+        for step in re.findall(r"\{ id: '([^']+)'", m.group(2))
+    }
+    # A card shows a file its steps share once, as the last of them has it.
+    shared = {path.name for path in by_path if path.parents[1] in steps or path.parents[2] in steps}
+    by_path |= {step / "src" / "user_project.hpp" for step in steps}
+    by_path |= {f for step in steps for f in step.rglob("*") if f.name in shared}
     library = set(bundle.get("from_library", []))
     shown = {}
     for f in sorted(folder.rglob("*")):

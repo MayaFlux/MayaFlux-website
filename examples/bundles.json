@@ -198,6 +198,44 @@
         "src/content/guides/onboarding/openframeworks/_index.mdx"
       ],
       "from_library": []
+    },
+    {
+      "id": "pure-data-gamelan",
+      "title": "To the gong",
+      "folder": "pure_data/gamelan",
+      "cards": [
+        "src/cards/gamelan.mdx"
+      ],
+      "from_library": []
+    },
+    {
+      "id": "pure-data-sympathy",
+      "title": "Shehnai and sitar",
+      "folder": "pure_data/sympathy",
+      "cards": [
+        "src/cards/sympathy.mdx"
+      ],
+      "from_library": []
+    },
+    {
+      "id": "pure-data-pulse",
+      "title": "Late for what?",
+      "folder": "pure_data/pulse",
+      "cards": [
+        "src/cards/pulse.mdx"
+      ],
+      "from_library": []
+    },
+    {
+      "id": "pure-data",
+      "title": "Coming from Pure Data",
+      "folder": "pure_data",
+      "cards": [
+        "src/cards/gamelan.mdx",
+        "src/cards/sympathy.mdx",
+        "src/cards/pulse.mdx"
+      ],
+      "from_library": []
     }
   ]
 }
