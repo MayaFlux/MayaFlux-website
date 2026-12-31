@@ -14,7 +14,7 @@ const theory = Astro.slots.has('theory');
   {theory && (
     <div class="subject__views" role="group" aria-label={`${title}: what to show`}>
       <button type="button" data-view="examples" aria-pressed="true">Examples</button>
-      <button type="button" data-view="theory" aria-pressed="false">Theory</button>
+      <button type="button" data-view="theory" aria-pressed="false">Idea</button>
     </div>
   )}
   <div data-view-panel="examples"><slot /></div>

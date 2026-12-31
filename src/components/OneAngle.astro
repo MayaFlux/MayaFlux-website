@@ -1,5 +1,5 @@
 ---
-// One angle of the turntable the theory of time opens with, as it happens, above every time a draw loop has to ask about it. A drawing: how long each step takes is made up, and said to be.
+// One angle of the turntable the idea of time opens with: every time a draw loop asks about it, and below that the same without one. A drawing: how long each step takes is made up, and said to be.
 const STEPS = [
   { frames: 36, says: 'turn the plate', shows: 'turn' },
   { frames: 30, says: 'wait until it is still', shows: 'still' },
@@ -19,9 +19,9 @@ const steps = STEPS.map((step) => {
 const begins = new Set(steps.map(({ from }) => from));
 const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][begins.size];
 ---
-<figure class="one-angle not-content">
+<figure class="one-angle not-content" style={`--frames: ${all}`}>
   <div>
-    <svg viewBox="0 0 1000 318" role="img" aria-label={`One of the 72 angles. The plate turns, comes to rest, a picture is taken and is not sharp, another is taken and is sharp. That is ${words} steps. A draw loop asks about them ${all} times, and ${all - begins.size} times the answer is: not yet`}>
+    <svg viewBox="0 0 1000 420" role="img" aria-label={`One of the 72 angles, twice. With a draw loop, the program is asked ${all} times what it does now, and ${all - begins.size} times the answer is: not yet. Without it there are ${words} steps, one after another: the plate turns, comes to rest, a picture is taken and is not sharp, another is taken and is sharp`}>
       <defs>
         <filter id="one-angle-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2" /></filter>
         <g id="one-angle-jug">
@@ -29,30 +29,41 @@ const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
           <path fill="#d98d5f" d="M-13 -56h26c-2 9 -1 13 4 20c7 11 5 26 -5 36h-24c-10 -10 -12 -25 -5 -36c5 -7 6 -11 4 -20z" />
         </g>
       </defs>
-      {steps.map(({ shows, says, x, middle, wide }) => (
-        <g>
-          <g transform={`translate(${middle} 112)`}>
-            {(shows === 'turn' || shows === 'still') && <><ellipse class="plate" cx="0" cy="3" rx="52" ry="11" /><use href="#one-angle-jug" /></>}
-            {shows === 'turn' && <path class="move" d="M-66 6c10 26 112 30 132 4m-3 13l4 -14l-14 1" />}
-            {shows === 'still' && <path class="move" d="M-34 -50q-6 11 0 22m-9 -26q-9 15 0 30M42 -50q6 11 0 22m9 -26q9 15 0 30" />}
-            {shows === 'camera' && <path class="camera" d="M-19 -36h9l4 -7h12l4 7h9v26h-38zM0 -31a8 8 0 1 0 0.1 0z" />}
-            {(shows === 'blurred' || shows === 'sharp') && (
-              <><rect class="print" x="-37" y="-72" width="74" height="84" /><g filter={shows === 'blurred' ? 'url(#one-angle-blur)' : undefined}><use href="#one-angle-jug" /></g>
-              {shows === 'blurred' ? <path class="no" d="M48 -40l16 16m0 -16l-16 16" /> : <path class="yes" d="M47 -31l7 8l13 -18" />}</>
-            )}
+      <g class="before">
+        <text class="title" x="20" y="24">With a draw loop <tspan>you are asked {all} times. {all - begins.size} times the answer is "not yet".</tspan></text>
+        {Array.from({ length: all }, (_, n) => (
+          <rect class:list={['frame', { begins: begins.has(n) }]} x={20 + n * wide + 1.2} y="42" width={wide - 2.4} height="28" />
+        ))}
+        <rect class="asked" x="20" y="38" width={wide} height="36" />
+      </g>
+      <path class="turns" d="M500 92v34m-11 -11l11 12l11 -12" />
+      <g class="after" transform="translate(0 176)">
+        <text class="title" x="20" y="0">Without it <tspan>one function does all of this. It waits for each step, and goes on when it is done.</tspan></text>
+        {steps.map(({ shows, says, x, middle, wide }, n) => (
+          <g transform="translate(0 20)">
+            <g transform={`translate(${middle} 112)`}>
+              {(shows === 'turn' || shows === 'still') && <><ellipse class="plate" cx="0" cy="3" rx="52" ry="11" /><use href="#one-angle-jug" /></>}
+              {shows === 'turn' && <path class="move" d="M-66 6c10 26 112 30 132 4m-3 13l4 -14l-14 1" />}
+              {shows === 'still' && <path class="move" d="M-34 -50q-6 11 0 22m-9 -26q-9 15 0 30M42 -50q6 11 0 22m9 -26q9 15 0 30" />}
+              {shows === 'camera' && <path class="camera" d="M-19 -36h9l4 -7h12l4 7h9v26h-38zM0 -31a8 8 0 1 0 0.1 0z" />}
+              {(shows === 'blurred' || shows === 'sharp') && (
+                <><rect class="print" x="-37" y="-72" width="74" height="84" /><g filter={shows === 'blurred' ? 'url(#one-angle-blur)' : undefined}><use href="#one-angle-jug" /></g>
+                {shows === 'blurred' ? <path class="no" d="M48 -40l16 16m0 -16l-16 16" /> : <path class="yes" d="M47 -31l7 8l13 -18" />}</>
+              )}
+            </g>
+            <rect class:list={['step', { picture: !says }]} x={x + 1} y="146" width={wide - 2} height="40" />
+            <rect class="on" x={x + 1} y="146" width={wide - 2} height="40" opacity={n === 0 ? 1 : 0}>
+              <animate attributeName="opacity" calcMode="discrete" dur="12s" repeatCount="indefinite"
+                values={n === 0 ? '1;0' : n === steps.length - 1 ? '0;1' : '0;1;0'}
+                keyTimes={n === 0 ? `0;${steps[1].from / all}` : n === steps.length - 1 ? `0;${steps[n].from / all}` : `0;${steps[n].from / all};${steps[n + 1].from / all}`} />
+            </rect>
+            {says && <text x={middle} y="172" text-anchor="middle">{says}</text>}
           </g>
-          <rect class:list={['step', { picture: !says }]} x={x + 1} y="146" width={wide - 2} height="36" />
-          {says && <text x={middle} y="170" text-anchor="middle">{says}</text>}
-        </g>
-      ))}
-      {Array.from({ length: all }, (_, n) => (
-        <rect class:list={['frame', { begins: begins.has(n) }]} x={20 + n * wide + 1.2} y={begins.has(n) ? 214 : 224} width={wide - 2.4} height={begins.has(n) ? 48 : 28} />
-      ))}
-      <text class="below" x="20" y="296">The same in a draw loop: asked {all} times, and {all - begins.size} times the answer is "not yet"</text>
-      <line class="now" x1="20" x2="20" y1="140" y2="188" />
+        ))}
+      </g>
     </svg>
   </div>
-  <figcaption>One of the 72 angles, if turning, settling and checking take about half a second each. Above is all there is to it. Below is what <code>update()</code> makes of it: the same question every frame, and nearly every time for nothing.</figcaption>
+  <figcaption>One of the 72 angles, if turning, settling and checking take about half a second each.</figcaption>
 </figure>
 
 <style>
@@ -60,7 +71,10 @@ const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
   .one-angle > div { overflow-x: auto; }
   .one-angle svg { display: block; inline-size: 100%; min-inline-size: 40rem; }
   .one-angle text { fill: var(--text); font: 17px Georgia, "Times New Roman", serif; }
-  .one-angle text.below { fill: var(--text-light); font-size: 19px; }
+  .one-angle text.title { font-size: 21px; font-weight: 600; }
+  .one-angle .title tspan { fill: var(--text-light); font-weight: 400; }
+  .one-angle .after .title { fill: #5fd3a2; }
+  .one-angle .turns { fill: none; stroke: var(--text-light); stroke-width: 2.5; stroke-linecap: round; }
   .one-angle .plate { fill: #3a4049; stroke: #79818d; stroke-width: 1.5; }
   .one-angle .move { fill: none; stroke: var(--text-light); stroke-width: 2; stroke-linecap: round; }
   .one-angle .camera { fill: #f2c14e; fill-rule: evenodd; }
@@ -68,12 +82,13 @@ const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
   .one-angle .no, .one-angle .yes { fill: none; stroke: #ff6f61; stroke-width: 4; stroke-linecap: round; }
   .one-angle .yes { stroke: #5fd3a2; }
   .one-angle .step { fill: #2f4a63; }
-  .one-angle .step.picture { fill: #f2c14e; }
+  .one-angle .step.picture { fill: #8d7434; }
+  .one-angle .on { fill: #5fd3a2; fill-opacity: 0.55; }
   .one-angle .frame { fill: none; stroke: #6d4a48; stroke-width: 1.2; }
   .one-angle .frame.begins { fill: #f2c14e; stroke: none; }
-  .one-angle .now { stroke: var(--text); stroke-width: 2; animation: one-angle 12s linear infinite; }
+  .one-angle .asked { fill: none; stroke: var(--text); stroke-width: 2.5; animation: one-angle 12s steps(var(--frames)) infinite; }
   .one-angle figcaption { margin-block-start: 0.4rem; color: var(--text-light); font-size: 0.95rem; }
 
   @keyframes one-angle { to { transform: translateX(960px); } }
-  @media (prefers-reduced-motion: reduce) { .one-angle .now { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .one-angle :is(.asked, .on) { display: none; } }
 </style>

@@ -1,0 +1,274 @@
+---
+// A film of "It tears" with the fourteen places its sound is made of marked on the cloth, what each ear is given from them, and the lines both are made with. The lines are read from the example. Everything else was logged while it was filmed (examples/drafts/openframeworks/graphics/sheet_tears/test). Without script the film, the threads that let go and the code are there.
+import { Code } from 'astro:components';
+import source from '/examples/openframeworks/sheet/sheet_tears/src/user_project.hpp?raw';
+import log from '../data/sheetPlaces.json';
+import waves from '../data/sheetWaves.bin?url';
+
+/** The lines shown, by number in the file, whose they are, and what has to be on them. */
+const SHOWN: { lines: [number, number]; whose: 'both' | 'heard' | 'seen'; holds: string; part?: string }[] = [
+  { lines: [54, 59], whose: 'both', holds: 't[x] * down' },
+  { lines: [72, 73], whose: 'both', holds: 'h[x] += v[x]' },
+  { lines: [134, 136], whose: 'both', holds: 'threads[i] = 0.0F', part: 'tear' },
+  { lines: [161, 163], whose: 'heard', holds: '* speed[i]', part: 'places' },
+  { lines: [166, 166], whose: 'heard', holds: 'heard[ear].push_back' },
+  { lines: [240, 240], whose: 'heard', holds: 'sheet.heard[0]' },
+  { lines: [176, 176], whose: 'seen', holds: 'threads[i], speed[i]' },
+  { lines: [288, 290], whose: 'seen', holds: 'drawn->feed("weave"' },
+];
+const NAMES = { both: 'The sheet', heard: 'What you hear of it', seen: 'What you see of it' };
+
+const lines = source.split('\n');
+for (const { lines: [from, to], holds } of SHOWN) {
+  if (!lines.slice(from - 1, to).join('\n').includes(holds)) throw new Error(`OneSheet: ${holds} is no longer on lines ${from} to ${to} of user_project.hpp`);
+}
+const groups = (['both', 'heard', 'seen'] as const).map((whose) => {
+  const parts = SHOWN.filter((one) => one.whose === whose);
+  const rows = parts.flatMap(({ lines: [from, to], part }, n) => [
+    ...(n && from !== parts[n - 1].lines[1] + 1 ? [{ text: '', line: 0, part: undefined }] : []),
+    ...lines.slice(from - 1, to).map((text, i) => ({ text, line: from + i, part })),
+  ]);
+  const margin = Math.min(...rows.filter(({ text }) => text).map(({ text }) => text.search(/\S/)));
+  const numbered = {
+    name: 'numbered-lines',
+    line(node: any, at: number) {
+      const row = rows[at - 1];
+      if (!row) return;
+      if (row.line) node.properties['data-line-at'] = row.line;
+      else node.properties['data-left-out'] = '';
+      if (row.part) node.properties['data-part'] = row.part;
+    },
+  };
+  // Code takes one line break off the end, and what is copied needs one.
+  return { whose, numbered, shown: `${rows.map(({ text }) => text.slice(margin)).join('\n')}\n\n` };
+});
+
+const { seconds, torn } = log;
+const bins = 210, let_go = Array.from({ length: bins }, () => 0);
+torn.forEach((ms) => { let_go[Math.min(bins - 1, Math.floor(ms / 1000 / seconds * bins))]++; });
+const most = Math.max(...let_go);
+const bars = let_go.map((n, i) => (n ? `M${(i * 1000) / bins} 30v${(-4 - 26 * Math.sqrt(n / most)).toFixed(1)}h${(1000 / bins - 0.8).toFixed(1)}V30z` : '')).join('');
+---
+<one-sheet class="one-sheet" data-seconds={seconds} data-every={log.every} data-waves={waves}>
+  <div class="one-sheet__seen">
+    <div class="one-sheet__film">
+      <video controls playsinline preload="none" poster="/images/onboarding/relations-sheet.jpg" src="/video/onboarding/relations-sheet.mp4"
+        aria-label="A sheet of linen is drawn out from behind and rips along the weave, three times, until it hangs in strips. Its sound rises as it is pulled and drops as it tears"></video>
+      <audio preload="none" aria-label="Each of the fourteen places by itself, one after another" src="/audio/onboarding/relations-sheet-places.m4a"></audio>
+      {[0, 1].flatMap((ear) => Array.from({ length: 7 }, (_, p) => (
+        <button type="button" class="one-sheet__place" data-place={ear * 7 + p} data-ear={ear} aria-pressed="false" hidden
+          aria-label={`Hear only place ${p + 1} of the ${ear ? 'right' : 'left'} ear`} style={`left:${log.where[0][(ear * 7 + p) * 2] / 10}%;top:${log.where[0][(ear * 7 + p) * 2 + 1] / 10}%`}></button>
+      )))}
+    </div>
+    <div class="one-sheet__ears">
+      {['Left ear', 'Right ear'].map((name, ear) => (
+        <div data-ear={ear}><canvas width="560" height="220" aria-hidden="true"></canvas><p><strong>{name}</strong> <span>seven places, added up</span></p></div>
+      ))}
+    </div>
+    <svg viewBox="0 0 1000 30" preserveAspectRatio="none" role="img" aria-label="When threads let go along the film, in three bursts"><path d={bars} /><line class="now" x1="0" x2="0" y1="0" y2="30" visibility="hidden" /></svg>
+    <p class="one-sheet__torn"><span data-torn>{torn.length} threads let go in this film</span></p>
+  </div>
+  <div class="one-sheet__code">
+    {groups.map(({ whose, numbered, shown }) => (
+      <div data-whose={whose}><p>{NAMES[whose]}</p><Code code={shown} lang="cpp" theme="github-dark-dimmed" transformers={[numbered]} /></div>
+    ))}
+  </div>
+</one-sheet>
+
+<script>
+  const POINTS = 80, EARS = 2, ROWS = 8, RATE = 12;
+
+  for (const root of document.querySelectorAll<HTMLElement>('one-sheet')) {
+    const film = root.querySelector('video')!, alone = root.querySelector('audio')!, svg = root.querySelector('svg')!, now = root.querySelector('.now')!;
+    const places = [...root.querySelectorAll<HTMLButtonElement>('[data-place]')], canvases = [...root.querySelectorAll('canvas')];
+    const says = [...root.querySelectorAll<HTMLElement>('.one-sheet__ears span')], count = root.querySelector('[data-torn]')!;
+    const tear = [...root.querySelectorAll<HTMLElement>('[data-part="tear"]')], listens = [...root.querySelectorAll<HTMLElement>('[data-part="places"]')];
+    const seconds = Number(root.dataset.seconds), every = Number(root.dataset.every);
+    const colors = canvases.map((canvas) => getComputedStyle(canvas.parentElement!).getPropertyValue('--ear'));
+    let log: { where: number[][]; torn: number[] } | undefined, waves: Int8Array | undefined, loading: Promise<void> | undefined;
+    let chosen = -1, raf = 0, wasMuted = false;
+
+    const load = () => (loading ??= (async () => {
+      const [data, bytes] = await Promise.all([import('../data/sheetPlaces.json'), fetch(root.dataset.waves!).then((one) => one.arrayBuffer())]);
+      log = data.default;
+      waves = new Int8Array(bytes);
+      places.forEach((place) => { place.hidden = false; });
+    })());
+
+    const line = (pen: CanvasRenderingContext2D, from: number, high: number) => {
+      const { width, height } = pen.canvas;
+      pen.beginPath();
+      for (let i = 0; i < POINTS; ++i) pen.lineTo((i / (POINTS - 1)) * width, height / 2 - (waves![from + i] / 127) * height * high);
+      pen.stroke();
+    };
+    const draw = (at: number) => {
+      const window_ = Math.min(waves!.length / (EARS * ROWS * POINTS) - 1, Math.floor(at * RATE));
+      canvases.forEach((canvas, ear) => {
+        const pen = canvas.getContext('2d')!, from = (window_ * EARS + ear) * ROWS * POINTS;
+        const here = chosen >= 0 && Math.floor(chosen / 7) === ear;
+        pen.clearRect(0, 0, canvas.width, canvas.height);
+        pen.lineJoin = 'round';
+        pen.strokeStyle = colors[ear];
+        for (let p = 0; p < 7; ++p) {
+          const mine = chosen === ear * 7 + p;
+          pen.lineWidth = mine ? 5 : 1.5;
+          pen.globalAlpha = mine ? 1 : 0.5;
+          line(pen, from + p * POINTS, 0.5);
+        }
+        pen.lineWidth = 5;
+        pen.globalAlpha = here ? 0.2 : chosen >= 0 ? 0.35 : 1;
+        line(pen, from + 7 * POINTS, 0.5);
+        says[ear].textContent = here ? 'one of its places, by itself' : chosen >= 0 ? 'not heard now' : 'seven places, added up';
+      });
+    };
+
+    const show = () => {
+      if (!log) return;
+      const at = Math.min(film.currentTime, seconds), step = Math.min(at * 20, log.where.length - 1.001), i = Math.floor(step), share = step - i;
+      places.forEach((place, k) => {
+        for (const [n, side] of (['left', 'top'] as const).entries()) {
+          place.style[side] = `${(log!.where[i][k * 2 + n] * (1 - share) + log!.where[i + 1][k * 2 + n] * share) / 10}%`;
+        }
+      });
+      draw(at);
+      const gone = log.torn.findLastIndex((ms) => ms <= at * 1000) + 1;
+      const since = gone ? at - log.torn[gone - 1] / 1000 : Infinity;
+      tear.forEach((row) => row.style.setProperty('--glow', Math.max(0, 1 - since / 0.4).toFixed(2)));
+      listens.forEach((row) => row.style.setProperty('--glow', chosen >= 0 ? '1' : '0'));
+      count.textContent = gone ? `${gone} ${gone === 1 ? 'thread has' : 'threads have'} let go` : 'The sheet is whole';
+      now.setAttribute('transform', `translate(${(at / seconds) * 1000} 0)`);
+      now.removeAttribute('visibility');
+    };
+
+    /** The places lie one after another in one recording. Keep it where the film is. */
+    const follow = () => {
+      if (chosen < 0 || film.paused || film.seeking) return void alone.pause();
+      const to = chosen * every + film.currentTime;
+      if (alone.readyState === 0 || (!alone.seeking && Math.abs(alone.currentTime - to) > 0.12)) alone.currentTime = to;
+      alone.volume = film.volume;
+      alone.playbackRate = film.playbackRate;
+      if (alone.paused) void alone.play().catch(() => {});
+    };
+    const run = () => { show(); follow(); raf = film.paused || film.ended ? 0 : requestAnimationFrame(run); };
+    film.addEventListener('play', async () => { await load(); if (!raf) run(); });
+    for (const when of ['pause', 'ended', 'seeking', 'waiting']) film.addEventListener(when, () => alone.pause());
+    film.addEventListener('seeked', async () => { await load(); show(); });
+
+    const choose = (k: number) => {
+      if (chosen < 0 && k >= 0) { wasMuted = film.muted; film.muted = true; }
+      if (chosen >= 0 && k < 0) film.muted = wasMuted;
+      chosen = k;
+      root.toggleAttribute('data-alone', k >= 0);
+      places.forEach((place, n) => place.setAttribute('aria-pressed', String(n === k)));
+      show();
+      follow();
+    };
+    places.forEach((place, k) => place.addEventListener('click', () => {
+      choose(chosen === k ? -1 : k);
+      if (film.paused) void film.play();
+    }));
+    // To turn the film's own sound on again is to want all of it.
+    film.addEventListener('volumechange', () => { if (chosen >= 0 && !film.muted) { wasMuted = false; choose(-1); } });
+
+    svg.addEventListener('click', (event) => {
+      const strip = svg.getBoundingClientRect(), to = ((event.clientX - strip.left) / strip.width) * seconds;
+      const go = () => { film.currentTime = to; };
+      if (film.readyState) go();
+      else film.addEventListener('loadedmetadata', go, { once: true });
+      void film.play();
+    });
+    new IntersectionObserver((seen, watch) => {
+      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+      watch.disconnect();
+      void load().then(show);
+    }).observe(root);
+  }
+</script>
+
+<style>
+  .one-sheet {
+    --trace-width: min(100vw - 6rem, 82rem);
+    --both: #f2c14e;
+    --heard: #ff9676;
+    --seen: #6fd3b0;
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 1.4rem;
+    align-items: start;
+    inline-size: var(--trace-width);
+    margin-inline: calc(50% - var(--trace-width) / 2);
+    margin-block: 1.6rem 2rem;
+    padding: 1rem;
+    border: 1px solid var(--set-edge, var(--border));
+    border-radius: 10px;
+    background: #0d0f12;
+  }
+
+  .one-sheet [data-ear="0"] { --ear: #ff9676; }
+  .one-sheet [data-ear="1"] { --ear: #cf9bff; }
+  .one-sheet__film { position: relative; }
+  .one-sheet video { display: block; inline-size: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: #000; }
+
+  .one-sheet__place {
+    position: absolute;
+    inline-size: 32px;
+    block-size: 32px;
+    margin: -16px 0 0 -16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .one-sheet__place::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 2px solid #14161a;
+    border-radius: 50%;
+    background: var(--ear);
+    transition: inset 120ms;
+  }
+
+  .one-sheet__place:is(:hover, :focus-visible)::before { inset: 6px; }
+  .one-sheet__place:focus-visible { outline: 2px solid var(--text); border-radius: 50%; }
+  .one-sheet[data-alone] .one-sheet__place::before { opacity: 0.45; }
+  .one-sheet[data-alone] .one-sheet__place[aria-pressed="true"]::before { inset: 3px; opacity: 1; }
+  .one-sheet__place[hidden] { display: none; }
+
+  .one-sheet__ears { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-block: 0.8rem 0.6rem; }
+  .one-sheet canvas { display: block; inline-size: 100%; block-size: auto; background: rgb(255 255 255 / 4%); }
+  .one-sheet__seen p { margin: 0.25rem 0 0; color: var(--text-light); font: 1rem / 1.4 Georgia, "Times New Roman", serif; }
+  .one-sheet__ears strong { color: var(--ear); font-weight: 600; }
+  .one-sheet svg { display: block; inline-size: 100%; block-size: 1.9rem; background: rgb(255 255 255 / 4%); cursor: pointer; }
+  .one-sheet svg path { fill: var(--both); }
+  .one-sheet .now { stroke: var(--text); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .one-sheet p.one-sheet__torn { color: var(--both); }
+
+  .one-sheet [data-whose="both"] { --who: var(--both); }
+  .one-sheet [data-whose="heard"] { --who: var(--heard); }
+  .one-sheet [data-whose="seen"] { --who: var(--seen); }
+  .one-sheet__code > div { padding-inline-start: 0.8rem; border-inline-start: 3px solid var(--who); }
+  .one-sheet__code > div + div { margin-block-start: 1.1rem; }
+  .one-sheet__code p { margin: 0; color: var(--who); font: 600 1rem / 1.5 Georgia, "Times New Roman", serif; }
+
+  .one-sheet__code :global(pre) {
+    margin: 0;
+    padding: 0.1rem 0;
+    overflow: auto hidden;
+    border: 0;
+    background: none !important;
+    font-size: 0.71rem;
+    line-height: 1.75;
+  }
+
+  .one-sheet__code :global(pre code) { display: grid; inline-size: max-content; min-inline-size: 100%; font-size: inherit; line-height: inherit; }
+  .one-sheet__code :global(.line) { box-sizing: border-box; min-inline-size: 100%; padding-inline: 0 0.4rem; background: color-mix(in srgb, var(--who) calc(var(--glow, 0) * 34%), transparent); }
+  .one-sheet__code :global([data-left-out]) { block-size: 0.6rem; }
+
+  @media (prefers-reduced-motion: reduce) { .one-sheet__place::before { transition: none; } }
+
+  @media (max-width: 62rem) {
+    .one-sheet { --trace-width: 100%; grid-template-columns: minmax(0, 1fr); padding: 0.7rem; }
+  }
+</style>

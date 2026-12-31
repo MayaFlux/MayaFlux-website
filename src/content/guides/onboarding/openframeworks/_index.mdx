@@ -23,6 +23,7 @@ import Elsewhere from '../../../../components/Elsewhere.astro';
 import ProgramFiles from '../../../../components/ProgramFiles.astro';
 import CallTrace from '../../../../components/CallTrace.astro';
 import OneAngle from '../../../../components/OneAngle.astro';
+import OneSheet from '../../../../components/OneSheet.astro';
 import PaceTrace from '../../../../components/PaceTrace.astro';
 
 export const steps = [
@@ -10605,6 +10606,34 @@ void main()
 
 </PieceSet>
 
+<Fragment slot="theory">
+
+<PieceSet accent="lime" note="Idea">
+
+## What are they to each other?
+
+A mesh, a sound and a hand on a mouse arrive in a program from different libraries, with different names. It is easy to go on from there and ask how to connect them. There is a question before that one: whether they are two things at all.
+
+### They can be one thing
+
+A sheet of cloth has a height and a speed at every place. The picture needs to know how high it is. A speaker needs to know how fast to move. So nothing has to be found out about the picture to make the sound, or the other way round. Both are already there, in the same cloth.
+
+Here is [the sheet that tears](#sheet-tears). The dots are the places the sound is made of, seven for each ear. Press one to hear only that place, and press it again to hear all of them.
+
+<OneSheet />
+
+There is one line about tearing, and it says that a thread is zero. The cloth above it stops pulling on the cloth below. That is the gap you see. It is also a change of voice: while the sheet is whole, all fourteen places sound the same tone, at 176 Hz. After the first rip there are three, near 480 above it, 100 in the middle and 220 below. Nobody told the sound that something had torn.
+
+To hear it, let the film run to about seven seconds, and press a place in each of the three.
+
+- [The sheet](#sheet-heard) under Examples is built up from hanging still to being played from its own loom.
+- [One family](/personas/visual_artist_starting/motion/#motion-family) has bodies that are also sentences: the same letters are the shape and the song.
+- [A painted sheet](/personas/visual_artist_starting/touch/#touch-bend) is the picture, the instrument and its controls.
+
+</PieceSet>
+
+</Fragment>
+
 </Subject>
 
 <Subject id="time" title="Time" accent="lavender">
@@ -11012,9 +11041,9 @@ Take `paint.hpp` with `readers.hpp`. Put your own things on the strokes: the ste
 
 <Fragment slot="theory">
 
-<PieceSet accent="lavender" note="Theory">
+<PieceSet accent="lavender" note="Idea">
 
-## When there is no loop to fit into
+## Instead of a draw loop: things that take their own time
 
 Say you are building a turntable that scans objects. Described, it is a short program:
 
