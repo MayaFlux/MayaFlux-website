@@ -5,7 +5,7 @@ import { Code } from 'astro:components';
 interface Props {
   /** Its film and its log: media/video/onboarding/<film>.mp4 and src/data/<data>.json. */
   film: string;
-  data: 'threePlaces' | 'threeAlike' | 'threeSwapped';
+  data: 'threePlaces' | 'threeAlike' | 'threeSwapped' | 'threeKept';
   alt: string;
   /** A line of the program for each window, and what the window is for. */
   lines: { where: 'voiced' | 'space' | 'board'; name: string; does: string; line: string }[];
@@ -41,7 +41,8 @@ for (const { line } of LINES) if (!program.includes(line)) throw new Error(`Thre
 </three-places>
 
 <script>
-  type Log = { lanes: [number, number][]; questions: { at: number; alike: number[][] }[]; taken: [number, number][]; speeds: [number, number, number][]; hands: number[][]; pieces: Record<string, { at: number; wide: number; voiced: number[]; space: number[]; board: number[] }> };
+  type Log = { lanes: [number, number][]; questions: { at: number; alike: number[][] }[]; taken: number[][]; // when, which, and where the boards differ, its place on this one and the height of its strip
+    speeds: [number, number, number][]; hands: number[][]; pieces: Record<string, { at: number; wide: number; voiced: number[]; space: number[]; board: number[] }> };
   const logs = import.meta.glob<{ default: unknown }>('../data/three*.json');
   const PLACES = ['voiced', 'space', 'board'] as const;
 
@@ -65,6 +66,7 @@ for (const { line } of LINES) if (!program.includes(line)) throw new Error(`Thre
         const piece = { ...log.pieces[taken[1]] }, since = at - taken[0];
         const lane = log.lanes.findLast(([begins]) => begins <= at);
         if (lane) piece.voiced = [piece.voiced[0], lane[1]];
+        if (taken.length > 2) { piece.board = [taken[2], taken[3]]; piece.voiced = [piece.voiced[0], taken[4]]; }
         PLACES.forEach((where, n) => {
           const [x, y] = piece[where];
           rings[n].style.left = `${(where === 'voiced' ? x : where === 'board' ? x + 0.0347 : x) * 100}%`;

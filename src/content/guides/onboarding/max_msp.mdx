@@ -14,7 +14,6 @@ import FilmParts from '../../../components/FilmParts.astro';
 import MediaFrame from '../../../components/MediaFrame.astro';
 import OpenRoom from '../../../components/OpenRoom.astro';
 import ProgramFiles from '../../../components/ProgramFiles.astro';
-import SmallBoard from '../../../components/SmallBoard.astro';
 import StudyProgram from '../../../components/StudyProgram.astro';
 import SubjectTabs from '../../../components/SubjectTabs.astro';
 import ThreePlaces from '../../../components/ThreePlaces.astro';
@@ -23,7 +22,7 @@ export const tabs = [
   { id: 'board', title: 'What follows what', hint: 'The board, corded while it plays', accent: 'blue' },
   { id: 'ask', title: 'Ask it', hint: 'What else sounds like this?', accent: 'coral' },
   { id: 'swap', title: 'Take the sound out', hint: 'And put another in, under the same board', accent: 'lavender' },
-  { id: 'try', title: 'Try it', hint: 'A small one, here in the page', accent: 'amber' },
+  { id: 'keep', title: 'Keep it', hint: 'And go from one board to another', accent: 'amber' },
   { id: 'program', title: 'The program', hint: 'To download, play and change', accent: 'mint' },
 ];
 
@@ -136,19 +135,36 @@ It is not the same music. In the film the rounds of the poem take 1.6, 2.6, 1.8 
 
 <OpenRoom {...tabs[3]}>
 
-## Try it
+## Keep it
 
-Three pieces of the voice and one of the dance, by the same rules. Press a box to start. Drag from a dot at its right to another box for a cord, and press a cord to pull it out.
+Press **K**, and the board is kept. Press a number, and you are back at one that was: while it plays, tomorrow, or over another recording.
 
-<SmallBoard />
+<ThreePlaces film="max-kept" data="threeKept"
+  alt="A board of seven boxes plays, and is kept. Another is made by asking what is like one piece, and is kept too. The film goes from one to the other while it plays, and then lays the second and the first over a horn"
+  lines={[
+    { where: 'voiced', name: 'Voiced', does: 'has the pieces, and every box looks for its own', line: 'const size_t chunk = standing_at(chunks, stands, taken[box.film]);' },
+    { where: 'space', name: 'The grain space', does: 'has its lines drawn again', line: 'connect(board, one);' },
+    { where: 'board', name: 'The board', does: 'is what is written down', line: 'json.write(board_file(number), kept(board))' },
+  ]}
+  parts={[
+    { at: 0, name: 'One board', says: 'Seven boxes and seventeen cords. At 8 seconds it is kept as number 1.' },
+    { at: 9.7, name: 'Another', says: 'A piece is asked about, and what is like it goes round. This one is kept as number 2.' },
+    { at: 20.2, name: '1', says: 'The first board again, as it was.' },
+    { at: 26.6, name: '2', says: 'And the second.' },
+    { at: 32.6, name: 'Over the horn', says: 'The poem is taken out, and the horn put in. This is still board 2.' },
+    { at: 39.1, name: '1, over the horn', says: 'The first board, in a recording it was not made with.' },
+  ]} />
 
-### What we decided for you
+There is no sound in what is kept, and not even which pieces were used. A box is where it lies and how its piece stood among the others, from 0 for the least to 1 for the most. A cord is what it carries and what that shapes. This is a box and two cords of the first board, out of `boards/1.json`:
 
-Each box has five dots on the right and four on the left. Somebody decided that those nine are what matters in a sound, and it was us. The recording is cut where the reader is quietest, which is one idea of what belongs together. Both are at the top of two short files.
+```json
+{ "at": [292.0, 178.0], "bright": 0.753, "film": false, "high": 0.481, "lasting": 0.026, "loud": 0.922, "rough": 0.169 }
 
-How loud a piece is does not mean decibels here. Each piece is asked where it stands among the others, and a stretch of the dance is asked the same about how much she moves. That is why a cord fits between them with no range to set. It also means that one shout in the recording moves everybody else down a place.
+{ "from": 0, "to": 1 }
+{ "carries": "bright", "from": 0, "shapes": "speed", "to": 2 }
+```
 
-And there is no filter on this board, and no way to build one. For a new sound out of nothing, or a machine that has to do the same thing every night, you want boxes that do something, and Max is good at that.
+A short, bright, loud piece goes on to the next one, and how bright it was is how fast another goes. You can read that without hearing it, change it in any editor, or send it to somebody who has a recording of their own.
 
 </OpenRoom>
 
@@ -167,6 +183,7 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
   { path: 'src/board.hpp', about: 'The boxes and the cords, and how one goes on to the next. What a cord does is in shape_of, and it is the same for a voice and a dance.' },
   { path: 'src/ask.hpp', about: 'What is like a piece, and how the answer becomes a strip and a round.' },
   { path: 'src/swap.hpp', about: 'How the recording is taken out, and how a box finds its piece in another.' },
+  { path: 'src/keep.hpp', about: 'What is kept of a board, and how one is laid out again.' },
   { path: 'src/horn.hpp', about: 'The horn, and the tune it is blown with. Write it another one.' },
   { path: 'src/chunks.hpp', about: 'Where the reading is cut and what is measured in it. The names of the dots are at the top, with how far each reaches. Ranks are here too.' },
   { path: 'src/film.hpp', about: 'The same for the film: cut where it is stillest, and measured in the same five places.' },
@@ -186,6 +203,8 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
     ['Foot', 'Press a stretch of the dance to bring it up.'],
     ['A', 'Asks what sounds like the box under the pointer.'],
     ['R', 'Takes the recording out and puts the other one in.'],
+    ['K', 'Keeps the board under the next number.'],
+    ['1 to 9', 'Goes to a board that was kept.'],
     ['Space', 'Stops everything.'],
   ]} />
 
@@ -194,6 +213,14 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
 - **Put your own in.** The poem and the film are named in `compose()`, and the horn is made there. A door and a tree will do.
 - **Add a dot.** Give it a name at the top of `chunks.hpp`, measure it in `cut_up`, and say what it is in a film.
 - **Add a window.** Give it the same list of pieces, and read which one is taken.
+
+### What we decided for you
+
+Each box has five dots on the right and four on the left. Somebody decided that those nine are what matters in a sound, and it was us. The recording is cut where the reader is quietest, which is one idea of what belongs together. Both are at the top of two short files.
+
+How loud a piece is does not mean decibels here. Each piece is asked where it stands among the others, and a stretch of the dance is asked the same about how much she moves. That is why a cord fits between them with no range to set. It also means that one shout in the recording moves everybody else down a place.
+
+And there is no filter on this board, and no way to build one. For a new sound out of nothing, or a machine that has to do the same thing every night, you want boxes that do something, and Max is good at that.
 
 The voice is Lewis Carroll's Jabberwocky, read for LibriVox, and the dance is Ella Lola, à la Trilby, filmed at Edison's studio in 1898. Both are in the public domain.
 

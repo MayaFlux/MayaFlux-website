@@ -1,7 +1,7 @@
 #pragma once
 
 #include "horn.hpp"
-#include "swap.hpp"
+#include "keep.hpp"
 
 void settings()
 {
@@ -327,6 +327,9 @@ inline Recording open_recording(const std::shared_ptr<Voiced::VoicedWorkflow>& v
  * Press R to take the recording out and put another in. The cards and the cords stay,
  * and every card finds the chunk that stands where its own did.
  *
+ * Press K to keep the board as it is, and a number to go to one that was kept, over
+ * whichever recording is in. What is kept has no sound in it: boards/1.json can be read.
+ *
  * Press a card to start there. Drag from a port to another card for a cord, drag
  * a card to move it. Right press pulls out a cord, or takes a card away. Space
  * stops everything.
@@ -365,7 +368,7 @@ void compose()
     Forma::readout(surface, text_box({ 20, 850 }, { 1460, 34 }), std::make_shared<Forma::MappedState<float>>(),
         [](float) {
             return std::string("press a card to start   drag from a port   white: go on   "
-                               "colour: a property   right press: pull out   A: what is like it?   R: other recording   Space: stop");
+                               "colour: a property   right press: pull out   A: what is like it?   R: other recording   K: keep   1 to 9: go to   Space: stop");
         });
     auto names = std::make_shared<Names>(write_names(surface));
 
@@ -380,6 +383,10 @@ void compose()
         shown->write(0.0F);
     });
     on_key_pressed(window, IO::Keys::Space, [board] { silence(*board); });
+    on_key_pressed(window, IO::Keys::K, [board] { keep_board(*board); });
+    for (size_t number = 1; number <= 9; ++number) {
+        on_key_pressed(window, static_cast<IO::Keys>(std::to_underlying(IO::Keys::N0) + number), [board, number] { go_to(*board, number); });
+    }
     on_key_pressed(window, IO::Keys::R, [board] { swap_recording(*board); });
     on_key_pressed(window, IO::Keys::A, [board] {
         if (const auto which = card_at(*board, board->hand); which && !board->cards[*which].film) {
