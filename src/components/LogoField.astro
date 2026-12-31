@@ -1,0 +1,109 @@
+---
+// The two marks of the logo in the space left and right of the landing page's opening, behind it. Each is as large as the space it has. With little space it slides in under the page. They take the colour of what is playing, and are drawn as it goes along: `--along` is how far, from 0 to 1. The lines are those of public/logo.svg.
+import marks from '../data/logoMarks.json';
+
+const box = { orbit: '66 46 322 232', vortex: '552 46 330 224' } as const;
+---
+<div class="marks" aria-hidden="true">
+  {(['orbit', 'vortex'] as const).map((name) => (
+    <svg class={`marks__${name}`} viewBox={box[name]}>
+      {marks[name].gates.map((points) => <polyline class="gate" points={points} />)}
+      {marks[name].arcs.map(({ d, w }) => <path class="whole" d={d} style={`--w: ${w}`} />)}
+      {marks[name].arcs.map(({ d, w }) => <path class="drawn" d={d} pathLength="1" style={`--w: ${w}`} />)}
+      {marks[name].dots.map(([cx, cy, r]) => <circle {cx} {cy} {r} />)}
+    </svg>
+  ))}
+</div>
+
+<style>
+  .marks {
+    /* What is free on each side, and how large a mark is in it. */
+    --side: calc((100vw - var(--home-wide)) / 2);
+    --mark: max(25rem, min(var(--side) * 0.9, 64rem));
+    --edge: max(0px, (var(--side) - var(--mark)) / 2);
+    position: absolute;
+    inset: 0;
+    color: var(--study-accent);
+  }
+
+  svg {
+    position: absolute;
+    inline-size: var(--mark);
+    overflow: visible;
+  }
+
+  .marks__orbit {
+    inset-block-start: calc(12rem + 24vh);
+    inset-inline-start: var(--edge);
+    translate: 0 -12%;
+  }
+
+  .marks__vortex {
+    inset-block-start: calc(12rem + 24vh);
+    inset-inline-end: var(--edge);
+    translate: 0 -12%;
+  }
+
+  path,
+  polyline {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .gate {
+    stroke: #d3d1c7;
+    stroke-width: 1;
+    opacity: 0.2;
+  }
+
+  .whole {
+    stroke: #d3d1c7;
+    stroke-width: calc(var(--w) * 0.55px);
+    opacity: 0.3;
+  }
+
+  .drawn {
+    stroke: currentColor;
+    stroke-width: calc(var(--w) * 1px);
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - var(--along, 0));
+    opacity: 0.85;
+    transition: stroke-dashoffset 0.3s linear, stroke 1.2s ease;
+  }
+
+  circle {
+    fill: currentColor;
+    opacity: 0.8;
+    transition: fill 1.2s ease;
+  }
+
+  /* Part of each is under the words here. */
+  @media (max-width: 110rem) {
+    .whole {
+      opacity: 0.2;
+    }
+
+    .drawn {
+      opacity: 0.5;
+    }
+  }
+
+  @media (max-width: 44rem) {
+    .marks__orbit {
+      inset-block-start: 13rem;
+      inset-inline-start: -9rem;
+    }
+
+    .marks__vortex {
+      inset-block-start: 26rem;
+      inset-inline-end: -11rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawn,
+    circle {
+      transition: none;
+    }
+  }
+</style>

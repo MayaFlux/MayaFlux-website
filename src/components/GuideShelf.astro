@@ -1,0 +1,123 @@
+---
+// A guide, and what is in it: a still of each study, or the shape of its recording.
+import Waveform from './Waveform.astro';
+import '../styles/study-colors.css';
+
+interface Props {
+  title: string;
+  href: string;
+  /** What the guide is, in a sentence or two. */
+  say: string;
+  studies: { title: string; href: string; accent: string; still?: string; peaks?: number[] }[];
+}
+
+const { title, href, say, studies } = Astro.props;
+---
+<div class="shelf">
+  <div class="shelf__say">
+    <h4><a href={href}>{title}</a></h4>
+    <p>{say}</p>
+  </div>
+  <ul style={`--count: ${studies.length}`}>
+    {studies.map((study) => (
+      <li data-study-accent={study.accent}>
+        <a href={study.href}>
+          <span class="shelf__see">
+            {study.still && <img src={study.still} alt="" width="640" height="360" loading="lazy" decoding="async" />}
+            {study.peaks && <Waveform peaks={study.peaks} />}
+          </span>
+          <span class="shelf__title">{study.title}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .shelf {
+    display: grid;
+    gap: 1.2rem clamp(1.5rem, 3vw, 3.2rem);
+  }
+
+  .shelf h4 {
+    font: 400 clamp(1.9rem, 3vw, 2.5rem) / 1.08 var(--home-serif);
+    letter-spacing: -0.025em;
+  }
+
+  .shelf h4 a {
+    color: var(--text);
+    text-decoration-thickness: 1px;
+  }
+
+  .shelf__say p {
+    margin-block-start: 0.7rem;
+    color: color-mix(in srgb, var(--text) 70%, var(--text-light));
+  }
+
+  .shelf ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(46%, 11rem), 1fr));
+    gap: 1.1rem 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shelf li::before,
+  .shelf li::marker {
+    content: none;
+  }
+
+  .shelf li a {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .shelf__see {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: color-mix(in srgb, var(--study-accent) 13%, #0a0a0a);
+    color: var(--study-accent);
+  }
+
+  .shelf__see img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .shelf__title {
+    display: block;
+    margin-block-start: 0.45rem;
+    padding-block-start: 0.4rem;
+    border-block-start: 2px solid transparent;
+    font-size: 1.02rem;
+    line-height: 1.3;
+  }
+
+  .shelf li a:hover .shelf__title,
+  .shelf li a:focus-visible .shelf__title {
+    border-color: var(--study-accent);
+  }
+
+  @media (min-width: 60rem) {
+    .shelf {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    }
+
+    .shelf ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .shelf ul:has(> :nth-child(5):last-child) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .shelf ul:has(> :nth-child(3):last-child) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

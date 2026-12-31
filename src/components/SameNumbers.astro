@@ -1,0 +1,84 @@
+---
+// One row of numbers from a recording the reader may just have heard, read four ways.
+import waves from '../data/homeWaves.json';
+import Waveform from './Waveform.astro';
+import '../styles/study-colors.css';
+
+const row = waves.pieces;
+const wide = 16;
+// Each number is how far a point stands from the middle, going round three times.
+const point = (v: number, n: number) => { const a = (n / row.length) * Math.PI * 6 - Math.PI / 2; const r = 8 + v * 40; return `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`; };
+---
+<div class="same">
+  <figure data-study-accent="mint">
+    <div class="same__numbers" aria-hidden="true">{row.map((v) => <span>{v.toFixed(2).replace(/^0/, '')}</span>)}</div>
+    <figcaption>A row of numbers</figcaption>
+  </figure>
+  <figure data-study-accent="mint">
+    <div class="same__sound"><Waveform peaks={row} /></div>
+    <figcaption>As a sound, read from left to right</figcaption>
+  </figure>
+  <figure data-study-accent="amber">
+    <svg viewBox="0 0 16 9" shape-rendering="crispEdges" aria-hidden="true">
+      {row.map((v, n) => <rect x={n % wide} y={Math.floor(n / wide)} width="1" height="1" fill="currentColor" opacity={(0.04 + 0.96 * v).toFixed(2)} />)}
+    </svg>
+    <figcaption>As a picture, sixteen to a line</figcaption>
+  </figure>
+  <figure data-study-accent="lavender">
+    <svg viewBox="-39 0 178 100" aria-hidden="true">
+      <polyline points={row.map(point).join(' ')} />
+      {row.map((v, n) => { const [x, y] = point(v, n).split(' '); return <circle cx={x} cy={y} r={(0.4 + v * 1.1).toFixed(2)} />; })}
+    </svg>
+    <figcaption>As a form, going round a middle</figcaption>
+  </figure>
+</div>
+
+<style>
+  .same {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.4rem 0.9rem;
+  }
+
+  .same figure {
+    margin: 0;
+    color: var(--study-accent);
+  }
+
+  .same figure > :first-child {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    background: color-mix(in srgb, var(--study-accent) 9%, #0a0a0a);
+  }
+
+  .same__numbers {
+    display: grid !important;
+    grid-template-columns: repeat(16, 1fr);
+    place-items: center;
+    padding: 0.4rem;
+    color: var(--text-light);
+    font: clamp(0.42rem, 0.62vw, 0.56rem) / 1 var(--font-mono);
+  }
+
+  .same__sound {
+    padding: 1rem 0;
+  }
+
+  .same polyline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.35;
+    opacity: 0.7;
+  }
+
+  .same circle {
+    fill: currentColor;
+  }
+
+  .same figcaption {
+    margin-block-start: 0.5rem;
+    color: var(--text);
+    font-size: 1.02rem;
+  }
+</style>

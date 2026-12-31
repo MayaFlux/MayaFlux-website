@@ -303,7 +303,10 @@ def main() -> None:
     home = (DIST / "index.html").read_text()
     download = (DIST / "download" / "index.html").read_text()
     news = (DIST / "releases" / "news" / "the_shape_of_material" / "index.html").read_text()
-    assert home.count("www.youtube.com/embed/") == 6
+    assert home.count('class="made__film" href="https://youtu.be/') == 6
+    for guide in ("/personas/", "/personas/musician_starting/", "/personas/visual_artist_starting/", "/onboarding/", "/onboarding/openframeworks/",
+                  "/onboarding/pure_data/", "/tutorials/sculpting-data/foundations/"):
+        assert f'href="{guide}"' in home, f"The landing page does not lead to {guide}"
     assert len(re.findall(r'class="card collapsible(?: download-details-card)?"', download)) == 3
     assert download.count("<strong>Requires:</strong>") == 3
     assert 'id="download-weave-05"' in download, "Published installer fragment is missing"

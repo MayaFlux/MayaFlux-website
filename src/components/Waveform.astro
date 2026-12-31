@@ -1,0 +1,21 @@
+---
+// The peaks of a real recording, drawn as bars in the text's own colour.
+interface Props { peaks: number[] }
+const { peaks } = Astro.props;
+const bars = peaks.map((v, n) => `M${n * 4 + 2} ${50 - Math.max(1, v * 48)}V${50 + Math.max(1, v * 48)}`).join('');
+---
+<svg viewBox={`0 0 ${peaks.length * 4} 100`} preserveAspectRatio="none" aria-hidden="true"><path d={bars} /></svg>
+
+<style>
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+  }
+</style>

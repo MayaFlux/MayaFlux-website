@@ -1,0 +1,279 @@
+/* The landing page. It follows the guides: Georgia for reading, one accent for each study, and no boxes. The colour comes from the work it shows. */
+.home.container {
+  max-width: var(--home-wide);
+}
+
+/* The page grows with the window, and leaves a side of it on either hand for the logo. */
+body:has(> main .home) {
+  --home-wide: min(100vw, clamp(1200px, 54vw, 1800px));
+}
+
+body:has(> main .home) .navbar .container {
+  max-width: var(--home-wide);
+}
+
+.home {
+  position: relative;
+  isolation: isolate;
+  --home-serif: Georgia, "Times New Roman", serif;
+  padding-block: clamp(1.4rem, 2.6vw, 2.6rem) 3rem;
+  font: 1.08rem / 1.6 var(--home-serif);
+}
+
+.home a {
+  color: var(--primary);
+  text-underline-offset: 0.18em;
+}
+
+.home p {
+  text-wrap: pretty;
+}
+
+.home h1,
+.home h2 {
+  color: var(--text);
+  font-family: var(--home-serif);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.home h1 {
+  max-inline-size: 16ch;
+  font-size: clamp(2.5rem, 5.8vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.home h2 {
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.home h3 {
+  color: var(--heading);
+  font: 400 1.35rem / 1.3 var(--home-serif);
+}
+
+.home .act {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border-radius: 2px;
+  background: var(--primary);
+  color: #0d1420;
+  text-decoration: none;
+}
+
+.home .act:hover {
+  background: color-mix(in srgb, var(--primary) 82%, white);
+}
+
+.home .opens {
+  display: grid;
+  gap: 1.2rem clamp(1.5rem, 3vw, 3rem);
+}
+
+.home .opens__say p + p {
+  margin-block-start: 1.1rem;
+}
+
+.home .opens__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.4rem;
+  align-items: center;
+}
+
+.home > section {
+  margin-block-start: clamp(4rem, 9vw, 7.5rem);
+}
+
+.home .lead {
+  max-inline-size: 62ch;
+  margin-block-start: 0.9rem;
+}
+
+.home .under__two {
+  display: grid;
+  gap: 2.6rem clamp(2rem, 5vw, 5rem);
+  margin-block-start: 2.2rem;
+}
+
+.home .ways__else {
+  display: grid;
+  gap: 0.4rem clamp(2rem, 5vw, 5rem);
+  margin-block-start: 1.2rem;
+  padding-block-start: 1.4rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.home .ways__else p {
+  max-inline-size: 60ch;
+}
+
+.home .made ul {
+  display: grid;
+  gap: 2.8rem clamp(1.2rem, 2vw, 2rem);
+  margin-block-start: 1.8rem;
+  padding: 0;
+  list-style: none;
+}
+
+.home .made__film img {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(12rem, 30vw, 25rem);
+  object-fit: cover;
+  /* The stills carry the edge of the window they were filmed in. */
+  scale: 1.05;
+}
+
+.home .made li::before,
+.home .made li::marker {
+  content: none;
+}
+
+.home .made__film {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.home .made__film span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.6rem 0.8rem 0.5rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 78%));
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.home .made h3 {
+  margin-block: 0.8rem 0.3rem;
+  color: var(--text);
+}
+
+.home .made li > p,
+.home .made details {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.home .made details {
+  margin-block-start: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.home .made summary {
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.home .made details p {
+  margin-block-start: 0.7rem;
+}
+
+.home .under__say {
+  max-inline-size: 62ch;
+  margin-block-start: 1.2rem;
+  font-size: 1.22rem;
+}
+
+.home .under p + p,
+.home .open p + p {
+  margin-block-start: 0.9rem;
+}
+
+.home .under h3 {
+  margin-block-end: 0.5rem;
+}
+
+.home .under__more {
+  margin-block-start: 2rem !important;
+}
+
+.home .open {
+  display: grid;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+}
+
+.home .open h2 {
+  margin-block-end: 1rem;
+}
+
+.home-mark {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(14rem, 34vw, 26rem);
+  border: 0;
+}
+
+.home .ways__by {
+  margin-block: 2.6rem 1.8rem;
+  padding-block-end: 0.7rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--heading) 45%, var(--border));
+}
+
+.home .ways__by a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home .ways__by a:hover {
+  text-decoration: underline;
+}
+
+.home .shelf + .shelf {
+  margin-block-start: 3.4rem;
+}
+
+.home .shelf + .ways__by {
+  margin-block-start: 4.6rem;
+}
+
+.home .ways__later {
+  max-inline-size: 62ch;
+  margin-block-start: 3rem;
+}
+
+.home .ways__else h3 a {
+  color: var(--heading);
+}
+
+.home .same {
+  margin-block-start: 2.2rem;
+}
+
+.home .under__from {
+  margin-block-start: 1rem !important;
+  color: var(--text-light);
+}
+
+@media (min-width: 60rem) {
+  .home .made ul {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .home .made li { grid-column: span 5; }
+  .home .made li:nth-child(4n + 1),
+  .home .made li:nth-child(4n) { grid-column: span 7; }
+}
+
+@media (min-width: 52rem) {
+  .home .opens {
+    grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .home .under__two,
+  .home .ways__else {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home .open {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}

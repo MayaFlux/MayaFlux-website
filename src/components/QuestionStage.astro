@@ -1,0 +1,271 @@
+---
+// The landing page's playlist: works from the guides, and a stage where the chosen one is answered and lights the page around it. Without script the first film plays by its own controls, and every question still leads to its guide.
+import { questions } from '../data/homeQuestions';
+import LogoField from './LogoField.astro';
+import '../styles/study-colors.css';
+---
+<question-stage class="stage">
+  <div class="stage__light" aria-hidden="true">
+    {questions.map((one, n) => (
+      <div data-light={one.id} data-study-accent={one.accent} data-on={n === 0 ? '' : undefined}
+        style={`--film: url(${one.film.poster})`}></div>
+    ))}
+    <span class="stage__marks" data-study-accent={questions[0].accent}><LogoField /></span>
+  </div>
+  <div class="stage__opening"><slot /></div>
+  <div class="stage__screen">
+    {questions.map((one, n) => (
+      <figure class="stage__answer" id={`answer-${one.id}`} data-study-accent={one.accent} hidden={n > 0}>
+        <video src={one.film.src} poster={one.film.poster} aria-label={one.film.alt} width="1280" height="720"
+          controls loop muted playsinline preload="none"></video>
+        <figcaption>
+          <p>{one.answer}</p>
+          <p class="stage__on">
+            <button type="button" data-hear hidden>Hear it</button>
+            <a href={one.href}>See it in the {one.guide}</a>
+          </p>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <ol class="stage__list">
+    {questions.map((one, n) => (
+      <li data-study-accent={one.accent}>
+        <a href={one.href} data-ask={one.id} data-chosen={n === 0 ? '' : undefined}>
+          <span class="stage__ask">{one.ask}</span>
+          <span class="stage__guide">From the {one.guide}</span>
+          <span class="stage__along"></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</question-stage>
+
+<script>
+  class QuestionStage extends HTMLElement {
+    connectedCallback() {
+      const answers = [...this.querySelectorAll<HTMLElement>('.stage__answer')];
+      const asks = [...this.querySelectorAll<HTMLAnchorElement>('[data-ask]')];
+      const lights = [...this.querySelectorAll<HTMLElement>('[data-light]')];
+      const screen = this.querySelector<HTMLElement>('.stage__screen')!;
+      const media = answers.map((answer) => answer.querySelector('video')!);
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const marks = this.querySelector<HTMLElement>('.stage__marks')!;
+
+      const choose = (chosen: number) => {
+        marks.dataset.studyAccent = asks[chosen].closest('li')!.dataset.studyAccent;
+        marks.style.setProperty('--along', '0');
+        asks.forEach((ask, n) => { ask.toggleAttribute('data-chosen', n === chosen); ask.setAttribute('aria-pressed', String(n === chosen)); });
+        lights.forEach((light, n) => light.toggleAttribute('data-on', n === chosen));
+        answers.forEach((answer, n) => { answer.hidden = n !== chosen; if (n !== chosen) media[n].pause(); });
+        // Somebody asked, so it may be heard, and the next one follows.
+        media[chosen].muted = false;
+        media[chosen].loop = false;
+        media[chosen].currentTime = 0;
+        media[chosen].play().catch(() => {});
+      };
+
+      asks.forEach((ask, n) => {
+        // With script a question is answered here, and the way to its guide is under the answer.
+        ask.setAttribute('role', 'button');
+        ask.setAttribute('aria-controls', answers[n].id);
+        ask.setAttribute('aria-pressed', String(n === 0));
+        const asked = () => {
+          choose(n);
+          const top = screen.getBoundingClientRect().top;
+          if (top < 0 || window.innerWidth < 960) screen.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+        };
+        ask.addEventListener('click', (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          asked();
+        });
+        ask.addEventListener('keydown', (event) => { if (event.key === ' ') { event.preventDefault(); asked(); } });
+      });
+
+      media.forEach((one, n) => {
+        const hear = answers[n].querySelector<HTMLButtonElement>('[data-hear]');
+        const told = () => { if (hear) hear.hidden = !one.muted && !one.paused; };
+        hear?.addEventListener('click', () => choose(n));
+        for (const what of ['volumechange', 'play', 'pause']) one.addEventListener(what, told);
+        told();
+        one.addEventListener('ended', () => choose((n + 1) % media.length));
+        one.addEventListener('timeupdate', () => {
+          const along = String(one.currentTime / (one.duration || 1));
+          asks[n].style.setProperty('--along', along);
+          if (!answers[n].hidden) marks.style.setProperty('--along', along);
+        });
+      });
+
+      // The first one moves by itself, without sound, while it is in view.
+      if (calm) return;
+      new IntersectionObserver(([seen]) => {
+        if (answers[0].hidden) return;
+        if (seen.isIntersecting) media[0].play().catch(() => {});
+        else if (media[0].muted) media[0].pause();
+      }, { threshold: 0.3 }).observe(screen);
+    }
+  }
+  customElements.define('question-stage', QuestionStage);
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    display: grid;
+    gap: 1.8rem clamp(1.5rem, 3vw, 3.2rem);
+  }
+
+  /* What is on the stage lights the page behind it. */
+  .stage__light {
+    position: absolute;
+    inset: -12rem calc(50% - 50vw) -9rem;
+    z-index: -1;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 62%, transparent);
+    mask-image: linear-gradient(#000 62%, transparent);
+  }
+
+  .stage__light > div {
+    position: absolute;
+    inset: -10%;
+    background: radial-gradient(48% 62% at 34% 58%, color-mix(in srgb, var(--study-accent) 62%, transparent), transparent), var(--film) center / cover;
+    filter: blur(70px) saturate(1.5) brightness(0.42);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  .stage__light > div[data-on] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage__light > div {
+      transition: none;
+    }
+  }
+
+  .stage__screen {
+    scroll-margin-block-start: 5rem;
+  }
+
+  @media (min-width: 60rem) {
+    .stage {
+      grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+    }
+
+    .stage__opening {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .stage__answer {
+    margin: 0;
+  }
+
+  .stage__answer video {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    object-fit: cover;
+    box-shadow: 0 2rem 5rem rgb(0 0 0 / 45%);
+  }
+
+  .stage figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2rem;
+    align-items: baseline;
+    min-block-size: 3.4rem;
+    margin-block-start: 1rem;
+  }
+
+  .stage figcaption p {
+    flex: 1 1 17rem;
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .stage figcaption .stage__on {
+    flex: 0 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+    align-items: baseline;
+  }
+
+  .stage__on button {
+    padding: 0.35rem 1rem;
+    border: 0;
+    border-radius: 2px;
+    background: var(--study-accent);
+    color: #111;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .stage__on button[hidden] {
+    display: none;
+  }
+
+  .stage .stage__list {
+    display: grid;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stage__list li::before,
+  .stage__list li::marker {
+    content: none;
+  }
+
+  .stage__list a {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1.05rem;
+    color: color-mix(in srgb, var(--text) 66%, transparent);
+    text-decoration: none;
+  }
+
+  .stage__list li:first-child a {
+    padding-block-start: 0;
+  }
+
+  .stage__ask {
+    font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .stage__guide {
+    font-size: 0.98rem;
+    opacity: 0.8;
+  }
+
+  /* How far along it is. */
+  .stage__along {
+    block-size: 2px;
+    margin-block-start: 0.7rem;
+    background: linear-gradient(var(--study-accent), var(--study-accent)) left / calc(100% * var(--along, 0)) 100% no-repeat, rgb(255 255 255 / 16%);
+  }
+
+  .stage__list a:hover,
+  .stage__list a[data-chosen] {
+    color: var(--text);
+  }
+
+  .stage__list a[data-chosen] .stage__guide {
+    color: var(--study-accent);
+    opacity: 1;
+  }
+
+  .stage__list a:not([data-chosen]) .stage__along {
+    background: rgb(255 255 255 / 16%);
+  }
+</style>

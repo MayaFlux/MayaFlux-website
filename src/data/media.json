@@ -294,6 +294,26 @@
     "size": 755929,
     "sha256": "03714c7fb487b1fc0b55193cbe5a4eb1bcb0f7c2b59ddf95a607e62eaaf7592a"
   },
+  "/video/home/paper.mp4": {
+    "object": "video/home/paper.4799f004cf71.mp4",
+    "size": 4337040,
+    "sha256": "4799f004cf7154605ee39aa5b3d38eaa31d37ef26c5f50724804dd96c7d16496"
+  },
+  "/video/home/sheet.mp4": {
+    "object": "video/home/sheet.ebf1df5031af.mp4",
+    "size": 3380915,
+    "sha256": "ebf1df5031afe68c5cbf1bbf67414ffe59e4019f86d0be681cd2e9ad0e19bd1a"
+  },
+  "/video/home/taala.mp4": {
+    "object": "video/home/taala.65b9e6615120.mp4",
+    "size": 1600836,
+    "sha256": "65b9e6615120593634062aae09a071cb5780afaf533d498ea2576963a20b991a"
+  },
+  "/video/home/voice.mp4": {
+    "object": "video/home/voice.e4bdbdda2aa8.mp4",
+    "size": 3503130,
+    "sha256": "e4bdbdda2aa83b363e7da5edb09d54a793df92195fa8e80984a32552670dab65"
+  },
   "/video/onboarding/gamelan-seen.mp4": {
     "object": "video/onboarding/gamelan-seen.66956c5a80ca.mp4",
     "size": 4229894,

@@ -26,40 +26,7 @@
   "pages": {
     "categories/index.html": {},
     "download/index.html": {},
-    "index.html": {
-      "embeds": [
-        [
-          "https://www.youtube.com/embed/q3tGICMhUCg?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
-          "strict-origin-when-cross-origin"
-        ],
-        [
-          "https://www.youtube.com/embed/8gf0ATnL8g8?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
-          "strict-origin-when-cross-origin"
-        ],
-        [
-          "https://www.youtube.com/embed/FWHjHqsGtU8?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
-          "strict-origin-when-cross-origin"
-        ],
-        [
-          "https://www.youtube.com/embed/LdvbbOaLIfA?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
-          "strict-origin-when-cross-origin"
-        ],
-        [
-          "https://www.youtube.com/embed/8GmkjOVUtTA?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
-          "strict-origin-when-cross-origin"
-        ],
-        [
-          "https://www.youtube.com/embed/Tb8Ni1jdcGI?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0",
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",
-          "strict-origin-when-cross-origin"
-        ]
-      ]
-    },
+    "index.html": {},
     "onboarding/index.html": {},
     "onboarding/max_msp/index.html": {},
     "onboarding/openframeworks/index.html": {},
