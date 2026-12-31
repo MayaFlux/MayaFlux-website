@@ -1,0 +1,168 @@
+---
+// A film of the three windows of the board, with whichever piece of the sound is played ringed in all of them, the hand that uses each, and the lines that give all three the same pieces. The lines are read from the example. The rest was logged while it was filmed (examples/drafts/max/max_board/check, trio.sh and three.py). Without script the film, its parts and the code are there.
+import { Code } from 'astro:components';
+import program from '/examples/max/max_board/src/user_project.hpp?raw';
+import board from '/examples/max/max_board/src/board.hpp?raw';
+
+const LINES = [
+  { where: 'voiced', name: 'Voiced', does: 'the whole reading, to cut and mark', source: program, line: 'board->sound->grains.emplace_back("chunks", board->chunks.grains);' },
+  { where: 'space', name: 'The grain space', does: 'every piece as a point, to look through', source: program, line: 'board->grains->use(board->chunks.grains);' },
+  { where: 'board', name: 'The board', does: 'what follows what', source: board, line: 'board.sound->grain_taken.emplace(board.chunks.grains, chunk);' },
+];
+// Code takes one line break off the end, and what is copied needs one.
+for (const { source, line } of LINES) if (!source.includes(line)) throw new Error(`ThreePlaces: "${line}" is no longer in the board`);
+
+const PARTS = [
+  { at: 0, name: 'It goes round', says: 'Five pieces of a poem, corded in a round on the board. Whichever is played is lit in all three windows.' },
+  { at: 9, name: 'Pressed in the space', says: 'A point is pressed in the space. It lies on the board now.', hand: 'space' },
+  { at: 11.9, name: 'Corded on the board', says: 'A white cord is drawn to it on the board. In the space that is a line between two points.', hand: 'board' },
+  { at: 16.4, name: 'Pressed in Voiced', says: 'Another piece is pressed in the recording itself. It comes to the board, and starts.', hand: 'voiced' },
+  { at: 19.9, name: 'Corded in', says: 'It is corded in too, and plays its part from here on.', hand: 'board' },
+];
+---
+<three-places class="three-places" data-parts={JSON.stringify(PARTS)}>
+  <div class="three-places__film">
+    <div class="three-places__screen">
+    <video controls playsinline preload="none" poster="/images/onboarding/max-three.jpg" src="/video/onboarding/max-three.mp4"
+      aria-label="Three windows at once. A recording with a strip of pieces under it, a dark space with a point for every piece, and a board where some of them are boxes joined by cords. The piece that is played is lit in all three"></video>
+    <svg viewBox="0 0 1920 1080" aria-hidden="true"><polyline /><path class="hand" d="M0 0l0 34l9 -8l7 15l7 -3l-7 -15l12 -1z" visibility="hidden" /></svg>
+    {LINES.map(({ where }) => <i data-ring={where} hidden></i>)}
+    </div>
+    <div class="three-places__code">
+      <p class="three-places__now" data-now>Press play</p>
+      {LINES.map(({ where, name, does, line }) => (
+        <div data-where={where}><p><strong>{name}</strong> {does}</p><Code code={`${line}\n\n`} lang="cpp" theme="github-dark-dimmed" /></div>
+      ))}
+    </div>
+  </div>
+  <div class="three-places__parts" role="group" aria-label="What happens in the film">
+    {PARTS.map(({ at, name }, n) => <button type="button" data-at={at} aria-pressed={n === 0 ? 'true' : 'false'}>{name}</button>)}
+  </div>
+  <p class="three-places__says" data-says>{PARTS[0].says}</p>
+</three-places>
+
+<script>
+  type Log = { taken: [number, number][]; speeds: [number, number, number][]; hands: number[][]; pieces: Record<string, { at: number; wide: number; voiced: number[]; space: number[]; board: number[] }> };
+  const PLACES = ['voiced', 'space', 'board'] as const;
+
+  for (const root of document.querySelectorAll<HTMLElement>('three-places')) {
+    const film = root.querySelector('video')!, line = root.querySelector('polyline')!, hand = root.querySelector('.hand')!;
+    const rings = PLACES.map((where) => root.querySelector<HTMLElement>(`[data-ring="${where}"]`)!);
+    const codes = PLACES.map((where) => root.querySelector<HTMLElement>(`[data-where="${where}"]`)!);
+    const now = root.querySelector('[data-now]')!, says = root.querySelector('[data-says]')!, buttons = [...root.querySelectorAll('button')];
+    const parts: { at: number; says: string; hand?: string }[] = JSON.parse(root.dataset.parts!);
+    let log: Log | undefined, raf = 0, part = 0;
+    const load = async () => { log ??= (await import('../data/threePlaces.json')).default as unknown as Log; };
+
+    const show = () => {
+      if (!log) return;
+      const at = film.currentTime;
+      const taken = log.taken.findLast(([begins]) => begins <= at);
+      rings.forEach((ring) => { ring.hidden = !taken; });
+      line.toggleAttribute('hidden', !taken);
+      if (taken) {
+        const piece = log.pieces[taken[1]], since = at - taken[0];
+        PLACES.forEach((where, n) => {
+          const [x, y] = piece[where];
+          rings[n].style.left = `${(where === 'voiced' ? x : where === 'board' ? x + 0.0347 : x) * 100}%`;
+          rings[n].style.top = `${(where === 'board' ? y + 0.0308 : y) * 100}%`;
+          if (where === 'voiced') rings[n].style.width = `${piece.wide * 100 + 0.8}%`;
+        });
+        const points = [piece.voiced, piece.space, [piece.board[0] + 0.0347, piece.board[1] + 0.0308]];
+        line.setAttribute('points', [points[1], points[0], points[2]].map(([x, y]) => `${x * 1920},${y * 1080}`).join(' '));
+        root.style.setProperty('--fresh', Math.max(0, 1 - since / 0.5).toFixed(2));
+        const speed = log.speeds.findLast(([begins, chunk]) => chunk === taken[1] && begins <= at + 0.12)?.[2] ?? 1;
+        now.textContent = `Now: piece ${taken[1]}, from ${piece.at.toFixed(1)} s into the reading, at ${speed.toFixed(1)} times its speed`;
+      }
+      const held = log.hands.findLast(([when]) => when <= at);
+      if (held && at - held[0] < 0.6) {
+        hand.setAttribute('transform', `translate(${held[1] * 1920} ${held[2] * 1080}) scale(1.25)`);
+        hand.setAttribute('visibility', 'visible');
+      } else hand.setAttribute('visibility', 'hidden');
+      const next = Math.max(0, parts.findLastIndex(({ at: begins }) => begins <= at + 0.02));
+      if (next !== part) {
+        part = next;
+        says.textContent = parts[part].says;
+        buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(n === part)));
+      }
+      codes.forEach((code, n) => code.toggleAttribute('data-used', parts[part].hand === PLACES[n]));
+    };
+    const run = () => { show(); raf = film.paused || film.ended ? 0 : requestAnimationFrame(run); };
+    film.addEventListener('play', async () => { await load(); if (!raf) run(); });
+    film.addEventListener('seeked', async () => { await load(); show(); });
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const go = () => { film.currentTime = Number(button.dataset.at); };
+      if (film.readyState) go();
+      else film.addEventListener('loadedmetadata', go, { once: true });
+      void film.play();
+    }));
+  }
+</script>
+
+<style>
+  .three-places {
+    --trace-width: min(100vw - 6rem, 82rem);
+    display: block;
+    inline-size: var(--trace-width);
+    margin-inline: calc(50% - var(--trace-width) / 2);
+    margin-block: 1.6rem 2.4rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #0d0f12;
+  }
+
+  .three-places__film { position: relative; container-type: inline-size; }
+  .three-places__screen { position: relative; }
+  .three-places video { display: block; inline-size: 100%; aspect-ratio: 16 / 9; background: #0d0f12; }
+  .three-places svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+  .three-places polyline { fill: none; stroke: #ffd27a; stroke-width: 2; opacity: calc(0.12 + var(--fresh, 0) * 0.6); }
+  .three-places polyline[hidden] { display: none; }
+  .three-places .hand { fill: #fff; stroke: #000; stroke-width: 2; }
+
+  .three-places [data-ring] {
+    position: absolute;
+    inline-size: 2%;
+    aspect-ratio: 1;
+    border: 2px solid #ffd27a;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    box-shadow: 0 0 calc(4px + var(--fresh, 0) * 14px) #ffd27a;
+  }
+
+  .three-places [data-ring][hidden] { display: none; }
+  .three-places [data-ring="voiced"] { block-size: 3%; aspect-ratio: auto; border-radius: 3px; }
+  .three-places [data-ring="board"] { inline-size: 7.5%; block-size: 6.9%; aspect-ratio: auto; border-radius: 5px; }
+
+  .three-places__code { position: absolute; inset: 51.5% 0 7% 51.5%; display: flex; flex-direction: column; justify-content: center; gap: 1.4cqi; }
+  .three-places__code p { margin: 0; color: var(--text-light); font: 1.3cqi / 1.4 Georgia, "Times New Roman", serif; }
+  .three-places__code strong { color: var(--text); font-weight: 600; }
+  .three-places__code p.three-places__now { color: #ffd27a; font-size: 1.42cqi; }
+  .three-places__code > div { padding-inline-start: 0.9cqi; border-inline-start: 3px solid #39404a; }
+  .three-places__code > div[data-used] { border-color: #ffd27a; background: rgb(255 210 122 / 10%); }
+  .three-places__code :global(pre) { margin: 0; padding: 0; overflow: auto hidden; border: 0; background: none !important; font-size: 1cqi; line-height: 1.7; }
+  .three-places__code :global(pre code) { font-size: inherit; line-height: inherit; }
+
+  .three-places__parts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.9rem; }
+  .three-places__parts button {
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: none;
+    color: var(--text-light);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .three-places__parts button[aria-pressed="true"] { border-color: var(--text-light); background: rgb(255 255 255 / 10%); color: var(--text); }
+  .three-places p.three-places__says { min-block-size: 1.5em; margin: 0.7rem 0 0; color: var(--text); font: 1.1rem / 1.5 Georgia, "Times New Roman", serif; }
+
+  @media (max-width: 62rem) {
+    .three-places { --trace-width: 100%; padding: 0.6rem; }
+    .three-places__code { position: static; gap: 0.7rem; margin-block-start: 0.8rem; }
+    .three-places__code p, .three-places__code p.three-places__now { font-size: 1rem; }
+    .three-places__code :global(pre) { font-size: 0.74rem; }
+  }
+</style>

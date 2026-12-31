@@ -1,0 +1,69 @@
+"""Put the three windows trio.sh filmed into one film, and what was logged into src/data/threePlaces.json. Usage: three.py <folder of the take> <site>
+
+Voiced is above on the left, the space above on the right, the board below on the left. The fourth corner is empty: the page writes there.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+take, site = Path(sys.argv[1]), Path(sys.argv[2])
+RATE, FPS, WIDE, HIGH = 48000, 30, 1920, 1080
+CROP = (120, 20)  # of the space's window, which is 1100 by 900
+
+shown = np.loadtxt(take / "pictures.txt")
+drawn = shown[:, 0] / RATE
+seconds = int(drawn[-1] * FPS) / FPS
+places = np.loadtxt(take / "places.txt")
+
+
+def voiced(x, y):
+    return [(x + 1) / 2 * 960, (1 - y) / 2 * 540]
+
+
+def space(x, y):
+    return [960 + (x + 1) / 2 * 1100 - CROP[0], (1 - y) / 2 * 900 - CROP[1]]
+
+
+def board(x, y):
+    return [x * 0.64, 540 + y * 0.64]
+
+
+share = lambda at: [round(at[0] / WIDE, 4), round(at[1] / HIGH, 4)]
+pieces = {}
+taken, last = [], -1
+for at, piece in zip(drawn, shown[:, 1].astype(int)):
+    if piece != last and piece >= 0:
+        taken.append([round(float(at), 3), int(piece)])
+        last = piece
+for number, begins, length, vx, vy, sx, sy, bx, by in places:
+    if any(piece == number for _, piece in taken):
+        pieces[int(number)] = {"at": round(begins, 2), "wide": round(length / 30 * 0.36, 4), "voiced": share(voiced(vx, vy)), "space": share(space(sx, sy)), "board": share(board(bx, by))}
+speeds = [[float(one[0]), int(one[3]), float(one[4])] for one in (line.split() for line in open(take / "trio.txt"))]
+hands = []
+for sample, where, x, y, drag in np.loadtxt(take / "hands.txt"):
+    at = [voiced, space, lambda x, y: board((x + 1) / 2 * 1500, (1 - y) / 2 * 900)][int(where)](x, y)
+    hands.append([round(sample / RATE, 3), *share(at), int(drag)])
+(site / "src/data/threePlaces.json").write_text(json.dumps({"seconds": seconds, "taken": taken, "pieces": pieces, "speeds": [one for one in speeds if one[0] >= 0], "hands": hands}, separators=(",", ":")))
+
+size = WIDE * HIGH * 3 // 2
+raw, quiet = ["-f", "rawvideo", "-pix_fmt", "yuv420p"], ["ffmpeg", "-v", "error", "-y"]
+mix = (f"[0]scale=960:540:flags=lanczos[v];[1]crop=960:540:{CROP[0]}:{CROP[1]}[s];[2]crop=1500:844:0:0,scale=960:540:flags=lanczos[b];"
+       f"color=0x0d0f12:s={WIDE}x{HIGH}:r=60[g];[g][v]overlay=0:0:shortest=1[a];[a][s]overlay=960:0[c];[c][b]overlay=0:540")
+frames = subprocess.Popen([*quiet, "-i", take / "w0.mp4", "-i", take / "w1.mp4", "-i", take / "w2.mp4", "-filter_complex", mix, *raw, "-"], stdout=subprocess.PIPE)
+made = subprocess.Popen([*quiet, *raw, "-s", f"{WIDE}x{HIGH}", "-r", str(FPS), "-i", "-", "-i", take / "heard.wav", "-af", "volume=7dB", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", site / "media/video/onboarding/max-three.mp4"], stdin=subprocess.PIPE)
+tick, now = 0, frames.stdout.read(size)
+for at in [*drawn[1:], seconds]:
+    while tick / FPS < at and tick < round(seconds * FPS):
+        made.stdin.write(now)
+        tick += 1
+    after = frames.stdout.read(size)
+    now = after if len(after) == size else now
+made.stdin.close()
+frames.stdout.close()
+print(len(taken), "pieces taken,", len(pieces), "different;", seconds, "s")
+sys.exit(made.wait())

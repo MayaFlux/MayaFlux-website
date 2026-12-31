@@ -108,21 +108,36 @@ inline void right_down(Board& board, glm::vec2 at)
     }
 }
 
-/** @brief A grain taken in the grain space, or on its stage, comes to the board. */
+/** @brief Lay a chunk of the sound about where it lies in the grain space. */
+inline std::optional<size_t> bring(Board& board, size_t chunk)
+{
+    const auto spot = board.grains->spot(chunk).value_or(glm::vec3(0.0F));
+    const glm::vec2 at = (glm::vec2(spot.x, -spot.y) * 0.42F + 0.5F) * size.window - size.card * 0.5F;
+    return lay(board, chunk, glm::clamp(at, glm::vec2(10), size.window - size.card - glm::vec2(10, 150)));
+}
+
+/** @brief What is taken in another window comes to the board. */
 inline void bring_in(Board& board)
 {
+    // In the grain space, which sounds it there
     auto picked = board.grains->selected();
-    if (picked == board.picked) {
-        return;
-    }
-    if (picked.size() <= 6) {
+    if (picked != board.picked && picked.size() <= 6) {
         for (const size_t chunk : picked) {
-            const auto spot = board.grains->spot(chunk).value_or(glm::vec3(0.0F));
-            const glm::vec2 at = (glm::vec2(spot.x, -spot.y) * 0.42F + 0.5F) * size.window - size.card * 0.5F;
-            lay(board, chunk, glm::clamp(at, glm::vec2(10), size.window - size.card - glm::vec2(10, 150)));
+            bring(board, chunk);
         }
     }
     board.picked = std::move(picked);
+
+    // In Voiced, and it starts here
+    const auto& taken = board.sound->grain_taken;
+    if (taken && taken->first == board.chunks.grains && taken->second != board.lit) {
+        board.lit = taken->second;
+        if (!std::ranges::contains(board.picked, taken->second)) {
+            if (const auto which = bring(board, taken->second)) {
+                press(board, *which);
+            }
+        }
+    }
 }
 
 /** @brief Something to begin with: a round of five, and a second round of what they pass to each other. */

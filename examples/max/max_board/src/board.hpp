@@ -39,6 +39,7 @@ struct Board {
     std::vector<std::pair<size_t, uint64_t>> due; ///< Cards, and the sample each begins at
     std::vector<std::shared_ptr<Kriya::SamplingPipeline>> outputs;
     std::vector<size_t> picked;
+    std::optional<size_t> lit; ///< The chunk last shown as taken, in every window
     uint64_t sounded {}; ///< How many chunks have been played
 
     std::optional<size_t> moving;
@@ -100,6 +101,16 @@ inline Shape shape_of(const Board& board, size_t card)
     return shape;
 }
 
+/** @brief Take a chunk of the sound, which is what every window over it lights. */
+inline void show_taken(Board& board, size_t chunk)
+{
+    board.lit = chunk;
+    board.sound->grain_taken.emplace(board.chunks.grains, chunk);
+    if (const auto lanes = board.voiced->view(board.sound)) {
+        lanes->draw();
+    }
+}
+
 /** @brief Hand a sound to one of its card's two voices, on both outputs. */
 inline void start_voice(Board& board, Card& card, size_t which, uint64_t frames, double lasts)
 {
@@ -119,7 +130,7 @@ inline void start_voice(Board& board, Card& card, size_t which, uint64_t frames,
         slice.envelope = envelope;
         board.outputs[output]->trigger(slot, from_now);
     }
-    board.sound->grain_taken.emplace(board.chunks.grains, card.chunk);
+    show_taken(board, card.chunk);
 }
 
 /** @brief Start a card at a sample, shaped by what reaches it, and go on along its white cords. */
