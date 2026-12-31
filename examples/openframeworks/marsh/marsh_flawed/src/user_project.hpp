@@ -76,7 +76,7 @@ Phrase turned(Phrase p, float about)
 }
 
 /** @brief The theme's first four notes falling through four places, quicker each time. */
-Phrase run()
+Phrase rush()
 {
     Phrase p;
     float quick = 0.135F;
@@ -134,8 +134,8 @@ const std::vector<Entry> written {
     { 2.15F, Alto, part(theme, 4, 8) },
     { 2.5F, Bari, knock, -12.0F },
     // Turned over, then hurried, then hurried by another before the first is done.
-    { 0.9F, Second, turned(part(theme, 0, 4), 8.0F) }, { 2.0F, Tenor, run() },
-    { 2.0F, Alto, part(run(), 4, 17), 5.0F },
+    { 0.9F, Second, turned(part(theme, 0, 4), 8.0F) }, { 2.0F, Tenor, rush() },
+    { 2.0F, Alto, part(rush(), 4, 17), 5.0F },
     // The circle. Under it held notes come apart, one after another, until it can only scream.
     { 2.4F, Tenor, split(5.0F, 1.0F) }, { 1.2F, Soprano, circle(), 7.0F },
     { 3.2F, Alto, split(4.2F, 0.9F) }, { 1.6F, Second, split(3.8F, 1.0F) },

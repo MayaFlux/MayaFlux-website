@@ -23,6 +23,9 @@ PROGRAM_FILES = re.compile(r'<ProgramFiles\b[^>]*?\bexample="([^"]+)" files=\{\[
 GROWING = re.compile(r'<GrowingProgram\b.*?\bexample="([^"]+)"(.*?)\n  \]\}', re.S)
 SHADER_SUFFIXES = {".vert", ".frag", ".comp", ".geom", ".tesc", ".tese", ".glsl"}
 
+# Functions of a project's own main.cpp. With no arguments and outside a class, one of these names is defined twice.
+TAKEN = re.compile(r"^(?:inline |static )*[A-Za-z][\w:<>,&* ]* \*?&?(initialize|run)\(\)", re.M)
+
 
 def text(path):
     return path.read_text(encoding="utf-8").rstrip("\n")
@@ -69,6 +72,9 @@ def check(bundle):
     for rel, body in shown.items():
         if body not in fences and folder / rel not in by_path:
             errors.append(f"{bundle['id']}: {rel} is not shown on its cards")
+    for f in folder.rglob("src/*.hpp"):
+        if clash := TAKEN.search(text(f)):
+            errors.append(f"{f.relative_to(EXAMPLES).as_posix()}: {clash.group(1)}() is a function of the main.cpp that Weave writes, so this does not build")
     for rel in library:
         if not (folder / rel).is_file():
             errors.append(f"{bundle['id']}: from_library file {rel} is missing")
