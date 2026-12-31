@@ -289,19 +289,14 @@ inline std::pair<std::shared_ptr<Core::Window>, std::shared_ptr<Forma::MappedSta
     return { window, Forma::create<float>(surface, film_buffer(surface, *board->film), form, 0.0F).state };
 }
 
-/** @brief Load a recording, cut it up, and open it in Voiced and in a space of its own. */
+/** @brief Cut a recording up, and open it in Voiced. */
 inline Recording open_recording(const std::shared_ptr<Voiced::VoicedWorkflow>& voiced, const std::shared_ptr<Kakshya::DynamicSoundStream>& stream, const std::string& name)
 {
-    Recording made;
+    Recording made { .name = name };
     made.chunks = cut_up(stream);
     made.sound = voiced->add(stream, name);
     made.sound->grains.emplace_back("chunks", made.chunks.grains);
     make_voices(made);
-    made.grains = std::make_shared<Granular::GrainView>(get_scheduler(), get_buffer_manager(), made.sound,
-        [voiced](std::shared_ptr<Kakshya::DynamicSoundStream> rendered, std::string called) {
-            voiced->add(std::move(rendered), std::move(called));
-        }, "Grains of the " + name);
-    made.grains->use(made.chunks.grains);
     return made;
 }
 
@@ -348,7 +343,9 @@ void compose()
     auto board = store(std::make_shared<Board>());
     board->voiced = std::make_shared<Voiced::VoicedWorkflow>(get_scheduler(), get_buffer_manager(),
         Voiced::VoicedOptions { .io = get_io_manager() });
-    static_cast<Recording&>(*board) = open_recording(board->voiced, stream, "poem");
+    Recording& in = *board;
+    in = open_recording(board->voiced, stream, "poem");
+    open_space(board->voiced, in);
     board->other = open_recording(board->voiced, blow_horn(), "horn");
     board->voiced->activate(board->sound);
     board->voiced->show();
@@ -365,11 +362,11 @@ void compose()
     auto surface = Forma::create_surface({ .window = window, .name = "board" });
     const auto state = Forma::create<float>(surface, film_buffer(surface, *board->film), board_form(board), 0.0F).state;
     const auto [screen, shown] = open_screen(board);
-    Forma::readout(surface, text_box({ 20, 850 }, { 1460, 34 }), std::make_shared<Forma::MappedState<float>>(),
-        [](float) {
-            return std::string("press a card to start   drag from a port   white: go on   "
-                               "colour: a property   right press: pull out   A: what is like it?   R: other recording   K: keep   1 to 9: go to   Space: stop");
-        });
+    for (const auto& [y, keys] : { std::pair { 828.0F, "press a card to start   drag from a port   white: go on   colour: a property   right press: pull out" },
+             std::pair { 862.0F, "A: what is like it?   R: the other recording   K: keep the board   1 to 9: go to one that was kept   Space: stop" } }) {
+        Forma::readout(surface, text_box({ 20, y }, { 1460, 34 }), std::make_shared<Forma::MappedState<float>>(),
+            [keys](float) { return std::string(keys); });
+    }
     auto names = std::make_shared<Names>(write_names(surface));
 
     surface.each_frame("board", [board, state, shown, names, surface]() mutable {

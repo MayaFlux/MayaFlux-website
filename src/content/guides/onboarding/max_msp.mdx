@@ -26,7 +26,11 @@ export const tabs = [
   { id: 'program', title: 'The program', hint: 'To download, play and change', accent: 'mint' },
 ];
 
-This page is being written. What Max shares with Pure Data, the bodies, the strings and the pulse, is on [the Pure Data page](/onboarding/pure_data/). If you want one familiar thing in a hurry, [the familiar things](/personas/musician_starting/familiar/) has a few lines for each.
+_Work in progress. For people who work in Max. The program runs on MayaFlux 0.6.1._
+
+In Max you build what a sound goes through. This page is about the sound: how to get hold of it, cut it, find your way in it, ask about it, and decide what follows what. It is a page about a place to work in, and not about a patch.
+
+All of it is one program. Two of its windows ship with MayaFlux and the third was written for it. You can watch it here, and [take it with you](#the-program).
 
 ## One sound, open in three places
 
@@ -36,7 +40,7 @@ In a patch, a sound passes through what you built and out at the other end. Here
   alt="Three windows at once. A recording with a strip of pieces under it, a dark space with a point for every piece, and a board where some of them are boxes joined by cords. The piece that is played is lit in all three"
   lines={[
     { where: 'voiced', name: 'Voiced', does: 'the whole reading, to cut and mark', line: 'made.sound->grains.emplace_back("chunks", made.chunks.grains);' },
-    { where: 'space', name: 'The grain space', does: 'every piece as a point, to look through', line: 'made.grains->use(made.chunks.grains);' },
+    { where: 'space', name: 'The grain space', does: 'every piece as a point, to look through', line: 'of.grains->use(of.chunks.grains);' },
     { where: 'board', name: 'The board', does: 'what follows what', line: 'board.sound->grain_taken.emplace(board.chunks.grains, chunk);' },
   ]}
   parts={[
@@ -47,7 +51,7 @@ In a patch, a sound passes through what you built and out at the other end. Here
     { at: 19.9, name: 'Corded in', says: 'It is corded in too, and plays its part from here on.', hand: 'board' },
   ]} />
 
-All three were given the same list of pieces, and that is all that joins them. Which piece is being played is written on the sound itself, where any window can read it. Two of the windows ship with MayaFlux and have never heard of the third. The board was written for this page.
+All three were given the same list of pieces, and that is all that joins them. Which piece is being played is written on the sound itself, where any window can read it. The two windows that ship with MayaFlux have never heard of the third.
 
 <SubjectTabs id="cards" label="The board" subjects={tabs}>
 
@@ -117,7 +121,7 @@ The horn was never recorded. The program blows it when it starts, a reed on a pi
 <ThreePlaces film="max-swapped" data="threeSwapped"
   alt="A poem and a horn lie one above the other in a recording window. A board of seven boxes plays pieces of the poem, then the same board with the same cords plays pieces of the horn, and then the poem again. The space of points changes with the recording"
   lines={[
-    { where: 'voiced', name: 'Voiced', does: 'holds both recordings', line: 'std::swap(static_cast<Recording&>(board), board.other);' },
+    { where: 'voiced', name: 'Voiced', does: 'holds both recordings', line: 'std::swap<Recording>(board, board.other);' },
     { where: 'space', name: 'The grain space', does: 'has the other points, and the same lines between them', line: 'link_grains(board, cord);' },
     { where: 'board', name: 'The board', does: 'stays, and every box asks for its piece again', line: 'card.chunk = standing_at(board.chunks, card.stands, taken);' },
   ]}
@@ -211,19 +215,37 @@ The board did not bring its own editor, its own way to hear a sound, or its own 
 ### To change
 
 - **Put your own in.** The poem and the film are named in `compose()`, and the horn is made there. A door and a tree will do.
-- **Add a dot.** Give it a name at the top of `chunks.hpp`, measure it in `cut_up`, and say what it is in a film.
+- **Add a dot.** Give it a name at the top of `chunks.hpp`, measure it in `cut_up`, say what it is in a film, and write it down in `keep.hpp`.
 - **Add a window.** Give it the same list of pieces, and read which one is taken.
 
 ### What we decided for you
 
-Each box has five dots on the right and four on the left. Somebody decided that those nine are what matters in a sound, and it was us. The recording is cut where the reader is quietest, which is one idea of what belongs together. Both are at the top of two short files.
+Each box has five dots on the right and four on the left. Somebody decided that those nine are what matters in a sound, and it was us. The recording is cut where the reader is quietest, which is one idea of what belongs together. Both are in `chunks.hpp`.
 
 How loud a piece is does not mean decibels here. Each piece is asked where it stands among the others, and a stretch of the dance is asked the same about how much she moves. That is why a cord fits between them with no range to set. It also means that one shout in the recording moves everybody else down a place.
 
-And there is no filter on this board, and no way to build one. For a new sound out of nothing, or a machine that has to do the same thing every night, you want boxes that do something, and Max is good at that.
+### What it does not do
+
+- **It processes nothing.** There is no filter or effect on the board, and no way to build one. For that you want boxes that do something, and Max is good at it.
+- **It does not listen.** The recordings are there when it starts. A new one is a name you change in `compose()`, and there is no microphone.
+- **It takes nothing back.** A cord that was pulled out has to be drawn again. Keep the board before you try something.
+- **It asks about sounds only.** A box with a stretch of the dance in it can be corded like any other, but not asked about.
+- **It keeps the board and nothing else.** Not which recording was in, and not the strips that came from asking.
+
+Those are limits of this program. Most of them are a file you have not written yet.
 
 The voice is Lewis Carroll's Jabberwocky, read for LibriVox, and the dance is Ella Lola, à la Trilby, filmed at Edison's studio in 1898. Both are in the public domain.
 
 </OpenRoom>
 
 </SubjectTabs>
+
+## What you take from it
+
+A sound can stay where it is, and be open in as many windows as the work needs. An answer about it can be more of it. And what you make with it, what follows what and what each is to the others, is small enough to read, and can outlive the sound it was made with.
+
+You do not have to begin with a board. Opening a recording [with an editor on its grains](/personas/musician_starting/grains/#grains-window) is about a dozen lines, and your own window can come later.
+
+- For bodies, strings, reeds and a pulse that was never even, go to [the Pure Data page](/onboarding/pure_data/). Max shares all of that.
+- For a picture and a sound that are one thing, see [what they are to each other](/onboarding/openframeworks/#what-are-they-to-each-other) on the openFrameworks page.
+- For one familiar thing in a hurry, [the familiar things](/personas/musician_starting/familiar/) has a few lines for each.

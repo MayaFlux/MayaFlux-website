@@ -19,6 +19,19 @@ inline size_t standing_at(const Chunks& chunks, const Values& stands, const std:
     return nearest;
 }
 
+/** @brief Open the space a recording's chunks are seen in, the first time it is wanted. */
+inline void open_space(const std::shared_ptr<Voiced::VoicedWorkflow>& voiced, Recording& of)
+{
+    if (of.grains) {
+        return;
+    }
+    of.grains = std::make_shared<Granular::GrainView>(get_scheduler(), get_buffer_manager(), of.sound,
+        [voiced](std::shared_ptr<Kakshya::DynamicSoundStream> rendered, std::string called) {
+            voiced->add(std::move(rendered), std::move(called));
+        }, "Grains of the " + of.name);
+    of.grains->use(of.chunks.grains);
+}
+
 /**
  * @brief Take the recording out, and put the other one in under the same board.
  *
@@ -39,7 +52,8 @@ inline void swap_recording(Board& board)
             board.grains->disconnect({ card.chunk });
         }
     }
-    std::swap(static_cast<Recording&>(board), board.other);
+    std::swap<Recording>(board, board.other);
+    open_space(board.voiced, board);
 
     std::vector<size_t> taken;
     for (Card& card : board.cards) {

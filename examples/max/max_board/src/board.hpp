@@ -35,9 +35,10 @@ struct Question {
 
 /** One recording: its chunks, the space it is seen in, the voices that sound it, and what was asked about it. */
 struct Recording {
+    std::string name;
     Sound sound;
     Chunks chunks;
-    std::shared_ptr<Granular::GrainView> grains;
+    std::shared_ptr<Granular::GrainView> grains; ///< None until it is first seen
     std::vector<std::shared_ptr<Kriya::SamplingPipeline>> outputs;
     std::vector<Question> questions;
     std::vector<size_t> picked;
