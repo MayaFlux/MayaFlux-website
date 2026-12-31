@@ -1,0 +1,90 @@
+---
+// The logo's two marks in the free space left and right of a guide. On a page with films or recordings they are drawn as the one that plays goes along, in its colour. On a page with nothing to play they follow the reading.
+import LogoMark from './LogoMark.astro';
+import '../styles/study-colors.css';
+
+interface Props { accent?: string }
+const { accent } = Astro.props;
+---
+<guide-marks class="guide-marks" data-study-accent={accent ?? 'mint'} aria-hidden="true" data-markdown-exclude="true">
+  <LogoMark name="orbit" />
+  <LogoMark name="vortex" />
+</guide-marks>
+
+<script>
+  class GuideMarks extends HTMLElement {
+    connectedCallback() {
+      const own = this.dataset.studyAccent;
+      const along = (much: number) => this.style.setProperty('--along', String(Math.min(1, Math.max(0, much))));
+      const article = document.querySelector('article');
+      if (!article) return;
+
+      // The bench of the familiar page plays small loops by itself, which nobody asked for. The playlists of a guide come later than this.
+      if (!article.querySelector(':is(video, audio):not(.bench *), .study-preview')) {
+        let frame = 0;
+        const read = () => {
+          frame = 0;
+          const { top, height } = article.getBoundingClientRect();
+          along((window.innerHeight / 2 - top) / height);
+        };
+        const soon = () => { frame ||= requestAnimationFrame(read); };
+        window.addEventListener('scroll', soon, { passive: true });
+        window.addEventListener('resize', soon);
+        read();
+        return;
+      }
+
+      // Media events do not bubble, so they are caught on the way down.
+      let playing: HTMLMediaElement | undefined;
+      const follow = (event: Event) => {
+        const media = event.target;
+        if (!(media instanceof HTMLMediaElement) || media.closest('.bench')) return;
+        if (event.type === 'play') {
+          playing = media;
+          this.dataset.studyAccent = media.closest<HTMLElement>('[data-study-accent]')?.dataset.studyAccent ?? own;
+        }
+        if (media === playing) along(media.currentTime / (media.duration || Infinity));
+      };
+      for (const what of ['play', 'timeupdate', 'seeked', 'ended']) document.addEventListener(what, follow, true);
+    }
+  }
+  customElements.define('guide-marks', GuideMarks);
+</script>
+
+<style>
+  .guide-marks {
+    /* The guides are 1200px wide. */
+    --side: calc((100vw - 1200px) / 2);
+    --mark: min(var(--side) * 0.86, 56rem);
+    --whole: 0.24;
+    --drawn: 0.8;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: none;
+    color: var(--study-accent);
+    pointer-events: none;
+  }
+
+  .guide-marks > :global(.mark) {
+    position: absolute;
+    inset-block-start: 54%;
+    inline-size: var(--mark);
+    translate: 0 -50%;
+  }
+
+  .guide-marks > :global(.mark--orbit) {
+    inset-inline-start: calc((var(--side) - var(--mark)) / 2);
+  }
+
+  .guide-marks > :global(.mark--vortex) {
+    inset-inline-end: calc((var(--side) - var(--mark)) / 2);
+  }
+
+  /* Only where there is a side to stand in. */
+  @media (min-width: 94rem) {
+    .guide-marks {
+      display: block;
+    }
+  }
+</style>

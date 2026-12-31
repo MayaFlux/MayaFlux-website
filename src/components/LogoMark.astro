@@ -1,0 +1,61 @@
+---
+// One of the two marks of the logo, as in public/logo.svg. It takes the text's colour, and is drawn as far as `--along` says, from 0 to 1. `--whole` and `--drawn` are how strong its lines are.
+import marks from '../data/logoMarks.json';
+
+interface Props { name: 'orbit' | 'vortex' }
+const { name } = Astro.props;
+const box = { orbit: '66 46 322 232', vortex: '552 46 330 224' };
+const mark = marks[name];
+---
+<svg class={`mark mark--${name}`} viewBox={box[name]} aria-hidden="true">
+  {mark.gates.map((points) => <polyline class="gate" points={points} />)}
+  {mark.arcs.map(({ d, w }) => <path class="whole" d={d} style={`--w: ${w}`} />)}
+  {mark.arcs.map(({ d, w }) => <path class="drawn" d={d} pathLength="1" style={`--w: ${w}`} />)}
+  {mark.dots.map(([cx, cy, r]) => <circle {cx} {cy} {r} />)}
+</svg>
+
+<style>
+  .mark {
+    overflow: visible;
+  }
+
+  path,
+  polyline {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .gate {
+    stroke: #d3d1c7;
+    stroke-width: 1;
+    opacity: 0.2;
+  }
+
+  .whole {
+    stroke: #d3d1c7;
+    stroke-width: calc(var(--w) * 0.55px);
+    opacity: var(--whole, 0.3);
+  }
+
+  .drawn {
+    stroke: currentColor;
+    stroke-width: calc(var(--w) * 1px);
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - var(--along, 0));
+    opacity: var(--drawn, 0.85);
+    transition: stroke-dashoffset 0.3s linear, stroke 1.2s ease;
+  }
+
+  circle {
+    fill: currentColor;
+    opacity: var(--drawn, 0.85);
+    transition: fill 1.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawn,
+    circle {
+      transition: none;
+    }
+  }
+</style>

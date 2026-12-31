@@ -5,6 +5,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import SectionIndex from './SectionIndex.astro';
 import PrevNext from './PrevNext.astro';
 import ReleaseInlineCode from './ReleaseInlineCode.astro';
+import GuideMarks from './GuideMarks.astro';
 import { articleAncestors, siteEntries } from '../data/siteStructure';
 import { knowledgeFragment } from '../data/knowledge';
 import { tutorialLessonAttributes, tutorialLessonLink, tutorialPlacement, tutorialSequence } from '../data/tutorials';
@@ -37,6 +38,8 @@ const sequence = tutorial || guide ? await tutorialSequence(entry) : undefined;
 const placement = !sequence && (tutorial || guide)
   ? await tutorialPlacement(entry, all.filter((candidate) => candidate.collection === 'tutorials' || candidate.collection === 'guides'))
   : undefined;
+// The guides written since 0.6 say which version they are for.
+const marked = guide && Boolean(entry.data.compatibility);
 const lessonLayout = tutorial || sequence || placement;
 const lessonAttributes = placement ? tutorialLessonAttributes(placement.sequence, placement.lesson) : {};
 const neighbors = placement ? {
@@ -54,6 +57,7 @@ const discovery = release || (entry.collection === 'pages' && entry.data.automat
 <SiteLayout title={title} description={description} canonical={discovery ? url : undefined}
   markdown={discovery && allowsMarkdownExport(entry.data) ? discoveryMarkdownPath(url) : undefined}>
   <div class:list={['container', 'content', lessonLayout ? 'tutorial-page' : 'standard-page', { 'releases-page': release }]}>
+    {marked && <GuideMarks accent={entry.data.study?.accent} />}
     <div class="article-navigation">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a><span aria-hidden="true">/</span>
