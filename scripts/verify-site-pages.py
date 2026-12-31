@@ -132,6 +132,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     visual = origin + "/personas/visual_artist_starting/"
     releases = origin + "/releases/"
     openframeworks = origin + "/onboarding/openframeworks/"
+    pure_data = origin + "/onboarding/pure_data/"
     download = origin + "/download/"
     archived_article = "/releases/news/the_shape_of_material/"
     home = (DIST / "index.html").read_text(encoding="utf-8")
@@ -176,10 +177,12 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         visual + "vision/index.md",
     ], "The visual artist guide, its familiar page and its Form, Ghosts, Influence, Living, Motion, Touch and Vision cards are in discovery"
     assert visual in sitemap_urls
-    assert [url for url in urls if url.startswith(origin + "/onboarding/")] == [openframeworks + "index.md"], "The openFrameworks page is in discovery"
-    assert openframeworks in sitemap_urls
+    assert [url for url in urls if url.startswith(origin + "/onboarding/")] == [
+        openframeworks + "index.md", pure_data + "index.md",
+    ], "The openFrameworks and Pure Data pages are in discovery"
+    assert {openframeworks, pure_data} <= sitemap_urls
     assert urls[0] == download + "index.md", "The download page comes first in discovery"
-    assert all(url.startswith((download, releases, foundations, musician, visual, openframeworks)) for url in urls)
+    assert all(url.startswith((download, releases, foundations, musician, visual, openframeworks, pure_data)) for url in urls)
 
     for path in (archived_article, "/personas/"):
         directory = DIST / path.strip("/")

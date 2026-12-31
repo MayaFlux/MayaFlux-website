@@ -46,6 +46,12 @@ const openFrameworks = (anchor: string, title: string, accent: string, still: st
   poster: `/images/onboarding/${still}.jpg`, does,
 });
 
+/** The recordings on that page have no still, so only the films do. */
+const pureData = (anchor: string, title: string, accent: string, does: string, still?: string): Place => ({
+  href: `/onboarding/pure_data/#${anchor}`, title, guide: 'Coming from Pure Data', accent,
+  poster: still && `/images/onboarding/${still}.jpg`, does,
+});
+
 /** The same, listed on that page only. */
 const alsoThere = (...place: Parameters<typeof openFrameworks>): Place => ({ ...openFrameworks(...place), own: true });
 
@@ -72,6 +78,7 @@ export const threads: Thread[] = [
         title: 'Relations: tables that decide', guide: 'Relations guide', accent: 'amber',
         does: 'How slots, operators, grammars and events fit together, with pieces built from them.',
       },
+      pureData('now-nobody-writes-the-phrase', 'Now nobody writes the phrase', 'coral', 'Nine tones in a relation: a table says how strongly each leads to every other, and you wear the ways in by playing.', 'sitar-woven'),
     ],
   },
   {
@@ -90,6 +97,7 @@ export const threads: Thread[] = [
       { page: touch, does: 'Parts join when they meet and tear when pulled, and each works on what the one before it made.' },
       openFrameworks('time-switchboard', 'The switchboard', 'amber', 'time-switchboard', 'Five people call one another, wait, find the line engaged, and are cut off in the middle of a word.'),
       alsoThere('step-others', 'Others arrive', 'mint', 'sketch-others', 'Seven bodies bend towards one another where they come close, and their colours run together.'),
+      pureData('nobody-tells-the-second-one-when', 'Nobody tells the second one when', 'mint', 'A second drummer has no line to play, and comes in wherever the first leaves room.'),
     ],
   },
   {
@@ -104,6 +112,7 @@ export const threads: Thread[] = [
       { page: ghosts, section: 'drone', does: 'The word lights the readers, and the readers strike the sound back.' },
       openFrameworks('time-back-and-forth', 'Back and forth', 'mint', 'time-back-and-forth', 'What five voices sing folds a sheet, and the folds decide how they can sing on.'),
       foundations('07-simulations-you-play', 'hands-on-the-fire', 'Hands on the fire', 'A fire is measured, and the measure and your hand together set how it burns on.'),
+      pureData('nobody-draws-the-envelope', 'Shehnai and sitar', 'coral', 'A reed wakes twelve strings, and the louder they ring, the less breath they leave it.'),
     ],
   },
   {
@@ -146,6 +155,8 @@ export const threads: Thread[] = [
       { page: influence, section: 'company', does: 'Six bodies blow reed pipes according to who is near.' },
       openFrameworks('marsh-voices', 'Six voices in a marsh', 'mint', 'marsh-voices', 'Six reed horns pass one written melody between them.'),
       { page: motion, section: 'family', does: 'Five voices, each with its own harmonics and echo, read aloud the sentences their bodies are made of.' },
+      pureData('gamelan', 'To the gong', 'amber', 'Bronze keys, pots and a gong, and everybody waits for the gong before they come or go.', 'gamelan-seen'),
+      { ...pureData('nobody-draws-the-envelope', 'Shehnai and sitar', 'coral', 'Twelve strings that nobody plucks, each asking whether the reed is louder than it is.'), own: true },
     ],
   },
   {
@@ -187,6 +198,7 @@ export const threads: Thread[] = [
       },
       openFrameworks('sheet-strips', 'Strips in the wind', 'amber', 'sheet-strips', 'Every thread of a sheet pulls on the next, and torn strips go on in the wind by the same rule.'),
       alsoThere('time-place', 'The rest of the place', 'blue', 'time-rest-of-the-place', 'Cells that grow only when something else happens, beside smoke that never stops.'),
+      pureData('the-rhythm-that-nobody-plays', 'The rhythm that nobody plays', 'mint', 'Two metals tuned alike each keep themselves ringing, and what beats between them is in neither.'),
     ],
   },
   {
@@ -211,6 +223,7 @@ export const threads: Thread[] = [
       alsoThere('step-remembers', 'It remembers', 'lavender', 'sketch-remembers', 'A dot keeps its line, and a second one runs along where it has been.'),
       foundations('02-sampling-and-taps', 'forking-the-past', 'Forking the past', 'Three readings of your voice trail behind you while you are still speaking, and any of it can be kept.'),
       foundations('06-sound-takes-shape', 'the-potters-wheel-remembers', 'The potter’s wheel remembers', 'Sound presses into clay, and the clay stays pressed for longer than the sound lasts.'),
+      { ...pureData('now-nobody-writes-the-phrase', 'Now nobody writes the phrase', 'coral', 'A path is there because you went that way, and fades when nobody does any more.', 'sitar-woven'), own: true },
     ],
   },
   {
@@ -253,6 +266,7 @@ export const threads: Thread[] = [
       alsoThere('time-three', 'One person, three times', 'lavender', 'time-three-of-you', 'When a ball is about to hit, four copies of the scene try what could be done.'),
       openFrameworks('time-before', 'Before and after', 'amber', 'time-before-after', 'Dots show where a ball may go, and an earlier moment takes over when the present wears out.'),
       { page: motion, section: 'times', does: 'A creature is computed for any moment you ask for, and not only for the next.' },
+      pureData('now-nobody-writes-the-phrase', 'Now nobody writes the phrase', 'coral', 'A sitar wanders with an appointment: it works back from sam, and goes only where it can still be home in time.', 'sitar-taala'),
     ],
   },
   {
@@ -283,6 +297,7 @@ export const threads: Thread[] = [
       { page: touch, section: 'bend', does: 'A painted sheet is bent by hand, and what is heard bends with it.' },
       { page: living, section: 'marble', does: 'Ink is combed through water that keeps moving.' },
       foundations('07-simulations-you-play', 'hands-on-the-fire', 'Hands on the fire', 'A flame follows your pointer, and the faster you drag the hotter it burns.'),
+      { ...pureData('now-nobody-writes-the-phrase', 'Now nobody writes the phrase', 'coral', 'Carry a tone somewhere else while it sounds, and the music leans that way.', 'sitar-pulled'), own: true },
     ],
   },
 ];
