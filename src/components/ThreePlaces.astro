@@ -28,7 +28,7 @@ for (const { line } of LINES) if (!program.includes(line)) throw new Error(`Thre
     {Array.from({ length: 12 }, () => <b hidden></b>)}
     </div>
     <div class="three-places__code">
-      <p class="three-places__now" data-now>Press play</p>
+      <p class="three-places__now" data-now data-markdown-exclude="true">Press play</p>
       {LINES.map(({ where, name, does, line }) => (
         <div data-where={where}><p><strong>{name}</strong> {does}</p><Code code={`${line}\n\n`} lang="cpp" theme="github-dark-dimmed" /></div>
       ))}

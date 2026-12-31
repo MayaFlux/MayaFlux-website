@@ -52,6 +52,11 @@ const pureData = (anchor: string, title: string, accent: string, does: string, s
   poster: still && `/images/onboarding/${still}.jpg`, does,
 });
 
+const max = (anchor: string, title: string, accent: string, still: string, does: string): Place => ({
+  href: `/onboarding/max_msp/#${anchor}`, title, guide: 'Coming from Max', accent,
+  poster: `/images/onboarding/${still}.jpg`, does,
+});
+
 /** The same, listed on that page only. */
 const alsoThere = (...place: Parameters<typeof openFrameworks>): Place => ({ ...openFrameworks(...place), own: true });
 
@@ -173,6 +178,7 @@ export const threads: Thread[] = [
       { page: motion, section: 'family', does: 'The tissue a body faces is read as a note, and the note goes into its sentence.' },
       openFrameworks('time-sung', 'A sentence, sung', 'coral', 'time-sentence-sung', 'The vowels in what you say are found, and five of you hold them as a chord.'),
       foundations('03-cut-measure-recompose', 'retold-by-its-own-pieces', 'Retold by its own pieces', 'A recording is told again from its own phrases, each chosen because it sounds like the moment it replaces.'),
+      max('ask-it', 'Ask it', 'coral', 'max-alike', 'A piece of a poem is asked about, and what sounds like it goes round.'),
     ],
   },
   {
@@ -240,6 +246,7 @@ export const threads: Thread[] = [
       openFrameworks('time-swap', 'Swap it yourself', 'coral', 'time-swap-it-yourself', 'Drag then or not yet onto now, and everything goes on from there.'),
       foundations('05-a-picture-made-of-many', 'time-is-not-one-place', 'Time is not one place', 'Six layers read one film at six different times, and a slow field decides which of them you see where.'),
       foundations('05-a-picture-made-of-many', 'paint-time', 'Paint time', 'A painting that is never shown says how far back each part of a film is read.'),
+      max('what-follows-what', 'What follows what', 'blue', 'max-board', 'Pieces of a voice and of a dance lie on a board, and cords say what goes on to what.'),
     ],
   },
   {
@@ -298,6 +305,7 @@ export const threads: Thread[] = [
       { page: living, section: 'marble', does: 'Ink is combed through water that keeps moving.' },
       foundations('07-simulations-you-play', 'hands-on-the-fire', 'Hands on the fire', 'A flame follows your pointer, and the faster you drag the hotter it burns.'),
       { ...pureData('now-nobody-writes-the-phrase', 'Now nobody writes the phrase', 'coral', 'Carry a tone somewhere else while it sounds, and the music leans that way.', 'sitar-pulled'), own: true },
+      max('one-sound-open-in-three-places', 'One sound, open in three places', 'blue', 'max-three', 'Press a piece in any of three windows, and you have it in the others.'),
     ],
   },
 ];

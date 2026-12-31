@@ -25,6 +25,12 @@ const { id, accent } = Astro.props;
   #cards .open-room > h3 { margin-block: 2.6rem 0.8rem; font-size: 1.7rem; }
   #cards .open-room > ul { padding-inline-start: 1.2rem; }
 
+  article:has(> #cards .open-room) > ul {
+    max-inline-size: 62ch;
+    padding-inline-start: 1.2rem;
+    font: 1.12rem / 1.62 Georgia, "Times New Roman", serif;
+  }
+
   #cards.is-tabs .open-room > h2:first-child {
     position: absolute;
     inline-size: 1px;
