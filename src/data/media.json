@@ -474,6 +474,16 @@
     "size": 9666256,
     "sha256": "13fa01873dd175e3f24dd2dcc3a22defe62df63c4ded1ecafd9ddb39cfcf8134"
   },
+  "/video/onboarding/time-calls.mp4": {
+    "object": "video/onboarding/time-calls.77190f394d7f.mp4",
+    "size": 12614759,
+    "sha256": "77190f394d7fdee0f0ce5baae050dfd879536cf96448a371eed78aa4cd902f47"
+  },
+  "/video/onboarding/time-paces.mp4": {
+    "object": "video/onboarding/time-paces.ec8801c0dba4.mp4",
+    "size": 8039234,
+    "sha256": "ec8801c0dba4ac6fe27c3f4319a4842191bd309e5bcf5610573cec87a055b56f"
+  },
   "/video/onboarding/time-paint.mp4": {
     "object": "video/onboarding/time-paint.23f701b29770.mp4",
     "size": 8881545,
