@@ -1,10 +1,11 @@
 #pragma once
 
-#include "chunks.hpp"
+#include "film.hpp"
 
-/** A chunk on the board. */
+/** A chunk on the board, of the sound or of the film. */
 struct Card {
     size_t chunk {};
+    bool film {};
     glm::vec2 at {};
     Values passes {}; ///< What it passes on: as it last sounded
     Shape shape;
@@ -30,6 +31,8 @@ struct Board {
     std::shared_ptr<Granular::GrainView> grains;
     Sound sound;
     Chunks chunks;
+    std::shared_ptr<Film> film;
+    Chunks scenes; ///< The film cut up, once it is whole
 
     std::vector<Card> cards;
     std::vector<Cord> cords;
@@ -42,6 +45,9 @@ struct Board {
     glm::vec2 grip {};
     std::optional<Cord> pulling; ///< A cord on its way, from a card to the hand
     glm::vec2 hand {};
+
+    [[nodiscard]] const Chunks& material(const Card& card) const { return card.film ? scenes : chunks; }
+    [[nodiscard]] const Chunk& chunk_of(const Card& card) const { return material(card).all[card.chunk]; }
 };
 
 constexpr struct {
@@ -94,25 +100,15 @@ inline Shape shape_of(const Board& board, size_t card)
     return shape;
 }
 
-/** @brief Start a card's chunk at a sample, shaped by what reaches it, and send the sound on. */
-inline void sound_card(Board& board, size_t which, uint64_t at)
+/** @brief Hand a sound to one of its card's two voices, on both outputs. */
+inline void start_voice(Board& board, Card& card, size_t which, uint64_t frames, double lasts)
 {
-    Card& card = board.cards[which];
-    const Chunk& chunk = board.chunks.all[card.chunk];
-    const double rate = board.sound->rate;
-
-    card.shape = shape_of(board, which);
-    card.passes = as_sounded(board.chunks, chunk, card.shape);
-    const uint64_t frames = std::max<uint64_t>(chunk.length * card.shape.share, 256);
-    const double lasts = frames / card.shape.speed / rate;
-    card.begins = at;
-    card.ends = at + lasts * rate;
-
+    const Chunk& chunk = board.chunk_of(card);
     const auto envelope = std::make_shared<const Kinesis::TimeMap>(Kinesis::TimeMap {
         [lasts](double t) { return std::clamp(std::min(t, lasts - t) / reach.fade, 0.0, 1.0); } });
     const size_t slot = which * 2 + card.turn;
     card.turn = 1 - card.turn;
-    const uint64_t from_now = at - std::min(at, now());
+    const uint64_t from_now = card.begins - std::min(card.begins, now());
     const double angle = card.shape.place * glm::half_pi<double>();
     for (size_t output = 0; output < board.outputs.size(); ++output) {
         auto& slice = board.outputs[output]->slice(slot);
@@ -123,9 +119,28 @@ inline void sound_card(Board& board, size_t which, uint64_t at)
         slice.envelope = envelope;
         board.outputs[output]->trigger(slot, from_now);
     }
+    board.sound->grain_taken.emplace(board.chunks.grains, card.chunk);
+}
+
+/** @brief Start a card at a sample, shaped by what reaches it, and go on along its white cords. */
+inline void sound_card(Board& board, size_t which, uint64_t at)
+{
+    Card& card = board.cards[which];
+    const Chunk& chunk = board.chunk_of(card);
+    const double rate = board.sound->rate;
+
+    card.shape = shape_of(board, which);
+    card.passes = card.film ? as_shown(board.scenes, chunk, card.shape) : as_sounded(board.chunks, chunk, card.shape);
+    const uint64_t frames = std::max<uint64_t>(chunk.length * card.shape.share, 256);
+    const double lasts = frames / card.shape.speed / rate;
+    card.begins = at;
+    card.ends = at + lasts * rate;
+
+    if (!card.film) {
+        start_voice(board, card, which, frames, lasts);
+    }
 
     ++board.sounded;
-    board.sound->grain_taken.emplace(board.chunks.grains, card.chunk);
     const uint64_t overlap = reach.fade * rate;
     for (const Cord& cord : board.cords) {
         if (cord.from == which && !cord.heard) {
@@ -174,10 +189,10 @@ inline void silence(Board& board)
 }
 
 /** @brief Lay a chunk on the board, or find it there. */
-inline std::optional<size_t> lay(Board& board, size_t chunk, glm::vec2 at)
+inline std::optional<size_t> lay(Board& board, size_t chunk, glm::vec2 at, bool film = false)
 {
     for (size_t i = 0; i < board.cards.size(); ++i) {
-        if (board.cards[i].chunk == chunk) {
+        if (board.cards[i].chunk == chunk && board.cards[i].film == film) {
             if (!board.cards[i].there) {
                 board.cards[i].there = true;
                 board.cards[i].at = at;
@@ -185,23 +200,31 @@ inline std::optional<size_t> lay(Board& board, size_t chunk, glm::vec2 at)
             return i;
         }
     }
-    if (chunk >= board.chunks.all.size() || board.cards.size() >= most.cards) {
+    const auto& all = film ? board.scenes.all : board.chunks.all;
+    if (chunk >= all.size() || board.cards.size() >= most.cards) {
         return std::nullopt;
     }
-    board.cards.push_back({ .chunk = chunk, .at = at, .passes = board.chunks.all[chunk].values });
+    board.cards.push_back({ .chunk = chunk, .film = film, .at = at, .passes = all[chunk].values });
     return board.cards.size() - 1;
 }
 
-/** @brief Put a cord in. One that passes sound is a connection in the grain space too. */
+/** @brief A white cord between two sounds is a connection in the grain space too. */
+inline void link_grains(Board& board, const Cord& cord)
+{
+    const Card& from = board.cards[cord.from];
+    const Card& to = board.cards[cord.to];
+    if (!cord.heard && !from.film && !to.film) {
+        board.grains->connect(from.chunk, to.chunk);
+    }
+}
+
 inline void connect(Board& board, const Cord& cord)
 {
     if (std::ranges::contains(board.cords, cord)) {
         return;
     }
     board.cords.push_back(cord);
-    if (!cord.heard) {
-        board.grains->connect(board.cards[cord.from].chunk, board.cards[cord.to].chunk);
-    }
+    link_grains(board, cord);
 }
 
 /** @brief Take cords out, and make the grain space's connections of a chunk agree. */
@@ -210,7 +233,7 @@ inline void disconnect(Board& board, const std::function<bool(const Cord&)>& gon
     std::vector<size_t> touched;
     std::erase_if(board.cords, [&](const Cord& cord) {
         const bool out = gone(cord);
-        if (out && !cord.heard) {
+        if (out && !cord.heard && !board.cards[cord.from].film) {
             touched.push_back(cord.from);
         }
         return out;
@@ -218,8 +241,8 @@ inline void disconnect(Board& board, const std::function<bool(const Cord&)>& gon
     for (const size_t from : touched) {
         board.grains->disconnect({ board.cards[from].chunk });
         for (const Cord& cord : board.cords) {
-            if (cord.from == from && !cord.heard) {
-                board.grains->connect(board.cards[from].chunk, board.cards[cord.to].chunk);
+            if (cord.from == from) {
+                link_grains(board, cord);
             }
         }
     }

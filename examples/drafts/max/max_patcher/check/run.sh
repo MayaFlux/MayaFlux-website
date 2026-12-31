@@ -15,4 +15,4 @@ while kill -0 $pid 2>/dev/null; do
     if grep -q 'Error running user code' run.log || [ $n -gt 90 ]; then kill -INT $pid; sleep 3; kill -9 $pid 2>/dev/null || true; break; fi
     sleep 0.5
 done
-grep -E 'PASS|FAIL|chunk|sounded|round:|Error running' run.log
+grep -E 'PASS|FAIL|cards|chunk|scenes|sounded|round:|Error running' run.log

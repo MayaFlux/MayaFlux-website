@@ -14,7 +14,7 @@ enum class Heard : uint8_t { LOUD, BRIGHT, HIGH, ROUGH, LONG };
 enum class Shaped : uint8_t { LEVEL, SPEED, PLACE, SHARE };
 
 constexpr std::array<const char*, 5> heard_names { "loud", "bright", "high", "rough", "long" };
-constexpr std::array<const char*, 4> shaped_names { "level", "speed", "place", "how much" };
+constexpr std::array<const char*, 4> shaped_names { "level", "speed", "place", "part" };
 
 using Values = std::array<double, heard_names.size()>; ///< Each from 0 to 1: its rank among all the chunks
 
@@ -63,6 +63,21 @@ inline double rank_of(const Chunks& chunks, size_t which, double log)
     const double gap = ordered[next] - ordered[next - 1];
     const double into = gap > 0.0 ? (log - ordered[next - 1]) / gap : 1.0;
     return (next - 1 + into) / (ordered.size() - 1);
+}
+
+/** @brief Put every measure in order, and give each chunk its ranks. */
+inline void rank(Chunks& chunks)
+{
+    for (size_t which = 0; which < heard_names.size(); ++which) {
+        auto& ordered = chunks.ordered[which];
+        for (const Chunk& chunk : chunks.all) {
+            ordered.push_back(chunk.logs[which]);
+        }
+        std::ranges::sort(ordered);
+        for (Chunk& chunk : chunks.all) {
+            chunk.values[which] = rank_of(chunks, which, chunk.logs[which]);
+        }
+    }
 }
 
 inline Chunk chunk_of(const Grain& grain, std::span<const double> samples)
@@ -119,13 +134,9 @@ inline Chunks cut_up(const std::shared_ptr<Kakshya::DynamicSoundStream>& stream)
             const double log = std::log(std::isfinite(value) ? std::max(value, 1.0e-4) : 1.0e-4);
             const bool harmonic = Heard { static_cast<uint8_t>(which) } == Heard::ROUGH;
             out.all[i].logs[which] = harmonic ? -log : log;
-            out.ordered[which].push_back(out.all[i].logs[which]);
-        }
-        std::ranges::sort(out.ordered[which]);
-        for (Chunk& chunk : out.all) {
-            chunk.values[which] = rank_of(out, which, chunk.logs[which]);
         }
     }
+    rank(out);
     return out;
 }
 

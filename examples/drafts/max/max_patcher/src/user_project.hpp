@@ -58,7 +58,12 @@ inline void left_down(Board& board, glm::vec2 at)
     if ((board.pulling = cord_from(board, at))) {
         return;
     }
-    if (const auto which = card_at(board, at)) {
+    auto which = card_at(board, at);
+    const glm::vec2 foot = at - size.scenes;
+    if (!which && foot.x >= 0.0F && foot.y >= 0.0F && foot.y < size.scene) {
+        which = lay(board, foot.x / scene_step(board), glm::vec2(at.x - size.card.x * 0.5F, 600), true);
+    }
+    if (which) {
         board.moving = which;
         board.grip = board.cards[*which].at - at;
         press(board, *which);
@@ -69,7 +74,7 @@ inline void left_move(Board& board, glm::vec2 at)
 {
     board.hand = at;
     if (board.moving) {
-        board.cards[*board.moving].at = glm::clamp(at + board.grip, glm::vec2(10), size.window - size.card - glm::vec2(10, 60));
+        board.cards[*board.moving].at = glm::clamp(at + board.grip, glm::vec2(10), size.window - size.card - glm::vec2(10, 150));
     }
 }
 
@@ -114,7 +119,7 @@ inline void bring_in(Board& board)
         for (const size_t chunk : picked) {
             const auto spot = board.grains->spot(chunk).value_or(glm::vec3(0.0F));
             const glm::vec2 at = (glm::vec2(spot.x, -spot.y) * 0.42F + 0.5F) * size.window - size.card * 0.5F;
-            lay(board, chunk, glm::clamp(at, glm::vec2(10), size.window - size.card - glm::vec2(10, 60)));
+            lay(board, chunk, glm::clamp(at, glm::vec2(10), size.window - size.card - glm::vec2(10, 150)));
         }
     }
     board.picked = std::move(picked);
@@ -147,6 +152,30 @@ inline void begin_with(Board& board)
     connect(board, { .from = 1, .to = 0, .heard = Heard::BRIGHT, .shapes = Shaped::SPEED });
 }
 
+/** @brief The film is whole: cut it up, and put two of its stretches in among the sounds. */
+inline void begin_film(Board& board)
+{
+    board.scenes = cut_up(*board.film, board.sound->rate);
+    const auto& all = board.scenes.all;
+    if (all.size() < 2 || board.cards.size() < 5) {
+        return;
+    }
+    const auto liveliest = [&](size_t from, size_t to) {
+        const auto found = std::ranges::max_element(all.begin() + from, all.begin() + to, {}, [](const Chunk& chunk) { return chunk.values[0]; });
+        return found - all.begin();
+    };
+    const auto one = lay(board, liveliest(0, all.size() / 2), { 440, 300 }, true);
+    const auto two = lay(board, liveliest(all.size() / 2, all.size()), { 770, 380 }, true);
+
+    connect(board, { .from = 0, .to = *one });
+    connect(board, { .from = 3, .to = *two });
+    connect(board, { .from = 0, .to = *one, .heard = Heard::LOUD, .shapes = Shaped::LEVEL });
+    connect(board, { .from = 1, .to = *one, .heard = Heard::BRIGHT, .shapes = Shaped::PLACE });
+    connect(board, { .from = 4, .to = *two, .heard = Heard::HIGH, .shapes = Shaped::SPEED });
+    connect(board, { .from = *one, .to = 3, .heard = Heard::LOUD, .shapes = Shaped::SPEED });
+    connect(board, { .from = *two, .to = 2, .heard = Heard::BRIGHT, .shapes = Shaped::LEVEL });
+}
+
 /** @brief The board as one element: what is drawn, and what hands do to it. */
 inline Forma::Geometry::Form<float> board_form(const std::shared_ptr<Board>& board)
 {
@@ -170,6 +199,7 @@ inline Forma::Geometry::Form<float> board_form(const std::shared_ptr<Board>& boa
 /** The names of the ports, which stand beside the card under the hand. */
 struct Names {
     std::vector<uint32_t> heard;
+    std::vector<uint32_t> seen;
     std::vector<uint32_t> shaped;
     glm::vec2 at { -1, -1 };
 };
@@ -189,6 +219,9 @@ inline Names write_names(Forma::Surface& surface)
     for (const char* name : heard_names) {
         names.heard.push_back(add(name));
     }
+    for (const char* name : seen_names) {
+        names.seen.push_back(add(name));
+    }
     for (const char* name : shaped_names) {
         names.shaped.push_back(add(name));
     }
@@ -204,15 +237,44 @@ inline void place_names(Forma::Surface& surface, Names& names, const Board& boar
     }
     names.at = at;
     for (size_t i = 0; i < names.heard.size(); ++i) {
-        surface.reposition(names.heard[i], text_box(at + glm::vec2(size.card.x + 12, 19 + i * 16), { 100, 18 }));
+        const glm::vec2 beside = at + glm::vec2(size.card.x + 12, 19 + i * 16);
+        const glm::vec2 away(-600, 0);
+        const bool film = which && board.cards[*which].film;
+        surface.reposition(names.heard[i], text_box(film ? away : beside, { 100, 18 }));
+        surface.reposition(names.seen[i], text_box(film ? beside : away, { 100, 18 }));
     }
     for (size_t i = 0; i < names.shaped.size(); ++i) {
         surface.reposition(names.shaped[i], text_box(at + glm::vec2(-86, 19 + i * 16), { 100, 18 }));
     }
 }
 
+/** @brief A surface whose elements can show moments of the film. */
+inline std::shared_ptr<Buffers::FormaBuffer> film_buffer(Forma::Surface& surface, const Film& film)
+{
+    return Forma::create_buffer(surface.render_config({
+        .fragment_shader = "moment.frag.spv",
+        .additional_textures = { { .name = "film", .image = film.moments->get_texture() } },
+    }));
+}
+
+/** @brief Open the window where the film is seen. */
+inline std::pair<std::shared_ptr<Core::Window>, std::shared_ptr<Forma::MappedState<float>>> open_screen(const std::shared_ptr<Board>& board)
+{
+    const uint32_t wide = size.screen.x;
+    const uint32_t tall = size.screen.y;
+    auto window = create_window({ "Film", wide, tall });
+    auto surface = Forma::create_surface({ .window = window, .name = "film" });
+    const auto draw = [board](float, std::vector<uint8_t>& out, Forma::Element&) {
+        Verts verts(3, { .position = glm::vec3(-2.0F), .color = glm::vec4(0.0F), .scalar = 0.0F });
+        draw_screen(verts, *board);
+        Forma::Geometry::write_verts(out, verts);
+    };
+    const Forma::Geometry::Form<float> form { draw, Portal::Graphics::PrimitiveTopology::TRIANGLE_LIST, 0, {} };
+    return { window, Forma::create<float>(surface, film_buffer(surface, *board->film), form, 0.0F).state };
+}
+
 /**
- * @brief A flow chart whose boxes are pieces of a sound.
+ * @brief A flow chart whose boxes are pieces of a sound and of a film.
  *
  * The recording is cut where it is quietest, and every piece is measured. In
  * the grain space each is a point: take one there and it lies on the board. At
@@ -221,6 +283,10 @@ inline void place_names(Forma::Surface& surface, Names& names, const Board& boar
  * A white cord passes the sound: when this one is over, that one goes on. A
  * coloured cord passes a property: how bright this one was is how fast that one
  * plays. A piece passes on how it really sounded, so a round changes as it goes.
+ *
+ * The film is cut where it is stillest, and its stretches lie along the foot: press
+ * one and it lies on the board. It has the same ports. How much it moves is where
+ * a sound has how loud it is, and any cord goes from one to the other.
  *
  * Press a card to start there. Drag from a port to another card for a cord, drag
  * a card to move it. Right press pulls out a cord, or takes a card away. Space
@@ -250,6 +316,11 @@ void compose()
             voiced->add(std::move(made), std::move(name));
         });
     board->grains->use(board->chunks.grains);
+    board->film = open_film("data/films/ella-lola.webm");
+    if (!board->film) {
+        MF_ERROR(Journal::Component::USER, Journal::Context::Init, "This needs its film, data/films/ella-lola.webm");
+        return;
+    }
     make_voices(*board);
     begin_with(*board);
 
@@ -257,20 +328,26 @@ void compose()
     const uint32_t tall = size.window.y;
     auto window = create_window({ "Board", wide, tall });
     auto surface = Forma::create_surface({ .window = window, .name = "board" });
-    const auto state = Forma::create<float>(surface, board_form(board), 0.0F).state;
+    const auto state = Forma::create<float>(surface, film_buffer(surface, *board->film), board_form(board), 0.0F).state;
+    const auto [screen, shown] = open_screen(board);
     Forma::readout(surface, text_box({ 20, 850 }, { 1460, 34 }), std::make_shared<Forma::MappedState<float>>(),
         [](float) {
-            return std::string("press a card to start   drag from a port   white: the sound goes on   "
+            return std::string("press a card to start   drag from a port   white: go on   "
                                "colour: a property   right press: pull out   Space: stop");
         });
     auto names = std::make_shared<Names>(write_names(surface));
 
-    surface.each_frame("board", [board, state, names, surface]() mutable {
+    surface.each_frame("board", [board, state, shown, names, surface]() mutable {
+        if (take_in(*board->film)) {
+            begin_film(*board);
+        }
         bring_in(*board);
         go_on(*board);
         place_names(surface, *names, *board);
         state->write(0.0F);
+        shown->write(0.0F);
     });
     on_key_pressed(window, IO::Keys::Space, [board] { silence(*board); });
     window->show();
+    screen->show();
 }
