@@ -377,6 +377,17 @@
         ]
       },
       "asks": "The pot and the membrane listen to your microphone. For A Spine of Time a file dialog opens, and your own recording does as well."
+    },
+    {
+      "id": "foundations-volumes",
+      "title": "Simulations You Can Play",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/07-simulations-you-play.mdx",
+      "material": {
+        "fire-from-a-file": [],
+        "hands-on-the-fire": [],
+        "a-start-you-author": []
+      },
+      "asks": "For Fire From a File a dialog opens. The fire of the page is fire.vdb, 27 MB, from openvdb.org/download, and any .vdb file with a density and a temperature does as well. On a small graphics card, lower the 160 of the other two."
     }
   ]
 }

@@ -29,7 +29,7 @@ export interface Shown {
   more: string[];
   versions: { take: string; src: string; still: string; from?: string; to?: string; says?: string }[];
 }
-interface Props { programs: Shown[]; about: 'shaders' | 'stacks' | 'shapes' }
+interface Props { programs: Shown[]; about: 'shaders' | 'stacks' | 'shapes' | 'volumes' }
 
 const LEFT = '#7b86ff', RIGHT = '#f7bd4f', BOTH = '#e87be0', MOVED = '#4fd0b0';
 const SOUND = 76, GAP = 12, PICTURE = 46, CUTS = 5 * 15;
@@ -60,10 +60,14 @@ const SHAPE_TERMS: Record<string, number> = {
   mint: 2, generate_parametric_surface: 3, generate_explicit_surface: 3, generate_tube: 3, generate_revolution: 3, set_mesh: 4, bind_orbit_preset: 5, settings: 6, Phasor: 7, Polynomial: 7, on_impulse: 7,
   measure: 8, rms: 8, kurtosis: 8, estimate_frequency: 8, low_frequency_energy: 8, create_sampler: 8, get_slot: 9, save_mesh_snapshot: 12,
 };
+const VOLUME_TERMS: Record<string, number> = {
+  settings: 6, declare_scalar: 2, seed: 2, read_volume: 3, get_bounds: 3, evolve: 4, influx: 5, configure: 6, then: 7, add_slots: 8, map: 8, normalize_coords: 9,
+};
 const ABOUT = {
   shaders: { terms: TERMS, tabs: 'What a sound does to a picture' },
   stacks: { terms: STACK_TERMS, tabs: 'What a stack of pictures can become' },
   shapes: { terms: SHAPE_TERMS, tabs: 'What a sound does to a shape' },
+  volumes: { terms: VOLUME_TERMS, tabs: 'What a simulation can be fed with' },
 };
 
 /** What is different in a version, without the words around it that are the same. */

@@ -12,7 +12,7 @@ const { bundle, label = 'Download the programs', float = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = `${base}/downloads/examples/${bundle}-examples.zip`;
 const popup = `run-${bundle}`;
-const made: { id: string; folder?: string; lesson?: string; needs?: string; asks?: string } | undefined = examples.bundles.find((entry) => entry.id === bundle);
+const made: { id: string; folder?: string; lesson?: string; needs?: string; asks?: string; material?: Partial<Record<string, string[]>> } | undefined = examples.bundles.find((entry) => entry.id === bundle);
 if (!made) throw new Error(`ExampleDownload: there is no bundle "${bundle}"`);
 const folder = `/examples/${made.folder}/`;
 const prepared = Object.keys(import.meta.glob('/examples/**/prepare.mjs', { query: '?raw' }))
@@ -37,7 +37,7 @@ const prepared = Object.keys(import.meta.glob('/examples/**/prepare.mjs', { quer
       <li><strong>Run.</strong> Open a project in VS Code, or build it with its CMake presets.</li>
     </ol>
     {made.lesson
-      ? <p class="example-download__then">The pictures and sounds of the page are in the <code>material</code> folder of the download. {made.asks}</p>
+      ? <p class="example-download__then">{Object.values(made.material ?? {}).some((used) => used?.length) && <>The pictures and sounds of the page are in the <code>material</code> folder of the download. </>}{made.asks}</p>
       : <p class="example-download__then">Weave also fetches the pictures, films, sounds and models the programs use. Unticking that skips all of them, models included, and you can bring your own.</p>}
     <p class="example-download__then">The MayaFlux skill is added only if you ask: <code>--with-skill claude</code>, <code>codex</code> or <code>copilot</code> on the command line.</p>
     <button type="button" class="example-download__close" popovertarget={popup} popovertargetaction="hide">Close</button>

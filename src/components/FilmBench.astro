@@ -6,8 +6,8 @@ import films from '../data/foundationsFilms.json';
 import { setOut } from '../data/setOut';
 
 interface Props {
-  /** Which words of the programs open an explanation: those of lesson 4, 5 or 6. */
-  about?: 'shaders' | 'stacks' | 'shapes';
+  /** Which words of the programs open an explanation: those of lesson 4, 5, 6 or 7. */
+  about?: 'shaders' | 'stacks' | 'shapes' | 'volumes';
   programs: {
     id: string;
     title: string;
@@ -20,7 +20,7 @@ interface Props {
 
 const { about = 'shaders' } = Astro.props;
 const all: Record<string, { src: string; still: string; picture: string; width?: number; height?: number }> = films;
-const PICTURED: Record<string, string> = { stills: 'The pictures', staffs: 'The film', ...Object.fromEntries(['dance', 'pot', 'skin', 'spine'].map((shape) => [`wire-${shape}`, 'The shape as its triangles, fewer of them so that they can be seen'])) };
+const PICTURED: Record<string, string> = { stills: 'The pictures', staffs: 'The film', 'cut-file': 'The box cut into twelve, from the front to the back: how much smoke is in each cell', 'cut-hands': 'The box cut into twelve while the hand drags: how hot each cell is', 'cut-start': 'The box cut into twelve as it starts', ...Object.fromEntries(['dance', 'pot', 'skin', 'spine'].map((shape) => [`wire-${shape}`, 'The shape as its triangles, fewer of them so that they can be seen'])) };
 // What is said about a program is written in one piece in the lesson. Here it goes to where it belongs: what is seen stands beside the film, and what can be changed under it.
 let html = await Astro.slots.render('default');
 const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => {
