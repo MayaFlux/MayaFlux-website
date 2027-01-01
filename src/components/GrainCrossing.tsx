@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
+import { grainColour } from '../data/grainColour';
 
 /** Seconds into the recording, its length, seconds into the result, its weight, and its level left and right. */
 type Grain = [from: number, long: number, to: number, weight: number, left: number, right: number];
@@ -8,17 +9,13 @@ interface Take { seconds: number; laid: number; heads: [lane: number, speed: num
 interface Data { seconds: number; source: number[]; takes: Record<string, Take> }
 
 export interface Version { take: string; src: string; from?: string; to?: string }
-export interface Shown { id: string; title: string; tryIt?: boolean; versions: Version[] }
+export interface Shown { id: string; title: string; versions: Version[] }
 interface Props { source: string; programs: Shown[] }
 
 const PER_SECOND = 40;
 const SOURCE = 92, CROSSING = 150, RESULT = 104, NEXT = 74;
 
-/** A moment of the recording keeps its colour wherever it goes: from blue at the start to gold at the end. */
-const COLOURS = Array.from({ length: 256 }, (_, n) => {
-  const t = n / 255;
-  return `oklch(${0.56 + 0.3 * t} ${0.17 - 0.03 * t} ${275 + 170 * t})`;
-});
+const COLOURS = Array.from({ length: 256 }, (_, n) => grainColour(n / 255));
 
 /** The words of the chain, and the explanation each one has in the lesson. */
 const TERMS: Record<string, number> = {
@@ -306,8 +303,7 @@ export default function GrainCrossing({ source, programs }: Props) {
   return (
     <div className="crossing" ref={root} data-playing={playing}>
       <div className="crossing__tabs" role="tablist" aria-label="What is made of the recording" onKeyDown={step}>
-        <div role="presentation">{programs.map((program, n) => !program.tryIt && tab(program, n))}</div>
-        <div role="presentation" data-try-it>{programs.map((program, n) => program.tryIt && tab(program, n))}</div>
+        {programs.map(tab)}
       </div>
       <div className="crossing__row">
         <button type="button" className="crossing__play" aria-pressed={playing === 'before'} onClick={() => toggle('before')}>The recording</button>

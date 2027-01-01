@@ -60,12 +60,13 @@ void note(const std::string& take, const auto& grains, const auto& sound, const 
         for (size_t row = 0; row < table.grain.size(); ++row) {
             const auto& level = table.levels[row];
             to << lane << ' ' << regions[table.grain[row]].start_coordinates[0] << ' ' << frames(table.grain[row]) << ' ' << table.start[row]
-               << ' ' << table.weight[row] << ' ' << level.front() << ' ' << level.back() << '\\n';
+               << ' ' << table.weight[row] << ' ' << level.front() << ' ' << level.back()
+               << ' ' << double(std::ranges::max_element(table.shape[row]) - table.shape[row].begin()) / double(std::max<size_t>(table.shape[row].size() - 1, 1)) << '\\n';
         }
     } else {
         uint64_t at = 0;
         for (size_t i = 0; i < regions.size(); ++i) {
-            to << lane << ' ' << regions[i].start_coordinates[0] << ' ' << frames(i) << ' ' << at << " 1 1 1\\n";
+            to << lane << ' ' << regions[i].start_coordinates[0] << ' ' << frames(i) << ' ' << at << " 1 1 1 0.5\\n";
             at += frames(i);
         }
     }
@@ -95,6 +96,8 @@ void note(const std::string& take, const auto& grains, const auto& sound, const 
 ''')
         parts.append(f'namespace {take} {{\n{text}}}\n')
         calls.append(f'    if (take == "{take}") {take}::compose();\n')
+    parts.append(f'const std::string SOURCE = "{SOURCE}";\n' + (pathlib.Path(__file__).parent / 'figures.hpp').read_text())
+    calls.append('    if (take == "figures") figures::compose();\n')
     parts.append('void compose()\n{\n    const std::string take = std::getenv("TAKE");\n' + ''.join(calls) + '}\n')
     out.write_text('\n'.join(parts))
 
@@ -113,8 +116,33 @@ def peaks(channel, seconds, per=40):
     return np.round(np.abs(whole.reshape(-1, step)).max(1) * 99).astype(int).tolist()
 
 
+def explain(folder):
+    """What the explanations draw, in hundredths of a second."""
+    figures = {}
+    for line in (folder / 'figures.rows').read_text().splitlines():
+        name, *numbers = line.split()
+        a, n, o, more = map(float, numbers)
+        figures.setdefault(name, []).append([round(a / RATE * 100), round(n / RATE * 100), round(o / RATE * 100), round(more, 3)])
+    # How loud each tenth of a second is, for every amount of a contour.
+    for amount in ('-0.5', '+0.0', '+0.5', '+1.0', '+1.5'):
+        sound = folder / f'contour{amount}.flat.wav'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', folder / f'contour{amount}.wav', '-c:a', 'pcm_s16le', sound], check=True)
+        tenths = read(sound)[0][:30 * RATE].reshape(-1, RATE // 10 * 5)
+        figures[f'contour{amount}'] = [round(float(x), 4) for x in np.sqrt((tenths ** 2).mean(1))]
+    # The cloud: when each grain starts, how far to the right it is, where in it the top of its envelope is, and where it came from.
+    figures['cloud'] = []
+    for line in (folder / 'cloud.rows').read_text().splitlines():
+        _, a, n, o, weight, left, right, top = map(float, line.split())
+        figures['cloud'].append([round(a / RATE * 100), round(n / RATE * 1000), round(o / RATE * 1000), round(right / (left + right + 1e-9), 2), round(top, 2)])
+    original = read(SOURCE)[0]
+    figures['recording'] = peaks(original, len(original) / RATE, 10)
+    (SITE / 'src/data/foundationsCutFigures.json').write_text(json.dumps(figures, separators=(',', ':')) + '\n')
+    print('figures', {name: len(rows) for name, rows in figures.items()})
+
+
 def draw(folder):
     folder = pathlib.Path(folder)
+    explain(folder)
     audio = SITE / 'media/audio/foundations'
     audio.mkdir(parents=True, exist_ok=True)
     original = read(SOURCE)[0]
@@ -129,7 +157,7 @@ def draw(folder):
         in_place = take == 'place' or bool(TAKES[take][1] and 'contour' in TAKES[take][1][1])
         lanes = []
         for lane in range(max(int(row[0]) for row in rows) + 1):
-            grains = [[int(r[1]), int(r[2]), int(r[3]), *(round(float(x), 2) for x in r[4:])] for r in rows if int(r[0]) == lane]
+            grains = [[int(r[1]), int(r[2]), int(r[3]), *(round(float(x), 2) for x in r[4:7])] for r in rows if int(r[0]) == lane]
             if in_place:
                 grains = [[a, n, a, *rest] for a, n, _, *rest in grains]
             lanes.append(grains)
@@ -159,6 +187,7 @@ def draw(folder):
 
 
 def show():
+    print('figures', 25)
     for take, (_, _, seconds, _) in TAKES.items():
         print(take, seconds + 14 if 'sampler' in program(TAKES[take][0]) or 'tap_set' in program(TAKES[take][0]) else 14)
 

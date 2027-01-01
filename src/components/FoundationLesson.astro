@@ -15,10 +15,10 @@ import '../styles/foundation-lesson.css';
 
   for (const lesson of document.querySelectorAll<HTMLElement>('foundation-lesson')) {
     // A word of code in a sentence has the colour it has in the programs.
-    for (const word of lesson.querySelectorAll<HTMLElement>(':not(pre) > code')) {
+    for (const word of lesson.querySelectorAll<HTMLElement>(':not(pre) > code:not(.crossing *, nav *)')) {
       const text = word.textContent!;
       word.dataset.word = /^[a-z_.]*\w*\(|^(windows|cut|select|select_by|sort|order|joined|spaced|scatter|contour|found|grammar|to_\w+|store)$/.test(text) ? 'call'
-        : /^[\d.]+$|^[A-Z_]{2,}$/.test(text) ? 'value' : /^\.?[A-Z]|::/.test(text) ? 'type' : 'name';
+        : /^-?[\d.]+$|^[A-Z_]{2,}$/.test(text) ? 'value' : /^\.?[A-Z]|::/.test(text) ? 'type' : 'name';
     }
     const aside = lesson.querySelector<HTMLDialogElement>(':scope > dialog')!, into = aside.querySelector('[data-explanation]')!;
     let pressed: HTMLElement | undefined;

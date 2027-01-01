@@ -1,0 +1,19 @@
+---
+// A list with a drawing over each of its items, so that what the words describe is seen first. The text is the list as it is written.
+import GrainFigure from './GrainFigure.astro';
+
+interface Props {
+  /** The drawing of each item, in their order. */
+  figures: string[];
+  columns?: number;
+}
+
+const { figures, columns = figures.length } = Astro.props;
+const list = await Astro.slots.render('default');
+const [before, ...items] = list.split(/<li>/);
+if (items.length !== figures.length) throw new Error(`FiguredList: ${items.length} items and ${figures.length} drawings`);
+---
+<div class="figured" style={`--columns: ${columns}`}>
+  <Fragment set:html={before.replace(/<[uo]l>\s*$/, '')} />
+  <ul>{items.map((item, n) => <li><GrainFigure name={figures[n]} /><div><Fragment set:html={item.replace(/<\/li>[\s\S]*$/, '')} /></div></li>)}</ul>
+</div>

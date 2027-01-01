@@ -1,0 +1,75 @@
+---
+// A small drawing of what the library did to the recording of the lesson, for an explanation to stand beside. Made while the site is built, from
+// foundationsCutFigures.json, which examples/drafts/foundations/cut makes with the calls the explanation names.
+import figures from '../data/foundationsCutFigures.json';
+import { grainColour } from '../data/grainColour';
+
+interface Props { name: string }
+
+const { name } = Astro.props;
+type Row = [from: number, long: number, to: number, more: number];
+const data = figures as unknown as Record<string, Row[]> & { recording: number[] };
+const W = 300, WHOLE = 3000; // the recording is 3000 hundredths of a second
+const kind = name.startsWith('cut-') ? 'cut' : name === 'cloud' ? 'cloud' : name === 'readers' ? 'readers' : name.startsWith('contour') ? 'contour' : 'order';
+const rows = data[name === 'readers' ? 'select-order' : name] ?? [];
+if (!rows.length) throw new Error(`GrainFigure: there is nothing to draw for "${name}"`);
+const colour = ([from, long]: Row) => grainColour((from + long / 2) / WHOLE);
+const loudest = Math.max(...data.recording);
+const r = (n: number) => +n.toFixed(1);
+
+// The recording, a bar for every fifth of a second, lit where a grain covers it.
+const wave = data.recording.filter((_, n) => n % 2 === 0).map((peak, n, { length }) => {
+  const at = n * 20 + 10;
+  return { x: n * W / length, h: Math.max(1, peak / loudest * 44), fill: grainColour(at / WHOLE), lit: name !== 'cut-other' || rows.some(([from, long]) => from <= at + 10 && from + long >= at - 10) };
+});
+
+const end = kind === 'contour' ? WHOLE : Math.max(WHOLE, ...rows.map(([, long, to]) => to + long));
+const X = (hundredths: number) => hundredths / end * W;
+const valued = /^select-(order|within|nearest)$|^readers$/.test(name);
+const most = Math.max(...(data['select-order'] ?? []).map((row) => row[3]));
+const tall = (row: Row) => valued ? Math.max(1.5, row[3] / most * 30) : 12;
+const last = kind === 'cloud' ? Math.max(...rows.map((row) => row[2])) + 50 : 0;
+---
+{kind === 'cut' && <svg class="grain-figure" viewBox={`0 0 ${W} 70`} aria-hidden="true">
+  {wave.map(({ x, h, fill, lit }) => <rect x={r(x)} y={r(24 - h / 2)} width="1.5" height={r(h)} fill={fill} opacity={lit ? 1 : 0.2} />)}
+  {rows.map((row) => <rect x={r(X(row[0]))} y="54" width={r(Math.max(0.8, X(row[1]) - 1.5))} height="16" fill={colour(row)} />)}
+</svg>}
+
+{(kind === 'order' || kind === 'readers') && <svg class="grain-figure" viewBox={`0 0 ${W} ${valued ? 112 : name === 'select-cluster' ? 100 : 93}`} aria-hidden="true">
+  {(data['cut-windows']).map((row) => <rect x={r(X(row[0]))} y="0" width={r(X(row[1]) - 0.8)} height="8" fill={colour(row)} />)}
+  {rows.map((row) => {
+    const a = X(row[0] + row[1] / 2), b = X(row[2] + row[1] / 2);
+    return <path d={`M${r(a)} 11C${r(a)} 42 ${r(b)} 45 ${r(b)} 76`} fill="none" stroke={colour(row)} stroke-width="0.9" opacity="0.75" />;
+  })}
+  {rows.map((row, n) => <rect x={r(X(row[2]))} y={r(valued ? 110 - tall(row) : 80)} width={r(X(row[1]) - 0.8)} height={r(tall(row))} fill={colour(row)} />)}
+  {name === 'select-cluster' && [...new Set(rows.map((row) => row[3]))].map((group) => {
+    const of = rows.filter((row) => row[3] === group);
+    return <path d={`M${r(X(of[0][2]))} 98H${r(X(of.at(-1)![2] + 50) - 2)}`} stroke="#a9a8ab" stroke-width="1.5" />;
+  })}
+  {name === 'select-nearest' && <path d={`M0 ${r(110 - 0.06 / most * 30)}H${W}`} stroke="#eceae6" stroke-width="0.8" stroke-dasharray="3 3" />}
+  {name === 'select-within' && [0.03, 0.1].map((limit) => <path d={`M0 ${r(110 - limit / most * 30)}H${W}`} stroke="#eceae6" stroke-width="0.8" stroke-dasharray="3 3" />)}
+  {kind === 'readers' && <g stroke="#fff" fill="none" stroke-width="1.4"><path d="M84 78V111M84 82h16m-5 -4l5 4l-5 4" /><path d="M216 78V111M216 82h-16m5 -4l-5 4l5 4" /></g>}
+</svg>}
+
+{kind === 'contour' && <svg class="grain-figure" viewBox={`0 0 ${W} 112`} aria-hidden="true">
+  {(rows as unknown as number[]).map((level, n, { length }) => {
+    const h = Math.max(1.5, Math.sqrt(level / 0.35) * 100);
+    return <rect x={r(n * W / length)} y={r(56 - h / 2)} width="3.8" height={r(h)} fill={grainColour((n + 0.5) / length)} />;
+  })}
+</svg>}
+
+{kind === 'cloud' && <svg class="grain-figure" viewBox="0 0 900 190" aria-hidden="true">
+  {(rows as unknown as number[][]).map(([from, long, to, right, top]) => {
+    const x = to / last * 900, w = long / last * 900, y = 12 + right * 166;
+    return <path d={`M${r(x)} ${r(y + 9)}L${r(x + w * top)} ${r(y - 15)}L${r(x + w)} ${r(y + 9)}z`} fill={grainColour(from / WHOLE)} opacity="0.5" />;
+  })}
+</svg>}
+
+<style>
+  .grain-figure {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+</style>

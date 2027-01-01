@@ -10,6 +10,9 @@ compatibility: "0.6.1"
 
 import Disclosure from '../../../../components/Disclosure.astro';
 import FoundationLesson from '../../../../components/FoundationLesson.astro';
+import Explanations from '../../../../components/Explanations.astro';
+import FiguredList from '../../../../components/FiguredList.astro';
+import GrainFigure from '../../../../components/GrainFigure.astro';
 import LessonBench from '../../../../components/LessonBench.astro';
 import LessonProgram from '../../../../components/LessonProgram.astro';
 
@@ -18,28 +21,47 @@ export const programs = [
   { id: 'a-path-of-likeness', title: 'A Path of Likeness', take: 'likeness' },
   { id: 'a-cloud-across-the-room', title: 'A Cloud Across the Room', take: 'cloud' },
   { id: 'the-recording-keeps-its-place', title: 'The Recording Keeps Its Place', take: 'place' },
-  { id: 'contrary-motion', title: 'Contrary Motion', take: 'contrary', tryIt: true, changes: [
+];
+
+export const tries = [
+  { id: 'contrary-motion', title: 'Contrary Motion', take: 'contrary', changes: [
   { take: 'contrary-half', from: '.speed(-1.0)', to: '.speed(-0.5)' },
   { take: 'contrary-fine', from: 'get_sample_rate() / 10', to: 'get_sample_rate() / 40' },
   { take: 'contrary-variance', from: '.select()', to: '.select_by({ { .by = MeasuredBy::STATISTICS, .statistics = StatisticalMethod::VARIANCE } })' },
 ] },
-  { id: 'the-same-gesture-at-three-scales', title: 'The Same Gesture at Three Scales', take: 'scales', tryIt: true },
-  { id: 'retold-by-its-own-pieces', title: 'Retold by Its Own Pieces', take: 'retold', tryIt: true, changes: [
+  { id: 'the-same-gesture-at-three-scales', title: 'The Same Gesture at Three Scales', take: 'scales' },
+  { id: 'retold-by-its-own-pieces', title: 'Retold by Its Own Pieces', take: 'retold', changes: [
   { take: 'retold-likeness', from: 'GrainOrder::FOLLOW', to: 'GrainOrder::LIKENESS' },
   { take: 'retold-contour', from: '.scatter(told)', to: '.contour({})' },
   { take: 'retold-place', from: 'ScatterField::NOVELTY', to: 'ScatterField::PLACE' },
 ] },
 ];
 
+export const chain = [
+  { id: 'three-decisions-in-one-chain', code: 'Granular::Grains(sound)', title: 'Three Decisions in One Chain' },
+  { id: 'what-a-grain-is', code: '.windows() .cut()', title: 'What a Grain Is' },
+  { id: 'measuring-and-choosing', code: '.select() .select_by()', title: 'Measuring and Choosing' },
+  { id: 'orders-that-are-not-sorts', code: '.order()', title: 'Orders That Are Not Sorts' },
+  { id: 'sounding-the-grains', code: '.joined() .scatter()', title: 'Sounding the Grains' },
+  { id: 'moving-gestures-instead-of-grains', code: '.contour()', title: 'Moving Gestures Instead of Grains' },
+  { id: 'a-container-or-a-stream', code: '.to_container() .to_stream()', title: 'A Container, or a Stream' },
+  { id: 'the-chain-is-a-grammar', code: '.grammar()', title: 'The Chain Is a Grammar' },
+  { id: 'long-recordings-without-waiting', code: '.to_stream_async()', title: 'Long Recordings Without Waiting' },
+];
+
 <FoundationLesson>
 
 <h3 id="the-next-step">The Next Step</h3>
+
+<div class="lesson-opens">
 
 A recording is a sequence in time, and the order it was made in is only one of many. Cut it into grains, measure each one in whatever way you care about, and the recording becomes a population: one you can sort, walk through by likeness, scatter across the room, or leave exactly where it is while its gestures move.
 
 Each of those is three decisions. Where the cuts fall, how the grains are chosen and ordered, and how they are sounded again. You write the three as one chain, and each link is a complete operation of its own.
 
 Each block below is a complete `compose()`. A file dialog opens when you run it. Choose a recording a minute or more long if you can, since the effects are about how a whole recording is rearranged.
+
+</div>
 
 <LessonBench programs={programs}>
 
@@ -190,6 +212,269 @@ This is what arranging means here. The grains were arranged, and the arrangement
 
 </LessonProgram>
 
+</LessonBench>
+
+<FiguredList figures={['cut-windows', 'order-likeness', 'contour+1.0']}>
+
+You have, in each case:
+
+- A recording cut into grains: fixed windows, or whole events
+- An order: sorted by a measure, a path through resemblance, or chance
+- A new recording, either rebuilt from the grains or reshaped by them
+
+</FiguredList>
+
+<Explanations chain={chain} then={{ href: '#try-it', title: 'Try It' }}>
+
+<Disclosure id="three-decisions-in-one-chain" title={"Expansion 1: Three Decisions in One Chain"}>
+
+`Granular::Grains` is the way in. You give it a recording, and each call adds one stage:
+
+<FiguredList figures={['cut-onset', 'select-order', 'cloud']}>
+
+1.  **Cut:** `windows(size, hop)` for fixed windows, or `cut(config)` for any other way of finding grains
+2.  **Choose and order:** any number of `select`, `select_by`, `sort` and `order` stages, one after another
+3.  **Sound:** one of `joined`, `spaced`, `scatter` or `contour`
+
+</FiguredList>
+
+Then an ending runs them: `to_container()` for a recording `| Audio` plays, `to_stream()` for a stream the samplers of the last card read, or `found()` to stop before the sounding stage and look at the grains.
+
+The order of stages is checked as you write them. A stage in the wrong place, such as an order before any cut, or a setting an operation cannot use, such as a hop larger than the window, throws at that call rather than later.
+
+You can also start from grains you already have, with the recording they lie in, and leave the cut out:
+```cpp
+auto again = Granular::Grains(RegionGroupIO { pieces, sound }).order(path).joined().to_container();
+```
+
+</Disclosure>
+
+<Disclosure id="what-a-grain-is" title={"Expansion 2: What a Grain Is"}>
+
+A grain is a stretch of the recording: where it starts, where it ends, across every channel. It is not a copy of the samples. Grains point back into the recording, which is why they can be reordered, repeated or thinned freely, and why the recording can stay where it is while grains are arranged, as in the last block.
+
+How the stretches are found is the cut:
+
+<FiguredList figures={['cut-windows', 'cut-onset', 'cut-quiet', 'cut-other']} columns={2}>
+
+- `windows(size, hop)`: a grain of `size` frames every `hop` frames. A hop smaller than the size makes grains overlap, so the same material appears in several.
+- `ExtractionMethod::ONSET_PIECES`: cut wherever the spectrum jumps, so each grain is an event, and the grains cover the recording.
+- `ExtractionMethod::QUIET_PIECES`: cut at the quietest moments, at least `quiet_min_distance` frames apart, so each grain is a phrase or a breath.
+- Any other `FeatureExtractorConfig` method: the loud passages, the silences, the peaks, the outliers. Each gives its stretches as grains.
+
+</FiguredList>
+
+Grains are measured on one channel, channel 0 by default, and moved with all their channels together, so a stereo recording stays stereo.
+
+</Disclosure>
+
+<Disclosure id="measuring-and-choosing" title={"Expansion 3: Measuring and Choosing"}>
+
+`select` measures every grain and decides by the numbers. What it measures is a list of `RegionMeasure`s. Each names an analyzer and its method, a weight, and a direction:
+```cpp
+RegionSelectorConfig brightest_then_steadiest;
+brightest_then_steadiest.measures = {
+    { .by = MeasuredBy::SPECTRAL, .spectral = SpectralMethod::CENTROID, .direction = SortingDirection::DESCENDING },
+    { .by = MeasuredBy::STATISTICS, .statistics = StatisticalMethod::VARIANCE, .weight = 0.5 },
+};
+```
+The analyzers are `ENERGY` (RMS, peak, zero crossings and more), `STATISTICS` (mean, variance, skewness, kurtosis and more), `SPECTRAL` (centroid, power, flux) and `WAVEFORM`. Several measures count together: each is turned into a standard score across the grains, so measures in different units can be weighed against each other, and a descending one counts against.
+
+`select()` with nothing named measures RMS, quietest first. `select_by(measures)` orders by the measures you give. A `RegionSelectorConfig` can also do more than order, by its `method`:
+
+<FiguredList figures={['select-order', 'select-within', 'select-nearest', 'select-cluster']} columns={2}>
+
+- `ORDER`: by the weighted sum of the scores
+- `WITHIN`: keep only the grains whose every value lies between each measure's `low` and `high`, in their order
+- `NEAREST`: nearest first to the `target` of each measure
+- `CLUSTER`: gather alike grains into groups, each group's grains together
+
+</FiguredList>
+
+To see the numbers, stop at `found()` and read them back:
+```cpp
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+void compose() {
+    auto sound = vega.read_audio();
+
+    auto grains = Granular::Grains(sound).windows(4800, 4800).select().found();
+    const auto rms = RegionSelector::measure(grains.data, grains.get_container(), RegionSelectorConfig {});
+
+    for (size_t i = 0; i < 4 && i < grains.data.regions.size(); ++i) {
+        auto onset = grains.data.regions[i].start_coordinates[0];
+        std::cout << "grain at frame " << onset << ", rms " << rms(static_cast<Eigen::Index>(i), 0) << "\n";
+    }
+}
+```
+This prints the four quietest grains: where each came from in the original, and how loud it is.
+
+A number you compute yourself can order the grains too. Set it on each grain under a `Facet<double>`, and `sort` with a `RegionKeySorterConfig` whose keys name it. Any code you can write over a grain will do.
+
+</Disclosure>
+
+<Disclosure id="orders-that-are-not-sorts" title={"Expansion 4: Orders That Are Not Sorts"}>
+
+A sort is only one way to put grains in sequence. `order` takes a `GrainSorterConfig`, whose `method` is one of:
+
+<FiguredList figures={['order-walk', 'order-shuffle', 'order-likeness', 'order-follow', 'order-interleave', 'order-repeat', 'order-mirror', 'order-thin']} columns={2}>
+
+- `WALK`: draw `count` grains one after another, in sequence, round robin, at random, or weighted by the measures
+- `SHUFFLE`: every grain once, in a random order
+- `LIKENESS`: from the first grain, each next one the most like the last, as in the second block
+- `FOLLOW`: from the start of the recording, each next grain the one that measures most like the stretch it is about to cover, so the recording is retold by its own pieces
+- `INTERLEAVE`: one grain from each cluster in turn, after a `select` that clustered
+- `REPEAT`: each grain `repeats` times, or more often the more it scores
+- `MIRROR`: the sequence, then back again
+- `THIN`: every `stride`-th grain, each kept with probability `keep`
+
+</FiguredList>
+
+Orders chain. A shuffle, then a repeat, then a thin is three stages one after another:
+```cpp
+Granular::GrainSorterConfig twice;
+twice.method = Granular::GrainOrder::REPEAT;
+
+Granular::GrainSorterConfig sparse;
+sparse.method = Granular::GrainOrder::THIN;
+sparse.keep = 0.6;
+
+auto stutter = Granular::Grains(sound).windows(2400, 2400).order(shuffled).order(twice).order(sparse).joined().to_container();
+```
+Draws are seeded, by `seed`, so the same settings give the same sequence every run.
+
+</Disclosure>
+
+<Disclosure id="sounding-the-grains" title={"Expansion 5: Sounding the Grains"}>
+
+`joined()` lays the grains end to end, each whole. `spaced(seconds)` starts one grain every `seconds` and sums them where they overlap, each under a Hann shape, so `spaced` with a spacing shorter than the grains is the classic overlapped texture.
+
+`scatter` is the general form. It keeps a table with a row for every grain sounded: when it starts, its gain, its level on each output, and its envelope. Each `ScatterStep` gives every row a number from 0 to 1, its `field`, turns it into a value through its `map`, and moves one thing, its `quantity`:
+
+- **Quantities:** `SPACED` (seconds from the row before), `SPLICED` (each start nudged to where the grain best continues what is already laid), `SPREAD` (a place round the outputs), `TRAILED` (echoes after itself, each fainter) and `SHAPED` (where the middle of the envelope falls, from a sharp attack to a swell)
+- **Fields:** the row's turn or place in the table, where its grain lies in the recording, its length, how far it jumps from the grain before, how different it measures from the grain before, its rank by measures, how often its stretch has come before, a seeded draw from any of the `Kinesis::Stochastic` distributions, its start, or the gap to the next row
+- **Maps:** `LINEAR` from `low` to `high`, `EXPONENTIAL` by equal ratios for times, or `PALETTE` to pick from a list of `values`
+
+<figure class="lesson-figure">
+  <GrainFigure name="cloud" />
+  <figcaption>A Cloud Across the Room, as its table has it: from left to right in time, from the left speaker at the top to the right one below. Each grain is as wide as it lasts, and its top is where its envelope is.</figcaption>
+</figure>
+
+Fields read the table as the steps before left it, which is how the cloud couples attacks to crowding. A step of `SPREAD` by `START` sweeps the outputs over time. A step of `TRAILED` by `NOVELTY` spaces the echoes of the grains that differ most from their neighbour furthest apart.
+
+`outputs` sets how many channels come out, 0 for as many as the recording has. The envelope every grain starts with is `shape`, a list of gains spread over each grain's length: `Kinesis::Discrete::hann(33)` by default, `Kinesis::Discrete::trapezoid(33, 4)` to keep the body and fade only the edges, `{ 1.0 }` for none at all.
+
+</Disclosure>
+
+<Disclosure id="moving-gestures-instead-of-grains" title={"Expansion 6: Moving Gestures Instead of Grains"}>
+
+`contour` does not lay grains out. It measures the grains in their order, lays the measurements end to end, and reshapes the recording so that, from its start, it measures what the grains did. The samples stay where they are, and the gestures move to where the arrangement put them.
+
+Its `ContourTransformerConfig` holds `ContourStep`s, one move each, made in order:
+
+- `DYNAMICS`: matches its measures with a gain and a curve on the magnitudes. This is the last block, with RMS.
+- `PITCHED`: matches the measures by moving the pitch, by overlapping periods at a new spacing, reading each window faster or slower, scaling every frequency, or raising what repeats against what does not.
+- `PROJECTIONS`: reshapes each window's spectrum toward the arrangement's, band by band, keeping each window's own power.
+
+Each step has an `amount`: 0 leaves the recording, 1 matches the grains, above 1 goes past them, and below 0 goes the other way. A step can match several measures at once, weighted, so the same move can follow loudness and roughness together.
+
+<div class="amounts">
+  <figure><GrainFigure name="contour-0.5" /><figcaption><code>-0.5</code></figcaption></figure>
+  <figure><GrainFigure name="contour+0.0" /><figcaption><code>0.0</code></figcaption></figure>
+  <figure><GrainFigure name="contour+0.5" /><figcaption><code>0.5</code></figcaption></figure>
+  <figure><GrainFigure name="contour+1.0" /><figcaption><code>1.0</code></figcaption></figure>
+  <figure><GrainFigure name="contour+1.5" /><figcaption><code>1.5</code></figcaption></figure>
+</div>
+
+Two steps, one after the other: first the pitch moves until each moment crosses zero as often as the arranged grains did, then the loudness goes half way toward theirs:
+```cpp
+Granular::ContourStep pitched;
+pitched.quantity = Granular::ContourQuantity::PITCHED;
+pitched.measures = { { .by = MeasuredBy::ENERGY, .energy = EnergyMethod::ZERO_CROSSING } };
+
+Granular::ContourStep level;
+level.amount = 0.5;
+
+Granular::ContourTransformerConfig both;
+both.steps = { pitched, level };
+
+auto moved = Granular::Grains(sound).windows(grain, grain).select().contour(both).to_container();
+```
+
+</Disclosure>
+
+<Disclosure id="a-container-or-a-stream" title={"Expansion 7: A Container, or a Stream"}>
+
+`to_container()` returns a `SoundFileContainer`, the same kind of thing `vega.read_audio()` gives you. `| Audio` plays it from start to end, exactly as in the first card.
+
+`to_stream()` returns a `DynamicSoundStream`, the same kind of thing the samplers of the last card read from. That makes everything from that card available to the result:
+```cpp
+auto stream = Granular::Grains(sound).windows(grain, grain).select().joined().to_stream();
+
+auto sampler = store(create_sampler_from_stream(stream, 0));
+sampler->play_continuous(0, sampler->slice_from_stream());
+```
+Loop it, read it at any speed or backwards, or give a tap set several readings at once. The recap does that.
+
+</Disclosure>
+
+<Disclosure id="the-chain-is-a-grammar" title={"Expansion 8: The Chain Is a Grammar"}>
+
+Every stage is an ordinary operation. `windows` is a `FeatureExtractor`, `select` a `RegionSelector`, `order` a `GrainSorter`, `scatter` a `ScatterTransformer`, `contour` a `ContourTransformer`. `Grains` only puts them in a row. `grammar()` gives that row back as a `ComputationGrammar`, which you can run yourself, keep, or hand to anything that takes one.
+
+The Granular operations can also be added to an `OperationRegistry`, where a grammar finds them by their selections, `GrainOrder`, `ScatterQuantity` and `ContourQuantity`, beside every other operation in the library:
+```cpp
+auto registry = Yantra::make_default_registry();
+registry.add<Granular::GrainSorter>().add<Granular::ScatterTransformer>().add<Granular::ContourTransformer>();
+```
+Nothing about a grain is special to these classes. Any operation that takes a group of regions with its recording can stand beside them in a grammar you build yourself.
+
+</Disclosure>
+
+<Disclosure id="long-recordings-without-waiting" title={"Expansion 9: Long Recordings Without Waiting"}>
+
+Cutting, measuring and sounding a long recording takes time, and a call that returns a recording makes you wait for it. The asynchronous endings run on a thread of their own and hand you the result when it is ready, so something else can play meanwhile:
+```cpp
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+void compose() {
+    auto sound = vega.read_audio();
+    auto window = create_window({ "Granular", 800, 600 });
+    window->show();
+
+    auto work = store(std::make_shared<Parallel::AsyncGroup<>>());
+    struct Playback {
+        std::shared_ptr<Kakshya::DynamicSoundStream> stream;
+        std::shared_ptr<Kriya::SamplingPipeline> sampler;
+    };
+    auto playback = std::make_shared<Playback>();
+
+    Granular::Grains(sound).windows(4800, 4800).select().joined().to_stream_async(work,
+        [playback](std::shared_ptr<Kakshya::DynamicSoundStream> stream) { playback->stream = std::move(stream); });
+
+    sound | Audio;
+
+    on_key_pressed(window, IO::Keys::Q, [playback] {
+        if (!playback->stream)
+            return;
+        if (!playback->sampler)
+            playback->sampler = create_sampler_from_stream(playback->stream);
+        playback->sampler->play(0, playback->sampler->slice_from_stream());
+    });
+}
+```
+The original plays at once. The rearranged stream is prepared in the background, and the `AsyncGroup` you keep with `store` holds the work until it ends. Press Q after it is ready to make a sampler and play it; before then, Q does nothing. `to_container_async` does the same and hands back a container.
+
+</Disclosure>
+
+</Explanations>
+
+<section class="lesson-try">
+
+<h2 id="try-it">Try It → Recap</h2>
+
+<LessonBench programs={tries}>
+
 <LessonProgram id="contrary-motion">
 
 ### Contrary Motion
@@ -317,231 +602,9 @@ Then change one thing at a time:
 
 </LessonBench>
 
-You have, in each case:
-
-- A recording cut into grains: fixed windows, or whole events
-- An order: sorted by a measure, a path through resemblance, or chance
-- A new recording, either rebuilt from the grains or reshaped by them
-
-<Disclosure title={"Explanations"}>
-
-<Disclosure title={"Expansion 1: Three Decisions in One Chain"}>
-
-`Granular::Grains` is the way in. You give it a recording, and each call adds one stage:
-
-1.  **Cut:** `windows(size, hop)` for fixed windows, or `cut(config)` for any other way of finding grains
-2.  **Choose and order:** any number of `select`, `select_by`, `sort` and `order` stages, one after another
-3.  **Sound:** one of `joined`, `spaced`, `scatter` or `contour`
-
-Then an ending runs them: `to_container()` for a recording `| Audio` plays, `to_stream()` for a stream the samplers of the last card read, or `found()` to stop before the sounding stage and look at the grains.
-
-The order of stages is checked as you write them. A stage in the wrong place, such as an order before any cut, or a setting an operation cannot use, such as a hop larger than the window, throws at that call rather than later.
-
-You can also start from grains you already have, with the recording they lie in, and leave the cut out:
-```cpp
-auto again = Granular::Grains(RegionGroupIO { pieces, sound }).order(path).joined().to_container();
-```
-
-</Disclosure>
-
-<Disclosure title={"Expansion 2: What a Grain Is"}>
-
-A grain is a stretch of the recording: where it starts, where it ends, across every channel. It is not a copy of the samples. Grains point back into the recording, which is why they can be reordered, repeated or thinned freely, and why the recording can stay where it is while grains are arranged, as in the last block.
-
-How the stretches are found is the cut:
-
-- `windows(size, hop)`: a grain of `size` frames every `hop` frames. A hop smaller than the size makes grains overlap, so the same material appears in several.
-- `ExtractionMethod::ONSET_PIECES`: cut wherever the spectrum jumps, so each grain is an event, and the grains cover the recording.
-- `ExtractionMethod::QUIET_PIECES`: cut at the quietest moments, at least `quiet_min_distance` frames apart, so each grain is a phrase or a breath.
-- Any other `FeatureExtractorConfig` method: the loud passages, the silences, the peaks, the outliers. Each gives its stretches as grains.
-
-Grains are measured on one channel, channel 0 by default, and moved with all their channels together, so a stereo recording stays stereo.
-
-</Disclosure>
-
-<Disclosure title={"Expansion 3: Measuring and Choosing"}>
-
-`select` measures every grain and decides by the numbers. What it measures is a list of `RegionMeasure`s. Each names an analyzer and its method, a weight, and a direction:
-```cpp
-RegionSelectorConfig brightest_then_steadiest;
-brightest_then_steadiest.measures = {
-    { .by = MeasuredBy::SPECTRAL, .spectral = SpectralMethod::CENTROID, .direction = SortingDirection::DESCENDING },
-    { .by = MeasuredBy::STATISTICS, .statistics = StatisticalMethod::VARIANCE, .weight = 0.5 },
-};
-```
-The analyzers are `ENERGY` (RMS, peak, zero crossings and more), `STATISTICS` (mean, variance, skewness, kurtosis and more), `SPECTRAL` (centroid, power, flux) and `WAVEFORM`. Several measures count together: each is turned into a standard score across the grains, so measures in different units can be weighed against each other, and a descending one counts against.
-
-`select()` with nothing named measures RMS, quietest first. `select_by(measures)` orders by the measures you give. A `RegionSelectorConfig` can also do more than order, by its `method`:
-
-- `ORDER`: by the weighted sum of the scores
-- `WITHIN`: keep only the grains whose every value lies between each measure's `low` and `high`, in their order
-- `NEAREST`: nearest first to the `target` of each measure
-- `CLUSTER`: gather alike grains into groups, each group's grains together
-
-To see the numbers, stop at `found()` and read them back:
-```cpp
-#include "MayaFlux/WorkflowIncludes.hpp"
-
-void compose() {
-    auto sound = vega.read_audio();
-
-    auto grains = Granular::Grains(sound).windows(4800, 4800).select().found();
-    const auto rms = RegionSelector::measure(grains.data, grains.get_container(), RegionSelectorConfig {});
-
-    for (size_t i = 0; i < 4 && i < grains.data.regions.size(); ++i) {
-        auto onset = grains.data.regions[i].start_coordinates[0];
-        std::cout << "grain at frame " << onset << ", rms " << rms(static_cast<Eigen::Index>(i), 0) << "\n";
-    }
-}
-```
-This prints the four quietest grains: where each came from in the original, and how loud it is.
-
-A number you compute yourself can order the grains too. Set it on each grain under a `Facet<double>`, and `sort` with a `RegionKeySorterConfig` whose keys name it. Any code you can write over a grain will do.
-
-</Disclosure>
-
-<Disclosure title={"Expansion 4: Orders That Are Not Sorts"}>
-
-A sort is only one way to put grains in sequence. `order` takes a `GrainSorterConfig`, whose `method` is one of:
-
-- `WALK`: draw `count` grains one after another, in sequence, round robin, at random, or weighted by the measures
-- `SHUFFLE`: every grain once, in a random order
-- `LIKENESS`: from the first grain, each next one the most like the last, as in the second block
-- `FOLLOW`: from the start of the recording, each next grain the one that measures most like the stretch it is about to cover, so the recording is retold by its own pieces
-- `INTERLEAVE`: one grain from each cluster in turn, after a `select` that clustered
-- `REPEAT`: each grain `repeats` times, or more often the more it scores
-- `MIRROR`: the sequence, then back again
-- `THIN`: every `stride`-th grain, each kept with probability `keep`
-
-Orders chain. A shuffle, then a repeat, then a thin is three stages one after another:
-```cpp
-Granular::GrainSorterConfig twice;
-twice.method = Granular::GrainOrder::REPEAT;
-
-Granular::GrainSorterConfig sparse;
-sparse.method = Granular::GrainOrder::THIN;
-sparse.keep = 0.6;
-
-auto stutter = Granular::Grains(sound).windows(2400, 2400).order(shuffled).order(twice).order(sparse).joined().to_container();
-```
-Draws are seeded, by `seed`, so the same settings give the same sequence every run.
-
-</Disclosure>
-
-<Disclosure title={"Expansion 5: Sounding the Grains"}>
-
-`joined()` lays the grains end to end, each whole. `spaced(seconds)` starts one grain every `seconds` and sums them where they overlap, each under a Hann shape, so `spaced` with a spacing shorter than the grains is the classic overlapped texture.
-
-`scatter` is the general form. It keeps a table with a row for every grain sounded: when it starts, its gain, its level on each output, and its envelope. Each `ScatterStep` gives every row a number from 0 to 1, its `field`, turns it into a value through its `map`, and moves one thing, its `quantity`:
-
-- **Quantities:** `SPACED` (seconds from the row before), `SPLICED` (each start nudged to where the grain best continues what is already laid), `SPREAD` (a place round the outputs), `TRAILED` (echoes after itself, each fainter) and `SHAPED` (where the middle of the envelope falls, from a sharp attack to a swell)
-- **Fields:** the row's turn or place in the table, where its grain lies in the recording, its length, how far it jumps from the grain before, how different it measures from the grain before, its rank by measures, how often its stretch has come before, a seeded draw from any of the `Kinesis::Stochastic` distributions, its start, or the gap to the next row
-- **Maps:** `LINEAR` from `low` to `high`, `EXPONENTIAL` by equal ratios for times, or `PALETTE` to pick from a list of `values`
-
-Fields read the table as the steps before left it, which is how the cloud couples attacks to crowding. A step of `SPREAD` by `START` sweeps the outputs over time. A step of `TRAILED` by `NOVELTY` spaces the echoes of the grains that differ most from their neighbour furthest apart.
-
-`outputs` sets how many channels come out, 0 for as many as the recording has. The envelope every grain starts with is `shape`, a list of gains spread over each grain's length: `Kinesis::Discrete::hann(33)` by default, `Kinesis::Discrete::trapezoid(33, 4)` to keep the body and fade only the edges, `{ 1.0 }` for none at all.
-
-</Disclosure>
-
-<Disclosure title={"Expansion 6: Moving Gestures Instead of Grains"}>
-
-`contour` does not lay grains out. It measures the grains in their order, lays the measurements end to end, and reshapes the recording so that, from its start, it measures what the grains did. The samples stay where they are, and the gestures move to where the arrangement put them.
-
-Its `ContourTransformerConfig` holds `ContourStep`s, one move each, made in order:
-
-- `DYNAMICS`: matches its measures with a gain and a curve on the magnitudes. This is the last block, with RMS.
-- `PITCHED`: matches the measures by moving the pitch, by overlapping periods at a new spacing, reading each window faster or slower, scaling every frequency, or raising what repeats against what does not.
-- `PROJECTIONS`: reshapes each window's spectrum toward the arrangement's, band by band, keeping each window's own power.
-
-Each step has an `amount`: 0 leaves the recording, 1 matches the grains, above 1 goes past them, and below 0 goes the other way. A step can match several measures at once, weighted, so the same move can follow loudness and roughness together.
-
-Two steps, one after the other: first the pitch moves until each moment crosses zero as often as the arranged grains did, then the loudness goes half way toward theirs:
-```cpp
-Granular::ContourStep pitched;
-pitched.quantity = Granular::ContourQuantity::PITCHED;
-pitched.measures = { { .by = MeasuredBy::ENERGY, .energy = EnergyMethod::ZERO_CROSSING } };
-
-Granular::ContourStep level;
-level.amount = 0.5;
-
-Granular::ContourTransformerConfig both;
-both.steps = { pitched, level };
-
-auto moved = Granular::Grains(sound).windows(grain, grain).select().contour(both).to_container();
-```
-
-</Disclosure>
-
-<Disclosure title={"Expansion 7: A Container, or a Stream"}>
-
-`to_container()` returns a `SoundFileContainer`, the same kind of thing `vega.read_audio()` gives you. `| Audio` plays it from start to end, exactly as in the first card.
-
-`to_stream()` returns a `DynamicSoundStream`, the same kind of thing the samplers of the last card read from. That makes everything from that card available to the result:
-```cpp
-auto stream = Granular::Grains(sound).windows(grain, grain).select().joined().to_stream();
-
-auto sampler = store(create_sampler_from_stream(stream, 0));
-sampler->play_continuous(0, sampler->slice_from_stream());
-```
-Loop it, read it at any speed or backwards, or give a tap set several readings at once. The recap does that.
-
-</Disclosure>
-
-<Disclosure title={"Expansion 8: The Chain Is a Grammar"}>
-
-Every stage is an ordinary operation. `windows` is a `FeatureExtractor`, `select` a `RegionSelector`, `order` a `GrainSorter`, `scatter` a `ScatterTransformer`, `contour` a `ContourTransformer`. `Grains` only puts them in a row. `grammar()` gives that row back as a `ComputationGrammar`, which you can run yourself, keep, or hand to anything that takes one.
-
-The Granular operations can also be added to an `OperationRegistry`, where a grammar finds them by their selections, `GrainOrder`, `ScatterQuantity` and `ContourQuantity`, beside every other operation in the library:
-```cpp
-auto registry = Yantra::make_default_registry();
-registry.add<Granular::GrainSorter>().add<Granular::ScatterTransformer>().add<Granular::ContourTransformer>();
-```
-Nothing about a grain is special to these classes. Any operation that takes a group of regions with its recording can stand beside them in a grammar you build yourself.
-
-</Disclosure>
-
-<Disclosure title={"Expansion 9: Long Recordings Without Waiting"}>
-
-Cutting, measuring and sounding a long recording takes time, and a call that returns a recording makes you wait for it. The asynchronous endings run on a thread of their own and hand you the result when it is ready, so something else can play meanwhile:
-```cpp
-#include "MayaFlux/WorkflowIncludes.hpp"
-
-void compose() {
-    auto sound = vega.read_audio();
-    auto window = create_window({ "Granular", 800, 600 });
-    window->show();
-
-    auto work = store(std::make_shared<Parallel::AsyncGroup<>>());
-    struct Playback {
-        std::shared_ptr<Kakshya::DynamicSoundStream> stream;
-        std::shared_ptr<Kriya::SamplingPipeline> sampler;
-    };
-    auto playback = std::make_shared<Playback>();
-
-    Granular::Grains(sound).windows(4800, 4800).select().joined().to_stream_async(work,
-        [playback](std::shared_ptr<Kakshya::DynamicSoundStream> stream) { playback->stream = std::move(stream); });
-
-    sound | Audio;
-
-    on_key_pressed(window, IO::Keys::Q, [playback] {
-        if (!playback->stream)
-            return;
-        if (!playback->sampler)
-            playback->sampler = create_sampler_from_stream(playback->stream);
-        playback->sampler->play(0, playback->sampler->slice_from_stream());
-    });
-}
-```
-The original plays at once. The rearranged stream is prepared in the background, and the `AsyncGroup` you keep with `store` holds the work until it ends. Press Q after it is ready to make a sampler and play it; before then, Q does nothing. `to_container_async` does the same and hands back a container.
-
-</Disclosure>
-
-</Disclosure>
-
-<Disclosure title={"Try It → Recap"}>
-
 ### What You Achieved
+
+<FiguredList figures={['cut-quiet', 'order-follow', 'cloud', 'contour+1.0', 'readers']}>
 
 You have:
 
@@ -551,8 +614,10 @@ You have:
 - Kept a recording where it is and moved only its loudness to where the grains were arranged
 - Turned the result into a container to play, or a stream to read from many ways
 
-Everything here rearranged a recording that already existed. In the next section the numbers inside the recording become pixels.
+</FiguredList>
 
-</Disclosure>
+<p class="lesson-ends">Everything here rearranged a recording that already existed. In the next section the numbers inside the recording become pixels.</p>
+
+</section>
 
 </FoundationLesson>

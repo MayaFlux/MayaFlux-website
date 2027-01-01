@@ -40,14 +40,6 @@ article:has(> .foundation-lesson) > h1 {
   letter-spacing: -0.03em;
 }
 
-.foundation-lesson > h3:first-child {
-  margin-block: 0 0.75rem;
-  color: var(--soft);
-  font-size: 1.06rem;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
 .content .foundation-lesson :not(pre) > code {
   padding: 0.12em 0.36em;
   border-color: var(--line);
@@ -76,29 +68,21 @@ article:has(> .foundation-lesson) > h1 {
 .crossing__tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 3rem;
+  gap: 0 2.2rem;
   margin-block-end: 1.5rem;
   border-block-end: 1px solid var(--line);
 }
 
-.crossing__tabs > div { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
-
-.crossing__tabs [data-try-it]::before {
-  align-self: center;
-  color: var(--soft);
-  font: 0.8rem var(--font-mono);
-  content: "Try it";
-}
-
 .crossing .crossing__tabs button {
   margin-block-end: -1px;
-  padding: 0.4rem 0;
-  border-block-end: 2px solid transparent;
-  font-size: 1rem;
-  font-weight: 550;
+  padding: 0.5rem 0;
+  border-block-end: 3px solid transparent;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.crossing .crossing__tabs button[aria-selected="true"] { border-color: var(--ink); color: var(--ink); }
+.crossing .crossing__tabs button[aria-selected="true"] { border-color: var(--heading); color: var(--ink); }
 
 /* The tab says it. It stays for the outline and for those who listen to the page. */
 .content .foundation-lesson .plate h3 {
@@ -238,29 +222,158 @@ article:has(> .foundation-lesson) > h1 {
 
 .foundation-lesson :is(button, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-/* The explanations, as a list and not as boxes */
-.content .foundation-lesson details {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-block-start: 1px solid var(--line);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
+/* The beginning and the end. What is said first is as wide as the page, and what follows stands side by side. */
+.foundation-lesson .lesson-opens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  margin-block-end: 5rem;
 }
+
+.foundation-lesson .lesson-opens > h3 { display: none; }
+
+.foundation-lesson :is(.lesson-opens p, .figured > p, .lesson-ends) { max-inline-size: none; margin: 0; }
+
+.foundation-lesson .lesson-opens p { font-size: 1.25rem; line-height: 1.6; }
+
+.foundation-lesson :is(.lesson-opens p:first-of-type, .lesson-ends) {
+  grid-column: 1 / -1;
+  font-size: clamp(1.45rem, 2.65vw, 2.2rem);
+  font-weight: 480;
+  line-height: 1.34;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+
+.foundation-lesson .lesson-ends { margin-block-start: 5rem; }
+
+.content .foundation-lesson h2 {
+  margin-block: 0 2.5rem;
+  color: var(--heading);
+  font-size: clamp(2.2rem, 4.6vw, 3.7rem);
+  font-weight: 640;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* A list whose items are seen before they are read */
+.figured { margin-block: 2rem; }
+
+.content .foundation-lesson .figured > ul {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 1rem clamp(1.5rem, 3vw, 3rem);
+  max-inline-size: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The drawings of a row stand on one line, and so do the words under them. */
+.content .foundation-lesson .figured li { display: grid; grid-row: span 2; grid-template-rows: subgrid; margin: 0 0 1.75rem; }
+
+.figured .grain-figure { align-self: end; }
+
+.foundation-lesson > .figured > p { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+
+.foundation-lesson > .figured li { font-size: 1.2rem; line-height: 1.5; }
+
+.lesson-try > .figured > p { font-size: 1.25rem; }
+
+/* The explanations */
+.explained, .lesson-try { display: block; margin-block-start: 9rem; }
+
+.explained__room {
+  display: grid;
+  grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: start;
+}
+
+.explained nav { position: sticky; inset-block-start: 8rem; }
+
+.content .foundation-lesson .explained nav ol { margin: 0; padding: 0; list-style: none; }
+
+.content .foundation-lesson .explained nav li { margin: 0; }
+
+.content .explained nav a {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0 0.55rem 1.1rem;
+  border-inline-start: 2px solid var(--line);
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.content .foundation-lesson .explained nav code { padding: 0; border: 0; background: none; color: inherit; font-size: 0.84rem; }
+
+.explained nav span { font-size: 0.95rem; line-height: 1.35; }
+
+.content .explained nav a[data-read] { border-color: #5b5f6b; }
+
+.content .explained nav a:hover { color: var(--ink); }
+
+.content .explained nav a[aria-current] { border-color: var(--late); color: var(--ink); }
+
+.content .foundation-lesson .explained nav a[aria-current] code { color: #dcbdfb; }
+
+.content .foundation-lesson details { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; scroll-margin-block-start: 8rem; }
 
 .content .foundation-lesson summary {
   padding-block: 0.8rem;
-  color: var(--ink);
-  font: 500 1.06rem/1.5 var(--font-body);
+  color: var(--heading);
+  font: 620 1.3rem/1.3 var(--font-body);
   cursor: pointer;
 }
 
-.content .foundation-lesson > details { margin-block-start: 6rem; }
+.explained[data-one] details:not([open]) { display: none; }
 
-.content .foundation-lesson > details > summary { color: var(--heading); font-size: 1.5rem; font-weight: 620; letter-spacing: -0.02em; }
+.content .foundation-lesson .explained[data-one] summary {
+  padding-block: 0 1.25rem;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  letter-spacing: -0.03em;
+  list-style: none;
+  cursor: default;
+}
 
-.foundation-lesson > details > .tutorial-detail__body > h3:first-child { margin-block-start: 2.5rem; }
+.explained[data-one] summary::-webkit-details-marker { display: none; }
+
+.explained[data-one] summary:focus { outline: 0; }
+
+.foundation-lesson .explained__page :is(p, ul, ol) { max-inline-size: 74ch; font-size: 1.12rem; line-height: 1.68; }
+
+.foundation-lesson .explained__page .figured ul { max-inline-size: none; }
+
+.content .foundation-lesson .explained__page pre.astro-code { margin-block: 1.4rem 1.8rem; font-size: 0.87rem; }
+
+.content .foundation-lesson > h3:first-child { margin-block: 0 1rem; font-size: 1.35rem; letter-spacing: -0.01em; }
+
+.content .foundation-lesson .explained__next {
+  display: inline-grid;
+  margin-block-start: 3rem;
+  padding-block: 0.9rem;
+  border-block-start: 2px solid var(--late);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.explained__next small { color: var(--soft); font-size: 0.95rem; }
+
+.explained__next span { font-size: 1.5rem; font-weight: 620; letter-spacing: -0.02em; }
+
+.explained__next:hover span { color: var(--late); }
+
+.foundation-lesson figure { margin: 2rem 0; }
+
+.foundation-lesson figcaption { margin-block-start: 0.75rem; color: var(--soft); font-size: 0.98rem; line-height: 1.5; }
+
+.amounts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-block: 1.5rem 2rem; }
+
+.foundation-lesson .amounts figure { margin: 0; }
+
+.foundation-lesson .lesson-try h2 { scroll-margin-block-start: 8rem; }
+
+.foundation-lesson .lesson-try > h3 { margin-block: 7rem 1rem; }
 
 .foundation-aside {
   position: fixed;
@@ -296,4 +409,8 @@ article:has(> .foundation-lesson) > h1 {
   .plate__work { grid-template-columns: minmax(0, 1fr); }
   .plate__says { position: static; padding-block-start: 0; }
   .foundation-lesson h3 { margin-block-start: 4.5rem; }
+  .explained__room, .foundation-lesson .lesson-opens { grid-template-columns: minmax(0, 1fr); }
+  .explained nav { position: static; }
+  .content .foundation-lesson .figured > ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .amounts { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 }

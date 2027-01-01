@@ -10,8 +10,6 @@ interface Props {
     title: string;
     /** The name of its take in foundationsCut.json. */
     take: string;
-    /** It is one of those to try, after the first ones. */
-    tryIt?: boolean;
     /** What the text offers to change, each with a take of its own. */
     changes?: { take: string; from: string; to: string }[];
   }[];
