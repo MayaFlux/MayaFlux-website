@@ -24,7 +24,10 @@ export interface Shown {
   picture: string;
   pictured: string;
   ratio: number;
-  versions: { take: string; src: string; still: string; from?: string; to?: string }[];
+  /** What is seen, what is said about each version, and what can be changed besides, as the HTML of the lesson. */
+  intro?: string;
+  more: string[];
+  versions: { take: string; src: string; still: string; from?: string; to?: string; says?: string }[];
 }
 interface Props { programs: Shown[]; about: 'shaders' | 'stacks' | 'shapes' }
 
@@ -72,7 +75,7 @@ export default function FilmStrip({ programs, about }: Props) {
   const film = after as unknown as React.RefObject<HTMLVideoElement>;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [data, setData] = useState<Record<string, Strip>>();
-  const { title, picture, pictured, ratio, versions } = programs[on];
+  const { title, picture, pictured, ratio, intro, more, versions } = programs[on];
   const { take, src, still } = versions[version];
   const strip = data?.[take];
   const tall = strip ? bands(strip).height : SOUND + GAP + PICTURE;
@@ -200,15 +203,7 @@ export default function FilmStrip({ programs, about }: Props) {
             <img src={picture} alt="What the program begins with" loading="lazy" />
             <figcaption>{pictured}</figcaption>
           </figure>
-          {versions.length > 1 && (
-            <div className="films__versions" role="group" aria-label="The program as printed, or with one thing changed">
-              {versions.map(({ take: name, to, still: shown }, n) => (
-                <button type="button" key={name} aria-pressed={n === version} onClick={() => choose(n)}>
-                  <img src={shown} alt="" style={{ aspectRatio: ratio }} loading="lazy" /><code>{n ? short(to!) : 'as printed'}</code>
-                </button>
-              ))}
-            </div>
-          )}
+          {intro && <div className="films__intro" dangerouslySetInnerHTML={{ __html: intro }} />}
         </div>
       </div>
       <div className="crossing__row">
@@ -222,6 +217,22 @@ export default function FilmStrip({ programs, about }: Props) {
         </p>
       </div>
       <canvas ref={canvas} style={{ height: tall }} aria-hidden="true" />
+      {versions.length > 1 && (
+        <div className="films__changes">
+          <p>Change one thing</p>
+          <ul>
+            {versions.map(({ take: name, to, still: shown, says }, n) => (
+              <li key={name}>
+                <button type="button" aria-pressed={n === version} onClick={() => choose(n)}>
+                  <img src={shown} alt="" style={{ aspectRatio: ratio }} loading="lazy" />
+                  {says ? <span dangerouslySetInnerHTML={{ __html: says }} /> : <span>{n ? <code>{short(to!)}</code> : <strong>As printed</strong>}</span>}
+                </button>
+              </li>
+            ))}
+            {more.map((said) => <li key={said} dangerouslySetInnerHTML={{ __html: said }} />)}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

@@ -448,19 +448,19 @@ void compose() {
         std::shared_ptr<Kakshya::DynamicSoundStream> stream;
         std::shared_ptr<Kriya::SamplingPipeline> sampler;
     };
-    auto playback = std::make_shared<Playback>();
+    auto& playback = make_persistent(Playback {});
 
     Granular::Grains(sound).windows(4800, 4800).select().joined().to_stream_async(work,
-        [playback](std::shared_ptr<Kakshya::DynamicSoundStream> stream) { playback->stream = std::move(stream); });
+        [&playback](std::shared_ptr<Kakshya::DynamicSoundStream> stream) { playback.stream = std::move(stream); });
 
     sound | Audio;
 
-    on_key_pressed(window, IO::Keys::Q, [playback] {
-        if (!playback->stream)
+    on_key_pressed(window, IO::Keys::Q, [&playback] {
+        if (!playback.stream)
             return;
-        if (!playback->sampler)
-            playback->sampler = create_sampler_from_stream(playback->stream);
-        playback->sampler->play(0, playback->sampler->slice_from_stream());
+        if (!playback.sampler)
+            playback.sampler = create_sampler_from_stream(playback.stream);
+        playback.sampler->play(0, playback.sampler->slice_from_stream());
     });
 }
 ```

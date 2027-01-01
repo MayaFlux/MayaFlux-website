@@ -123,6 +123,12 @@ export function useBench(programs: Program[], terms: Record<string, number>) {
       mark.setAttribute('aria-pressed', String(changed));
       mark.title = next ? `Change it to ${versions[next].to}` : `Back to ${versions[own[0]].from}`;
       mark.textContent = text;
+      // A long program is a box that scrolls. It goes to what was changed, and the page stays where it is.
+      const box = mark.closest('pre');
+      if (changed && box && box.scrollHeight > box.clientHeight) {
+        const line = mark.getBoundingClientRect(), seen = box.getBoundingClientRect();
+        if (line.top < seen.top + 24 || line.bottom > seen.bottom - 24) box.scrollTo({ top: box.scrollTop + line.top - seen.top - box.clientHeight / 3, behavior: 'smooth' });
+      }
     });
     if (resume.current) after.current?.play();
     resume.current = false;

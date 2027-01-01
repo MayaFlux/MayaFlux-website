@@ -16,7 +16,7 @@ HIGH, SHARP = 'sound.high.value_or(0.0F)', 'sound.heard ? sound.sharp : 0.0F'
 LISTENS = 'const Sound sound = measure(block);'
 # Each program: what it hears, the text after which its numbers are written down, and the numbers, from 0 to 1.
 PROGRAMS = {
-    'dance': (None, 'const float left = *lead ? 1.0F : 0.2F;', {'the arms': '(arms - 0.2F) / 2.4F', 'the knees': 'bend / 0.6F'}),
+    'dance': (None, 'const float left = lead ? 1.0F : 0.2F;', {'the arms': '(arms - 0.2F) / 2.4F', 'the knees': 'bend / 0.6F'}),
     'pot': ('hulusi', LISTENS, {'how high it is': HIGH, 'how sharp it is': SHARP}),
     'skin': ('mridangam', LISTENS, {'how high it is': HIGH, 'how sharp it is': SHARP}),
     'spine': ('moon', LISTENS, {'how high it is': HIGH, 'how sharp it is': SHARP, 'how much bass': 'sound.heard ? sound.bass : 0.0F'}),

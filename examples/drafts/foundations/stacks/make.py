@@ -18,8 +18,8 @@ PROGRAMS = {
     'pile': ('faces', 'set.level(i, 0.02 + std::pow(wave, 6.0));', 'note("level", i, std::pow(wave, 6.0));'),
     'stones': ('actors', 'set.level(i, value);', 'note("level", i, value);'),
     'emerge': ('faces', '* std::sin(t * 0.9 + 2.0);', 'note("dial", 0, dial); note("spread", 0, spread);'),
-    'moments': ('film', 'set.cut(static_cast<size_t>(next->first), next->second);', 'note("cut", next->first, next->second);'),
-    'paint': ('film', '*depth += ', 'note("depth", 0, *depth);'),
+    'moments': ('film', 'set.cut(static_cast<size_t>(next.first), next.second);', 'note("cut", next.first, next.second);'),
+    'paint': ('film', 'depth += ', 'note("depth", 0, depth);'),
 }
 
 

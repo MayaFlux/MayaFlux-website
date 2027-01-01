@@ -152,22 +152,22 @@ void compose() {
     harp->set({ .exciter_duration = 0.004 });
     harp->set_output_scale(3.0);
 
-    auto octave = std::make_shared<double>(1.0);
+    auto& octave = make_persistent(1.0);
     auto raised = vega.Logic(0.2) | Audio[0];
     raised->set_input_node(reach);
     raised->exclude_output_from_graph();
-    raised->on_change_to(true, [octave](const auto&) { *octave = 2.0; });
-    raised->on_change_to(false, [octave](const auto&) { *octave = 1.0; });
+    raised->on_change_to(true, [&octave](const auto&) { octave = 2.0; });
+    raised->on_change_to(false, [&octave](const auto&) { octave = 1.0; });
 
-    auto lead = std::make_shared<bool>(false);
-    auto count = std::make_shared<int>(0);
+    auto& lead = make_persistent(false);
+    auto& count = make_persistent(0);
     const std::array<double, 5> scale { 110.0, 123.5, 146.8, 165.0, 196.0 };
 
     auto step = vega.Impulse(strikes) | Audio[0];
     step->exclude_output_from_graph();
-    step->on_impulse([=](const auto&) {
-        *lead = !*lead;
-        harp->set({ .frequency = scale[static_cast<size_t>((*count)++) % scale.size()] * *octave });
+    step->on_impulse([&octave, &lead, &count, harp, scale](const auto&) {
+        lead = !lead;
+        harp->set({ .frequency = scale[static_cast<size_t>(count++) % scale.size()] * octave });
         harp->pluck(0.28, 0.9);
     });
 
@@ -208,12 +208,12 @@ void compose() {
         slot.dirty = true;
     };
 
-    schedule_metro(1.0 / 60.0, [=]() {
+    schedule_metro(1.0 / 60.0, [=, &lead]() {
         const auto lean = static_cast<float>(sway->get_last_output());
         const auto arms = 0.2F + 8.0F * static_cast<float>(reach->get_last_output());
         const auto bend = static_cast<float>(thump->get_last_output());
         const auto fling = 2.5F * static_cast<float>(whip->get_last_output());
-        const float left = *lead ? 1.0F : 0.2F;
+        const float left = lead ? 1.0F : 0.2F;
 
         joint(0, { 0.0F, 1.0F - 0.25F * bend, 0.0F }, { 0.0F, 0.0F, 0.2F * lean });
         joint(1, { 0.0F, 0.6F, 0.0F }, { 0.0F, 0.0F, -0.15F * lean });
@@ -404,16 +404,16 @@ void compose() {
 
     auto block = create_input_listener_buffer(0);
 
-    auto wheel = std::make_shared<Wheel>();
+    auto& wheel = make_persistent(Wheel {});
 
-    auto vessel = [wheel] {
+    auto vessel = [&wheel] {
         return Kinesis::generate_parametric_surface(
-            [wheel](float u, float v) {
+            [&wheel](float u, float v) {
                 const int i = static_cast<int>(u * columns + 0.5F) % columns;
                 const int j = std::clamp(static_cast<int>(v * (rows - 1) + 0.5F), 0, rows - 1);
                 const float belly = 0.55F * (1.0F + 0.15F * std::sin(glm::pi<float>() * v));
                 const float foot = std::sqrt(std::clamp(v * 12.0F, 0.0F, 1.0F));
-                const float r = belly * foot * (1.0F - wheel->clay[j * columns + i]);
+                const float r = belly * foot * (1.0F - wheel.clay[j * columns + i]);
                 const float a = u * glm::two_pi<float>();
                 return glm::vec3(r * std::cos(a), v * 2.0F - 1.0F, -r * std::sin(a));
             },
@@ -430,11 +430,11 @@ void compose() {
 
     bind_orbit_preset(window, { .initial_distance = 2.7F, .initial_elevation = 0.22F });
 
-    schedule_metro(1.0 / 60.0, [node, block, wheel, vessel]() {
+    schedule_metro(1.0 / 60.0, [node, block, &wheel, vessel]() {
         const Sound sound = measure(block);
-        turn(*wheel, sound);
+        turn(wheel, sound);
         if (sound.heard) {
-            press(*wheel, sound);
+            press(wheel, sound);
         }
         node->set_mesh(vessel());
     }, "potter", Vruta::ProcessingToken::FRAME_ACCURATE);
@@ -727,12 +727,12 @@ Then the thump is a sound you hear and a distance you see, from one node. The fi
 
 **Events.** A node tells you when something happens, and you hand it a function to call:
 ```cpp
-step->on_impulse([=](const auto&) {
-    *lead = !*lead;
-    harp->set({ .frequency = scale[static_cast<size_t>((*count)++) % scale.size()] * *octave });
+step->on_impulse([&octave, &lead, &count, harp, scale](const auto&) {
+    lead = !lead;
+    harp->set({ .frequency = scale[static_cast<size_t>(count++) % scale.size()] * octave });
     harp->pluck(0.28, 0.9);
 });
-raised->on_change_to(true, [octave](const auto&) { *octave = 2.0; });
+raised->on_change_to(true, [&octave](const auto&) { octave = 2.0; });
 ```
 The first function is the whole melody: it is called on every pulse, so it picks the next note of the scale and plucks. The second changes a number that the first one reads, which is how one event steers another.
 - `Impulse::on_impulse` fires on each pulse. Excluded from the graph, an `Impulse` is a clock that nobody hears
@@ -740,6 +740,10 @@ The first function is the whole melody: it is called on every pulse, so it picks
 - `Phasor::on_phase_wrap` fires when the count starts again, and `Counter::on_wrap` does the same for a `Counter`, which counts once for every sample
 - `on_tick` fires on every sample, which is far more often than a frame needs
 
+`compose()` ends as soon as it has set everything up, and the functions go on being called. So a number they share is made with `make_persistent`, which keeps it for as long as the program runs and gives back a reference, and each function names it with an `&`:
+```cpp
+auto& lead = make_persistent(false);
+```
 The functions run on the thread that processes the node, and that is the audio thread for a node in `Audio`. Keep them short: change a number or call a setter. The figure's events do this, and the drawing reads the result on the frame clock.
 
 A node can be changed while it runs. `set_frequency` in the event above takes effect on the next sample.
@@ -1053,11 +1057,12 @@ void compose() {
     auto block = create_input_listener_buffer(0);
 
     constexpr int size = 256;
-    auto height = std::make_shared<std::vector<float>>(size * size, 0.0F);
-    auto speed = std::make_shared<std::vector<float>>(size * size, 0.0F);
+    // How high every point is, and how fast it moves.
+    auto& h = make_persistent(std::vector<float>(size * size, 0.0F));
+    auto& v = make_persistent(std::vector<float>(size * size, 0.0F));
 
     auto node = std::make_shared<MeshWriterNode>(size * size);
-    node->set_mesh(Kinesis::generate_explicit_surface(*height, size, size, { 4.0F, 4.0F }, 1.0F));
+    node->set_mesh(Kinesis::generate_explicit_surface(h, size, size, { 4.0F, 4.0F }, 1.0F));
 
     auto skin = vega.mint(StructureConfig::Object {
         .writer = node,
@@ -1066,7 +1071,7 @@ void compose() {
 
     bind_orbit_preset(window, { .initial_distance = 3.9F, .initial_elevation = 0.75F });
 
-    schedule_metro(1.0 / 60.0, [node, block, height, speed]() {
+    schedule_metro(1.0 / 60.0, [node, block, &h, &v]() {
         const Sound sound = measure(block);
 
         if (sound.high) {
@@ -1076,13 +1081,10 @@ void compose() {
             for (int dy = -18; dy <= 18; ++dy) {
                 for (int dx = -18; dx <= 18; ++dx) {
                     const float falloff = std::exp(-0.02F * static_cast<float>(dx * dx + dy * dy));
-                    (*speed)[(cy + dy) * size + cx + dx] += sound.loud * 0.11F * falloff;
+                    v[(cy + dy) * size + cx + dx] += sound.loud * 0.11F * falloff;
                 }
             }
         }
-
-        auto& h = *height;
-        auto& v = *speed;
 
         for (int step = 0; step < 4; ++step) {
             for (int y = 1; y < size - 1; ++y) {
@@ -1229,14 +1231,14 @@ void compose() {
     constexpr size_t points = 240;
     constexpr uint32_t sides = 48;
     constexpr float follow = 0.15F;
-    auto path = std::make_shared<std::vector<glm::vec3>>(points, glm::vec3(0.0F));
-    auto loudness = std::make_shared<std::vector<double>>(points, 0.0);
-    auto aim = std::make_shared<glm::vec3>(0.0F);
+    auto& path = make_persistent(std::vector<glm::vec3>(points, glm::vec3(0.0F)));
+    auto& loudness = make_persistent(std::vector<double>(points, 0.0));
+    auto& aim = make_persistent(glm::vec3(0.0F));
 
-    auto thread = [path, loudness] {
-        const auto taper = Kinesis::TimeMaps::piecewise_linear(*loudness, 1.0);
+    auto thread = [&path, &loudness] {
+        const auto taper = Kinesis::TimeMaps::piecewise_linear(loudness, 1.0);
         return Kinesis::generate_tube(
-            std::span(*path),
+            std::span(path),
             [&taper](float t) { return 0.008F + 0.07F * static_cast<float>(taper(t)); },
             sides, true);
     };
@@ -1256,22 +1258,22 @@ void compose() {
         .initial_elevation = 0.25F,
     });
 
-    schedule_metro(1.0 / 60.0, [node, block, path, loudness, aim, thread]() {
+    schedule_metro(1.0 / 60.0, [node, block, &path, &loudness, &aim, thread]() {
         const Sound sound = measure(block);
 
         const glm::vec3 where = sound.heard
             ? glm::vec3(sound.high.value_or(0.5F), sound.sharp, sound.bass)
             : glm::vec3(0.5F);
         const glm::vec3 target = 3.0F * (where - 0.5F);
-        const glm::vec3 last = path->back();
+        const glm::vec3 last = path.back();
 
-        std::rotate(path->begin(), path->begin() + 1, path->end());
-        *aim += (target - *aim) * follow;
-        path->back() = last + (*aim - last) * follow;
+        std::rotate(path.begin(), path.begin() + 1, path.end());
+        aim += (target - aim) * follow;
+        path.back() = last + (aim - last) * follow;
 
-        const double before = loudness->back();
-        std::rotate(loudness->begin(), loudness->begin() + 1, loudness->end());
-        loudness->back() = before + (std::min(1.0, static_cast<double>(sound.loud) * 4.0) - before) * 0.2;
+        const double before = loudness.back();
+        std::rotate(loudness.begin(), loudness.begin() + 1, loudness.end());
+        loudness.back() = before + (std::min(1.0, static_cast<double>(sound.loud) * 4.0) - before) * 0.2;
 
         node->set_mesh(thread());
     }, "spine", Vruta::ProcessingToken::FRAME_ACCURATE);

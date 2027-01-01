@@ -206,6 +206,9 @@ article:has(> .foundation-lesson) > h1 {
   line-height: 1.75;
 }
 
+/* A long program is a box that scrolls, and a short one is seen whole. */
+.content .foundation-lesson .plate__code pre.astro-code:has(.line:nth-child(61)) { max-block-size: 46rem; overflow: auto; overscroll-behavior: auto; }
+
 .plate__says { position: sticky; inset-block-start: 7rem; padding-block-start: 1.1rem; }
 
 .plate__says > :last-child { margin-block-end: 0; }
@@ -241,7 +244,6 @@ article:has(> .foundation-lesson) > h1 {
 @media (min-width: 62.01rem) {
   .films__stage[data-square] { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
   .films__stage[data-square] .films__beside { align-content: start; }
-  .films__stage[data-square] .films__versions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .films__beside { display: grid; gap: 1rem; }
@@ -252,17 +254,32 @@ article:has(> .foundation-lesson) > h1 {
 
 .content .foundation-lesson .films__beside figcaption { margin-block-start: 0.35rem; }
 
-.films__versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 0.6rem; }
+.films__intro p { margin: 0; }
 
-.films__versions button { display: grid; align-content: start; gap: 0.3rem; min-block-size: 0; padding: 0; text-align: start; }
+/* What can be changed, each beside what it makes of the picture */
+.films__changes { margin-block: 1.75rem 0.5rem; }
 
-.films__versions img { outline: 2px solid transparent; outline-offset: 2px; opacity: 0.72; }
+.foundation-lesson .films__changes > p { margin: 0 0 0.9rem; color: var(--heading); font-size: 1.3rem; }
 
-.films__versions button:is(:hover, [aria-pressed="true"]) img { opacity: 1; }
+.content .foundation-lesson .films__changes ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem 1.75rem;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-.films__versions button[aria-pressed="true"] img { outline-color: var(--late); }
+.content .foundation-lesson .films__changes li { margin: 0; font-size: 1.02rem; line-height: 1.45; }
 
-.content .foundation-lesson .films__versions code { padding: 0; border: 0; background: none; color: inherit; font-size: 0.74rem; line-height: 1.3; }
+.films__changes button { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 0.9rem; align-items: start; inline-size: 100%; min-block-size: 0; padding: 0; color: var(--ink); text-align: start; }
+
+.films__changes img { display: block; inline-size: 100%; outline: 2px solid transparent; outline-offset: 2px; opacity: 0.72; }
+
+.films__changes button:is(:hover, [aria-pressed="true"]) img { opacity: 1; }
+
+.films__changes button[aria-pressed="true"] img { outline-color: var(--study-accent); }
 
 .foundation-lesson .films .crossing__play { color: var(--ink); font-size: 1.25rem; }
 
@@ -543,7 +560,7 @@ article:has(> .foundation-lesson) > h1 {
   .plate__work { grid-template-columns: minmax(0, 1fr); }
   .films__stage, .ways-to-read section { grid-template-columns: minmax(0, 1fr); }
   .ways-to-read section > *, .foundation-lesson .ways-to-read figure { grid-column: 1; grid-row: auto; }
-  .films__versions { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+  .content .foundation-lesson .films__changes ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   .films__key { margin-inline-start: 0 !important; }
   .films__key span:first-child { margin-inline-start: 0; }
   .plate__says { position: static; padding-block-start: 0; }

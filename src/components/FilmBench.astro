@@ -3,6 +3,7 @@
 // examples/drafts/foundations/films. Who made the pictures and sounds goes in the slot "by".
 import FilmStrip from './FilmStrip';
 import films from '../data/foundationsFilms.json';
+import { setOut } from '../data/setOut';
 
 interface Props {
   /** Which words of the programs open an explanation: those of lesson 4, 5 or 6. */
@@ -20,22 +21,30 @@ interface Props {
 const { about = 'shaders' } = Astro.props;
 const all: Record<string, { src: string; still: string; picture: string; width?: number; height?: number }> = films;
 const PICTURED: Record<string, string> = { stills: 'The pictures', staffs: 'The film', ...Object.fromEntries(['dance', 'pot', 'skin', 'spine'].map((shape) => [`wire-${shape}`, 'The shape as its triangles, fewer of them so that they can be seen'])) };
-const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => ({
+// What is said about a program is written in one piece in the lesson. Here it goes to where it belongs: what is seen stands beside the film, and what can be changed under it.
+let html = await Astro.slots.render('default');
+const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => {
+  const said = setOut(html, program.id, changes);
+  html = said.html;
+  return {
   ...program,
+  intro: said.intro,
+  more: said.more,
   picture: all[take]?.picture,
   pictured: PICTURED[all[take]?.picture.split('/').at(-1)!.replace('.jpg', '')] ?? 'The picture',
   ratio: (all[take]?.width ?? 16) / (all[take]?.height ?? 9),
-  versions: [{ take }, ...changes].map((version) => {
+  versions: [{ take }, ...changes].map((version, n) => {
     const film = all[version.take];
     if (!film) throw new Error(`FilmBench: there is no film "${version.take}"`);
-    return { ...version, src: film.src, still: film.still };
+    return { ...version, src: film.src, still: film.still, says: n ? said.changes[n - 1] : undefined };
   }),
-}));
+  };
+});
 ---
 <div class="bench-of-one">
   <FilmStrip client:load programs={programs} about={about} />
   <div class="bench-of-one__by"><slot name="by" /></div>
-  <slot />
+  <Fragment set:html={html} />
   <script is:inline>
     // Before anything is drawn, so that the page does not fold up under the reader.
     document.currentScript.parentElement.querySelectorAll('.plate').forEach((plate, n) => { plate.hidden = n > 0; });

@@ -563,7 +563,7 @@ void compose() {
         string->set({ .scale = 0.3, .damping = 0.996 });
         strings.push_back(string);
     }
-    auto origin = std::make_shared<glm::vec2>(0.5F, 0.5F);
+    auto& origin = make_persistent(glm::vec2(0.5F, 0.5F));
 
     auto renderer = picture->get_render_processor();
     renderer->set_push_constant_size<Splash>();
@@ -580,17 +580,17 @@ void compose() {
         }
         return sum;
     }, offsetof(Splash, level), sizeof(float));
-    renderer->feed("x", [origin]() { return static_cast<double>(origin->x); }, offsetof(Splash, x), sizeof(float));
-    renderer->feed("y", [origin]() { return static_cast<double>(origin->y); }, offsetof(Splash, y), sizeof(float));
+    renderer->feed("x", [&origin]() { return static_cast<double>(origin.x); }, offsetof(Splash, x), sizeof(float));
+    renderer->feed("y", [&origin]() { return static_cast<double>(origin.y); }, offsetof(Splash, y), sizeof(float));
 
-    on_mouse_pressed(window, IO::MouseButtons::Left, [strings, origin, window](double x, double y) {
+    on_mouse_pressed(window, IO::MouseButtons::Left, [strings, &origin, window](double x, double y) {
         const auto ndc = normalize_coords(x, y, window);
-        *origin = glm::vec2((ndc.x + 1.0F) * 0.5F, (1.0F - ndc.y) * 0.5F);
+        origin = glm::vec2((ndc.x + 1.0F) * 0.5F, (1.0F - ndc.y) * 0.5F);
 
         std::vector<std::pair<double, std::function<void()>>> drops;
         double gap = 0.02;
         for (int drop = 0; drop < 18; ++drop) {
-            const double tone = origin->x * 8.0 + get_uniform_random(-2.0, 2.0);
+            const double tone = origin.x * 8.0 + get_uniform_random(-2.0, 2.0);
             auto string = strings[static_cast<size_t>(std::clamp(tone, 0.0, 8.0))];
             const double strength = 1.0 - drop * 0.04;
             drops.emplace_back(gap, [string, strength]() { string->pluck(get_uniform_random(0.1, 0.5), strength); });

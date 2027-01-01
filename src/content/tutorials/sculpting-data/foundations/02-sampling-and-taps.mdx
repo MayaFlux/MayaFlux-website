@@ -493,21 +493,20 @@ void compose() {
         .tap().lag(Kinesis::TimeMaps::triangle(1.0, 5.0, 0.2, 1.0)).level(0.4)
         .start();
 
-    auto forks = std::make_shared<std::vector<Kriya::TapSet>>();
+    auto& forks = make_persistent(std::vector<Kriya::TapSet> {});
 
     auto window = create_window({ "Fork the past", 800, 600 });
     window->show();
 
-    on_key_pressed(window, IO::Keys::C, [ring, forks]() {
+    on_key_pressed(window, IO::Keys::C, [ring, &forks]() {
         auto held = ring->snapshot(static_cast<uint64_t>(3.0 * ring->get_sample_rate()));
         if (held) {
-            forks->push_back(create_tap_set_from_stream(held).tap().start());
+            forks.push_back(create_tap_set_from_stream(held).tap().start());
         }
     });
 
     store(recorder);
     store(echoes);
-    store(forks);
 }
 ```
 
