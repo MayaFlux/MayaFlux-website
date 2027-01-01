@@ -116,7 +116,8 @@ const { title, href, say, studies } = Astro.props;
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
-    .shelf ul:has(> :nth-child(3):last-child) {
+    .shelf ul:has(> :nth-child(3):last-child),
+    .shelf ul:has(> :nth-child(6):last-child) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
