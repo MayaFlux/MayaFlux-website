@@ -1,0 +1,41 @@
+---
+// One recording, and everything a lesson makes of it. The recording stays, and each program is a tab over it with its figure, its code and its text.
+// The recordings and the grains come from the programs of the lesson, by examples/drafts/foundations/cut.
+import GrainCrossing from './GrainCrossing';
+import cut from '../data/foundationsCut.json';
+
+interface Props {
+  programs: {
+    id: string;
+    title: string;
+    /** The name of its take in foundationsCut.json. */
+    take: string;
+    /** What the text offers to change, each with a take of its own. */
+    changes?: { take: string; from: string; to: string }[];
+  }[];
+}
+
+const takes: Record<string, { src: string; source: string }> = cut.takes;
+const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => ({
+  ...program,
+  versions: [{ take }, ...changes].map((version) => {
+    if (!takes[version.take]) throw new Error(`Bench: there is no take "${version.take}"`);
+    return { ...version, src: takes[version.take].src };
+  }),
+}));
+const used = new Set(programs.flatMap(({ versions }) => versions.map(({ take }) => takes[take].source)));
+if (used.size !== 1) throw new Error('LessonBench: its programs are made of more than one recording');
+const sources: Record<string, { src: string; parts: { name: string; by: string; place: string; item: string }[] }> = cut.sources;
+const { src, parts } = sources[[...used][0]];
+---
+<div class="bench-of-one">
+  <GrainCrossing client:load source={src} parts={parts.map(({ name }) => name)} programs={programs} />
+  <p class="bench-of-one__by">This recording is put together from eight, all in the public domain: {parts.map(({ name, by, place, item }, n) => (
+    <>{n > 0 && (n < parts.length - 1 ? ', ' : ' and ')}<a href={`https://archive.org/details/${item}`}>{name}</a> ({place}, by {by})</>
+  ))}.</p>
+  <slot />
+  <script is:inline>
+    // Before anything is drawn, so that the page does not fold up under the reader.
+    document.currentScript.parentElement.querySelectorAll('.plate').forEach((plate, n) => { plate.hidden = n > 0; });
+  </script>
+</div>

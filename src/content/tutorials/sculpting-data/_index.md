@@ -5,7 +5,7 @@ navigation:
   kind: "section"
   weight: 10
   unlisted: true
-description: "How to navigate the Sculpting Data series: the philosophy, structure, and tutorial order."
+description: "How to navigate the Sculpting Data series: its philosophy, its structure, and where to begin."
 ---
 
 Sculpting Data is a guided sequence that teaches MayaFlux through one principle:
@@ -23,9 +23,9 @@ This page explains **how to use the series** and **what to expect in each tutori
 It is recommended to read the cards below before starting the tutorials, as it explains the structure and flow of the series.
 </p>
 
-#### Quick link to Part I
+#### Where to begin
 
-👉 <strong><a href="/tutorials/sculpting-data/foundations/">Part I : Foundations of Form</a></strong></p>
+👉 <strong><a href="/tutorials/sculpting-data/foundations/">Foundations of Form</a></strong>
 
 </div>
 
@@ -117,25 +117,19 @@ or spend days exploring optional subsections.</p>
 <div class="card-grid">
 
 <div class="card wide">
-<h3><a href="/tutorials/sculpting-data/foundations/">Part I: Foundations of Form</a></h3>
-<p>Containers → Buffers → Form.</p>
-</div>
-
-<div class="card wide">
-<h3><a href="/tutorials/sculpting-data/processing_expression">Part II: Processing Expression </a></h3>
-<p>Processors, operations, shaping behaviour.</p>
-</div>
-
-<div class="card wide">
-<h3><a href="/tutorials/sculpting-data/visual_materiality_i">Part III: Visual Materiality I </a></h3>
-<p>Introduction to declarative graphics</p>
-</div>
-
-<div class="card wide">
-<h3><a href="/tutorials/sculpting-data/temporal_plurality/">Part IV: Temporal Plurality </a></h3>
-<p>Time as malleable material, Time as signal source,signal receiver</p>
+<h3><a href="/tutorials/sculpting-data/foundations/">Foundations of Form</a></h3>
+<p>Bring in a sound, a picture, a film, a model or a simulation of your own, and take it further in six lessons.</p>
 </div>
 
 </div>
 
 ---
+
+## Legacy Tutorials
+
+These were written for MayaFlux 0.5 and stay here for those who are following them. The first three will be rewritten. Foundations has replaced the last.
+
+- [Processing Expression](/tutorials/sculpting-data/processing_expression/): processors, operations, shaping behaviour
+- [Visual Materiality I](/tutorials/sculpting-data/visual_materiality_i/): an introduction to declarative graphics
+- [Temporal Plurality](/tutorials/sculpting-data/temporal_plurality/): time as material, as a source and as a receiver of signals
+- [The first Foundations of Form](/tutorials/sculpting-data/foundations-old/): containers, buffers and form

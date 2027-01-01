@@ -9,17 +9,69 @@ compatibility: "0.6.1"
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
+import Explanations from '../../../../components/Explanations.astro';
+import FiguredList from '../../../../components/FiguredList.astro';
+import FilmBench from '../../../../components/FilmBench.astro';
+import FoundationLesson from '../../../../components/FoundationLesson.astro';
+import LessonProgram from '../../../../components/LessonProgram.astro';
 
-### The Next Step
+export const programs = [
+  { id: 'rows-of-sound', title: 'Rows of Sound', take: 'rows' },
+  { id: 'loudness-as-weather', title: 'Loudness as Weather', take: 'weather' },
+];
+
+export const tries = [
+  { id: 'throw-the-paint', title: 'Throw the Paint', take: 'splash', changes: [
+    { take: 'splash-slabs', from: 'grid = 32.0', to: 'grid = 10.0' },
+    { take: 'splash-spatter', from: 'grid = 32.0', to: 'grid = 120.0' },
+    { take: 'splash-near', from: 'level * 6.0', to: 'level * 2.0' },
+    { take: 'splash-many', from: 'drop < 18', to: 'drop < 24' },
+    { take: 'splash-even', from: 'gap *= 1.2', to: 'gap *= 1.0' },
+    { take: 'splash-damped', from: '.damping = 0.996', to: '.damping = 0.9' },
+  ] },
+  { id: 'the-red-room', title: 'The Red Room', take: 'red', changes: [
+    { take: 'red-easy', from: 'level * 4.0', to: 'level * 10.0' },
+    { take: 'red-broad', from: 'uv.y * 10.0', to: 'uv.y * 3.0' },
+    { take: 'red-tight', from: 'uv.y * 10.0', to: 'uv.y * 40.0' },
+  ] },
+  { id: 'left-ear-right-ear', title: 'Left Ear, Right Ear', take: 'ears' },
+];
+
+export const chain = [
+  { id: 'what-the-shader-does', code: 'texture(texSampler, uv)', title: 'What the Shader Does, and Where It Lives' },
+  { id: 'drawing-the-picture', code: '.setup_rendering()', title: 'Drawing the Picture' },
+  { id: 'the-sound-as-a-storage-buffer', code: '.bind_audio_buffer()', title: 'The Sound as a Storage Buffer' },
+  { id: 'where-the-block-of-sound-comes-from', code: 'sampler->get_buffer()', title: 'Where the Block of Sound Comes From' },
+  { id: 'one-number-per-frame', code: 'renderer->feed()', title: 'One Number per Frame' },
+  { id: 'three-ways-to-read-the-sound', code: 'samples[row]', title: 'Three Ways to Read the Sound' },
+  { id: 'rewriting-the-picture', code: 'TextureExecutionContext', title: 'Rewriting the Picture on the GPU' },
+];
+
+<FoundationLesson accent="coral">
+
+<h3 id="the-next-step">The Next Step</h3>
+
+<div class="lesson-opens">
 
 A picture is a grid of numbers, and a shader is the small program that decides, for every pixel, which of those numbers to read. Move the place it reads from and the picture moves, bends or tears. Nothing in the picture file changes.
 
 A sound is also a list of numbers. Hand that list to the shader and the sound decides where each pixel looks. The picture is a still, and the sound is what moves it.
 
-Each block below is a complete `compose()`, with the shader that goes with it. Save each shader in the `data/shaders` folder of your project, under the name written above it. The code asks for it by that file name alone. The program looks for `data/shaders` in the folder you run it from, and one folder up, so run it from the project folder or its build folder. If the window stays blank or never appears, the shader was not found: look in the terminal for an error about failing to read the shader, and check the folder and the name. A file dialog opens for the picture, and another for the sound.
+<ExampleDownload bundle="foundations-picture" float={false} />
+
+</div>
+
+<FilmBench programs={programs}>
+
+<p slot="by">The picture is a <a href="https://clevelandart.org/art/2006.150">silk wall hanging</a> from Bukhara, Uzbekistan, 1800 to 1850, from the Cleveland Museum of Art. The voice is <a href="https://archive.org/details/wherethemindiswithoutfearsoliloquy">Julian Correa</a>, and the drums are on <a href="https://archive.org/details/aporee_18167_21100">Freedom Square, Taipei</a>, recorded by Wu Tsan-Cheng. All are in the public domain.</p>
+
+<LessonProgram id="rows-of-sound">
 
 ### Rows of Sound
-`data/shaders/audio_rows.frag`
+
+<Disclosure title={"The shader, `data/shaders/audio_rows.frag`"}>
+
 ```glsl
 #version 460
 
@@ -48,12 +100,17 @@ void main()
     outColor = texture(texSampler, uv);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 void compose() {
     auto window = create_window({ "Rows of Sound", 1280, 720 });
     window->show();
 
-    auto picture = vega.read_image() | Graphics;
+    IO::ImageDecodeOptions photograph;
+    photograph.encoding = IO::ColorEncoding::Srgb;
+    auto picture = vega.read_image(photograph) | Graphics;
 
     auto sampler = store(create_sampler());
     sampler->play_continuous(0, sampler->slice_from_stream().with_looping(true));
@@ -66,7 +123,14 @@ void compose() {
     picture->setup_rendering({ .target_window = window, .fragment_shader = "audio_rows.frag" });
 }
 ```
+
+<Fragment slot="says">
+
 Run this code. The sound plays and the picture is pulled sideways by it. The top of the picture reads the start of the sound's current block, the bottom reads the end, so the whole waveform of the moment is drawn as a ripple running down the picture. Loud passages tear it apart, and in silence it settles back to exactly the picture you chose.
+
+</Fragment>
+
+<Fragment slot="more">
 
 <Disclosure title={"Also: Your Own Voice"}>
 
@@ -75,13 +139,13 @@ The sound can be live. Replace the sampler lines with a listener on the micropho
 auto microphone = create_input_listener_buffer(0);
 reader->bind_audio_buffer("audio", microphone, "audio_data", 1, Portal::Graphics::DescriptorRole::STORAGE);
 ```
-Speak and the picture bends as you speak. Input has to be switched on before the program starts, which Expansion 8 of the first section shows how to do without recompiling.
+Speak and the picture bends as you speak. Input has to be switched on before the program starts, and [the settings of a project](/tutorials/sculpting-data/foundations/#settings) can do that without recompiling.
 
 </Disclosure>
 
 <Disclosure title={"Also: A Film or a Camera as the Picture"}>
 
-The picture can move as well. Replace the `read_image` line with a film or a camera, and leave `setup_rendering` as the last line, after the reader. `| Graphics` hooks each one to a buffer:
+The picture can move as well. Replace the `read_image` line and the two about `photograph` with a film or a camera, and leave `setup_rendering` as the last line, after the reader. `| Graphics` hooks each one to a buffer:
 ```cpp
 auto film = choose_video({}).first;
 film | Graphics;
@@ -95,8 +159,16 @@ The film plays once. The camera asks which camera and which mode when it starts,
 
 </Disclosure>
 
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="loudness-as-weather">
+
 ### Loudness as Weather
-`data/shaders/ripple.frag`
+
+<Disclosure title={"The shader, `data/shaders/ripple.frag`"}>
+
 ```glsl
 #version 460
 
@@ -131,6 +203,9 @@ void main()
         1.0);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 struct Push {
     float level;
@@ -140,7 +215,9 @@ void compose() {
     auto window = create_window({ "Loudness as Weather", 1280, 720 });
     window->show();
 
-    auto picture = vega.read_image() | Graphics;
+    IO::ImageDecodeOptions photograph;
+    photograph.encoding = IO::ColorEncoding::Srgb;
+    auto picture = vega.read_image(photograph) | Graphics;
     picture->setup_rendering({ .target_window = window, .fragment_shader = "ripple.frag" });
 
     auto sampler = store(create_sampler());
@@ -159,7 +236,18 @@ void compose() {
     }, offsetof(Push, level), sizeof(float));
 }
 ```
+
+<Fragment slot="says">
+
 Run this code. This time the shader gets one number per frame instead of the whole sound: the average level of the current block. The picture is twisted round its centre and its colours are pulled apart, as far as the sound is loud. Quiet passages leave it nearly still, and loud ones swirl it.
+
+</Fragment>
+
+</LessonProgram>
+
+</FilmBench>
+
+<FiguredList figures={['/images/foundations/ikat.jpg', '/images/foundations/block-two-ways.svg', '/images/foundations/moves-weather.jpg']}>
 
 You have, in both cases:
 
@@ -167,9 +255,11 @@ You have, in both cases:
 - A sound that reaches the shader, whole or as one number
 - A picture that only moves while the sound does
 
-<Disclosure title={"Explanations"}>
+</FiguredList>
 
-<Disclosure title={"Expansion 1: What the Shader Does, and Where It Lives"}>
+<Explanations chain={chain} then={{ href: '#try-it', title: 'Try It' }}>
+
+<Disclosure id="what-the-shader-does" title={"Expansion 1: What the Shader Does, and Where It Lives"}>
 
 A fragment shader runs once for every pixel of the window. It receives `fragTexCoord`, the position of that pixel across the picture from 0 to 1, and it returns a colour. The line that matters is:
 ```glsl
@@ -177,26 +267,33 @@ outColor = texture(texSampler, uv);
 ```
 `texture` reads the picture at `uv`. If `uv` is `fragTexCoord`, you get the picture as it is. Add something to `uv` before the read and each pixel borrows its colour from a different place.
 
+<div class="amounts" style="--columns: 2">
+  <figure><img class="grain-figure" src="/images/foundations/reads-plain.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>uv = fragTexCoord</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/reads-aside.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>uv.x += 0.2</code></figcaption></figure>
+</div>
+
 The file name in `.fragment_shader` is looked up when the program starts. A name ending in `.frag` is compiled from source then, with no extra build step, and a name ending in `.spv` is loaded as already compiled. The search looks beside where you run the program in `shaders` and `data/shaders`, and the same two names one folder up. A project made from the Weave template keeps its shaders in `data/shaders`. A name that is found nowhere is logged as an error and the shader is not built, which is how a blank window usually starts.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 2: Drawing the Picture"}>
+<Disclosure id="drawing-the-picture" title={"Expansion 2: Drawing the Picture"}>
 
 `vega.read_image()` returns a picture that is loaded but not yet on screen. `| Graphics` registers it, and `setup_rendering` says where and how to draw it. Both calls matter, in this order:
 ```cpp
-auto picture = vega.read_image() | Graphics;
+auto picture = vega.read_image(photograph) | Graphics;
 picture->setup_rendering({ .target_window = window, .fragment_shader = "audio_rows.frag" });
 ```
-`target_window` is the window to draw into. `fragment_shader` replaces the default shader, which draws the picture as it is. Leave it out and you have the first section again.
+`target_window` is the window to draw into. `fragment_shader` replaces the default shader, which draws the picture as it is. Leave it out and you have [the plain picture](/tutorials/sculpting-data/foundations/#picture) again.
 
 When your own shader reads extra data that you attach yourself, as the next expansion does, attach it between these two lines. `setup_rendering` lets the picture start drawing, so the first frame should already know everything the shader reads.
+
+The two lines about `photograph` say how the file stores its colours. Photographs, scans and most pictures are stored as sRGB, and a picture read without saying so is drawn too pale.
 
 `read_image()` loads the whole image by default. In the dialog form, pass an `IO::ImageDecodeOptions` value followed by a `Kakshya::Region` to load a rectangle. With an explicit file path, the path comes first.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 3: The Sound as a Storage Buffer"}>
+<Disclosure id="the-sound-as-a-storage-buffer" title={"Expansion 3: The Sound as a Storage Buffer"}>
 
 A storage buffer is a list of numbers that the shader can read at any position. `bind_audio_buffer` makes one from a block of sound:
 ```cpp
@@ -218,19 +315,19 @@ Every time the picture is drawn, the latest block of the sound is converted from
 
 </Disclosure>
 
-<Disclosure title={"Expansion 4: Where the Block of Sound Comes From"}>
+<Disclosure id="where-the-block-of-sound-comes-from" title={"Expansion 4: Where the Block of Sound Comes From"}>
 
 `bind_audio_buffer` takes any audio buffer. The sampler's buffer, `sampler->get_buffer()`, is the block it is playing right now. A microphone listener, `create_input_listener_buffer(0)`, is the block that just arrived. The shader does not know the difference.
 
-A network can be bound too, with `bind_network`. A resonator, a bell or a string that you have sent to the speakers with `| Audio` already produces a block of sound every cycle, and that block goes to the shader:
+A network can be bound too, with `bind_network`. A resonator, a pipe or a string that you have sent to the speakers with `| Audio` already produces a block of sound every cycle, and that block goes to the shader:
 ```cpp
-reader->bind_network("bell", bell, "audio_data", 1, Portal::Graphics::DescriptorRole::STORAGE);
+reader->bind_network("string", string, "audio_data", 1, Portal::Graphics::DescriptorRole::STORAGE);
 ```
 A network that produces neither sound nor geometry cannot be bound, and `bind_network` says so in the log.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 5: One Number per Frame"}>
+<Disclosure id="one-number-per-frame" title={"Expansion 5: One Number per Frame"}>
 
 A push constant is a handful of numbers sent with every draw, small and fast. The shader declares them, and your program declares the same layout:
 ```glsl
@@ -255,15 +352,27 @@ Anything that can be a number works as the source: the level of a block, a value
 
 </Disclosure>
 
-<Disclosure title={"Expansion 6: Three Ways to Read the Sound"}>
+<Disclosure id="three-ways-to-read-the-sound" title={"Expansion 6: Three Ways to Read the Sound"}>
 
 The C++ is the same in every case, and the shader decides what the sound means. Three readings:
+
+<div class="ways-to-read">
+
+<section>
+
+<figure><img class="grain-figure" src="/images/foundations/reads-row.jpg" alt="" loading="lazy" decoding="async" /></figure>
 
 **By position.** The picture's height is the block's time. This is the first block:
 ```glsl
 int row = clamp(int(fragTexCoord.y * float(n)), 0, n - 1);
 uv.x += samples[row] * 0.25;
 ```
+
+</section>
+
+<section>
+
+<figure><img class="grain-figure" src="/images/foundations/reads-strength.jpg" alt="" loading="lazy" decoding="async" /></figure>
 
 **A few points as strengths.** Take eight evenly spaced samples and let each set the strength of one sine wave across the picture, a slow wave to a fast one. The sound's shape becomes a bend with eight layers:
 ```glsl
@@ -273,6 +382,12 @@ for (int i = 0; i < 8; ++i) {
 }
 ```
 
+</section>
+
+<section>
+
+<figure><img class="grain-figure" src="/images/foundations/reads-cell.jpg" alt="" loading="lazy" decoding="async" /></figure>
+
 **Cells with a mind of their own.** Cut the picture into a grid. Give each cell its own offset from a hash of its position, and let the sound decide how far the offsets reach and how fine the grid is:
 ```glsl
 float grid_n = mix(4.0, 14.0, clamp(energy, 0.0, 1.0));
@@ -280,11 +395,16 @@ vec2 cell = floor(uv * grid_n);
 vec2 cell_rand = hash22(cell) * 2.0 - 1.0;
 uv += cell_rand * (0.02 + abs(cell_energy) * 0.12);
 ```
+
+</section>
+
+</div>
+
 `hash22` is a small function that turns a cell's position into two numbers that look random. Here `energy` is the whole block's level and `cell_energy` is a level chosen for that cell; a complete shader computes both. A fuller version also tears some cells off to random places when a strike arrives.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 7: Rewriting the Picture on the GPU"}>
+<Disclosure id="rewriting-the-picture" title={"Expansion 7: Rewriting the Picture on the GPU"}>
 
 Everything above leaves the picture alone and changes where it is read. A compute shader can instead write a new picture. This one blends a stack of pictures into one, with a weight for each:
 ```cpp
@@ -346,16 +466,33 @@ void compose() {
 ```
 Choose three pictures at least 512×512 pixels. The reader takes the same 512×512 square from each, so every layer has the same size. To use a larger area, increase the crop's inclusive end coordinates to fit all three pictures; `image_rect(0, 0, 1023, 767)` takes 1024×768 pixels when each picture is at least that large. The shader reads one weight per layer from a list of floats and divides by their total, so the weights are proportions and not fixed amounts. Here the first picture is strongest, the third is at about half of it, and the second is faint. Change the numbers and run again to see a different blend.
 
+<div class="amounts" style="--columns: 4">
+  <figure><img class="grain-figure" src="/images/foundations/blend-a.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>1.0</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/blend-b.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>0.2</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/blend-c.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>0.6</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/blend.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>get_output_image(0)</code></figcaption></figure>
+</div>
+
 The weights are just a list of numbers. They could as easily be the energy of a few bands of a sound as three constants.
 
 </Disclosure>
 
-</Disclosure>
+</Explanations>
 
-<Disclosure title={"Try It → Recap"}>
+<section class="lesson-try">
+
+<h2 id="try-it">Try It → Recap</h2>
+
+<FilmBench programs={tries}>
+
+<p slot="by">The print is <a href="https://clevelandart.org/art/2017.75">A Puppet Made from a Bucket</a> by Mizuno Toshikata, Japan, 1894, and the <a href="https://clevelandart.org/art/2006.150">silk wall hanging</a> is from Bukhara, both from the Cleveland Museum of Art. In The Red Room you hear the engine of <a href="https://archive.org/details/aporee_41197_47011">a barge in Shanghai</a>, recorded by Benjamin Trimoreau. All are in the public domain. The other sounds were made with MayaFlux.</p>
+
+<LessonProgram id="throw-the-paint">
 
 ### Throw the Paint
-`data/shaders/splash.frag`
+
+<Disclosure title={"The shader, `data/shaders/splash.frag`"}>
+
 ```glsl
 #version 460
 
@@ -401,6 +538,9 @@ void main()
     outColor = texture(texSampler, uv);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 struct Splash {
     float level;
@@ -412,44 +552,58 @@ void compose() {
     auto window = create_window({ "Throw the Paint", 1280, 720 });
     window->show();
 
-    auto picture = vega.read_image() | Graphics;
+    IO::ImageDecodeOptions photograph;
+    photograph.encoding = IO::ColorEncoding::Srgb;
+    auto picture = vega.read_image(photograph) | Graphics;
     picture->setup_rendering({ .target_window = window, .fragment_shader = "splash.frag" });
 
-    auto bell = vega.ModalNetwork(8, 110.0, ModalNetwork::Spectrum::INHARMONIC, 4.0) | Audio[{ 0, 1 }];
-    bell->set_output_scale(0.25);
-    bell->set({ .coupling_enabled = true });
-    for (size_t mode = 0; mode + 1 < 8; ++mode) {
-        bell->set_mode_coupling(mode, mode + 1, 0.00004);
+    std::vector<std::shared_ptr<WaveguideNetwork>> strings;
+    for (const double tone : { 1.0, 1.125, 1.25, 1.5, 1.875, 2.0, 2.5, 3.0, 4.0 }) {
+        auto string = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, 110.0 * tone) | Audio[{ 0, 1 }];
+        string->set({ .scale = 0.3, .damping = 0.996 });
+        strings.push_back(string);
     }
-    bell->set_mode_coupling(0, 3, 0.00012);
-    bell->set_mode_coupling(1, 6, 0.00008);
-    auto origin = std::make_shared<glm::vec2>(0.5F, 0.5F);
+    auto& origin = make_persistent(glm::vec2(0.5F, 0.5F));
 
     auto renderer = picture->get_render_processor();
     renderer->set_push_constant_size<Splash>();
-    renderer->feed("level", [bell]() {
-        const auto block = bell->get_audio_buffer();
-        if (!block) {
-            return 0.0;
-        }
+    renderer->feed("level", [strings]() {
         double sum = 0.0;
-        for (const double value : *block) {
-            sum += std::abs(value);
+        for (const auto& string : strings) {
+            const auto block = string->get_audio_buffer();
+            if (!block) {
+                continue;
+            }
+            for (const double value : *block) {
+                sum += std::abs(value) / block->size();
+            }
         }
-        return sum / block->size();
+        return sum;
     }, offsetof(Splash, level), sizeof(float));
-    renderer->feed("x", [origin]() { return static_cast<double>(origin->x); }, offsetof(Splash, x), sizeof(float));
-    renderer->feed("y", [origin]() { return static_cast<double>(origin->y); }, offsetof(Splash, y), sizeof(float));
+    renderer->feed("x", [&origin]() { return static_cast<double>(origin.x); }, offsetof(Splash, x), sizeof(float));
+    renderer->feed("y", [&origin]() { return static_cast<double>(origin.y); }, offsetof(Splash, y), sizeof(float));
 
-    on_mouse_pressed(window, IO::MouseButtons::Left, [bell, origin, window](double x, double y) {
+    on_mouse_pressed(window, IO::MouseButtons::Left, [strings, &origin, window](double x, double y) {
         const auto ndc = normalize_coords(x, y, window);
-        *origin = glm::vec2((ndc.x + 1.0F) * 0.5F, (1.0F - ndc.y) * 0.5F);
-        bell->set({ .frequency = get_uniform_random(60.0, 400.0) });
-        bell->excite(get_uniform_random(0.5, 1.0));
+        origin = glm::vec2((ndc.x + 1.0F) * 0.5F, (1.0F - ndc.y) * 0.5F);
+
+        std::vector<std::pair<double, std::function<void()>>> drops;
+        double gap = 0.02;
+        for (int drop = 0; drop < 18; ++drop) {
+            const double tone = origin.x * 8.0 + get_uniform_random(-2.0, 2.0);
+            auto string = strings[static_cast<size_t>(std::clamp(tone, 0.0, 8.0))];
+            const double strength = 1.0 - drop * 0.04;
+            drops.emplace_back(gap, [string, strength]() { string->pluck(get_uniform_random(0.1, 0.5), strength); });
+            gap *= 1.2;
+        }
+        schedule_sequence(drops);
     });
 }
 ```
-Run it. The picture sits still and silent. Click, and a bell of a new pitch is struck, and a splash is thrown from where you clicked. The bell's eight modes are linked to their neighbours, so while it rings, energy drifts from the loud low modes into the quieter high ones. `set_output_scale(0.25)` sets how loud the network is, and the splash measures the same scaled sound, so a quieter bell also means a smaller splash. The picture is cut into thirty-two by thirty-two cells, and the loudness of the bell decides how far the splash reaches. Inside that reach, cells are torn from where they were and flung outward from the click, each by its own distance and in its own slightly different direction. As the bell rings down, the splash reaches less and less, and the cells fall back into the picture.
+
+<Fragment slot="says">
+
+Run it. The picture sits still and silent. Click, and a handful of plucked strings is thrown from where you clicked. Click near the left and they are low, near the right and they are high. The plucks land thick at first, and then further and further apart, like the last drops of a splash, and each one jolts the picture again. The picture is cut into thirty-two by thirty-two cells, and the loudness of all the strings together decides how far the splash reaches. Inside that reach, cells are torn from where they were and flung outward from the click, each by its own distance and in its own slightly different direction. As the strings die away, the splash reaches less and less, and the cells fall back into the picture.
 
 Nothing is painted and nothing accumulates. The cells are the picture's own, thrown by the sound.
 
@@ -457,14 +611,21 @@ Then change one thing at a time:
 
 - **`32.0` to `10.0` in the shader:** a few large slabs of picture, thrown like boards
 - **`32.0` to `120.0`:** fine spatter, like flicked droplets
-- **`4.0` to `12.0`:** the bell rings much longer, and the splash lingers
 - **`* 6.0` to `* 2.0`:** a smaller reach for the same sound
-- **`0.25` in `set_output_scale` to `1.0`:** a much louder bell, and the first splash covers the whole picture
-- **`0.00004` to `0.0004`:** energy moves between the modes ten times faster, and the high modes fill in sooner
-- **Delete the `set_coupling_enabled(true)` line:** the modes ring independently, and the tone only dies away
+- **`drop < 18` to `drop < 24`:** six more drops, and the last of them come long after the click
+- **`gap *= 1.2` to `gap *= 1.0`:** the drops fall evenly, in one fast run, and the splash holds until they stop
+- **`0.996` to `0.9`:** the strings are damped and only click, so every drop is a splash of its own
+
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="the-red-room">
 
 ### The Red Room
-`data/shaders/red_room.frag`
+
+<Disclosure title={"The shader, `data/shaders/red_room.frag`"}>
+
 ```glsl
 #version 460
 
@@ -496,14 +657,28 @@ void main()
     outColor = vec4(mix(dull, flooded, swell), 1.0);
 }
 ```
+
+</Disclosure>
+
+
+<Fragment slot="says">
+
 Use the C++ of Loudness as Weather, with `ripple.frag` changed to `red_room.frag` in `setup_rendering`. Choose a low, slow recording: a drone, a room tone, a voice far away.
 
 Run it. In the quiet the picture is drained to a dull grey and darkened, and it waits. When the sound arrives the picture floods red and green and blue drain out of it, a second image slides out of the first, and every band of the picture shears sideways in a zigzag, like a floor of chevrons. When the sound drops away it goes back to grey, and it does not feel the same as before.
 
 Change `4.0` to `10.0` and a soft sound is enough to flood it. Change `10.0` in `uv.y * 10.0` to `3.0` for broad, slow chevrons, or `40.0` for a tight, nervous flicker.
 
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="left-ear-right-ear">
+
 ### Left Ear, Right Ear
-`data/shaders/two_axes.frag`
+
+<Disclosure title={"The shader, `data/shaders/two_axes.frag`"}>
+
 ```glsl
 #version 460
 
@@ -536,12 +711,17 @@ void main()
     outColor = texture(texSampler, uv);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 void compose() {
     auto window = create_window({ "Left Ear, Right Ear", 1280, 720 });
     window->show();
 
-    auto picture = vega.read_image() | Graphics;
+    IO::ImageDecodeOptions photograph;
+    photograph.encoding = IO::ColorEncoding::Srgb;
+    auto picture = vega.read_image(photograph) | Graphics;
 
     auto samplers = create_samplers(48000 * 10);
     store(samplers);
@@ -563,19 +743,34 @@ void compose() {
     picture->setup_rendering({ .target_window = window, .fragment_shader = "two_axes.frag" });
 }
 ```
+
+<Fragment slot="says">
+
 Run it with a stereo recording. Each channel of the file gets its own sampler, and each sampler's block goes to its own storage buffer. The left channel pushes the rows sideways and the right channel pushes the columns up and down. A sound that sits left bends the picture one way, and a sound that sits right bends it the other. A sound that moves between the ears moves the distortion from one axis to the other.
 
+</Fragment>
+
+</LessonProgram>
+
+</FilmBench>
+
 ### What You Achieved
+
+<FiguredList figures={['/images/foundations/moves-rows.jpg', '/images/foundations/block-two-ways.svg', '/images/foundations/reads-three.jpg', '/images/foundations/moves-splash.jpg', '/images/foundations/moves-ears.jpg', '/images/foundations/blend.jpg']} columns={3}>
 
 You have:
 
 - Drawn a picture with a shader of your own
 - Sent a sound to the shader as a whole list, and as a single number
 - Read the same sound three ways, by position, as a few strengths and cell by cell
-- Thrown a picture's cells outward from a click with a bell, and drained and flooded one with a drone
+- Thrown a picture's cells outward from a click with a handful of strings, and drained and flooded one with a drone
 - Bent a picture differently on two axes with the two ears of a recording
 - Seen a compute shader write a new picture from a stack of pictures and a list of weights
 
-Nothing here changed the picture or the sound. The shader was the meeting point, and the sound decided how the picture was read. In the next section many pictures are stacked at once, stills, films and moments of the past, and a shader decides what the pile becomes.
+</FiguredList>
 
-</Disclosure>
+<p class="lesson-ends">Nothing here changed the picture or the sound. The shader was the meeting point, and the sound decided how the picture was read. In the next section many pictures are stacked at once, stills, films and moments of the past, and a shader decides what the pile becomes.</p>
+
+</section>
+
+</FoundationLesson>

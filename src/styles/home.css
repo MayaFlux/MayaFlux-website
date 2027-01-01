@@ -99,18 +99,6 @@ body:has(> main .home) .navbar .container {
   margin-block-start: 2.2rem;
 }
 
-.home .ways__else {
-  display: grid;
-  gap: 0.4rem clamp(2rem, 5vw, 5rem);
-  margin-block-start: 1.2rem;
-  padding-block-start: 1.4rem;
-  border-block-start: 1px solid var(--border);
-}
-
-.home .ways__else p {
-  max-inline-size: 60ch;
-}
-
 .home .made ul {
   display: grid;
   gap: 2.8rem clamp(1.2rem, 2vw, 2rem);
@@ -238,10 +226,6 @@ body:has(> main .home) .navbar .container {
   margin-block-start: 3rem;
 }
 
-.home .ways__else h3 a {
-  color: var(--heading);
-}
-
 .home .same {
   margin-block-start: 2.2rem;
 }
@@ -267,8 +251,7 @@ body:has(> main .home) .navbar .container {
     align-items: end;
   }
 
-  .home .under__two,
-  .home .ways__else {
+  .home .under__two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

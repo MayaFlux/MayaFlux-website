@@ -245,6 +245,148 @@
         "src/content/guides/onboarding/max_msp.mdx"
       ],
       "from_library": []
+    },
+    {
+      "id": "foundations-readings",
+      "title": "Many Readings of One Sound",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/02-sampling-and-taps.mdx",
+      "material": {
+        "a-region-of-a-sound": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "taps-on-a-sound": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "a-bouncing-ball": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "a-playhead-that-obeys-an-equation": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "a-drunken-playhead": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "forking-the-past": []
+      },
+      "asks": "A file dialog opens when a program runs. Your own recording does as well, if it is at least three seconds long."
+    },
+    {
+      "id": "foundations-cut",
+      "title": "Cut, Measure, Recompose",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/03-cut-measure-recompose.mdx",
+      "material": {
+        "quiet-to-loud": [
+          "journey-one.flac"
+        ],
+        "a-path-of-likeness": [
+          "journey-one.flac"
+        ],
+        "a-cloud-across-the-room": [
+          "journey-one.flac"
+        ],
+        "the-recording-keeps-its-place": [
+          "journey-one.flac"
+        ],
+        "contrary-motion": [
+          "journey-two.flac"
+        ],
+        "the-same-gesture-at-three-scales": [
+          "journey-two.flac"
+        ],
+        "retold-by-its-own-pieces": [
+          "journey-two.flac"
+        ]
+      },
+      "asks": "A file dialog opens when a program runs. Your own recording does as well, best a minute or more long."
+    },
+    {
+      "id": "foundations-picture",
+      "title": "Sound Moves the Picture",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/04-sound-moves-the-picture.mdx",
+      "same_as": {
+        "the-red-room": [
+          "loudness-as-weather",
+          "ripple.frag",
+          "red_room.frag"
+        ]
+      },
+      "material": {
+        "rows-of-sound": [
+          "ikat.jpg",
+          "voice.flac"
+        ],
+        "loudness-as-weather": [
+          "ikat.jpg",
+          "drums.flac"
+        ],
+        "throw-the-paint": [
+          "puppet.jpg"
+        ],
+        "the-red-room": [
+          "ikat.jpg",
+          "barge.flac"
+        ],
+        "left-ear-right-ear": [
+          "puppet.jpg",
+          "duet.flac"
+        ]
+      },
+      "asks": "A file dialog opens for the picture, and another for the sound. Your own do as well."
+    },
+    {
+      "id": "foundations-stacks",
+      "title": "A Picture Made of Many",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/05-a-picture-made-of-many.mdx",
+      "material": {
+        "a-pile-of-pictures": [
+          "faces"
+        ],
+        "stones-in-a-ring": [
+          "actors"
+        ],
+        "emergence": [
+          "faces"
+        ],
+        "time-is-not-one-place": [
+          "staffs.mp4"
+        ],
+        "paint-time": [
+          "staffs.mp4",
+          "painted.png",
+          "drums.flac"
+        ]
+      },
+      "asks": "Where a program says path/to, write where your pictures or your film are. The first asks for eight pictures and the second for twenty-four."
+    },
+    {
+      "id": "foundations-shapes",
+      "title": "Sound Takes Shape",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/06-sound-takes-shape.mdx",
+      "material": {
+        "a-figure-that-dances": [],
+        "the-potters-wheel-remembers": [],
+        "a-membrane-that-keeps-ringing": [],
+        "a-spine-of-time": [
+          "moon.flac"
+        ]
+      },
+      "asks": "The pot and the membrane listen to your microphone. For A Spine of Time a file dialog opens, and your own recording does as well."
+    },
+    {
+      "id": "foundations-volumes",
+      "title": "Simulations You Can Play",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/07-simulations-you-play.mdx",
+      "material": {
+        "fire-from-a-file": [],
+        "hands-on-the-fire": [],
+        "a-start-you-author": []
+      },
+      "asks": "For Fire From a File a dialog opens. The fire of the page is fire.vdb, 27 MB, from openvdb.org/download, and any .vdb file with a density and a temperature does as well. On a small graphics card, lower the 160 of the other two."
     }
   ]
 }

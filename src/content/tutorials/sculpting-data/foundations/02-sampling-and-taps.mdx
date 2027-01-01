@@ -9,16 +9,70 @@ compatibility: "0.6.1"
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
+import Explanations from '../../../../components/Explanations.astro';
+import FiguredList from '../../../../components/FiguredList.astro';
+import FoundationLesson from '../../../../components/FoundationLesson.astro';
+import LessonProgram from '../../../../components/LessonProgram.astro';
+import LineFigure from '../../../../components/LineFigure.astro';
+import ReadingBench from '../../../../components/ReadingBench.astro';
 
-### The Next Step
+export const programs = [
+  { id: 'a-region-of-a-sound', title: 'A Region of a Sound', take: 'region' },
+  { id: 'taps-on-a-sound', title: 'Taps on a Sound', take: 'taps', changes: [
+    { take: 'taps-near', from: '.speed(1.5)', to: '.speed(1.001)' },
+  ] },
+];
+
+export const tries = [
+  { id: 'a-bouncing-ball', title: 'A Bouncing Ball', take: 'bounce', changes: [
+    { take: 'bounce-slow', from: 'exponential(0.5, 0.03, 8.0)', to: 'exponential(0.8, 0.01, 20.0)' },
+    { take: 'bounce-moved', from: '.region(rate / 2, rate * 3 / 2)', to: '.region(rate * 7 / 2, rate * 9 / 2)' },
+    { take: 'bounce-linear', from: 'exponential(0.4, 0.05, 8.0)', to: 'linear(0.4, 0.05, 8.0)' },
+    { take: 'bounce-forward', from: '.backward()', to: '' },
+  ] },
+  { id: 'a-playhead-that-obeys-an-equation', title: 'A Playhead That Obeys an Equation', take: 'equation', changes: [
+    { take: 'equation-shift', from: 't * 0.75', to: 't * 0.5003' },
+    { take: 'equation-wide', from: 'rate * 1.5;', to: 'rate * 2.0;' },
+    { take: 'equation-two', from: 'std::sin(t * 0.50)', to: 'std::sin(t * 0.5) * std::sin(t * 0.13)' },
+  ] },
+  { id: 'a-drunken-playhead', title: 'A Drunken Playhead', take: 'drunk' },
+  { id: 'forking-the-past', title: 'Forking the Past', take: 'fork' },
+];
+
+export const chain = [
+  { id: 'what-create-sampler-does', code: 'create_sampler()', title: 'What create_sampler Does' },
+  { id: 'streams-and-why-many-voices-can-share-one', code: 'DynamicSoundStream', title: 'Streams, and Why Many Voices Can Share One' },
+  { id: 'voices-and-slices', code: '.slice_from_range()', title: 'Voices and Slices' },
+  { id: 'what-speed-means-on-a-voice', code: 'slice.speed', title: 'What speed Means on a Voice' },
+  { id: 'time-maps', code: '.with_time_map()', title: 'Time Maps' },
+  { id: 'what-a-tap-is', code: 'create_tap_set() .tap()', title: 'What a Tap Is' },
+  { id: 'why-speed-is-pitch', code: '.speed(1.5)', title: 'Why Speed Is Pitch, and Why 1.001 Drifts' },
+  { id: 'how-output-mixing-sets-the-level', code: '.level() .on_channel()', title: 'How Output Mixing Sets the Level' },
+  { id: 'stutter', code: '.repeat_every()', title: 'Stutter, a Repeat That Changes Length' },
+  { id: 'beyond-tape-positions-are-functions', code: 'Kinesis::TimeMap', title: 'Beyond Tape, Positions Are Functions' },
+];
+
+<FoundationLesson accent="lavender">
+
+<h3 id="the-next-step">The Next Step</h3>
+
+<div class="lesson-opens">
 
 In the last section a recording played from start to end. Here the same recording becomes something you read from: any region of it, as many times at once as you like, at any speed and in either direction.
 
 A tape machine has one head and a motor. The head sits at one position, the motor moves the tape at one speed, and turning around means stopping the spool. A recording in memory has no head and no motor. It is a list of numbers, and every voice that reads it can have a position that is any function of time. That is what separates the first half of this section, which a patient person with enough machines could do, from the second half, which they could not.
 
-Each block below is a complete `compose()`. A file dialog opens: choose a sound file at least three seconds long. To skip the dialog, give the first argument a path, for example `create_sampler("path/to/file.wav")`.
+<ExampleDownload bundle="foundations-readings" float={false} />
+
+</div>
+
+<ReadingBench programs={programs}>
+
+<LessonProgram id="a-region-of-a-sound">
 
 ### A Region of a Sound
+
 ```cpp
 void compose() {
     const auto rate = Config::get_sample_rate();
@@ -29,9 +83,19 @@ void compose() {
     sampler->play_continuous(1, sampler->slice_from_range(rate, rate * 5 / 2 - 1, 1));
 }
 ```
+
+<Fragment slot="says">
+
 Run this code. Two loops of the same recording play together: the first second, and the second and a half after it. One is a second long and the other a second and a half, so they drift in and out of step and only line up again every three seconds.
 
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="taps-on-a-sound">
+
 ### Taps on a Sound
+
 ```cpp
 void compose() {
     auto taps = create_tap_set()
@@ -43,9 +107,20 @@ void compose() {
     store(taps);
 }
 ```
+
+<Fragment slot="says">
+
 Run this code. The recording plays on the left. Two seconds later a second reading joins on the right, a fifth higher. Two seconds after that a third reading joins on both sides, an octave higher. They are the same samples, read at different speeds, so each is a different pitch and finishes at a different time.
 
 Change `1.5` to `1.001` and run again: the second reading still enters two seconds later, now at nearly the first reading's speed.
+
+</Fragment>
+
+</LessonProgram>
+
+</ReadingBench>
+
+<FiguredList figures={['line-one', 'line-several', 'line-regions']}>
 
 You have, in each case:
 
@@ -53,9 +128,11 @@ You have, in each case:
 - Several independent readings of it, each with its own position
 - All of them mixed into your speakers
 
-<Disclosure title={"Explanations"}>
+</FiguredList>
 
-<Disclosure title={"Expansion 1: What `create_sampler` Does"}>
+<Explanations chain={chain} then={{ href: '#try-it', title: 'Try It' }}>
+
+<Disclosure id="what-create-sampler-does" title={"Expansion 1: What `create_sampler` Does"}>
 
 `create_sampler` loads a recording for reading from, and gets a **sampler** ready to play it. Without it:
 ```cpp
@@ -77,7 +154,7 @@ A sampler plays one channel of the file. By default that is the channel with the
 
 </Disclosure>
 
-<Disclosure title={"Expansion 2: Streams, and Why Many Voices Can Share One"}>
+<Disclosure id="streams-and-why-many-voices-can-share-one" title={"Expansion 2: Streams, and Why Many Voices Can Share One"}>
 
 In the last card the sound lived in a `SoundFileContainer`: one reader walking through it from start to end. A sampler's sound lives in a `DynamicSoundStream`. It holds the same samples, but any number of voices can read it at once, because each voice keeps its own position and its own slot.
 
@@ -93,7 +170,7 @@ store(taps);
 
 </Disclosure>
 
-<Disclosure title={"Expansion 3: Voices and Slices"}>
+<Disclosure id="voices-and-slices" title={"Expansion 3: Voices and Slices"}>
 
 Each voice of a sampler is a **slice**: a region of the stream together with how to play it. `slice_from_range(start, end)` makes one, and the end frame is included.
 
@@ -120,17 +197,23 @@ A voice that does not loop switches itself off when it reaches the end of its re
 
 </Disclosure>
 
-<Disclosure title={"Expansion 4: What `speed` Means on a Voice"}>
+<Disclosure id="what-speed-means-on-a-voice" title={"Expansion 4: What `speed` Means on a Voice"}>
 
 A plain voice reads one block of the recording, then moves its position forward by one block times `speed`. At `speed = 1.0` that is exactly one block, so it plays the recording as it is.
 
 At any other speed it skips or overlaps blocks. Above 1.0 it jumps over part of the recording. Below 1.0 each block starts before the previous one has finished, so stretches are heard twice. What you hear is not a change of pitch but a rhythmic skipping. Speed must also be above zero, so a plain voice cannot play backwards.
 
+<div class="amounts" style="--columns: 3">
+  <figure><LineFigure name="line-plain" /><figcaption><code>1.0</code></figcaption></figure>
+  <figure><LineFigure name="line-skips" /><figcaption><code>2.0</code></figcaption></figure>
+  <figure><LineFigure name="line-overlaps" /><figcaption><code>0.5</code></figcaption></figure>
+</div>
+
 If you want the pitch to change, or to read backwards, give the voice a time map instead. That is what the tap set does.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 5: Time Maps"}>
+<Disclosure id="time-maps" title={"Expansion 5: Time Maps"}>
 
 A **time map** is a function from the seconds since a voice started to a position in the recording, in frames. A voice with a time map no longer steps through blocks. Each audio cycle it works out where the map says it should be at the start and at the end of the block, and reads every frame in between, interpolating between neighbouring frames. Because it reads frames at a different rate than they were recorded, the pitch changes, and a map that runs backwards plays backwards.
 
@@ -148,17 +231,21 @@ void compose() {
 ```
 The map is `quadratic(start, velocity, acceleration)`: it starts at frame 0 and moves at half the recording's own rate, which is `rate * 0.5` frames per second. The factories in `Kinesis::TimeMaps`:
 
+<FiguredList figures={['line-linear', 'line-quadratic', 'line-triangle', 'line-points', 'line-exponential']} columns={3}>
+
 - `linear(from, to, duration)`: a straight path, then stays
 - `quadratic(start, velocity, acceleration)`: constant acceleration, so a speed that rises or falls
 - `triangle(lo, hi, velocity, start)`: back and forth between two positions
 - `piecewise_linear(points, duration)`: through a list of positions, such as a hand drawn curve
 - `exponential(from, to, duration)`: a constant ratio each step, for values that shrink or grow geometrically
 
+</FiguredList>
+
 A map replaces `speed`. While a voice has a map, `loop_count` is ignored.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 6: What a Tap Is"}>
+<Disclosure id="what-a-tap-is" title={"Expansion 6: What a Tap Is"}>
 
 A tap is a voice with a time map that moves at a speed you can change while it plays. Without the builder, one tap looks like this:
 ```cpp
@@ -195,7 +282,7 @@ One sampler is made for each output channel a set uses, and each tap is a voice 
 
 </Disclosure>
 
-<Disclosure title={"Expansion 7: Why Speed Is Pitch, and Why 1.001 Drifts"}>
+<Disclosure id="why-speed-is-pitch" title={"Expansion 7: Why Speed Is Pitch, and Why 1.001 Drifts"}>
 
 A tap reads the recording by interpolating between frames, so reading it faster or slower changes the pitch. A speed of 1.5 is a frequency ratio of 3 to 2, a fifth. A speed of 2.0 is an octave.
 
@@ -203,7 +290,7 @@ Two taps at 1.0 and 1.001 read the same samples a thousandth apart in speed. In 
 
 </Disclosure>
 
-<Disclosure title={"Expansion 8: How Output Mixing Sets the Level"}>
+<Disclosure id="how-output-mixing-sets-the-level" title={"Expansion 8: How Output Mixing Sets the Level"}>
 
 Voices in one sampler add together inside its buffer; taps assigned to the same output channel share a sampler. By default the output channel divides its mix by the number of active buffers feeding it. Adding another voice to the same sampler does not increase that divisor. Adding a separate sampler buffer can make the existing buffers quieter.
 
@@ -215,7 +302,7 @@ With it off, buffers add at full level. Lower a voice's or tap's level to keep t
 
 </Disclosure>
 
-<Disclosure title={"Expansion 9: Stutter, a Repeat That Changes Length"}>
+<Disclosure id="stutter" title={"Expansion 9: Stutter, a Repeat That Changes Length"}>
 
 `repeat_every(seconds)` restarts a tap from the start of its region every so many seconds, so a long recording becomes a short loop. Given a time map instead of a number, the length is read at the start of each repeat. A length that shrinks gives a stutter.
 
@@ -225,19 +312,28 @@ Each repeat restarts the tap's own clock, and the cut between repeats is exact t
 ```
 This repeat starts at half a second and shrinks by the same ratio every step until it is 30 milliseconds, reached after eight seconds. Because each repeat is shorter than the one before, the sound speeds up into a buzz. `linear(0.4, 0.05, 6.0)` shrinks by the same amount every step instead, a more even slowing of the bounces.
 
+<div class="amounts" style="--columns: 2">
+  <figure><LineFigure name="line-shrinks" /><figcaption><code>exponential</code></figcaption></figure>
+  <figure><LineFigure name="line-shrinks-evenly" /><figcaption><code>linear</code></figcaption></figure>
+</div>
+
 A tap with `lag` ignores `repeat_every` and `speed`. A lagged tap trails the write head of a recording that is still being made, as in the last example of this section.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 10: Beyond Tape, Positions Are Functions"}>
+<Disclosure id="beyond-tape-positions-are-functions" title={"Expansion 10: Beyond Tape, Positions Are Functions"}>
 
 On tape, position follows a motor. One head sits at one place, the speed changes pitch and length together, turning around means stopping and reversing the spool, a canon needs one machine per voice, and an echo needs a second head at a fixed distance. A sound that is still happening cannot be played back until it has finished and been rewound.
 
 In memory there is no head and no motor. A voice with a time map has a position that is whatever function of time you give it, returning a frame number. That is the whole mechanism, and it is why the examples above are possible:
 
+<FiguredList figures={['line-sine', 'line-walk', 'line-each']} columns={3}>
+
 - A sine gives a smooth reversal, with no stop of the spool. The sound slows to a halt at the turn and glides away again
 - A list of positions, such as the random walk, gives any path you can compute or measure. The list can come from anywhere
 - A different function on each voice gives each voice its own time
+
+</FiguredList>
 
 You write the function directly, as a `Kinesis::TimeMap`:
 ```cpp
@@ -253,13 +349,20 @@ A tap's map can be replaced while it plays: `taps.slice(0).with_time_map(map)`. 
 
 </Disclosure>
 
-</Disclosure>
+</Explanations>
 
-<Disclosure title={"Try It → Recap"}>
+<section class="lesson-try">
+
+<h2 id="try-it">Try It → Recap</h2>
+
+<ReadingBench programs={tries}>
+
+<LessonProgram id="a-bouncing-ball">
 
 ### A Bouncing Ball
 
 A recording that bounces, speeds up, and turns to a buzz, with a second reading running backwards behind it:
+
 ```cpp
 #include "MayaFlux/Kinesis/Tendency/TimeMap.hpp"
 
@@ -277,6 +380,9 @@ void compose() {
     store(taps);
 }
 ```
+
+<Fragment slot="says">
+
 Run it. Both taps read the same one second of the file, from half a second in. The left bounces forward and the right bounces backward at half speed. Each repeat is shorter than the one before, so they both accelerate toward a buzz.
 
 Then change one thing at a time:
@@ -286,11 +392,22 @@ Then change one thing at a time:
 - **`exponential` to `linear`:** the bounces slow evenly rather than by ratio.
 - **Delete `.backward()`:** both taps now run forward, at different speeds.
 
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="a-playhead-that-obeys-an-equation">
+
+### A Playhead That Obeys an Equation
+
+<div class="plate__before">
+
 ### Beyond the Tape
 
 Everything above a tape music studio could do with enough machines and enough patience. What follows it could not. A motor cannot follow an equation, a spool cannot wander, and a recorder cannot play back a sound that has only just happened and is still going on.
 
-### A Playhead That Obeys an Equation
+</div>
+
 ```cpp
 #include "MayaFlux/Kinesis/Tendency/TimeMap.hpp"
 
@@ -312,6 +429,9 @@ void compose() {
     store(taps);
 }
 ```
+
+<Fragment slot="says">
+
 Run it. Each channel's playhead swings along a sine curve across the three seconds of the file from half a second to three and a half seconds in. At each end of the swing it slows to a stop, reverses, and speeds up again, so the sound glides to a standstill, turns around, and glides back up through its pitch. The right side swings at three halves the rate of the left. Their positions cross more often, while the full pair of motions repeats about every twenty-five seconds.
 
 Then change one thing at a time:
@@ -320,9 +440,16 @@ Then change one thing at a time:
 - **`reach`:** how far it swings. A wider swing is a faster one, and a higher pitch at the centre.
 - **The equation itself:** `std::sin(t * 0.5) * std::sin(t * 0.13)` is two swings multiplied, an irregular one that never quite repeats.
 
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="a-drunken-playhead">
+
 ### A Drunken Playhead
 
 The same idea, with a path that nobody wrote:
+
 ```cpp
 #include "MayaFlux/Kinesis/Tendency/TimeMap.hpp"
 
@@ -340,11 +467,21 @@ void compose() {
     store(taps);
 }
 ```
+
+<Fragment slot="says">
+
 Run it. The path is a random walk: 400 steps, each moving up to a fifth of a second forward or back from the last, kept between half a second and three and a half seconds. The playhead follows it over two minutes, wandering forward and backward through the recording at speeds that are never the same twice. Run it again and it is a different walk.
+
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="forking-the-past">
 
 ### Forking the Past
 
-This one needs a microphone, headphones, and the input switched on as in the first section. A tape machine can play a sound back only after it has finished and been rewound. This reads a sound that is still going on:
+This one needs a microphone, headphones, and the input [switched on](/tutorials/sculpting-data/foundations/#behind-microphone). A tape machine can play a sound back only after it has finished and been rewound. This reads a sound that is still going on:
+
 ```cpp
 void compose() {
     auto ring = create_ring(8.0);
@@ -356,28 +493,38 @@ void compose() {
         .tap().lag(Kinesis::TimeMaps::triangle(1.0, 5.0, 0.2, 1.0)).level(0.4)
         .start();
 
-    auto forks = std::make_shared<std::vector<Kriya::TapSet>>();
+    auto& forks = make_persistent(std::vector<Kriya::TapSet> {});
 
     auto window = create_window({ "Fork the past", 800, 600 });
     window->show();
 
-    on_key_pressed(window, IO::Keys::C, [ring, forks]() {
+    on_key_pressed(window, IO::Keys::C, [ring, &forks]() {
         auto held = ring->snapshot(static_cast<uint64_t>(3.0 * ring->get_sample_rate()));
         if (held) {
-            forks->push_back(create_tap_set_from_stream(held).tap().start());
+            forks.push_back(create_tap_set_from_stream(held).tap().start());
         }
     });
 
     store(recorder);
     store(echoes);
-    store(forks);
 }
 ```
+
+<Fragment slot="says">
+
 The last argument to `capture_input_from` also sends the input to output channel 0 for live monitoring. Run it and speak or play. You hear yourself live, and three readings of your own past trail behind you. One is a short echo, 0.4 seconds behind. One falls further behind as it goes, from 0.3 seconds to 6, so it sounds lower and lower. One swings between 1 and 5 seconds behind, so its pitch wobbles.
 
 Press C. The last three seconds are copied into a new voice that loops on its own, even after you have gone quiet. Press it again for another. The past of a live sound has become material you can keep, and you can fork as many as you like.
 
+</Fragment>
+
+</LessonProgram>
+
+</ReadingBench>
+
 ### What You Achieved
+
+<FiguredList figures={['line-one', 'line-regions', 'line-backward', 'line-shrinks', 'line-obeys', 'line-behind']} columns={3}>
 
 You have:
 
@@ -388,6 +535,10 @@ You have:
 - Given a playhead an equation and a random walk to follow, instead of a motor
 - Read a live sound a moment after it happened, and forked its past into a voice of its own
 
-Everything here treated the recording as something to read. In the next section it is cut into grains, each grain is measured, and the measurements decide the order they play in.
+</FiguredList>
 
-</Disclosure>
+<p class="lesson-ends">Everything here treated the recording as something to read. In the next section it is cut into grains, each grain is measured, and the measurements decide the order they play in.</p>
+
+</section>
+
+</FoundationLesson>

@@ -1,0 +1,42 @@
+---
+// The bench of lesson 2: a recording, and the playheads each program sends through it. There are two recordings to choose between, and both benches of the
+// page follow the choice. The sounds and the lines come from the programs of the lesson, by examples/drafts/foundations/readings.
+import ReadingLines, { type Material } from './ReadingLines';
+import readings from '../data/foundationsReadings.json';
+
+interface Props {
+  programs: {
+    id: string;
+    title: string;
+    /** The name of its take in foundationsReadings.json, without the recording it reads. */
+    take: string;
+    /** What the text offers to change, each with a take of its own. */
+    changes?: { take: string; from: string; to: string }[];
+  }[];
+}
+
+const takes: Record<string, { src: string }> = readings.takes;
+const sources = readings.sources as unknown as Record<string, { src: string; parts: Material['parts'] }>;
+const names: Record<string, string> = { voice: 'a voice', duet: 'a duet' };
+const materials = Object.entries(sources).map(([id, { src, parts }]) => ({ id, name: names[id], src, parts }));
+const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => ({
+  ...program,
+  versions: [{ take }, ...changes].map((version) => ({
+    ...version,
+    srcs: Object.fromEntries(materials.map(({ id }) => {
+      const found = takes[`${version.take}-${id}`];
+      if (!found) throw new Error(`ReadingBench: there is no take "${version.take}-${id}"`);
+      return [id, found.src];
+    })),
+  })),
+}));
+---
+<div class="bench-of-one">
+  <ReadingLines client:load materials={materials} programs={programs} />
+  <p class="bench-of-one__by">The voice is Julian Correa, speaking the first line of <a href="https://archive.org/details/wherethemindiswithoutfearsoliloquy">Rabindranath Tagore’s “Where the mind is without fear”</a>, in the public domain. The duet was made with MayaFlux: plucked strings on the left and a horn on the right, with the names of the plucked notes beside it.</p>
+  <slot />
+  <script is:inline>
+    // Before anything is drawn, so that the page does not fold up under the reader.
+    document.currentScript.parentElement.querySelectorAll('.plate').forEach((plate, n) => { plate.hidden = n > 0; });
+  </script>
+</div>

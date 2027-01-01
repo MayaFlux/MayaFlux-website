@@ -1,11 +1,12 @@
 ---
 interface Props {
   title: string;
+  id?: string;
 }
 
-const { title } = Astro.props;
+const { title, id } = Astro.props;
 ---
-<details class="tutorial-detail">
-  <summary>{title}</summary>
+<details class="tutorial-detail" id={id}>
+  <summary>{title.split('`').map((words, n) => n % 2 ? <code>{words}</code> : words)}</summary>
   <div class="tutorial-detail__body"><slot /></div>
 </details>

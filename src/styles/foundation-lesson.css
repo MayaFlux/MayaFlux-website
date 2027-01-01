@@ -1,0 +1,773 @@
+/* The look of Foundations, which is that of the guides: their paper, type and colours. In the figures, each part of a recording has a colour and keeps it. The text has the colours the rest of the site gives to Markdown, and code in it those of the programs. */
+article:has(> .foundation-lesson[data-study-accent="amber"]) { --study-accent: #e5b96e; }
+article:has(> .foundation-lesson[data-study-accent="lavender"]) { --study-accent: #c4a7e7; }
+article:has(> .foundation-lesson[data-study-accent="blue"]) { --study-accent: #8bbfe8; }
+article:has(> .foundation-lesson[data-study-accent="coral"]) { --study-accent: #ee9f97; }
+article:has(> .foundation-lesson[data-study-accent="mint"]) { --study-accent: #8cd4bd; }
+article:has(> .foundation-lesson[data-study-accent="rose"]) { --study-accent: #e2a9cc; }
+article:has(> .foundation-lesson[data-study-accent="lime"]) { --study-accent: #bfd589; }
+
+/* The page is as wide as the window lets it be. The logo beside it has what is left, where that is enough to be seen. */
+@media (min-width: 62.01rem) {
+  .container:has(.foundation-lesson) {
+    /* The tab of the contents stands at the edge of the window. */
+    --page: min(100vw - 6rem, 108rem);
+    max-width: var(--page);
+  }
+}
+
+.content .foundation-lesson .guide-marks { --side: calc((100vw - var(--page)) / 2); display: none; }
+
+@media (min-width: 132rem) {
+  .content .foundation-lesson .guide-marks { display: block; }
+}
+
+.foundation-lesson,
+article:has(> .foundation-lesson) > h1 {
+  --ink: #eceae6;
+  --soft: #a9a8ab;
+  --line: #35353a;
+  --font-body: Georgia, "Times New Roman", serif;
+  --heading: color-mix(in srgb, var(--study-accent) 65%, #fff);
+  --early: oklch(0.66 0.16 275);
+  --late: oklch(0.86 0.14 85);
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+article:has(> .foundation-lesson) > h1 {
+  color: var(--study-accent);
+  margin-block: 1.5rem 2.5rem;
+  font-size: clamp(2.6rem, 6.4vw, 5.2rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-shadow: none;
+}
+
+.foundation-lesson :is(p, ul, ol) {
+  max-inline-size: 66ch;
+  font-size: 1.16rem;
+  line-height: 1.6;
+}
+
+.foundation-lesson h3 {
+  margin-block: 7rem 1.5rem;
+  color: var(--heading);
+  font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.content .foundation-lesson :not(pre) > code {
+  overflow-wrap: anywhere;
+  padding: 0.12em 0.36em;
+  border-color: var(--line);
+  background: var(--code-bg);
+  color: #adbac7;
+  font-size: 0.88em;
+}
+
+.content .foundation-lesson code[data-word="call"] { color: #dcbdfb; }
+.content .foundation-lesson code[data-word="type"] { color: #f69d50; }
+.content .foundation-lesson code[data-word="value"] { color: #6cb6ff; }
+
+.foundation-lesson strong { color: #fff; font-weight: 700; }
+
+.content .foundation-lesson :is(ul, ol) { margin-inline-start: 0; padding-inline-start: 1.2rem; }
+
+.content .foundation-lesson li { margin-block-end: 0.5rem; }
+
+.content .foundation-lesson li::marker { color: var(--primary); }
+
+/* One recording, and the programs over it */
+.bench-of-one { margin-block: 4.5rem 6rem; }
+
+
+.foundation-lesson .bench-of-one__by { max-inline-size: none; margin: 0 0 1.5rem; color: var(--soft); font-size: 0.95rem; }
+
+.crossing { scroll-margin-block-start: 7rem; }
+
+.crossing__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2.2rem;
+  margin-block-end: 1.5rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.crossing .crossing__tabs button {
+  margin-block-end: -1px;
+  padding: 0.5rem 0;
+  border-block-end: 3px solid transparent;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.crossing .crossing__tabs button[aria-selected="true"] { border-color: var(--study-accent); color: var(--study-accent); }
+
+/* The tab says it. It stays for the outline and for those who listen to the page. */
+.content .foundation-lesson .plate h3 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.plate__code > p { margin-block: 1.1rem 0.5rem; }
+
+.crossing canvas {
+  display: block;
+  inline-size: 100%;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.content .foundation-lesson .crossing__parts {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.content .foundation-lesson .crossing__parts li { margin: 0; padding-inline-end: 0.4rem; font-size: 1rem; font-weight: 700; line-height: 1.2; transition: opacity 0.12s; }
+
+/* While it plays, the names say what is heard. */
+.content .foundation-lesson .crossing[data-playing] .crossing__parts li:not([data-heard]) { opacity: 0.28; }
+
+.crossing__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+  min-block-size: 44px;
+  margin-block: 0.6rem;
+}
+
+.crossing button {
+  min-block-size: 44px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.crossing button:is(:hover, [aria-pressed="true"]) { color: var(--ink); }
+
+.crossing__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.06rem;
+  font-weight: 550;
+}
+
+.crossing__play::before {
+  inline-size: 0.8rem;
+  block-size: 0.95rem;
+  background: currentcolor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  content: "";
+}
+
+.crossing__play[aria-pressed="true"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+
+.crossing :is(canvas, .readings__figure) + .crossing__row .crossing__play { color: var(--ink); font-size: 1.25rem; }
+
+.crossing__versions { display: flex; flex-wrap: wrap; gap: 0 1.1rem; min-inline-size: 0; }
+
+.crossing__versions button { padding: 0; border-block-end: 2px solid transparent; }
+
+.crossing__versions button[aria-pressed="true"] { border-color: var(--late); }
+
+.content .foundation-lesson .crossing__versions code {
+  padding: 0;
+  color: inherit;
+  display: block;
+  max-inline-size: min(24rem, calc(100vw - 3rem));
+  overflow: hidden;
+  border: 0;
+  background: none;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plate__work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+  gap: 1.5rem clamp(1.5rem, 3vw, 2.75rem);
+  align-items: start;
+  margin-block-start: 1.75rem;
+}
+
+.content .foundation-lesson pre.astro-code {
+  margin: 0;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0d0f12 !important;
+  box-shadow: inset 0 0 8px rgb(0 0 0 / 40%);
+  font-size: 0.81rem;
+  line-height: 1.75;
+}
+
+/* A long program is a box that scrolls, and a short one is seen whole. */
+.content .foundation-lesson .plate__code pre.astro-code:has(.line:nth-child(61)) { max-block-size: 46rem; overflow: auto; overscroll-behavior: auto; }
+
+.plate__says { position: sticky; inset-block-start: 7rem; padding-block-start: 1.1rem; }
+
+.plate__says > :last-child { margin-block-end: 0; }
+
+/* The recording of lesson 2, upright, with its words where they are spoken */
+.readings__figure { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); }
+
+.content .foundation-lesson .readings__parts { position: relative; max-inline-size: none; margin: 0; padding: 0; list-style: none; }
+
+.content .foundation-lesson .readings__parts li { margin: 0; padding-inline-end: 0.8rem; font-size: 0.95rem; font-weight: 700; line-height: 1; text-align: end; transition: opacity 0.1s; }
+
+.content .foundation-lesson .readings__parts[data-plain] li { position: absolute; inset-inline: 0; }
+
+/* Where the past grows longer than the recording, the names have no one place to stand. */
+.readings__figure:has(> :not([data-plain], canvas)) { grid-template-columns: minmax(0, 1fr); block-size: auto !important; }
+
+.content .foundation-lesson .readings__parts:not([data-plain]) { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-block-end: 0.8rem; }
+
+.content .foundation-lesson .readings__parts:not([data-plain]) li { padding: 0; text-align: start; }
+
+.content .foundation-lesson .crossing[data-playing] .readings__parts li:not([data-heard]) { opacity: 0.28; }
+
+.content .foundation-lesson .plate__before { grid-column: 1 / -1; }
+
+.content .foundation-lesson .plate__before h3 { position: static; inline-size: auto; block-size: auto; margin-block: 0 0.6rem; overflow: visible; clip-path: none; font-size: 1.5rem; }
+
+/* A film of lesson 4 beside the picture it began with */
+.films__stage { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+
+.films__stage video { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+
+/* A square film is as tall as a wide one, and leaves more room beside it. */
+@media (min-width: 62.01rem) {
+  .films__stage[data-square] { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+  .films__stage[data-square] .films__beside { align-content: start; }
+}
+
+.films__beside { display: grid; gap: 1rem; }
+
+.foundation-lesson .films__beside figure { margin: 0; }
+
+.films__beside img { display: block; inline-size: 100%; block-size: auto; }
+
+.content .foundation-lesson .films__beside figcaption { margin-block-start: 0.35rem; }
+
+.films__intro p { margin: 0; }
+
+/* What can be changed, each beside what it makes of the picture */
+.films__changes { margin-block: 1.75rem 0.5rem; }
+
+.foundation-lesson .films__changes > p { margin: 0 0 0.9rem; color: var(--heading); font-size: 1.3rem; }
+
+.content .foundation-lesson .films__changes ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem 1.75rem;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.content .foundation-lesson .films__changes li { margin: 0; font-size: 1.02rem; line-height: 1.45; }
+
+.films__changes button { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 0.9rem; align-items: start; inline-size: 100%; min-block-size: 0; padding: 0; color: var(--ink); text-align: start; }
+
+.films__changes img { display: block; inline-size: 100%; outline: 2px solid transparent; outline-offset: 2px; opacity: 0.72; }
+
+.films__changes button:is(:hover, [aria-pressed="true"]) img { opacity: 1; }
+
+.films__changes button[aria-pressed="true"] img { outline-color: var(--study-accent); }
+
+.foundation-lesson .films .crossing__play { color: var(--ink); font-size: 1.25rem; }
+
+.foundation-lesson .films__key { max-inline-size: none; margin: 0 0 0 auto; font-size: 0.95rem; font-weight: 700; }
+
+.films__key span { margin-inline-start: 1rem; }
+
+.foundation-lesson .bench-of-one__by p { max-inline-size: none; margin: 0; font-size: inherit; }
+
+.plate__more { grid-column: 1 / -1; }
+
+.content .foundation-lesson .plate__code details { margin-block-end: 1.25rem; border-block-end: 1px solid var(--line); }
+
+.content .foundation-lesson .plate__code summary { font-size: 1.06rem; font-weight: 550; color: var(--ink); }
+
+.content .foundation-lesson .plate__code summary code { color: var(--soft); }
+
+.content .foundation-lesson .plate__more details { border-block-start: 1px solid var(--line); }
+
+.content .foundation-lesson .plate__more summary { font-size: 1.12rem; color: var(--ink); }
+
+.plate__code > pre + p { margin-block-start: 2rem; }
+
+.ways-to-read { display: grid; gap: 2.5rem; margin-block: 1.75rem 2rem; }
+
+.ways-to-read section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 0 1.75rem; align-content: start; }
+
+.ways-to-read section > * { grid-column: 2; }
+
+.content .foundation-lesson .ways-to-read pre.astro-code { font-size: 0.8rem; margin-block: 0.5rem 0; padding-inline-start: 0.8rem; }
+
+.foundation-lesson .ways-to-read p { font-size: 1.02rem; }
+
+.foundation-lesson .ways-to-read figure { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+
+.grain-figure { display: block; inline-size: 100%; block-size: auto; }
+
+.figured img.grain-figure { aspect-ratio: 16 / 9; object-fit: cover; }
+.figured--square img.grain-figure { aspect-ratio: 1; border: 1px solid var(--border); }
+
+/* What a thing costs, each row with a bar as long as its last number is large. */
+.content .foundation-lesson .costs { inline-size: 100%; margin-block: 1.5rem 2rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.content .foundation-lesson .costs :is(th, td) { padding: 0.55rem 1.5rem 0.55rem 0; border: 0; border-block-end: 1px solid var(--border); background: none; text-align: start; white-space: nowrap; }
+.content .foundation-lesson .costs th { color: var(--soft); font-weight: 500; }
+.content .foundation-lesson .costs :is(th, td):last-child { inline-size: 60%; padding-inline-end: 0; }
+.costs span { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; }
+.costs span::after { content: ''; block-size: 0.7rem; inline-size: var(--much); background: var(--late); }
+
+.bench-of-one:has(.films) > .bench-of-one__by { margin-block-start: 1rem; }
+
+/* What can be changed, and what can be asked about */
+.plate :is(.plate__change, .plate__term) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.plate__term { text-decoration: underline dotted #6d7078; text-underline-offset: 0.35em; }
+
+.plate__term:is(:hover, [data-open]) { text-decoration: underline solid var(--ink); }
+
+.plate .plate__change {
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--late) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--late) 16%, transparent);
+}
+
+.plate .plate__change:is(:hover, [aria-pressed="true"]) {
+  background: var(--late);
+  box-shadow: 0 0 0 3px var(--late);
+  color: #14151a;
+}
+
+.plate .plate__change:is(:hover, [aria-pressed="true"]) span { color: inherit !important; }
+
+.foundation-lesson :is(button, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* The beginning and the end. What is said first is as wide as the page, and what follows stands side by side. */
+.foundation-lesson .lesson-opens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  margin-block-end: 5rem;
+}
+
+.foundation-lesson .lesson-opens > h3 { display: none; }
+
+.foundation-lesson :is(.lesson-opens p, .figured > p, .lesson-ends) { max-inline-size: none; margin: 0; }
+
+.foundation-lesson .lesson-opens p { font-size: 1.25rem; line-height: 1.6; }
+
+.foundation-lesson .lesson-opens .example-download { grid-column: 2; justify-content: flex-start; margin: -0.75rem 0 0; }
+
+.content .foundation-lesson .lesson-opens .example-download :is(p, li) { font-size: 1rem; }
+
+.foundation-lesson :is(.lesson-opens p:first-of-type, .lesson-ends) {
+  grid-column: 1 / -1;
+  font-size: clamp(1.45rem, 2.65vw, 2.2rem);
+  font-weight: 480;
+  line-height: 1.34;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+
+.foundation-lesson .lesson-ends { margin-block-start: 5rem; }
+
+.content .foundation-lesson h2 {
+  margin-block: 0 2.5rem;
+  color: var(--heading);
+  font-size: clamp(2.2rem, 4.6vw, 3.7rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* A list whose items are seen before they are read */
+.figured { margin-block: 2rem; }
+
+.content .foundation-lesson .figured > ul {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 1rem clamp(1.5rem, 3vw, 3rem);
+  max-inline-size: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The drawings of a row stand on one line, and so do the words under them. */
+.content .foundation-lesson .figured li { display: grid; grid-row: span 2; grid-template-rows: subgrid; margin: 0 0 1.75rem; }
+
+.figured .grain-figure { align-self: end; }
+
+.foundation-lesson > .figured > p { font-size: 1.6rem; font-weight: 400; letter-spacing: -0.02em; }
+
+.foundation-lesson > .figured li { font-size: 1.2rem; line-height: 1.5; }
+
+.lesson-try > .figured > p { font-size: 1.25rem; }
+
+/* The explanations */
+.explained, .lesson-try { display: block; margin-block-start: 9rem; }
+
+.explained__room {
+  display: grid;
+  grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: start;
+}
+
+.explained nav { position: sticky; inset-block-start: 8rem; }
+
+.content .foundation-lesson .explained nav ol { margin: 0; padding: 0; list-style: none; }
+
+.content .foundation-lesson .explained nav li { margin: 0; }
+
+.content .explained nav a {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0 0.55rem 1.1rem;
+  border-inline-start: 2px solid var(--line);
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.content .foundation-lesson .explained nav code { padding: 0; border: 0; background: none; color: inherit; font-size: 0.84rem; }
+
+.explained nav span { font-size: 0.95rem; line-height: 1.35; }
+
+.content .explained nav a[data-read] { border-color: #5b5f6b; }
+
+.content .explained nav a:hover { color: var(--ink); }
+
+.content .explained nav a[aria-current] { border-color: var(--late); color: var(--ink); }
+
+.content .foundation-lesson .explained nav a[aria-current] code { color: #dcbdfb; }
+
+.content .foundation-lesson details { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; scroll-margin-block-start: 8rem; }
+
+.content .foundation-lesson summary {
+  padding-block: 0.8rem;
+  color: var(--heading);
+  font: 400 1.4rem/1.3 var(--font-body);
+  cursor: pointer;
+}
+
+.explained[data-one] details:not([open]) { display: none; }
+
+.content .foundation-lesson summary code { padding: 0; border: 0; background: none; color: inherit; font-size: 0.92em; }
+
+.content .foundation-lesson .explained[data-one] summary {
+  padding-block: 0 1.25rem;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  letter-spacing: -0.03em;
+  list-style: none;
+  cursor: default;
+}
+
+.explained[data-one] summary::-webkit-details-marker { display: none; }
+
+.explained[data-one] summary:focus { outline: 0; }
+
+.foundation-lesson .explained__page :is(p, ul, ol) { max-inline-size: 74ch; font-size: 1.12rem; line-height: 1.68; }
+
+.foundation-lesson .explained__page .figured ul { max-inline-size: none; }
+
+.content .foundation-lesson .explained__page pre.astro-code { margin-block: 1.4rem 1.8rem; font-size: 0.87rem; }
+
+.content .foundation-lesson > h3:first-child { margin-block: 0 1rem; font-size: 1.35rem; letter-spacing: -0.01em; }
+
+.content .foundation-lesson .explained__next {
+  display: inline-grid;
+  margin-block-start: 3rem;
+  padding-block: 0.9rem;
+  border-block-start: 2px solid var(--late);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.explained__next small { color: var(--soft); font-size: 0.95rem; }
+
+.explained__next span { font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; }
+
+.explained__next:hover span { color: var(--late); }
+
+.foundation-lesson figure { margin: 2rem 0; }
+
+.foundation-lesson figcaption { margin-block-start: 0.75rem; color: var(--soft); font-size: 0.98rem; line-height: 1.5; }
+
+.amounts { display: grid; grid-template-columns: repeat(var(--columns, 5), minmax(0, 1fr)); gap: 1rem clamp(1rem, 2.5vw, 2.5rem); margin-block: 1.5rem 2rem; }
+
+.foundation-lesson .amounts figure { margin: 0; }
+
+/* A drawing at the left of the paragraph and the code it belongs to. */
+.beside { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0 2rem; align-items: start; margin-block: 1.75rem; }
+/* A name in a narrow column is smaller, and is not broken. */
+.content .foundation-lesson .explained__page .figured li code { font-size: 0.78em; overflow-wrap: normal; }
+.beside > div > :first-child { margin-block-start: 0; }
+
+.foundation-lesson .lesson-try h2 { scroll-margin-block-start: 8rem; }
+
+.foundation-lesson .lesson-try > h3 { margin-block: 7rem 1rem; }
+
+.foundation-aside {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 200;
+  inline-size: min(100vw, 40rem);
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 1.25rem clamp(1.25rem, 3vw, 2.25rem) 3rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: #16181d;
+  color: var(--ink);
+}
+
+.foundation-aside form { display: flex; justify-content: end; }
+
+.foundation-aside form button {
+  min-block-size: 44px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.foundation-lesson .foundation-aside__title { color: var(--heading); font-size: 1.6rem; font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
+
+/* The opening of Foundations */
+.doors { display: block; margin-block: 4rem 6rem; }
+
+.doors:not([data-ready]) .doors__tabs { display: none; }
+
+.doors[data-ready] .door__title { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+.doors__tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin-block-end: 2rem; border-block-end: 1px solid var(--line); font-size: clamp(1.5rem, 2.6vw, 2.3rem); }
+
+.doors__tabs > span { color: var(--soft); }
+
+.doors__tabs button { min-block-size: 44px; margin-block-end: -1px; padding: 0.35rem 0; border: 0; border-block-end: 3px solid transparent; background: none; color: var(--soft); font: inherit; cursor: pointer; }
+
+.doors__tabs button:hover { color: var(--ink); }
+
+.doors__tabs button[aria-selected="true"] { border-color: var(--study-accent); color: var(--study-accent); }
+
+.door { --heading: color-mix(in srgb, var(--study-accent) 65%, #fff); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem 2.25rem; align-items: start; margin-block-end: 2.75rem; }
+
+.door[hidden] { display: none; }
+
+.door__makes :is(img, video) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; background: #000; }
+
+.door__makes > :is(p, figcaption) { max-inline-size: none; margin: 0.7rem 0 0; color: var(--soft); font-size: 0.95rem; }
+
+.door__sound { display: grid; align-content: space-between; aspect-ratio: 16 / 9; padding: clamp(1rem, 3vw, 2.5rem); border: 1px solid var(--line); background: #0d0f12; color: var(--study-accent); }
+
+.door__sound { grid-template-rows: minmax(0, 1fr) auto; gap: 1.5rem; }
+
+.door__sound > svg { min-block-size: 0; }
+
+.door__sound audio { inline-size: 100%; }
+
+.door__code > pre.astro-code { margin-block-end: 1.1rem !important; font-size: 0.95rem !important; }
+
+.door__more { grid-column: 1 / -1; }
+
+/* Under a program, the lessons that take it further. */
+.door { grid-template-rows: auto 1fr; }
+
+.door__code { grid-area: 1 / 2 / span 2; }
+
+.door[data-short] .door__makes { grid-area: 1 / 1 / span 2; }
+
+.door[data-short] .door__code { grid-area: 1 / 2; }
+
+.door__on { grid-column: 1; }
+
+.door[data-short] .door__on { grid-column: 2; }
+
+.door__on > p { margin: 0 0 1rem; color: var(--heading); font-size: 1.35rem; }
+
+.content .foundation-lesson .door__on ul { display: flex; flex-wrap: wrap; gap: 1.1rem; max-inline-size: none; margin: 0; padding: 0; list-style: none; }
+
+.content .foundation-lesson .door__on li { flex: 1 1 100%; margin: 0; }
+
+.door__on a { display: grid; grid-template-columns: clamp(8.5rem, 13vw, 14rem) minmax(0, 1fr); gap: 0 1.25rem; align-items: start; color: var(--ink); text-decoration: none; }
+
+.door__on img { grid-row: span 2; inline-size: 100%; aspect-ratio: 16 / 9; border-block-end: 3px solid var(--study-accent); object-fit: cover; }
+
+.content .foundation-lesson .door__on strong { align-self: end; color: var(--study-accent); font-size: 1.2rem; font-weight: 400; line-height: 1.25; }
+
+.door__on a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+
+.door__on small { color: var(--soft); font-size: 0.95rem; line-height: 1.35; }
+
+/* Where one part of the opening ends and the next begins: the door is one sheet, what is said of it another, and the lessons stand under a line of their own. */
+.door { padding: clamp(1rem, 2vw, 2rem); border: 1px solid var(--line); border-block-start: 3px solid var(--study-accent); background: color-mix(in srgb, var(--study-accent) 2.5%, #15171b); }
+
+.doors__tabs { margin-block-end: 1.25rem; }
+
+.door__on { padding-block-start: 1.25rem; border-block-start: 1px solid var(--line); }
+
+.door__more { margin-inline: calc(-1 * clamp(1rem, 2vw, 2rem)); margin-block-end: calc(-1 * clamp(1rem, 2vw, 2rem)); padding: 1.5rem clamp(1rem, 2vw, 2rem) clamp(1rem, 2vw, 2rem); border-block-start: 1px solid var(--line); background: rgb(0 0 0 / 0.18); }
+
+.doors__on { margin-block-start: 4.5rem; padding-block-start: 2.5rem; border-block-start: 1px solid var(--line); }
+
+.foundation-says { padding-block: 2.75rem; border-block: 1px solid var(--line); }
+
+.foundation-lesson > .explained[data-folded] { padding: 1.5rem clamp(1rem, 2vw, 2rem) clamp(1rem, 2vw, 2rem); border: 1px solid var(--line); background: #15171b; }
+
+/* Explanations that wait: the pieces of the program hang on one line, and the piece that is chosen opens under it. */
+.explained[data-folded] { --late: var(--study-accent); margin-block: 0; }
+
+.content .foundation-lesson .explained[data-folded] > :is(h2, h3) { margin-block: 0 1.25rem; color: var(--heading); font-size: 1.35rem; font-weight: 400; letter-spacing: -0.01em; }
+
+.explained[data-folded][data-one] .explained__room { grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+.explained[data-folded] nav { position: static; }
+
+.content .foundation-lesson .explained[data-folded] nav ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-inline-size: none; }
+
+.content .explained[data-folded] nav a { position: relative; align-content: start; block-size: 100%; padding: 1.1rem 1.25rem 1.1rem 0; border: 0; border-block-start: 2px solid var(--line); }
+
+.content .explained[data-folded] nav a::before { position: absolute; inset-block-start: -7px; inset-inline-start: 0; inline-size: 12px; block-size: 12px; border: 2px solid var(--soft); border-radius: 50%; background: var(--bg, #101216); content: ''; }
+
+.content .explained[data-folded] nav a[data-read]::before { background: var(--soft); }
+
+.content .explained[data-folded] nav a:is(:hover, [aria-current])::before { border-color: var(--study-accent); background: var(--study-accent); }
+
+/* From the piece that is open, a stem goes down to what is said of it. */
+.content .explained[data-folded] nav a[aria-current]::after { position: absolute; inset-block: 5px 0; inset-inline-start: 5px; inline-size: 2px; background: var(--study-accent); content: ''; }
+
+.content .explained[data-folded] nav a[aria-current] { padding-inline-start: 1.6rem; }
+
+.content .foundation-lesson .explained[data-folded] nav code { overflow-wrap: anywhere; font-size: 0.95rem; }
+
+.explained[data-folded][data-one] .explained__page:has(> details[open]) { padding: 2rem clamp(1.25rem, 2.5vw, 2.5rem) 2rem; border-block-start: 2px solid var(--study-accent); background: color-mix(in srgb, var(--study-accent) 4%, transparent); }
+
+.explained__next[hidden] { display: none !important; }
+
+.content .foundation-lesson .explained[data-folded][data-one] summary { padding-block-end: 0.25rem; }
+
+.explained__two { columns: 2; column-gap: 3rem; margin-block: 1rem; }
+
+.explained__two > * { max-inline-size: none !important; break-inside: avoid; }
+
+.explained__two > :first-child { margin-block-start: 0; }
+
+/* The lessons are the pictures below, and need no list of their own. */
+article:has(.doors) > .tutorial-lesson-navigation { display: none; }
+
+.doors__on > p { max-inline-size: none; margin: 0 0 1.5rem; font-size: 1.6rem; }
+
+.content .foundation-lesson .doors__lessons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.75rem; max-inline-size: none; margin: 0; padding: 0; list-style: none; }
+
+.content .foundation-lesson .doors__lessons li { margin: 0; opacity: 0.4; transition: opacity 0.25s; }
+
+.content .foundation-lesson .doors__lessons li:is([data-lit], :hover, :focus-within) { opacity: 1; }
+
+.doors__lessons a { display: grid; gap: 0.2rem; color: var(--ink); text-decoration: none; }
+
+.doors__film { position: relative; display: block; margin-block-end: 0.5rem; overflow: hidden; border-block-end: 3px solid transparent; }
+
+.doors__lessons li[data-lit] .doors__film { border-color: var(--study-accent); }
+
+.doors__film :is(img, video) { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0d0f12; }
+
+.doors__film video { position: absolute; inset: 0; block-size: 100%; opacity: 0; transition: opacity 0.3s; }
+
+.doors__lessons li[data-plays] video { opacity: 1; }
+
+.content .foundation-lesson .doors__lessons strong { color: var(--study-accent); font-size: 1.45rem; font-weight: 400; line-height: 1.2; }
+
+.foundation-says { columns: 2; column-gap: clamp(2rem, 5vw, 5rem); margin-block: 2rem 5rem; }
+
+.foundation-says p { max-inline-size: none !important; break-inside: avoid; }
+
+.foundation-says > :first-child { margin-block-start: 0; }
+
+@media (min-width: 88rem) {
+  .films__stage { grid-template-columns: minmax(0, 66rem) minmax(22rem, 1fr); gap: 2rem; }
+  .films__stage[data-square] { grid-template-columns: minmax(0, 46rem) minmax(0, 1fr); }
+  .films__stage[data-square] figure { max-inline-size: 48rem; }
+  .content .foundation-lesson .films__changes ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .plate__work { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .content .foundation-lesson .plate__code pre.astro-code { font-size: 0.88rem; }
+  .explained__room { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); }
+  .explained__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 3rem; align-items: start; }
+  .explained__pair > div > :first-child { margin-block-start: 0 !important; }
+  /* Level with the sentence that leads to it, which is the last. */
+  .explained__pair > :last-child { align-self: end; }
+  .explained__pair:has(+ *) { margin-block-end: 1.6rem; }
+  .explained__pair pre.astro-code:last-child { margin-block-end: 0 !important; }
+  .beside { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
+}
+
+@media (min-width: 62rem) {
+  .explained[data-folded] .explained__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 3rem; align-items: start; margin-block: 1.6rem; }
+  .explained[data-folded] .explained__pair > div > :first-child { margin-block-start: 0 !important; }
+}
+
+@media (max-width: 62rem) {
+  .content .foundation-lesson .crossing__parts { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+  .plate__work { grid-template-columns: minmax(0, 1fr); }
+  .door { grid-template-columns: minmax(0, 1fr); }
+  .door > *, .door[data-short] > * { grid-area: auto !important; }
+  .content .foundation-lesson .explained[data-folded] nav ol { grid-auto-flow: row; }
+  .content .explained[data-folded] nav a { padding: 0.6rem 0 0.6rem 1.6rem; border: 0; border-inline-start: 2px solid var(--line); }
+  .content .explained[data-folded] nav a::before { inset-block-start: 0.85rem; inset-inline-start: -7px; }
+  .content .explained[data-folded] nav a::after { display: none; }
+  .explained__two { columns: 1; }
+  .content .foundation-lesson .doors__lessons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .foundation-says { columns: 1; }
+  .films__stage, .ways-to-read section { grid-template-columns: minmax(0, 1fr); }
+  .ways-to-read section > *, .foundation-lesson .ways-to-read figure { grid-column: 1; grid-row: auto; }
+  .content .foundation-lesson .films__changes ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .films__key { margin-inline-start: 0 !important; }
+  .films__key span:first-child { margin-inline-start: 0; }
+  .plate__says { position: static; padding-block-start: 0; }
+  .foundation-lesson h3 { margin-block-start: 4.5rem; }
+  .explained__room, .foundation-lesson .lesson-opens { grid-template-columns: minmax(0, 1fr); }
+  .explained nav { position: static; }
+  .foundation-lesson .lesson-opens .example-download { grid-column: 1; }
+  .readings__figure { grid-template-columns: 4.9rem minmax(0, 1fr); }
+  .content .foundation-lesson .readings__parts[data-plain] li { padding-inline-end: 0.4rem; font-size: 0.8rem; white-space: nowrap; }
+  .content .foundation-lesson .figured > ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .amounts { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  .beside { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .beside > svg { max-inline-size: 16rem; }
+}

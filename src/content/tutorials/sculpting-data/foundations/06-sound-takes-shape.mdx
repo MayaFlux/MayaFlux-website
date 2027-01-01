@@ -9,21 +9,91 @@ compatibility: "0.6.1"
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
+import Explanations from '../../../../components/Explanations.astro';
+import FiguredList from '../../../../components/FiguredList.astro';
+import FilmBench from '../../../../components/FilmBench.astro';
+import FoundationLesson from '../../../../components/FoundationLesson.astro';
+import LessonProgram from '../../../../components/LessonProgram.astro';
+import ShapeFigure from '../../../../components/ShapeFigure.astro';
 
-### The Next Step
+export const programs = [
+  { id: 'a-figure-that-dances', title: 'A Figure That Dances', take: 'dance', changes: [
+    { take: 'dance-fast', from: 'strikes = 2.0F', to: 'strikes = 3.0F' },
+    { take: 'dance-arms', from: 'motion(0.12F', to: 'motion(0.5F' },
+    { take: 'dance-lazy', from: 'std::sin(18.0 * x)', to: 'std::sin(6.0 * x)' },
+    { take: 'dance-ring', from: '.damping = 0.985', to: '.damping = 0.9995' },
+    { take: 'dance-bounce', from: '110.0, 123.5, 146.8, 165.0, 196.0', to: '110.0, 220.0, 110.0, 220.0, 330.0' },
+    { take: 'dance-high', from: 'vega.Logic(0.2)', to: 'vega.Logic(0.1)' },
+  ] },
+  { id: 'the-potters-wheel-remembers', title: 'The Potter\'s Wheel Remembers', take: 'pot', changes: [
+    { take: 'pot-keeps', from: '0.998F', to: '1.0F' },
+    { take: 'pot-forgets', from: '0.998F', to: '0.99F' },
+    { take: 'pot-quick', from: 'dt * 0.35F', to: 'dt * 1.5F' },
+    { take: 'pot-deep', from: 'loud * 3.0F', to: 'loud * 8.0F' },
+    { take: 'pot-pits', from: '12.0F * (1.0F - sound.sharp)', to: '1.0F * (1.0F - sound.sharp)' },
+    { take: 'pot-higher', from: 'pitch / 110.0F', to: 'pitch / 220.0F' },
+  ] },
+];
+
+export const tries = [
+  { id: 'a-membrane-that-keeps-ringing', title: 'A Membrane That Keeps Ringing', take: 'skin', changes: [
+    { take: 'skin-long', from: '0.9985F', to: '0.9999F' },
+    { take: 'skin-heavy', from: '0.35F * curve', to: '0.1F * curve' },
+    { take: 'skin-tall', from: 'loud * 0.11F', to: 'loud * 0.4F' },
+    { take: 'skin-coarse', from: 'size = 256', to: 'size = 64' },
+    { take: 'skin-swapped', from: '(cy + dy) * size + cx + dx', to: '(cx + dy) * size + cy + dx' },
+  ] },
+  { id: 'a-spine-of-time', title: 'A Spine of Time', take: 'spine', changes: [
+    { take: 'spine-jerky', from: 'follow = 0.15F', to: 'follow = 0.6F' },
+    { take: 'spine-languid', from: 'follow = 0.15F', to: 'follow = 0.04F' },
+    { take: 'spine-longer', from: 'points = 240', to: 'points = 600' },
+    { take: 'spine-wide', from: '3.0F * (where', to: '6.0F * (where' },
+    { take: 'spine-ribbon', from: 'sides = 48', to: 'sides = 4' },
+  ] },
+];
+
+export const chain = [
+  { id: 'what-a-mesh-is', code: 'MeshData', title: 'What a Mesh Is' },
+  { id: 'what-vega-mint-does', code: 'vega.mint()', title: 'What vega.mint Does' },
+  { id: 'the-generators', code: 'Kinesis::generate_*()', title: 'The Generators' },
+  { id: 'shapes-that-change', code: 'node->set_mesh()', title: 'Shapes That Change' },
+  { id: 'seeing-the-shape', code: 'bind_orbit_preset()', title: 'Seeing the Shape' },
+  { id: 'light-and-colour', code: 'in_normal', title: 'Light and Colour' },
+  { id: 'nodes-that-make-and-move', code: 'Phasor >> Polynomial', title: 'Nodes That Make and Move' },
+  { id: 'hearing-a-block-in-many-ways', code: 'Kinesis::Discrete::rms()', title: 'Hearing a Block in Many Ways' },
+  { id: 'a-model-is-many-parts', code: '.parent_component', title: 'A Model Is Many Parts' },
+  { id: 'weight-and-memory', code: 'high - wheel.height', title: 'Weight and Memory' },
+  { id: 'one-shape-many-times', code: 'StructureConfig::Instances', title: 'One Shape, Many Times' },
+  { id: 'keeping-a-shape', code: 'IO::save_mesh_snapshot()', title: 'Keeping a Shape' },
+];
+
+<FoundationLesson accent="mint">
+
+<h3 id="the-next-step">The Next Step</h3>
+
+<div class="lesson-opens">
 
 A shape is two lists. One is a list of points in space, and the other is a list of triangles that join them. That is all a vase, a mountain or a creature is to the computer, and it is data like any other.
 
 A sound has many sides at once. It is loud or soft, high or low, bassy, sharp, steady, or struck. A shape has many sides too: joints that turn, a surface that can be pressed, a thread that can be drawn through space. This section gives each side of the sound to a different side of a shape, and lets the shape have weight and memory, so that the sound pushes it instead of dictating it.
 
-`vega.mint` takes a shape and puts it on screen in one call. Each block below is a complete `compose()`.
+`vega.mint` takes a shape and puts it on screen in one call. Each block below is a complete `compose()`. The first needs nothing from you. A clock of nodes plucks a string and moves the figure, so the sound and the dance keep the same time. The next two listen to the microphone, because a shape that follows a voice or a clap in the room is the quickest way to see what each measurement means. The last one plays a recording instead, and listens to it as it plays.
 
-The first block needs nothing from you. A clock of nodes plucks a string and moves the figure, so the sound and the dance keep the same time. The next two listen to the microphone, because a shape that follows a voice or a clap in the room is the quickest way to see what each measurement means. Input has to be switched on before the program starts, which Expansion 8 of the first section shows how to do. The last one plays a whole recording instead, and listens to it as it plays.
+<ExampleDownload bundle="foundations-shapes" float={false} />
 
-Save each shader in the `data/shaders` folder of your project, under the name written above it. The code asks for it by that file name alone. The program looks for `data/shaders` in the folder you run it from, and one folder up, so run it from the project folder or its build folder. If the window stays blank or never appears, the shader was not found: look in the terminal for an error about failing to read the shader, and check the folder and the name.
+</div>
+
+<FilmBench about="shapes" programs={programs}>
+
+<p slot="by">The figure plucks its own strings. The pot hears a <a href="https://commons.wikimedia.org/wiki/File:Chinese_flute_Hulusi.wav">hulusi</a>, a flute with a gourd for its mouth, played by iluppai, in the public domain.</p>
+
+<LessonProgram id="a-figure-that-dances">
 
 ### A Figure That Dances
-`data/shaders/figure.frag`
+
+<Disclosure title={"The shader, `data/shaders/figure.frag`"}>
+
 ```glsl
 #version 460
 
@@ -45,10 +115,25 @@ void main()
     out_color = vec4(base * (0.18 + 0.82 * key) + 0.25 * rim, 1.0);
 }
 ```
+
+</Disclosure>
+
 ```cpp
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+}
+
 void compose() {
-    auto window = create_window({ "A Figure That Dances", 1280, 800 });
+    auto window = create_window({
+        .title = "A Figure That Dances",
+        .width = 1280,
+        .height = 800,
+        .clear_color = { 0.07F, 0.16F, 0.19F, 1.0F },
+    });
     window->show();
+
+    constexpr float strikes = 2.0F;
 
     auto motion = [](float hz, std::function<double(double)> shape) {
         auto chain = vega.Phasor(hz) >> vega.Polynomial(shape);
@@ -58,8 +143,8 @@ void compose() {
 
     auto sway = motion(0.4F, [](double x) { return std::sin(6.2832 * x); });
     auto reach = motion(0.12F, [](double x) { return 0.15 - 0.15 * std::cos(6.2832 * x); });
-    auto thump = motion(2.0F, [](double x) { return 0.6 * std::exp(-6.0 * x); });
-    auto whip = motion(2.0F, [](double x) { return std::exp(-4.0 * x) * std::sin(18.0 * x); });
+    auto thump = motion(strikes, [](double x) { return 0.6 * std::exp(-6.0 * x); });
+    auto whip = motion(strikes, [](double x) { return std::exp(-4.0 * x) * std::sin(18.0 * x); });
 
     auto harp = vega.WaveguideNetwork(WaveguideNetwork::WaveguideType::STRING, 110.0) | Audio[{ 0, 1 }];
     harp->set({ .damping = 0.985 });
@@ -67,29 +152,36 @@ void compose() {
     harp->set({ .exciter_duration = 0.004 });
     harp->set_output_scale(3.0);
 
-    auto octave = std::make_shared<double>(1.0);
+    auto& octave = make_persistent(1.0);
     auto raised = vega.Logic(0.2) | Audio[0];
     raised->set_input_node(reach);
     raised->exclude_output_from_graph();
-    raised->on_change_to(true, [octave](const auto&) { *octave = 2.0; });
-    raised->on_change_to(false, [octave](const auto&) { *octave = 1.0; });
+    raised->on_change_to(true, [&octave](const auto&) { octave = 2.0; });
+    raised->on_change_to(false, [&octave](const auto&) { octave = 1.0; });
 
-    auto lead = std::make_shared<bool>(false);
-    auto count = std::make_shared<int>(0);
+    auto& lead = make_persistent(false);
+    auto& count = make_persistent(0);
     const std::array<double, 5> scale { 110.0, 123.5, 146.8, 165.0, 196.0 };
 
-    auto step = vega.Impulse(2.0F) | Audio[0];
+    auto step = vega.Impulse(strikes) | Audio[0];
     step->exclude_output_from_graph();
-    step->on_impulse([=](const auto&) {
-        *lead = !*lead;
-        harp->set({ .frequency = scale[static_cast<size_t>((*count)++) % scale.size()] * *octave });
+    step->on_impulse([&octave, &lead, &count, harp, scale](const auto&) {
+        lead = !lead;
+        harp->set({ .frequency = scale[static_cast<size_t>(count++) % scale.size()] * octave });
         harp->pluck(0.28, 0.9);
     });
 
     auto limb = [](float length, float radius) {
         return [=] {
-            const std::vector<glm::vec3> path { { 0.0F, 0.0F, 0.0F }, { 0.0F, -length, 0.0F } };
-            return Kinesis::generate_tube(std::span(path), [=](float) { return radius; }, 10, true);
+            return Kinesis::generate_parametric_surface([=](float u, float v) {
+                const float around = u * glm::two_pi<float>();
+                const float angle = v * glm::pi<float>();
+                const float ring = radius * std::sin(angle) + 0.0001F;
+                const float end = (v < 0.5F) == (length > 0.0F) ? -length : 0.0F;
+                const float middle = end + (v < 0.5F ? radius : -radius);
+                const float y = middle - radius * std::cos(angle);
+                return glm::vec3(ring * std::cos(around), y, -ring * std::sin(around));
+            }, 64, 65);
         };
     };
 
@@ -108,7 +200,7 @@ void compose() {
         .render = { .target_window = window, .fragment_shader = "figure.frag" },
     });
 
-    bind_orbit_preset(window, { .focal_point = { 0.0F, 0.9F, 0.0F }, .initial_distance = 4.5F });
+    bind_orbit_preset(window, { .focal_point = { 0.0F, 0.95F, 0.0F }, .initial_distance = 2.7F });
 
     auto joint = [body](uint32_t part, const glm::vec3& at, const glm::vec3& angles) {
         auto& slot = body->get_slot(part);
@@ -116,12 +208,12 @@ void compose() {
         slot.dirty = true;
     };
 
-    schedule_metro(1.0 / 60.0, [=]() {
+    schedule_metro(1.0 / 60.0, [=, &lead]() {
         const auto lean = static_cast<float>(sway->get_last_output());
         const auto arms = 0.2F + 8.0F * static_cast<float>(reach->get_last_output());
         const auto bend = static_cast<float>(thump->get_last_output());
         const auto fling = 2.5F * static_cast<float>(whip->get_last_output());
-        const float left = *lead ? 1.0F : 0.2F;
+        const float left = lead ? 1.0F : 0.2F;
 
         joint(0, { 0.0F, 1.0F - 0.25F * bend, 0.0F }, { 0.0F, 0.0F, 0.2F * lean });
         joint(1, { 0.0F, 0.6F, 0.0F }, { 0.0F, 0.0F, -0.15F * lean });
@@ -132,6 +224,9 @@ void compose() {
     }, "dancer", Vruta::ProcessingToken::FRAME_ACCURATE);
 }
 ```
+
+<Fragment slot="says">
+
 Run this code. A figure of six parts stands in the window, and you hear a plucked string climbing a five note scale and starting over, two notes a second. Nothing is measured and nothing is loaded. A few nodes keep time, and everything else follows them:
 
 - **The pulse** is a silent clock that ticks twice a second. Each tick is an event, and one function answers it three ways: it picks the next note, plucks the string, and hands the lead to the other arm.
@@ -146,13 +241,17 @@ Drag with the middle mouse button to walk round it.
 
 Change one thing at a time:
 
-- **`2.0F` to `3.0F` in `thump`, `whip` and `step`:** a faster dance and a faster melody
+- **`2.0F` to `3.0F` in `strikes`:** a faster dance and a faster melody
 - **`0.12F` to `0.5F`:** the arms rise and fall in two seconds, and the register jumps often
 - **`18.0` to `6.0` in `whip`:** a slower, lazier swing. `40.0` is a shiver
 - **`0.985` to `0.9995`:** the strings ring on and the notes blur together
 - **`3.0` in `set_output_scale`:** how loud the strings are. `1.0` is the network's own level
 - **The numbers in `scale`:** your own five notes. Put in `110.0, 220.0, 110.0, 220.0, 330.0` for a bounce
 - **`0.2` to `0.1` in `vega.Logic`:** the melody spends most of its time an octave up
+
+</Fragment>
+
+<Fragment slot="more">
 
 <Disclosure title={"Also: Dance to Your Own Sound"}>
 
@@ -165,12 +264,20 @@ const auto& samples = block->get_data();
 const auto n = static_cast<uint32_t>(samples.size());
 const auto arms = 0.2F + 8.0F * static_cast<float>(Kinesis::Discrete::rms(samples, 1, n, n)[0]);
 ```
-The first line goes before the `schedule_metro` and the rest replace the `arms` line inside it. Input has to be switched on before the program starts, which Expansion 8 of the first section shows how to do. The next blocks listen to the microphone like this, and Expansion 8 below lists what else a block can tell you besides its level.
+The first line goes before the `schedule_metro` and the rest replace the `arms` line inside it. The measuring comes with `#include "MayaFlux/WorkflowIncludes.hpp"`, above the program. Input has to be switched on before the program starts, which is done in [the settings of a project](/tutorials/sculpting-data/foundations/#settings). The next blocks listen to the microphone like this, and Expansion 8 below lists what else a block can tell you besides its level.
 
 </Disclosure>
 
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="the-potters-wheel-remembers">
+
 ### The Potter's Wheel Remembers
-`data/shaders/glaze.frag`
+
+<Disclosure title={"The shader, `data/shaders/glaze.frag`"}>
+
 ```glsl
 #version 460
 
@@ -188,35 +295,127 @@ void main()
     out_color = vec4(glaze * (0.25 + 0.75 * light), 1.0);
 }
 ```
+
+</Disclosure>
+
+<Disclosure title={"Above the program, `measure()` listens to the block"}>
+
+```cpp
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+struct Sound {
+    float loud = 0.0F;
+    float sharp = 0.0F;
+    float bass = 0.0F;
+    std::optional<float> high;
+    bool heard = false;
+};
+
+inline Sound measure(const std::shared_ptr<Buffers::AudioBuffer>& block) {
+    namespace Hear = Kinesis::Discrete;
+
+    const auto& samples = block->get_data();
+    const auto n = static_cast<uint32_t>(samples.size());
+    if (n < 16) {
+        return {};
+    }
+
+    Sound sound;
+    sound.loud = static_cast<float>(Hear::rms(samples, 1, n, n)[0]);
+    sound.heard = sound.loud > 0.01F;
+
+    const auto peaked = static_cast<float>(Hear::kurtosis(samples, 1, n, n)[0]);
+    sound.sharp = std::clamp((peaked + 1.5F) / 8.0F, 0.0F, 1.0F);
+
+    const auto low = static_cast<float>(Hear::low_frequency_energy(samples, 1, n, n, 0.02)[0]);
+    sound.bass = std::min(1.0F, std::sqrt(low) / 16.0F);
+
+    const auto pitch = static_cast<float>(
+        Hear::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
+    if (sound.heard && pitch > 0.0F) {
+        sound.high = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
+    }
+    return sound;
+}
+```
+
+</Disclosure>
+
 ```cpp
 #include "MayaFlux/IO/Model/ModelExport.hpp"
 
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+
+    auto& input = Config::get_global_stream_info().input;
+    input.enabled = true;
+    input.channels = 1;
+}
+
+constexpr int columns = 384;
+constexpr int rows = 256;
+constexpr float dt = 1.0F / 60.0F;
+
 struct Wheel {
+    std::vector<float> clay = std::vector<float>(columns * rows, 0.0F);
     float turns = 0.0F;
     float height = 0.0F;
 };
 
+void turn(Wheel& wheel, const Sound& sound) {
+    wheel.turns += dt * 0.35F;
+    wheel.turns -= std::floor(wheel.turns);
+
+    if (sound.high) {
+        wheel.height += (*sound.high - wheel.height) * 0.2F;
+    }
+
+    for (auto& cell : wheel.clay) {
+        cell *= 0.998F;
+    }
+}
+
+void press(Wheel& wheel, const Sound& sound) {
+    const float sigma = 4.0F + 12.0F * (1.0F - sound.sharp);
+    const int reach = static_cast<int>(sigma * 4.0F);
+    const int ic = static_cast<int>(wheel.turns * columns);
+    const int jc = static_cast<int>(wheel.height * (rows - 1));
+
+    for (int j = std::max(0, jc - reach); j <= std::min(rows - 1, jc + reach); ++j) {
+        for (int di = -reach; di <= reach; ++di) {
+            const int i = (ic + di + columns) % columns;
+            const int dj = j - jc;
+            const float falloff = std::exp(-static_cast<float>(di * di + dj * dj) / (2.0F * sigma * sigma));
+            float& cell = wheel.clay[j * columns + i];
+            cell = std::min(0.6F, cell + sound.loud * 3.0F * dt * falloff);
+        }
+    }
+}
+
 void compose() {
-    auto window = create_window({ "The Potter's Wheel Remembers", 1280, 800 });
+    auto window = create_window({
+        .title = "The Potter's Wheel Remembers",
+        .width = 1280,
+        .height = 800,
+        .clear_color = { 0.13F, 0.16F, 0.29F, 1.0F },
+    });
     window->show();
 
     auto block = create_input_listener_buffer(0);
 
-    constexpr int columns = 96;
-    constexpr int rows = 64;
+    auto& wheel = make_persistent(Wheel {});
 
-    auto clay = std::make_shared<std::vector<float>>(columns * rows, 0.0F);
-
-    auto vessel = [clay] {
+    auto vessel = [&wheel] {
         return Kinesis::generate_parametric_surface(
-            [clay](float u, float v) {
+            [&wheel](float u, float v) {
                 const int i = static_cast<int>(u * columns + 0.5F) % columns;
                 const int j = std::clamp(static_cast<int>(v * (rows - 1) + 0.5F), 0, rows - 1);
                 const float belly = 0.55F * (1.0F + 0.15F * std::sin(glm::pi<float>() * v));
                 const float foot = std::sqrt(std::clamp(v * 12.0F, 0.0F, 1.0F));
-                const float r = belly * foot * (1.0F - (*clay)[j * columns + i]);
+                const float r = belly * foot * (1.0F - wheel.clay[j * columns + i]);
                 const float a = u * glm::two_pi<float>();
-                return glm::vec3(r * std::cos(a), v * 2.0F - 1.0F, r * std::sin(a));
+                return glm::vec3(r * std::cos(a), v * 2.0F - 1.0F, -r * std::sin(a));
             },
             columns, rows - 1);
     };
@@ -229,58 +428,14 @@ void compose() {
         .render = { .target_window = window, .fragment_shader = "glaze.frag" },
     });
 
-    bind_orbit_preset(window);
+    bind_orbit_preset(window, { .initial_distance = 2.7F, .initial_elevation = 0.22F });
 
-    auto wheel = std::make_shared<Wheel>();
-
-    schedule_metro(1.0 / 60.0, [node, block, clay, wheel, vessel]() {
-        const auto& samples = block->get_data();
-        const auto n = static_cast<uint32_t>(samples.size());
-        if (n < 16) {
-            return;
+    schedule_metro(1.0 / 60.0, [node, block, &wheel, vessel]() {
+        const Sound sound = measure(block);
+        turn(wheel, sound);
+        if (sound.heard) {
+            press(wheel, sound);
         }
-
-        constexpr float dt = 1.0F / 60.0F;
-
-        const auto loud = static_cast<float>(Kinesis::Discrete::rms(samples, 1, n, n)[0]);
-        const auto sharp = static_cast<float>(Kinesis::Discrete::kurtosis(samples, 1, n, n)[0]);
-        const auto pitch = static_cast<float>(
-            Kinesis::Discrete::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
-        const bool heard = loud > 0.01F;
-
-        wheel->turns += dt * 0.35F;
-        wheel->turns -= std::floor(wheel->turns);
-
-        if (heard && pitch > 0.0F) {
-            const float target = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
-            wheel->height += (target - wheel->height) * 0.2F;
-        }
-
-        for (auto& cell : *clay) {
-            cell *= 0.998F;
-        }
-
-        if (heard) {
-            const float bend = std::clamp((sharp + 1.5F) / 8.0F, 0.0F, 1.0F);
-            const float sigma = 1.5F + 5.0F * (1.0F - bend);
-            const int reach = static_cast<int>(sigma * 2.5F);
-            const int ic = static_cast<int>(wheel->turns * columns);
-            const int jc = static_cast<int>(wheel->height * (rows - 1));
-
-            for (int dj = -reach; dj <= reach; ++dj) {
-                const int j = jc + dj;
-                if (j < 0 || j >= rows) {
-                    continue;
-                }
-                for (int di = -reach; di <= reach; ++di) {
-                    const int i = (ic + di + columns) % columns;
-                    const float falloff = std::exp(-static_cast<float>(di * di + dj * dj) / (2.0F * sigma * sigma));
-                    float& cell = (*clay)[j * columns + i];
-                    cell = std::min(0.6F, cell + loud * 3.0F * dt * falloff);
-                }
-            }
-        }
-
         node->set_mesh(vessel());
     }, "potter", Vruta::ProcessingToken::FRAME_ACCURATE);
 
@@ -291,7 +446,10 @@ void compose() {
     });
 }
 ```
-Run this code. A plain pot stands in the window, and a hand you cannot see circles it once every three seconds or so. Make a sound and the hand presses into the clay, and the clay stays pressed:
+
+<Fragment slot="says">
+
+Run this code. `settings()` switches the microphone on. A plain pot stands in the window, and a hand you cannot see circles it once every three seconds or so. Make a sound and the hand presses into the clay, and the clay stays pressed:
 
 - **How loud the sound is** sets how deep the hand presses
 - **How high the sound is** sets where on the pot it presses. A low hum cuts near the foot and a whistle near the lip, and a note that glides leaves a slanting groove
@@ -308,12 +466,29 @@ Change one thing at a time:
 - **`0.998F` to `1.0F`:** the clay never relaxes, and everything you sing stays. Then `0.99F`: marks last about a second
 - **`0.35F` to `1.5F`:** the hand circles faster, and each sound is cut shorter and sharper
 - **`3.0F` to `8.0F` in the depth:** deep grooves from soft sounds
-- **`5.0F` to `1.0F` in `sigma`:** the palm shrinks, and every sound is a pit
+- **`12.0F` to `1.0F` in `sigma`:** the palm shrinks, and every sound is a pit
 - **`110.0F` to `220.0F`:** the lowest notes sit at the foot only for a higher voice
 
-<Disclosure title={"Explanations"}>
+</Fragment>
 
-<Disclosure title={"Expansion 1: What a Mesh Is"}>
+</LessonProgram>
+
+</FilmBench>
+
+<FiguredList figures={['mesh-revolution', '/images/foundations/moves-dance.jpg', '/images/foundations/moves-pot.jpg', 'sound-click']}>
+
+You have, in both blocks:
+
+- A shape made by a rule, and a shader that colours it
+- A view that you turn with the mouse
+- A shape that changes sixty times a second
+- Numbers from a sound that say how it changes
+
+</FiguredList>
+
+<Explanations chain={chain} then={{ href: '#try-it', title: 'Try It' }}>
+
+<Disclosure id="what-a-mesh-is" title={"Expansion 1: What a Mesh Is"}>
 
 A mesh is a list of vertices and a list of indices. Each vertex is a point with a few numbers attached:
 
@@ -329,19 +504,29 @@ These fields form the 72-byte `MeshVertex` record. The generators here write it 
 
 The indices are taken three at a time, and each triple is one triangle. A cube is eight vertices and thirty-six indices, twelve triangles. The two lists together are a `MeshData`.
 
+<div class="amounts" style="--columns: 3">
+  <figure><ShapeFigure name="mesh-points" /><figcaption><code>vertices</code></figcaption></figure>
+  <figure><ShapeFigure name="mesh-triangles" /><figcaption><code>indices</code>, three at a time</figcaption></figure>
+  <figure><ShapeFigure name="mesh-object" /><figcaption>a <code>MeshData</code></figcaption></figure>
+</div>
+
 You rarely write a mesh out by hand. The generators in `Kinesis` build one from a rule, and the whole mesh is the rule's result.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 2: What vega.mint Does"}>
+<Disclosure id="what-vega-mint-does" title={"Expansion 2: What vega.mint Does"}>
 
 `vega.mint` takes a description of a visible structure, builds everything it needs, and returns the real buffer, so you can still reach into it. It has five forms:
+
+<FiguredList figures={['mesh-object', 'mesh-model', 'mesh-instances', 'mesh-assembly', 'mesh-isosurface']} columns={3}>
 
 - `StructureConfig::Object`, one shape
 - `StructureConfig::Model`, a set of parts, each with its own transform, optionally in a hierarchy
 - `StructureConfig::Instances`, one shape repeated many times, each repeat with its own transform
 - `StructureConfig::Assembly`, several different sources drawn together
 - `StructureConfig::Isosurface`, a surface pulled out of a field by a compute shader.
+
+</FiguredList>
 
 Every form needs a render destination. These examples use `.render.target_window`. For offscreen drawing, supply `.render.target_images`.
 
@@ -357,43 +542,68 @@ Pictures for the shape go in `.textures`, and `.render` is the same render confi
 
 </Disclosure>
 
-<Disclosure title={"Expansion 3: The Generators"}>
+<Disclosure id="the-generators" title={"Expansion 3: The Generators"}>
 
 Each generator returns a `MeshData` and takes the rule for the shape:
+
+<div class="beside"><ShapeFigure name="mesh-parametric" /><div>
 
 **Parametric surface.** A function from two numbers to a point. `u` and `v` each run from 0 to 1 across the surface, and the two segment counts say how many steps to take along each:
 ```cpp
 Kinesis::generate_parametric_surface(
     [](float u, float v) { return glm::vec3(u, std::sin(u * 6.0F) * v, v); }, 64, 64);
 ```
-There are `u_segs + 1` by `v_segs + 1` vertices. The pot is this: `u` is the angle round it and `v` the height, and the function reads the clay table at that spot.
+
+</div></div>
+
+There are `u_segs + 1` by `v_segs + 1` vertices. The pot is this: `u` is the angle round it and `v` the height, and the function reads the clay table at that spot. Which way round `u` goes decides which side of the triangles is the outside, and the minus sign before the sine in the pot turns it outward. Every limb of the figure is this too: a ball, pulled apart in the middle by the length of the limb.
+
+<div class="beside"><ShapeFigure name="mesh-explicit" /><div>
 
 **Explicit surface.** A table of heights, one for each point of a grid. The surface is `y = f(x, z)`, and the table is `f`:
 ```cpp
 Kinesis::generate_explicit_surface(heights, columns, rows, { 4.0F, 4.0F }, 1.0F);
 ```
+
+</div></div>
+
 `heights` holds `columns * rows` values, one row after another. The next arguments are the size of the surface in X and Z and how much a height is worth in the world. The membrane uses this. When your data is already a table, this is far cheaper than a parametric surface: the slopes are read from the table instead of calling a function three times for every vertex, the triangles are reused from one frame to the next, and a large grid is filled on several threads. A table of numbers from a file or the brightness of a picture makes a landscape the same way.
+
+<div class="beside"><ShapeFigure name="mesh-revolution" /><div>
 
 **Revolution.** A profile turned around the vertical axis. The function takes `t` from 0 at the foot to 1 at the lip and returns the radius and the height at that point. The sweep is how far round it goes, `glm::two_pi<float>()` for the full turn:
 ```cpp
 Kinesis::generate_revolution(
     [](float t) { return glm::vec2(0.5F + 0.3F * std::sin(t * 9.0F), t * 2.0F - 1.0F); }, 96, 128, glm::two_pi<float>());
 ```
+
+</div></div>
+
 A profile that does not reach a radius of 0 at its ends leaves the shape open there.
+
+<div class="beside"><ShapeFigure name="mesh-tube" /><div>
 
 **Tube.** A thick thread along a list of points. It takes the points, a function that gives the radius at each position `t` along the thread, how many sides it has, and whether its ends are closed:
 ```cpp
 Kinesis::generate_tube(path, [](float t) { return 0.05F + 0.03F * t; }, 12, true);
 ```
-Every limb of the figure and the spine of time are this. Points that sit on top of each other are allowed, so a thread that has collapsed to a point in a silent room does not break.
+
+</div></div>
+
+The spine of time is this. Points that sit on top of each other are allowed, so a thread that has collapsed to a point in a silent room does not break.
 
 **Box and grid.** `generate_box(center, half_extents, subdivisions)` and `generate_grid(center, extent_x, extent_z, columns, rows, normal)` give the plain shapes.
+
+<div class="amounts" style="--columns: 4">
+  <figure><ShapeFigure name="mesh-box" /><figcaption><code>generate_box</code></figcaption></figure>
+  <figure><ShapeFigure name="mesh-grid" /><figcaption><code>generate_grid</code></figcaption></figure>
+</div>
 
 In all of them the uv runs round the shape in one direction and along it in the other. The glaze uses `uv.y` as height up the pot, and the spine uses it as age along the thread.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 4: Shapes That Change"}>
+<Disclosure id="shapes-that-change" title={"Expansion 4: Shapes That Change"}>
 
 To change a shape while it runs, give mint a `MeshWriterNode`, keep hold of it, and give it a new mesh:
 ```cpp
@@ -416,7 +626,7 @@ The cost to watch is the size of the shape. It is rebuilt on the processor and u
 
 </Disclosure>
 
-<Disclosure title={"Expansion 5: Seeing the Shape"}>
+<Disclosure id="seeing-the-shape" title={"Expansion 5: Seeing the Shape"}>
 
 A shape is flat until you give it a view. With no view at all the window shows only the part of the shape inside a unit cube, from the front. Two presets give you a camera in one line:
 ```cpp
@@ -429,7 +639,7 @@ bind_fly_preset(window);
 
 Both take a config for a shape of another size. The figure stands a little under two units tall, from about 0.2 to 1.8, so it looks at a point nearer its middle:
 ```cpp
-bind_orbit_preset(window, { .focal_point = { 0.0F, 0.9F, 0.0F }, .initial_distance = 4.5F });
+bind_orbit_preset(window, { .focal_point = { 0.0F, 0.95F, 0.0F }, .initial_distance = 2.7F });
 ```
 Models are usually far larger than a unit. A model about three hundred high needs this:
 ```cpp
@@ -444,7 +654,7 @@ If a model does not show, it is usually off to one side or too far away. Set the
 
 </Disclosure>
 
-<Disclosure title={"Expansion 6: Light and Colour"}>
+<Disclosure id="light-and-colour" title={"Expansion 6: Light and Colour"}>
 
 The default shader draws each vertex in its own colour and does no lighting, so a shape looks flat. What your fragment shader receives depends on what kind of shape it draws.
 
@@ -454,7 +664,11 @@ layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
 layout(location = 2) in vec3 in_placed_pos;
 ```
-The default vertex stage also supplies a normal at location 7. The shaders for the pot, the membrane and the spine derive a flat normal from the placed position:
+The default vertex stage also supplies a normal at location 7, the one the generator worked out for each vertex. It is blended across every triangle, so the surface looks smooth. The membrane and the spine use it:
+```glsl
+layout(location = 7) in vec3 in_normal;
+```
+The pot reads its clay cell by cell, and a slope measured inside one cell does not see the groove. So its shader derives a flat normal from the placed position instead:
 ```glsl
 vec3 n = normalize(cross(dFdx(in_placed_pos), dFdy(in_placed_pos)));
 ```
@@ -479,9 +693,11 @@ layout(location = 3) in vec3 in_placed_pos;
 ```
 Anything that is a function of position, normal or uv works the same way: stripes, rings, a glaze.
 
+`settings()` asks for a window that shows the colours as the shader writes them. Without it the window brightens them, and the glaze comes out pale. `.clear_color` in `create_window` is the ground the shape stands on, as red, green, blue and alpha.
+
 </Disclosure>
 
-<Disclosure title={"Expansion 7: Nodes That Make and Move"}>
+<Disclosure id="nodes-that-make-and-move" title={"Expansion 7: Nodes That Make and Move"}>
 
 A node is one number per sample, made by a rule and given to whatever asks for it. The same node can go to the speakers, to another node, to an event, or to a shape. The figure uses all four.
 
@@ -489,6 +705,13 @@ A node is one number per sample, made by a rule and given to whatever asks for i
 ```cpp
 auto thump = vega.Phasor(2.0F) >> vega.Polynomial([](double x) { return 0.6 * std::exp(-6.0 * x); });
 ```
+<div class="amounts" style="--columns: 4">
+  <figure><ShapeFigure name="curve-thump" /><figcaption><code>thump</code></figcaption></figure>
+  <figure><ShapeFigure name="curve-whip" /><figcaption><code>whip</code></figcaption></figure>
+  <figure><ShapeFigure name="curve-sway" /><figcaption><code>sway</code></figcaption></figure>
+  <figure><ShapeFigure name="curve-reach" /><figcaption><code>reach</code></figcaption></figure>
+</div>
+
 Twice a second the clock runs from 0 to 1, and the function turns that into a number that jumps up and falls away. Any function of `x` from 0 to 1 is a motion. A sine is a wave, a rising line is a sweep, and `exp(-4x) * sin(18x)` is a swing that dies away.
 
 `a >> b` gives back a chain node. It runs `a`, hands the result to `b`, and its output is the output of `b`. It is registered for you, so it runs without any more calls.
@@ -504,12 +727,12 @@ Then the thump is a sound you hear and a distance you see, from one node. The fi
 
 **Events.** A node tells you when something happens, and you hand it a function to call:
 ```cpp
-step->on_impulse([=](const auto&) {
-    *lead = !*lead;
-    harp->set({ .frequency = scale[static_cast<size_t>((*count)++) % scale.size()] * *octave });
+step->on_impulse([&octave, &lead, &count, harp, scale](const auto&) {
+    lead = !lead;
+    harp->set({ .frequency = scale[static_cast<size_t>(count++) % scale.size()] * octave });
     harp->pluck(0.28, 0.9);
 });
-raised->on_change_to(true, [octave](const auto&) { *octave = 2.0; });
+raised->on_change_to(true, [&octave](const auto&) { octave = 2.0; });
 ```
 The first function is the whole melody: it is called on every pulse, so it picks the next note of the scale and plucks. The second changes a number that the first one reads, which is how one event steers another.
 - `Impulse::on_impulse` fires on each pulse. Excluded from the graph, an `Impulse` is a clock that nobody hears
@@ -517,13 +740,17 @@ The first function is the whole melody: it is called on every pulse, so it picks
 - `Phasor::on_phase_wrap` fires when the count starts again, and `Counter::on_wrap` does the same for a `Counter`, which counts once for every sample
 - `on_tick` fires on every sample, which is far more often than a frame needs
 
+`compose()` ends as soon as it has set everything up, and the functions go on being called. So a number they share is made with `make_persistent`, which keeps it for as long as the program runs and gives back a reference, and each function names it with an `&`:
+```cpp
+auto& lead = make_persistent(false);
+```
 The functions run on the thread that processes the node, and that is the audio thread for a node in `Audio`. Keep them short: change a number or call a setter. The figure's events do this, and the drawing reads the result on the frame clock.
 
 A node can be changed while it runs. `set_frequency` in the event above takes effect on the next sample.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 8: Hearing a Block in Many Ways"}>
+<Disclosure id="hearing-a-block-in-many-ways" title={"Expansion 8: Hearing a Block in Many Ways"}>
 
 The sound is a block of numbers. For a microphone it is the block that just arrived, and for a sampler it is the block now playing:
 ```cpp
@@ -532,18 +759,30 @@ const auto& samples = block->get_data();
 ```
 This is 512 numbers unless you changed the buffer size, and it is a new set every cycle. A block is very short, about ten milliseconds, so the measurements below are of the moment and not of a phrase.
 
-A whole recording works the same way. `vega.read_audio()` returns the container, where you can turn on looping. Hooking it to the speakers gives back the buffers it plays through, one for each channel:
+A recording works the same way. A sampler plays it, on a loop if you ask, and gives back the buffer it plays through:
 ```cpp
-recording->set_looping(true);
-auto block = get_io_manager()->hook_audio_container_to_buffers(recording)[0];
+auto sampler = store(create_sampler(48000 * 60));
+sampler->play_continuous(0, sampler->slice_from_stream().with_looping(true));
+auto block = sampler->get_buffer();
 ```
-That buffer is the block that is playing right now, a new one every cycle, exactly like the microphone's. The spine uses it, and every other block in this section would take it in the same one line, because they only ever read `block->get_data()`.
+The number is how many samples of the file to keep, here a minute of it. Left out, it keeps five seconds. That buffer is the block that is playing right now, a new one every cycle, exactly like the microphone's. The spine uses it, and every other block in this section would take it in the same three lines, because they only ever read `block->get_data()`.
 
-`Kinesis::Discrete` measures a list of numbers. Each function takes the list, a number of windows, a hop and a window size, and gives one value per window. To measure the whole block as one window, ask for one window with the hop and the window both equal to its length:
+`Kinesis::Discrete` measures a list of numbers. It comes with `#include "MayaFlux/WorkflowIncludes.hpp"`. Each function takes the list, a number of windows, a hop and a window size, and gives one value per window. To measure the whole block as one window, ask for one window with the hop and the window both equal to its length:
 ```cpp
 const auto n = static_cast<uint32_t>(samples.size());
 const double loud = Kinesis::Discrete::rms(samples, 1, n, n)[0];
 ```
+<div class="amounts" style="--columns: 3">
+  <figure><ShapeFigure name="sound-soft" /><figcaption>small <code>rms</code></figcaption></figure>
+  <figure><ShapeFigure name="sound-loud" /><figcaption>large <code>rms</code></figcaption></figure>
+  <figure><ShapeFigure name="sound-low" /><figcaption>low <code>estimate_frequency</code></figcaption></figure>
+  <figure><ShapeFigure name="sound-high" /><figcaption>high <code>estimate_frequency</code></figcaption></figure>
+  <figure><ShapeFigure name="sound-smooth" /><figcaption><code>kurtosis</code> -1.5</figcaption></figure>
+  <figure><ShapeFigure name="sound-click" /><figcaption>large <code>kurtosis</code></figcaption></figure>
+</div>
+
+The pot, the membrane and the spine take all their measurements in one place, `measure()`. It answers with numbers from 0 to 1, where `high` is 0 at 110 Hz and 1 four octaves above it, and is empty when no pitch was found.
+
 What each measurement says about the moment:
 
 - `rms` and `peak`: how loud. `peak` is the largest single sample and reacts to a click. `rms` is the steady level
@@ -565,7 +804,7 @@ The block can come from anywhere that gives an audio buffer. The microphone, the
 
 </Disclosure>
 
-<Disclosure title={"Expansion 9: A Model Is Many Parts"}>
+<Disclosure id="a-model-is-many-parts" title={"Expansion 9: A Model Is Many Parts"}>
 
 A model is a set of parts, and each part has a transform that places it. A `Model` takes a list of components, each a shape of its own:
 ```cpp
@@ -588,9 +827,15 @@ auto& slot = net->get_slot(1);
 slot.local_transform = glm::rotate(glm::mat4(1.0F), 0.3F, glm::vec3(0.0F, 0.0F, 1.0F));
 slot.dirty = true;
 ```
+<div class="amounts" style="--columns: 3">
+  <figure><ShapeFigure name="mesh-trunk" /><figcaption>as placed</figcaption></figure>
+  <figure><ShapeFigure name="mesh-trunk-turned" /><figcaption>the trunk turned: the branch goes with it</figcaption></figure>
+  <figure><ShapeFigure name="mesh-branch-turned" /><figcaption>the branch turned</figcaption></figure>
+</div>
+
 Two things to know. `local_transform` is relative to the parent, so turning the trunk turns the branch with it, and turning an upper arm carries the forearm and the hand. And nothing shows until you set `dirty = true`, which is what tells the graphics card to take the new transforms.
 
-A part turns about its own origin. So build each limb hanging from its joint, with the joint at the origin of its shape. The figure's `limb` helper does this: the two points of the tube run from `0, 0, 0` down to `0, -length, 0`, and the part is placed with a translation to the joint on its parent. A positive length hangs down, and a negative one rises, which is how the torso and the head are made.
+A part turns about its own origin. So build each limb hanging from its joint, with the joint at the origin of its shape. The figure's `limb` helper does this: the limb runs from `0, 0, 0` down to `0, -length, 0`, and the part is placed with a translation to the joint on its parent. A positive length hangs down, and a negative one rises, which is how the torso and the head are made.
 
 The figure has one slot for each part, numbered in the order they were listed: torso, head, left arm, right arm, left leg, right leg. Its `joint` helper builds a transform from a place and three angles, and `glm::quat(angles)` turns the angles into a rotation.
 
@@ -600,42 +845,63 @@ A loaded file is the same thing. `vega.read_mesh_network("path/to/model.fbx") | 
 
 </Disclosure>
 
-<Disclosure title={"Expansion 10: Weight and Memory"}>
+<Disclosure id="weight-and-memory" title={"Expansion 10: Weight and Memory"}>
 
 Setting a shape directly from a number makes it twitch with the number and stop with it. A body, or a piece of clay, does not do that. Four ways to let a sound push without dictating.
 
+<div class="beside"><ShapeFigure name="way-follow" /><div>
+
 **Follow slowly.** The shape moves a fraction of the way to where the sound says, every frame. A fraction of 0.1 is slow and 0.5 is quick:
 ```cpp
-wheel->height += (target - wheel->height) * 0.2F;
+wheel.height += (*sound.high - wheel.height) * 0.2F;
 ```
-The hand of the pot and the thread of the spine use this. It is a one pole filter, and it is the simplest weight there is.
+
+</div></div>
+
+The hand of the pot and the thread of the spine use this. It is a one pole filter, and it is the simplest weight there is. The spine does it twice, one after the other, and the corners go too.
+
+<div class="beside"><ShapeFigure name="way-kicked" /><div>
 
 **Be kicked.** A strike starts a motion, and the motion plays out by itself. The whip of the figure is this. It needs no spring code, because a function of the time since the strike already is a spring:
 ```cpp
 auto whip = vega.Phasor(2.0F) >> vega.Polynomial([](double x) { return std::exp(-4.0 * x) * std::sin(18.0 * x); });
 ```
+
+</div></div>
+
 The clock restarts the function on every cycle, so the arm is thrown, overshoots, swings back and settles, and is thrown again. A bigger number inside `exp` is a tighter spring, and a smaller one keeps it swinging.
+
+<div class="beside"><ShapeFigure name="way-speed" /><div>
+
 **Change the speed, not the place.** The sound does not set where the body is, only how fast it moves. A clock can be speeded up while it runs:
 ```cpp
 auto beat = vega.Phasor(2.0F);
 auto thump = beat >> vega.Polynomial(decay);
 raised->on_change_to(true, [beat](const auto&) { beat->set_frequency(3.0F); });
 ```
+
+</div></div>
+
 So a body keeps its rhythm and the sound only pushes it faster or slower. A shape that moves at a rate set by the sound looks nothing like one that sits at a place set by it.
+
+<div class="beside"><ShapeFigure name="way-table" /><div>
 
 **Keep a table.** The sound writes into a table and a rule slowly forgets it. This is memory:
 ```cpp
-for (auto& cell : *clay) {
+for (auto& cell : wheel.clay) {
     cell *= 0.998F;
 }
 ```
+
+</div></div>
+
 The shape is built from the table every frame. The pot uses this, and so does the membrane below, where the table is a wave that spreads by itself. Everything the sound has written is still there, softening, for as long as the forgetting takes.
 
 Which of these a mapping needs is the question to ask of each side of a sound. A strike wants a kick, a pitch wants a place, a bass wants a speed, and a gesture that should outlast the sound wants a table.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 11: One Shape, Many Times"}>
+<Disclosure id="one-shape-many-times" title={"Expansion 11: One Shape, Many Times"}>
 
 Instances draw one shape many times in a single call, each with its own transform:
 ```cpp
@@ -649,6 +915,11 @@ auto net = choir->get_network();
 net->get_slot(2).transform = glm::translate(glm::mat4(1.0F), glm::vec3(0.0F, 1.0F, 0.0F));
 net->get_slot(2).dirty = true;
 ```
+<div class="amounts" style="--columns: 3">
+  <figure><ShapeFigure name="mesh-instances" /><figcaption><code>places</code></figcaption></figure>
+  <figure><ShapeFigure name="mesh-instances-turned" /><figcaption>each turned by its own side of the sound</figcaption></figure>
+</div>
+
 Every copy shares the one shape and holds only a transform, so twelve copies or twelve thousand copies cost one shape. The transform is a full matrix, so a copy can be moved, turned and stretched.
 
 Give each copy its own side of the sound. Put the measurements in a list and let copy `i` read item `i` modulo the length of the list:
@@ -663,7 +934,7 @@ When the copies should not all be the same shape, use a Model. When you want man
 
 </Disclosure>
 
-<Disclosure title={"Expansion 12: Keeping a Shape"}>
+<Disclosure id="keeping-a-shape" title={"Expansion 12: Keeping a Shape"}>
 
 Whatever a shape has become can be saved. The pot does it on a key:
 ```cpp
@@ -681,92 +952,151 @@ Sound made it, and a file keeps it.
 
 </Disclosure>
 
-</Disclosure>
+</Explanations>
 
-<Disclosure title={"Try It → Recap"}>
+<section class="lesson-try">
+
+<h2 id="try-it">Try It → Recap</h2>
+
+<FilmBench about="shapes" programs={tries}>
+
+<p slot="by">The membrane hears a <a href="https://archive.org/details/Mridangam_sample">mridangam</a>, a drum of South India, played by V. Raghuraman. The spine hears <a href="https://archive.org/details/300_tang_poems_vol_1_librivox">Drinking Alone under the Moon</a> by Li Bai, sung in Taiwanese for LibriVox. Both are in the public domain.</p>
+
+<LessonProgram id="a-membrane-that-keeps-ringing">
 
 ### A Membrane That Keeps Ringing
 
-`data/shaders/skin.frag`
+<Disclosure title={"The shader, `data/shaders/skin.frag`"}>
+
 ```glsl
 #version 460
 
 layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
 layout(location = 2) in vec3 in_placed_pos;
+layout(location = 7) in vec3 in_normal;
 
 layout(location = 0) out vec4 out_color;
 
 void main()
 {
-    vec3 n = normalize(cross(dFdx(in_placed_pos), dFdy(in_placed_pos)));
+    vec3 n = normalize(in_normal);
     float light = abs(dot(n, normalize(vec3(-0.4, 0.9, 0.3))));
     float h = clamp(in_placed_pos.y * 0.8 + 0.5, 0.0, 1.0);
     vec3 colour = mix(vec3(0.05, 0.10, 0.22), vec3(0.95, 0.85, 0.70), h);
     out_color = vec4(colour * (0.2 + 0.8 * light), 1.0);
 }
 ```
+
+</Disclosure>
+
+<Disclosure title={"Above the program, `measure()` listens to the block"}>
+
+```cpp
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+struct Sound {
+    float loud = 0.0F;
+    float sharp = 0.0F;
+    float bass = 0.0F;
+    std::optional<float> high;
+    bool heard = false;
+};
+
+inline Sound measure(const std::shared_ptr<Buffers::AudioBuffer>& block) {
+    namespace Hear = Kinesis::Discrete;
+
+    const auto& samples = block->get_data();
+    const auto n = static_cast<uint32_t>(samples.size());
+    if (n < 16) {
+        return {};
+    }
+
+    Sound sound;
+    sound.loud = static_cast<float>(Hear::rms(samples, 1, n, n)[0]);
+    sound.heard = sound.loud > 0.01F;
+
+    const auto peaked = static_cast<float>(Hear::kurtosis(samples, 1, n, n)[0]);
+    sound.sharp = std::clamp((peaked + 1.5F) / 8.0F, 0.0F, 1.0F);
+
+    const auto low = static_cast<float>(Hear::low_frequency_energy(samples, 1, n, n, 0.02)[0]);
+    sound.bass = std::min(1.0F, std::sqrt(low) / 16.0F);
+
+    const auto pitch = static_cast<float>(
+        Hear::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
+    if (sound.heard && pitch > 0.0F) {
+        sound.high = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
+    }
+    return sound;
+}
+```
+
+</Disclosure>
+
 ```cpp
 #include "MayaFlux/IO/Model/ModelExport.hpp"
 
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+
+    auto& input = Config::get_global_stream_info().input;
+    input.enabled = true;
+    input.channels = 1;
+}
+
 void compose() {
-    auto window = create_window({ "A Membrane That Keeps Ringing", 1280, 800 });
+    auto window = create_window({
+        .title = "A Membrane That Keeps Ringing",
+        .width = 1280,
+        .height = 800,
+        .clear_color = { 0.05F, 0.06F, 0.12F, 1.0F },
+    });
     window->show();
 
     auto block = create_input_listener_buffer(0);
 
-    constexpr int size = 64;
-    auto height = std::make_shared<std::vector<float>>(size * size, 0.0F);
-    auto speed = std::make_shared<std::vector<float>>(size * size, 0.0F);
+    constexpr int size = 256;
+    // How high every point is, and how fast it moves.
+    auto& h = make_persistent(std::vector<float>(size * size, 0.0F));
+    auto& v = make_persistent(std::vector<float>(size * size, 0.0F));
 
     auto node = std::make_shared<MeshWriterNode>(size * size);
-    node->set_mesh(Kinesis::generate_explicit_surface(*height, size, size, { 4.0F, 4.0F }, 1.0F));
+    node->set_mesh(Kinesis::generate_explicit_surface(h, size, size, { 4.0F, 4.0F }, 1.0F));
 
     auto skin = vega.mint(StructureConfig::Object {
         .writer = node,
         .render = { .target_window = window, .fragment_shader = "skin.frag" },
     });
 
-    bind_orbit_preset(window);
+    bind_orbit_preset(window, { .initial_distance = 3.9F, .initial_elevation = 0.75F });
 
-    schedule_metro(1.0 / 60.0, [node, block, height, speed]() {
-        const auto& samples = block->get_data();
-        const auto n = static_cast<uint32_t>(samples.size());
-        if (n < 16) {
-            return;
-        }
+    schedule_metro(1.0 / 60.0, [node, block, &h, &v]() {
+        const Sound sound = measure(block);
 
-        const auto loud = static_cast<float>(Kinesis::Discrete::rms(samples, 1, n, n)[0]);
-        const auto sharp = static_cast<float>(Kinesis::Discrete::kurtosis(samples, 1, n, n)[0]);
-        const auto pitch = static_cast<float>(
-            Kinesis::Discrete::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
+        if (sound.high) {
+            const int cx = 20 + static_cast<int>(*sound.high * (size - 41));
+            const int cy = 20 + static_cast<int>(sound.sharp * (size - 41));
 
-        if (loud > 0.01F && pitch > 0.0F) {
-            const float across = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
-            const float depth = std::clamp((sharp + 1.5F) / 8.0F, 0.0F, 1.0F);
-            const int cx = 3 + static_cast<int>(across * (size - 7));
-            const int cy = 3 + static_cast<int>(depth * (size - 7));
-
-            for (int dy = -2; dy <= 2; ++dy) {
-                for (int dx = -2; dx <= 2; ++dx) {
-                    const float falloff = std::exp(-0.5F * static_cast<float>(dx * dx + dy * dy));
-                    (*speed)[(cy + dy) * size + cx + dx] += loud * 1.0F * falloff;
+            for (int dy = -18; dy <= 18; ++dy) {
+                for (int dx = -18; dx <= 18; ++dx) {
+                    const float falloff = std::exp(-0.02F * static_cast<float>(dx * dx + dy * dy));
+                    v[(cy + dy) * size + cx + dx] += sound.loud * 0.11F * falloff;
                 }
             }
         }
 
-        auto& h = *height;
-        auto& v = *speed;
-
-        for (int y = 1; y < size - 1; ++y) {
-            for (int x = 1; x < size - 1; ++x) {
-                const int k = y * size + x;
-                const float curve = h[k - 1] + h[k + 1] + h[k - size] + h[k + size] - 4.0F * h[k];
-                v[k] = (v[k] + 0.35F * curve) * 0.995F;
+        for (int step = 0; step < 4; ++step) {
+            for (int y = 1; y < size - 1; ++y) {
+                for (int x = 1; x < size - 1; ++x) {
+                    const int k = y * size + x;
+                    const float curve = h[k - 1] + h[k + 1] + h[k - size] + h[k + size] - 4.0F * h[k];
+                    v[k] = (v[k] + 0.35F * curve) * 0.9985F;
+                }
             }
-        }
-        for (int k = 0; k < size * size; ++k) {
-            h[k] += v[k];
+            for (int k = 0; k < size * size; ++k) {
+                h[k] += v[k];
+            }
         }
 
         node->set_mesh(Kinesis::generate_explicit_surface(h, size, size, { 4.0F, 4.0F }, 1.0F));
@@ -779,6 +1109,9 @@ void compose() {
     });
 }
 ```
+
+<Fragment slot="says">
+
 Run it. A flat skin lies in the window. Make a sound and it is struck, and the sound only strikes it:
 
 - **How high the sound is** picks where along the skin it lands, low at the left and high at the right
@@ -787,33 +1120,41 @@ Run it. A flat skin lies in the window. Make a sound and it is struck, and the s
 
 Whatever lands makes rings that spread, reach the edge, come back, and cross the rings from the other blows. After the sound has stopped the skin is still moving, and a loud clap at one spot leaves a pattern that takes seconds to die. The surface is a map of what kind of sound it was, and also a record of it.
 
-Each frame, every point is pulled toward the average of its four neighbours, which is what makes a ring travel. The sound only adds speed to a few points.
+Four times in each frame, every point is pulled toward the average of its four neighbours, which is what makes a ring travel. The sound only adds speed to a few points.
 
 Press **F** while it rings and you have the ripple frozen as an object.
 
 Change one thing at a time:
 
-- **`0.995F` to `0.9995F`:** it rings for a long time, and the patterns pile up
+- **`0.9985F` to `0.9999F`:** it rings for a long time, and the patterns pile up
 - **`0.35F` to `0.1F`:** slow, heavy waves. Do not raise it above `0.5F`, or the skin blows up
-- **`1.0F` to `4.0F` in the blow:** a tall surface from soft sounds
-- **`size = 64` to `128`:** a finer skin, four times the work each frame
-- **Swap `across` and `depth`:** pitch lands front to back, and sharpness left to right
+- **`0.11F` to `0.4F` in the blow:** a tall surface from soft sounds
+- **`size = 256` to `64`:** a coarse skin, where every blow is four times as wide and crosses in a quarter of the time, so the whole of it heaves
+- **Swap `cx` and `cy` in the blow:** pitch lands front to back, and sharpness left to right
+
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="a-spine-of-time">
 
 ### A Spine of Time
 
-`data/shaders/ember.frag`
+<Disclosure title={"The shader, `data/shaders/ember.frag`"}>
+
 ```glsl
 #version 460
 
 layout(location = 0) in vec3 in_color;
 layout(location = 1) in vec2 in_uv;
 layout(location = 2) in vec3 in_placed_pos;
+layout(location = 7) in vec3 in_normal;
 
 layout(location = 0) out vec4 out_color;
 
 void main()
 {
-    vec3 n = normalize(cross(dFdx(in_placed_pos), dFdy(in_placed_pos)));
+    vec3 n = normalize(in_normal);
     float light = abs(dot(n, normalize(vec3(0.5, 0.8, 0.6))));
     float age = in_uv.y;
     vec3 old = vec3(0.10, 0.14, 0.35);
@@ -822,32 +1163,87 @@ void main()
     out_color = vec4(colour * (0.25 + 0.75 * light), 1.0);
 }
 ```
-```cpp
-void compose() {
-    auto window = create_window({ "A Spine of Time", 1280, 800 });
-    window->show();
 
-    auto recording = vega.read_audio();
-    if (!recording) {
-        return;
+</Disclosure>
+
+<Disclosure title={"Above the program, `measure()` listens to the block"}>
+
+```cpp
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+struct Sound {
+    float loud = 0.0F;
+    float sharp = 0.0F;
+    float bass = 0.0F;
+    std::optional<float> high;
+    bool heard = false;
+};
+
+inline Sound measure(const std::shared_ptr<Buffers::AudioBuffer>& block) {
+    namespace Hear = Kinesis::Discrete;
+
+    const auto& samples = block->get_data();
+    const auto n = static_cast<uint32_t>(samples.size());
+    if (n < 16) {
+        return {};
     }
 
-    recording->set_looping(true);
-    auto block = get_io_manager()->hook_audio_container_to_buffers(recording)[0];
+    Sound sound;
+    sound.loud = static_cast<float>(Hear::rms(samples, 1, n, n)[0]);
+    sound.heard = sound.loud > 0.01F;
 
-    constexpr size_t points = 120;
-    auto path = std::make_shared<std::vector<glm::vec3>>(points, glm::vec3(0.0F));
-    auto loudness = std::make_shared<std::vector<double>>(points, 0.0);
+    const auto peaked = static_cast<float>(Hear::kurtosis(samples, 1, n, n)[0]);
+    sound.sharp = std::clamp((peaked + 1.5F) / 8.0F, 0.0F, 1.0F);
 
-    auto thread = [path, loudness] {
-        const auto taper = Kinesis::TimeMaps::piecewise_linear(*loudness, 1.0);
+    const auto low = static_cast<float>(Hear::low_frequency_energy(samples, 1, n, n, 0.02)[0]);
+    sound.bass = std::min(1.0F, std::sqrt(low) / 16.0F);
+
+    const auto pitch = static_cast<float>(
+        Hear::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
+    if (sound.heard && pitch > 0.0F) {
+        sound.high = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
+    }
+    return sound;
+}
+```
+
+</Disclosure>
+
+```cpp
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+}
+
+void compose() {
+    auto window = create_window({
+        .title = "A Spine of Time",
+        .width = 1280,
+        .height = 800,
+        .clear_color = { 0.07F, 0.05F, 0.12F, 1.0F },
+    });
+    window->show();
+
+    auto sampler = store(create_sampler(48000 * 60));
+    sampler->play_continuous(0, sampler->slice_from_stream().with_looping(true));
+    auto block = sampler->get_buffer();
+
+    constexpr size_t points = 240;
+    constexpr uint32_t sides = 48;
+    constexpr float follow = 0.15F;
+    auto& path = make_persistent(std::vector<glm::vec3>(points, glm::vec3(0.0F)));
+    auto& loudness = make_persistent(std::vector<double>(points, 0.0));
+    auto& aim = make_persistent(glm::vec3(0.0F));
+
+    auto thread = [&path, &loudness] {
+        const auto taper = Kinesis::TimeMaps::piecewise_linear(loudness, 1.0);
         return Kinesis::generate_tube(
-            std::span(*path),
-            [&taper](float t) { return 0.02F + 0.2F * static_cast<float>(taper(t)); },
-            12, true);
+            std::span(path),
+            [&taper](float t) { return 0.008F + 0.07F * static_cast<float>(taper(t)); },
+            sides, true);
     };
 
-    auto node = std::make_shared<MeshWriterNode>(points * 13 + 2);
+    auto node = std::make_shared<MeshWriterNode>(points * (sides + 1) + 2);
     node->set_mesh(thread());
 
     auto spine = vega.mint(StructureConfig::Object {
@@ -855,55 +1251,61 @@ void compose() {
         .render = { .target_window = window, .fragment_shader = "ember.frag" },
     });
 
-    bind_orbit_preset(window);
+    bind_orbit_preset(window, {
+        .focal_point = { 0.0F, -0.55F, 0.0F },
+        .initial_distance = 2.0F,
+        .initial_azimuth = 0.5F,
+        .initial_elevation = 0.25F,
+    });
 
-    schedule_metro(1.0 / 60.0, [node, block, path, loudness, thread]() {
-        const auto& samples = block->get_data();
-        const auto n = static_cast<uint32_t>(samples.size());
-        if (n < 16) {
-            return;
-        }
+    schedule_metro(1.0 / 60.0, [node, block, &path, &loudness, &aim, thread]() {
+        const Sound sound = measure(block);
 
-        const auto loud = static_cast<float>(Kinesis::Discrete::rms(samples, 1, n, n)[0]);
-        const auto bass = static_cast<float>(Kinesis::Discrete::low_frequency_energy(samples, 1, n, n, 0.02)[0]);
-        const auto sharp = static_cast<float>(Kinesis::Discrete::kurtosis(samples, 1, n, n)[0]);
-        const auto pitch = static_cast<float>(
-            Kinesis::Discrete::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
-        const bool heard = loud > 0.01F;
+        const glm::vec3 where = sound.heard
+            ? glm::vec3(sound.high.value_or(0.5F), sound.sharp, sound.bass)
+            : glm::vec3(0.5F);
+        const glm::vec3 target = 3.0F * (where - 0.5F);
+        const glm::vec3 last = path.back();
 
-        const float across = heard && pitch > 0.0F
-            ? std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F)
-            : 0.5F;
-        const float depth = heard ? std::clamp((sharp + 1.5F) / 8.0F, 0.0F, 1.0F) : 0.5F;
-        const float weight = heard ? std::min(1.0F, std::sqrt(bass) / 16.0F) : 0.5F;
+        std::rotate(path.begin(), path.begin() + 1, path.end());
+        aim += (target - aim) * follow;
+        path.back() = last + (aim - last) * follow;
 
-        const glm::vec3 target(3.0F * (across - 0.5F), 3.0F * (depth - 0.5F), 3.0F * (weight - 0.5F));
-        const glm::vec3 last = path->back();
-
-        std::rotate(path->begin(), path->begin() + 1, path->end());
-        path->back() = last + (target - last) * 0.25F;
-
-        std::rotate(loudness->begin(), loudness->begin() + 1, loudness->end());
-        loudness->back() = std::min(1.0, static_cast<double>(loud) * 4.0);
+        const double before = loudness.back();
+        std::rotate(loudness.begin(), loudness.begin() + 1, loudness.end());
+        loudness.back() = before + (std::min(1.0, static_cast<double>(sound.loud) * 4.0) - before) * 0.2;
 
         node->set_mesh(thread());
     }, "spine", Vruta::ProcessingToken::FRAME_ACCURATE);
 }
 ```
-Run it. A dialog opens, and you choose a recording. It plays on a loop through the speakers, and the block that is playing right now is the one the thread listens to. A short thread grows in the window as the sound goes, about two seconds long, with the newest end hot and the oldest end cold. Its place in space is the character of the sound: pitch is left and right, sharpness is up and down, and how much low sound there is is forward and back. It is thick where the sound was loud and a wire where it was quiet.
+
+<Fragment slot="says">
+
+Run it. A dialog opens, and you choose a recording. The first minute of it plays on a loop through the speakers, and the block that is playing right now is the one the thread listens to. A short thread grows in the window as the sound goes, about four seconds long, with the newest end hot and the oldest end cold. Its place in space is the character of the sound: pitch is left and right, sharpness is up and down, and how much low sound there is is forward and back. It is thick where the sound was loud and a wire where it was quiet.
 
 This is a picture of what the sound was like, not of its waveform. A passage that holds one note is a short line, a rising scale is a long sweep to the right, and speech is a tangle that goes back on itself at every syllable. The same passage twice draws nearly the same loop twice. In a silence the thread shrinks into the middle.
 
-`recording->set_looping(true)` is what keeps it going when the file ends. The hook gives back the buffer the file is playing through, one for each channel, and `[0]` is the first. From there it is the same kind of buffer as the microphone's, and the measurements are the same.
+The sampler keeps as much of the file as you ask for, here sixty seconds, and `with_looping(true)` keeps it going when that ends. `get_buffer()` gives back the buffer it is playing through. From there it is the same kind of buffer as the microphone's, and the measurements are the same.
+
+The thread follows the sound twice. `aim` goes a little of the way to where the sound is, and the thread goes a little of the way to `aim`, so it bends and has no corners.
 
 Change one thing at a time:
 
-- **`0.25F` to `0.6F`:** the thread follows the sound jerkily. `0.05F` is languid, and it only draws the long shape of a phrase
-- **`points = 120` to `300`:** a longer past, at a higher cost every frame
+- **`0.15F` to `0.6F` in `follow`:** the thread follows the sound jerkily. `0.04F` is languid, and it only draws the long shape of a phrase
+- **`points = 240` to `600`:** a longer past, at a higher cost every frame
 - **`3.0F` to `6.0F` in `target`:** a thread that fills the room
-- **`12` to `4` sides:** a ribbon of a few flat faces, hard-edged
+- **`sides = 48` to `4`:** a ribbon of a few flat faces, hard-edged
+
+</Fragment>
+
+</LessonProgram>
+
+</FilmBench>
 
 ### What You Achieved
+
+<FiguredList figures={['/images/foundations/moves-dance.jpg', '/images/foundations/moves-pot.jpg', '/images/foundations/moves-skin.jpg', '/images/foundations/moves-spine.jpg', 'mesh-object']} columns={3}>
 
 You have:
 
@@ -913,6 +1315,10 @@ You have:
 - Drawn the character of a sound as a thread through space
 - Kept any of these as a file
 
-Nothing here drew a shape by hand. A shape is a list of points and a list of triangles, a generator made the list from a rule, and the sound was one of the inputs to the rule. Each block heard a different side of the sound and let the shape have its own weight and memory. In the next section the form fills space as a volume.
+</FiguredList>
 
-</Disclosure>
+<p class="lesson-ends">Nothing here drew a shape by hand. A shape is a list of points and a list of triangles, a generator made the list from a rule, and the sound was one of the inputs to the rule. Each block heard a different side of the sound and let the shape have its own weight and memory. In the next section the form fills space as a volume.</p>
+
+</section>
+
+</FoundationLesson>

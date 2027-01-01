@@ -216,7 +216,9 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
                 assert f"Release date: {date[1]}\n" in markdown, url
     overview = (DIST / urlparse(foundations).path.strip("/") / "index.md").read_text(encoding="utf-8")
     assert all(f"]({url})" in overview for url in foundation_pages[1:])
-    assert "```cpp" not in overview, "The series overview should link to standalone examples"
+    opening = (PROJECT / "src/content/tutorials/sculpting-data/foundations.mdx").read_text(encoding="utf-8")
+    fences = r"^```cpp\n[\s\S]*?^```$"
+    assert re.findall(fences, overview, flags=re.M) == re.findall(fences, opening, flags=re.M), "The opening's programs changed in Markdown"
     granular = (DIST / urlparse(foundations).path.strip("/") / "03-cut-measure-recompose/index.md").read_text(encoding="utf-8")
     assert '```cpp\n#include "MayaFlux/WorkflowIncludes.hpp"' in granular, "C++ example changed in Markdown"
     musician_directory = DIST / urlparse(musician).path.strip("/")

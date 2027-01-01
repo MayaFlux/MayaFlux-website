@@ -103,11 +103,13 @@ def main():
             href = route + "#" + quote(fragment, safe="-_.!~*'()")
             target = nodes.get("passage:" + href)
             assert target and target["format"] == "heading", href
-    embedded = anchors[FOUNDATIONS]
-    for fragment in ("the-next-step", "the-next-step-2", "quiet-to-loud"):
+    for fragment in ("a-sound", "a-vdb", "an-alembic", "sound-explained"):
+        assert fragment in anchors[FOUNDATIONS].contents, f"Missing heading of the opening: {fragment}"
+    embedded = anchors["/tutorials/sculpting-data/foundations-old/"]
+    for fragment in ("what-you-achieved", "what-you-achieved-2"):
         assert fragment in embedded.contents, f"Missing embedded lesson heading: {fragment}"
         assert embedded.locations[fragment][1] > 0, f"Heading is outside its lesson: {fragment}"
-    assert embedded.counts.get("ki-55c477bce8e5-2") == 1, "Lost a published index link to a repeated heading"
+    assert embedded.counts.get("ki-0486b0415eef-2") == 1, "Lost a published index link to a repeated heading"
 
     musician = "/personas/musician_starting/"
     for study, count in (("grains", 5), ("lines", 6), ("past", 8), ("words", 6), ("pictures", 2)):
@@ -178,7 +180,7 @@ def main():
     assert any(
         p["href"].startswith(SAMPLING_AND_TAPS + "#")
         and "A time map is a function" in p["text"]
-        and anchors[SAMPLING_AND_TAPS].locations[unquote(urlsplit(p["href"]).fragment)] == ("p", 2)
+        and anchors[SAMPLING_AND_TAPS].locations[unquote(urlsplit(p["href"]).fragment)] == ("p", 1)
         for p in maps
     ), "The time-map explanation should resolve to its paragraph inside the nested disclosure"
     architecture = "source:https://github.com/MayaFlux/MayaFlux/blob/main/docs/Digital_Architecture.md"
@@ -204,10 +206,10 @@ def main():
     assert nodes["page:/onboarding/pure_data/"].get("compatibility") == "0.6.1"
     assert nodes["page:/onboarding/max_msp/"].get("compatibility") == "0.6.1"
     assert nodes["page:" + OPENFRAMEWORKS].get("compatibility") == "0.6.1"
-    for href in (FOUNDATIONS + "#the-next-step-2", GRANULAR_LESSON + "#the-next-step"):
+    for href in (GRANULAR_LESSON + "#the-next-step",):
         assert nodes["passage:" + href].get("compatibility") == "0.6.1", href
         lesson = nodes["passage:" + href].get("lesson", {})
-        assert (lesson.get("position"), lesson.get("total")) == (3, 7), href
+        assert (lesson.get("position"), lesson.get("total")) == (2, 6), href
         assert lesson.get("href") == FOUNDATIONS + "#lesson-cut-measure-recompose", href
     processing = "/tutorials/sculpting-data/processing_expression/"
     for route, total in ((processing, 7), (processing + "01-processing-expressions/", 5)):

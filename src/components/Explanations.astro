@@ -1,0 +1,101 @@
+---
+// The explanations of a lesson, read one at a time. The program they explain is their list of contents: each link of the chain opens what it does.
+// Without script they are the folds they are written as, and the chain links to them.
+interface Props {
+  /** What each explanation is about, in code, in the order they stand. */
+  chain: { id: string; code: string; title: string }[];
+  /** Where the lesson goes on once they are read. */
+  then?: { href: string; title: string };
+  id?: string;
+  title?: string;
+  /** The heading the title is, h3 under a heading of its own. */
+  as?: 'h2' | 'h3';
+  /** Closed until a link of the chain is chosen, with the chain as a line across the page. */
+  folded?: boolean;
+}
+
+const { chain, then, id = 'explanations', title = 'Explanations', as: Title = 'h2', folded = false } = Astro.props;
+---
+<explanations-read class="explained" data-then={then && JSON.stringify(then)} data-folded={folded || undefined}>
+  <Title id={id}>{title}</Title>
+  <div class="explained__room">
+    <nav aria-label={title} data-markdown-exclude="true">
+      <ol>{chain.map(({ id, code, title }) => <li><a href={`#${id}`}><code>{code}</code><span>{title}</span></a></li>)}</ol>
+    </nav>
+    <div class="explained__page">
+      <slot />
+      <a class="explained__next" href={then?.href} data-next data-markdown-exclude="true" hidden><small>Next</small><span></span></a>
+    </div>
+  </div>
+</explanations-read>
+
+<script>
+  for (const room of document.querySelectorAll<HTMLElement>('explanations-read')) {
+    const links = [...room.querySelectorAll<HTMLAnchorElement>('nav a')], next = room.querySelector<HTMLAnchorElement>('[data-next]')!;
+    const pages = links.map(({ hash }) => room.querySelector<HTMLDetailsElement>(hash)!);
+    const then: { href: string; title: string } | null = JSON.parse(room.dataset.then ?? 'null'), folded = 'folded' in room.dataset;
+    // On a wide page, code and drawings stand beside the sentences that lead to them.
+    for (const page of pages) {
+      const body = page.querySelector(':scope > :not(summary)')!;
+      let text: Element[] = [], pair: HTMLElement | undefined;
+      for (const block of [...body.children]) {
+        if (block.matches('pre, .amounts, table')) {
+          if (!pair) {
+            if (!text.length) continue;
+            pair = document.createElement('div');
+            pair.className = 'explained__pair';
+            pair.append(document.createElement('div'), document.createElement('div'));
+            text[0].before(pair);
+            pair.firstElementChild!.append(...text);
+            text = [];
+          }
+          pair.lastElementChild!.append(block);
+        } else {
+          pair = undefined;
+          if (block.matches('p, ul, ol')) text.push(block);
+          else text = [];
+        }
+      }
+      // What has no code to stand beside is set in two columns.
+      if (!folded) continue;
+      let run: Element[] = [];
+      for (const block of [...body.children, null]) {
+        if (block?.matches('p, ul, ol')) { run.push(block); continue; }
+        if (run.length > 1) {
+          const two = document.createElement('div');
+          two.className = 'explained__two';
+          run[0].before(two);
+          two.append(...run);
+        }
+        run = [];
+      }
+    }
+    const show = (n: number) => {
+      pages.forEach((page, each) => { page.open = each === n; links[each].toggleAttribute('data-read', each < n || links[each].hasAttribute('data-read')); });
+      links.forEach((link, each) => { if (each === n) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
+      const on = n < 0 ? null : links[n + 1] ? { href: links[n + 1].hash, title: links[n + 1].querySelector('span')!.textContent } : then;
+      next.hidden = !on;
+      if (on) { next.href = on.href; next.querySelector('span')!.textContent = on.title; }
+    };
+    const go = (event: MouseEvent, link: HTMLAnchorElement) => {
+      const n = links.findIndex(({ hash }) => hash === link.hash);
+      if (n < 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      // Chosen again, a folded one closes.
+      if (folded && link !== next && link.hasAttribute('aria-current')) { show(-1); return; }
+      history.replaceState(null, '', link.hash);
+      show(n);
+      // Only a reader who is past its beginning is taken there.
+      if (pages[n].getBoundingClientRect().top < 110) pages[n].scrollIntoView();
+      pages[n].querySelector('summary')!.focus({ preventScroll: true });
+    };
+    for (const link of [...links, next]) link.addEventListener('click', (event) => go(event, link));
+    pages.forEach((page, n) => {
+      page.querySelector('summary')!.addEventListener('click', (event) => event.preventDefault());
+      // Opened from a link to something in it.
+      page.addEventListener('toggle', () => { if (page.open && !links[n].hasAttribute('aria-current')) show(n); });
+    });
+    room.dataset.one = '';
+    show(Math.max(folded ? -1 : 0, pages.findIndex(({ open }) => open)));
+  }
+</script>

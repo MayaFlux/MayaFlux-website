@@ -1,0 +1,57 @@
+---
+// A lesson of Foundations. A word pressed in a program opens its explanation beside it, which stays in its place below as well.
+import '../styles/foundation-lesson.css';
+import '../styles/study-colors.css';
+import GuideMarks from './GuideMarks.astro';
+
+interface Props {
+  /** The colour of the lesson, one of study-colors.css. Its programs take the ones after it, each its own. */
+  accent: string;
+}
+
+const { accent } = Astro.props;
+---
+<foundation-lesson class="foundation-lesson" data-study-accent={accent}>
+  <GuideMarks accent={accent} />
+  <slot />
+  <dialog class="foundation-aside" aria-label="Explanation" data-markdown-exclude="true">
+    <form method="dialog"><button>Close</button></form>
+    <div data-explanation></div>
+  </dialog>
+</foundation-lesson>
+
+<script>
+  import { addCopyButton } from '../scripts/code-copy';
+
+  for (const lesson of document.querySelectorAll<HTMLElement>('foundation-lesson')) {
+    // A word of code in a sentence has the colour it has in the programs.
+    for (const word of lesson.querySelectorAll<HTMLElement>(':not(pre) > code:not(.crossing *, nav *)')) {
+      const text = word.textContent!;
+      word.dataset.word = /^[a-z_.]*\w*\(|^(windows|cut|select|select_by|sort|order|joined|spaced|scatter|contour|found|grammar|to_\w+|store)$/.test(text) ? 'call'
+        : /^-?[\d.]+$|^[A-Z_]{2,}$/.test(text) ? 'value' : /^\.?[A-Z]|::/.test(text) ? 'type' : 'name';
+    }
+    const aside = lesson.querySelector<HTMLDialogElement>(':scope > dialog')!, into = aside.querySelector('[data-explanation]')!;
+    let pressed: HTMLElement | undefined;
+    lesson.addEventListener('explain', (event) => {
+      const found = [...lesson.querySelectorAll<HTMLElement>('details > summary')]
+        .find(({ textContent }) => textContent!.trim().startsWith(`Expansion ${(event as CustomEvent<number>).detail}:`));
+      if (!found) return;
+      const body = found.nextElementSibling!.cloneNode(true) as HTMLElement;
+      body.removeAttribute('id');
+      body.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+      body.querySelectorAll('.copy-btn').forEach((button) => button.remove());
+      body.querySelectorAll('pre').forEach(addCopyButton);
+      const heading = document.createElement('p');
+      heading.className = 'foundation-aside__title';
+      heading.textContent = found.textContent!.replace(/^\s*Expansion \d+:\s*/, '');
+      into.replaceChildren(heading, body);
+      pressed?.removeAttribute('data-open');
+      pressed = event.target as HTMLElement;
+      pressed.setAttribute('data-open', '');
+      if (!aside.open) aside.show();
+      aside.scrollTop = 0;
+    });
+    aside.addEventListener('close', () => { pressed?.removeAttribute('data-open'); pressed?.focus(); });
+    lesson.addEventListener('keydown', (event) => { if (event.key === 'Escape' && aside.open) aside.close(); });
+  }
+</script>
