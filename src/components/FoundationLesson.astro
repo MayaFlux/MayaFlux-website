@@ -1,8 +1,18 @@
 ---
 // A lesson of Foundations. A word pressed in a program opens its explanation beside it, which stays in its place below as well.
 import '../styles/foundation-lesson.css';
+import '../styles/study-colors.css';
+import GuideMarks from './GuideMarks.astro';
+
+interface Props {
+  /** The colour of the lesson, one of study-colors.css. Its programs take the ones after it, each its own. */
+  accent: string;
+}
+
+const { accent } = Astro.props;
 ---
-<foundation-lesson class="foundation-lesson">
+<foundation-lesson class="foundation-lesson" data-study-accent={accent}>
+  <GuideMarks accent={accent} />
   <slot />
   <dialog class="foundation-aside" aria-label="Explanation" data-markdown-exclude="true">
     <form method="dialog"><button>Close</button></form>

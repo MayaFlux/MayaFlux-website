@@ -4,6 +4,8 @@ import type React from 'react';
 /** A program of a bench, and the one thing that is different in each other version of it. */
 export interface Program { id: string; title: string; versions: { from?: string; to?: string }[] }
 
+const ACCENTS = ['mint', 'amber', 'lavender', 'coral', 'blue', 'rose', 'lime'];
+
 /** Put the text at an offset of some code in an element, whatever it was coloured with. */
 function wrap(code: HTMLElement, text: string, offset: number, element: HTMLElement) {
   const range = document.createRange();
@@ -82,6 +84,14 @@ export function useBench(programs: Program[], terms: Record<string, number>) {
     resume.current = !after.current!.paused;
     setVersion(n);
   };
+
+  // Each program of a lesson has a colour of its own, the first that of the lesson. The logo beside the page is drawn in it while the program plays.
+  useEffect(() => {
+    const bench = root.current!, lesson = bench.closest<HTMLElement>('.foundation-lesson');
+    if (!lesson) return;
+    const tabs = [...lesson.querySelectorAll('.crossing [role="tab"]')], first = tabs.indexOf(bench.querySelector('[role="tab"]')!);
+    bench.dataset.studyAccent = ACCENTS[(ACCENTS.indexOf(lesson.dataset.studyAccent!) + first + on) % ACCENTS.length];
+  }, [on]);
 
   useEffect(() => {
     programs.forEach((program, n) => {

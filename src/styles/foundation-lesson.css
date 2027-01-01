@@ -1,13 +1,19 @@
-/* The look of Foundations. In the figures, each part of a recording has a colour and keeps it. The text has the colours the rest of the site gives to Markdown, and code in it those of the programs. */
-body:has(.foundation-lesson) {
-  background: #0e0f12;
-}
+/* The look of Foundations, which is that of the guides: their paper, type and colours. In the figures, each part of a recording has a colour and keeps it. The text has the colours the rest of the site gives to Markdown, and code in it those of the programs. */
+article:has(> .foundation-lesson[data-study-accent="amber"]) { --study-accent: #e5b96e; }
+article:has(> .foundation-lesson[data-study-accent="lavender"]) { --study-accent: #c4a7e7; }
+article:has(> .foundation-lesson[data-study-accent="blue"]) { --study-accent: #8bbfe8; }
+article:has(> .foundation-lesson[data-study-accent="coral"]) { --study-accent: #ee9f97; }
+article:has(> .foundation-lesson[data-study-accent="mint"]) { --study-accent: #8cd4bd; }
+article:has(> .foundation-lesson[data-study-accent="rose"]) { --study-accent: #e2a9cc; }
+article:has(> .foundation-lesson[data-study-accent="lime"]) { --study-accent: #bfd589; }
 
 .foundation-lesson,
 article:has(> .foundation-lesson) > h1 {
   --ink: #eceae6;
   --soft: #a9a8ab;
-  --line: #2a2c33;
+  --line: #35353a;
+  --font-body: Georgia, "Times New Roman", serif;
+  --heading: color-mix(in srgb, var(--study-accent) 65%, #fff);
   --early: oklch(0.66 0.16 275);
   --late: oklch(0.86 0.14 85);
   display: block;
@@ -16,10 +22,10 @@ article:has(> .foundation-lesson) > h1 {
 }
 
 article:has(> .foundation-lesson) > h1 {
-  color: var(--heading);
+  color: var(--study-accent);
   margin-block: 1.5rem 2.5rem;
   font-size: clamp(2.6rem, 6.4vw, 5.2rem);
-  font-weight: 650;
+  font-weight: 400;
   line-height: 0.98;
   letter-spacing: -0.045em;
   text-shadow: none;
@@ -27,15 +33,15 @@ article:has(> .foundation-lesson) > h1 {
 
 .foundation-lesson :is(p, ul, ol) {
   max-inline-size: 66ch;
-  font-size: 1.06rem;
-  line-height: 1.65;
+  font-size: 1.16rem;
+  line-height: 1.6;
 }
 
 .foundation-lesson h3 {
   margin-block: 7rem 1.5rem;
   color: var(--heading);
   font-size: clamp(1.8rem, 3.4vw, 2.7rem);
-  font-weight: 620;
+  font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
@@ -44,7 +50,7 @@ article:has(> .foundation-lesson) > h1 {
   overflow-wrap: anywhere;
   padding: 0.12em 0.36em;
   border-color: var(--line);
-  background: #191b21;
+  background: var(--code-bg);
   color: #adbac7;
   font-size: 0.88em;
 }
@@ -53,7 +59,7 @@ article:has(> .foundation-lesson) > h1 {
 .content .foundation-lesson code[data-word="type"] { color: #f69d50; }
 .content .foundation-lesson code[data-word="value"] { color: #6cb6ff; }
 
-.foundation-lesson strong { color: #fff; font-weight: 650; }
+.foundation-lesson strong { color: #fff; font-weight: 700; }
 
 .content .foundation-lesson :is(ul, ol) { margin-inline-start: 0; padding-inline-start: 1.2rem; }
 
@@ -82,11 +88,11 @@ article:has(> .foundation-lesson) > h1 {
   padding: 0.5rem 0;
   border-block-end: 3px solid transparent;
   font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.01em;
 }
 
-.crossing .crossing__tabs button[aria-selected="true"] { border-color: var(--heading); color: var(--ink); }
+.crossing .crossing__tabs button[aria-selected="true"] { border-color: var(--study-accent); color: var(--study-accent); }
 
 /* The tab says it. It stays for the outline and for those who listen to the page. */
 .content .foundation-lesson .plate h3 {
@@ -117,7 +123,7 @@ article:has(> .foundation-lesson) > h1 {
   list-style: none;
 }
 
-.content .foundation-lesson .crossing__parts li { margin: 0; padding-inline-end: 0.4rem; font-size: 1rem; font-weight: 600; line-height: 1.2; transition: opacity 0.12s; }
+.content .foundation-lesson .crossing__parts li { margin: 0; padding-inline-end: 0.4rem; font-size: 1rem; font-weight: 700; line-height: 1.2; transition: opacity 0.12s; }
 
 /* While it plays, the names say what is heard. */
 .content .foundation-lesson .crossing[data-playing] .crossing__parts li:not([data-heard]) { opacity: 0.28; }
@@ -191,11 +197,11 @@ article:has(> .foundation-lesson) > h1 {
 
 .content .foundation-lesson pre.astro-code {
   margin: 0;
-  padding: 1.1rem 0 1.1rem 1.1rem;
-  border: 0;
-  border-inline-start: 1px solid var(--line);
-  background: none !important;
-  box-shadow: none;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0d0f12 !important;
+  box-shadow: inset 0 0 8px rgb(0 0 0 / 40%);
   font-size: 0.81rem;
   line-height: 1.75;
 }
@@ -209,7 +215,7 @@ article:has(> .foundation-lesson) > h1 {
 
 .content .foundation-lesson .readings__parts { position: relative; max-inline-size: none; margin: 0; padding: 0; list-style: none; }
 
-.content .foundation-lesson .readings__parts li { margin: 0; padding-inline-end: 0.8rem; font-size: 0.95rem; font-weight: 600; line-height: 1; text-align: end; transition: opacity 0.1s; }
+.content .foundation-lesson .readings__parts li { margin: 0; padding-inline-end: 0.8rem; font-size: 0.95rem; font-weight: 700; line-height: 1; text-align: end; transition: opacity 0.1s; }
 
 .content .foundation-lesson .readings__parts[data-plain] li { position: absolute; inset-inline: 0; }
 
@@ -260,7 +266,7 @@ article:has(> .foundation-lesson) > h1 {
 
 .foundation-lesson .films .crossing__play { color: var(--ink); font-size: 1.25rem; }
 
-.foundation-lesson .films__key { max-inline-size: none; margin: 0 0 0 auto; font-size: 0.95rem; font-weight: 600; }
+.foundation-lesson .films__key { max-inline-size: none; margin: 0 0 0 auto; font-size: 0.95rem; font-weight: 700; }
 
 .films__key span { margin-inline-start: 1rem; }
 
@@ -370,7 +376,7 @@ article:has(> .foundation-lesson) > h1 {
   margin-block: 0 2.5rem;
   color: var(--heading);
   font-size: clamp(2.2rem, 4.6vw, 3.7rem);
-  font-weight: 640;
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
@@ -393,7 +399,7 @@ article:has(> .foundation-lesson) > h1 {
 
 .figured .grain-figure { align-self: end; }
 
-.foundation-lesson > .figured > p { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+.foundation-lesson > .figured > p { font-size: 1.6rem; font-weight: 400; letter-spacing: -0.02em; }
 
 .foundation-lesson > .figured li { font-size: 1.2rem; line-height: 1.5; }
 
@@ -441,7 +447,7 @@ article:has(> .foundation-lesson) > h1 {
 .content .foundation-lesson summary {
   padding-block: 0.8rem;
   color: var(--heading);
-  font: 620 1.3rem/1.3 var(--font-body);
+  font: 400 1.4rem/1.3 var(--font-body);
   cursor: pointer;
 }
 
@@ -480,7 +486,7 @@ article:has(> .foundation-lesson) > h1 {
 
 .explained__next small { color: var(--soft); font-size: 0.95rem; }
 
-.explained__next span { font-size: 1.5rem; font-weight: 620; letter-spacing: -0.02em; }
+.explained__next span { font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; }
 
 .explained__next:hover span { color: var(--late); }
 
@@ -530,7 +536,7 @@ article:has(> .foundation-lesson) > h1 {
   cursor: pointer;
 }
 
-.foundation-lesson .foundation-aside__title { color: var(--heading); font-size: 1.6rem; font-weight: 620; line-height: 1.15; letter-spacing: -0.02em; }
+.foundation-lesson .foundation-aside__title { color: var(--heading); font-size: 1.6rem; font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
 
 @media (max-width: 62rem) {
   .content .foundation-lesson .crossing__parts { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
