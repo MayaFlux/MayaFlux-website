@@ -122,8 +122,11 @@ def draw(folder, material):
 
     with ThreadPoolExecutor(4) as several:
         list(several.map(one, FILMS))
-    data = {name.replace('_', '-'): data[name.replace('_', '-')] for name in FILMS}
-    (SITE / 'src/data/foundationsFilms.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    # The films of the other lessons stay as they are.
+    place = SITE / 'src/data/foundationsFilms.json'
+    kept = json.loads(place.read_text()) if place.exists() else {}
+    kept |= {name.replace('_', '-'): data[name.replace('_', '-')] for name in FILMS}
+    place.write_text(json.dumps(kept, separators=(',', ':')) + '\n')
 
 
 def figures(material):

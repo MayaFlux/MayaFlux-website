@@ -42,6 +42,14 @@ const all: Record<string, Drawn[]> = {
   'line-walk': [{ at: through(walked) }],
   'line-each': [{ at: (t) => 0.5 + 0.4 * Math.sin(t * 7) }, { at: (t) => 0.5 + 0.4 * Math.sin(t * 10.5) }],
   'line-obeys': [{ at: (t) => 0.5 + 0.4 * Math.sin(t * 9) }, { at: through(walked), faint: true }],
+  // Layers of a ring: the faint line is now, and the other the moment the layer reads.
+  'line-lag': [{ at: (t) => t, faint: true }, { at: (t) => t - 0.22, from: 0.22 }],
+  'line-lag-map': [{ at: (t) => t, faint: true }, { at: (t) => t - wave(t, 0.06, 0.42, 1.2), from: 0.1 }],
+  'line-free': [{ at: (t) => t, faint: true }, { at: (t) => 0.2 + (t - 0.2) * 0.5, from: 0.2 }, { at: () => 0.45, from: 0.45 }, { at: (t) => 0.75 - (t - 0.75) * 1, from: 0.75 }],
+  'line-smooth': [{ at: (t) => t, faint: true }, { at: (t) => t * 0.45 }],
+  'line-enters': [{ at: (t) => t, faint: true }, { at: (t) => t - 0.08, from: 0.5 }],
+  'line-steps': [{ at: (t) => t, faint: true }, { at: (t) => Math.floor(t * 9) / 9 - 0.06, from: 0.12 }],
+  'line-ring': [{ at: (t) => t }, { at: (t) => Math.max(0, t - 0.36), from: 0.36 }],
   'line-behind': [{ at: (t) => t, faint: true }, { at: (t) => t - 0.06, from: 0.06 }, { at: (t) => t - 0.05 - 0.4 * t, from: 0.09 }, { at: (t) => t - wave(t + 0.1, 0.1, 0.34, 0.9), from: 0.2 }],
 };
 const drawn = all[name];

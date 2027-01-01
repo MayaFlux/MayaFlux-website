@@ -67,7 +67,8 @@ folder, pick where the projects go and create them. Or in a terminal:
 
     Weave new --from <this folder> <where the projects go>
 
-Each program asks for its picture or its sound when it starts. Those it is shown with
+Most programs ask for a picture or a sound when they start. Where one says path/to, write
+the path of yours. Those it is shown with
 are in the material folder here, and your own do as well. Who made them is on the page of
 the lesson.
 """
@@ -86,8 +87,9 @@ def lesson_programs(bundle):
             other, old, new = bundle["same_as"][key]
             code = [codes[other][0].replace(f'"{old}"', f'"{new}"')]
             assert f'"{new}"' in code[0], key
-        assert len(code) == 1, f"{key} has {len(code)} programs"
-        includes = re.findall(r"^#include .*$", code[0], re.M)
+        code = ["\n".join(code)]
+        assert code[0].count("void compose()") == 1, f"{key} has no program, or more than one"
+        includes = [*dict.fromkeys(re.findall(r"^#include .*$", code[0], re.M))]
         body = re.sub(r"^#include .*\n\n?", "", code[0], flags=re.M)
         settings = "" if re.search(r"^void settings\(\)", body, re.M) else "void settings()\n{\n}\n\n"
         folder = key.replace("-", "_")

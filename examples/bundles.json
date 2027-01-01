@@ -272,7 +272,8 @@
           "duet.flac"
         ],
         "forking-the-past": []
-      }
+      },
+      "asks": "A file dialog opens when a program runs. Your own recording does as well, if it is at least three seconds long."
     },
     {
       "id": "foundations-cut",
@@ -301,7 +302,8 @@
         "retold-by-its-own-pieces": [
           "journey-two.flac"
         ]
-      }
+      },
+      "asks": "A file dialog opens when a program runs. Your own recording does as well, best a minute or more long."
     },
     {
       "id": "foundations-picture",
@@ -334,7 +336,33 @@
           "puppet.jpg",
           "duet.flac"
         ]
-      }
+      },
+      "asks": "A file dialog opens for the picture, and another for the sound. Your own do as well."
+    },
+    {
+      "id": "foundations-stacks",
+      "title": "A Picture Made of Many",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/05-a-picture-made-of-many.mdx",
+      "material": {
+        "a-pile-of-pictures": [
+          "faces"
+        ],
+        "stones-in-a-ring": [
+          "actors"
+        ],
+        "emergence": [
+          "faces"
+        ],
+        "time-is-not-one-place": [
+          "staffs.mp4"
+        ],
+        "paint-time": [
+          "staffs.mp4",
+          "painted.png",
+          "drums.flac"
+        ]
+      },
+      "asks": "Where a program says path/to, write where your pictures or your film are. The first asks for eight pictures and the second for twenty-four."
     }
   ]
 }

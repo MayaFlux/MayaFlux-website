@@ -5,6 +5,8 @@ import FilmStrip from './FilmStrip';
 import films from '../data/foundationsFilms.json';
 
 interface Props {
+  /** Which words of the programs open an explanation: those of lesson 4, or those of lesson 5. */
+  about?: 'shaders' | 'stacks';
   programs: {
     id: string;
     title: string;
@@ -15,10 +17,14 @@ interface Props {
   }[];
 }
 
-const all: Record<string, { src: string; still: string; picture: string }> = films;
+const { about = 'shaders' } = Astro.props;
+const all: Record<string, { src: string; still: string; picture: string; width?: number; height?: number }> = films;
+const PICTURED: Record<string, string> = { stills: 'The pictures', staffs: 'The film' };
 const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => ({
   ...program,
   picture: all[take]?.picture,
+  pictured: PICTURED[all[take]?.picture.split('/').at(-1)!.replace('.jpg', '')] ?? 'The picture',
+  ratio: (all[take]?.width ?? 16) / (all[take]?.height ?? 9),
   versions: [{ take }, ...changes].map((version) => {
     const film = all[version.take];
     if (!film) throw new Error(`FilmBench: there is no film "${version.take}"`);
@@ -27,7 +33,7 @@ const programs = Astro.props.programs.map(({ take, changes = [], ...program }) =
 }));
 ---
 <div class="bench-of-one">
-  <FilmStrip client:load programs={programs} />
+  <FilmStrip client:load programs={programs} about={about} />
   <div class="bench-of-one__by"><slot name="by" /></div>
   <slot />
   <script is:inline>

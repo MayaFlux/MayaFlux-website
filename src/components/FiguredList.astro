@@ -7,14 +7,16 @@ interface Props {
   /** The drawing of each item, in their order. */
   figures: string[];
   columns?: number;
+  /** The pictures are shown whole, because their shape is part of what they say. */
+  square?: boolean;
 }
 
-const { figures, columns = figures.length } = Astro.props;
+const { figures, columns = figures.length, square = false } = Astro.props;
 const list = await Astro.slots.render('default');
 const [before, ...items] = list.split(/<li>/);
 if (items.length !== figures.length) throw new Error(`FiguredList: ${items.length} items and ${figures.length} drawings`);
 ---
-<div class="figured" style={`--columns: ${columns}`}>
+<div class:list={['figured', { 'figured--square': square }]} style={`--columns: ${columns}`}>
   <Fragment set:html={before.replace(/<[uo]l>\s*$/, '')} />
   <ul>{items.map((item, n) => <li>{figures[n].startsWith('/images/') ? <img class="grain-figure" src={figures[n]} alt="" loading="lazy" decoding="async" /> : figures[n].startsWith('line-') ? <LineFigure name={figures[n]} /> : <GrainFigure name={figures[n]} />}<div><Fragment set:html={item.replace(/<\/li>[\s\S]*$/, '')} /></div></li>)}</ul>
 </div>

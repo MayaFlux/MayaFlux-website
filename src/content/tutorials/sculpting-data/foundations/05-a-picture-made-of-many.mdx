@@ -9,14 +9,81 @@ compatibility: "0.6.1"
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
+import Explanations from '../../../../components/Explanations.astro';
+import FiguredList from '../../../../components/FiguredList.astro';
+import FilmBench from '../../../../components/FilmBench.astro';
+import FoundationLesson from '../../../../components/FoundationLesson.astro';
+import LessonProgram from '../../../../components/LessonProgram.astro';
 
-### The Next Step
+export const programs = [
+  { id: 'a-pile-of-pictures', title: 'A Pile of Pictures', take: 'pile' },
+  { id: 'stones-in-a-ring', title: 'Stones in a Ring', take: 'stones', changes: [
+    { take: 'stones-arms', from: '2.4F', to: '0.5F' },
+    { take: 'stones-large', from: '0.07F', to: '0.14F' },
+    { take: 'stones-slow', from: 'value - 0.01', to: 'value - 0.002' },
+    { take: 'stones-rare', from: 'Impulse(2.0F)', to: 'Impulse(0.4F)' },
+  ] },
+];
+
+export const tries = [
+  { id: 'emergence', title: 'Emergence', take: 'emerge', changes: [
+    { take: 'emerge-drift', from: '0.6 * std::sin(t * 1.3) + 0.4 * std::sin(t * 3.7 + 1.0)', to: '0.6 * std::sin(t * 0.2) + 0.4 * std::sin(t * 0.5 + 1.0)' },
+    { take: 'emerge-clean', from: 'spread = 0.5 + 0.5 * std::sin(t * 0.9 + 2.0)', to: 'spread = 0.0' },
+    { take: 'emerge-dust', from: '90.0', to: '300.0' },
+    { take: 'emerge-flakes', from: '90.0', to: '20.0' },
+    { take: 'emerge-hold', from: 'knobs.z * 8.0', to: 'knobs.z * 1.0' },
+    { take: 'emerge-six', from: 'pictures("path/to/stills", 30)', to: 'pictures("path/to/stills", 6)' },
+  ] },
+  { id: 'time-is-not-one-place', title: 'Time Is Not One Place', take: 'moments', changes: [
+    { take: 'moments-nervous', from: 'Impulse(0.37F)', to: 'Impulse(1.3F)' },
+    { take: 'moments-still', from: '*phase += 2.5', to: '*phase += 0.0' },
+    { take: 'moments-mosaic', from: 'vec2(3.0, 2.0)', to: 'vec2(12.0, 8.0)' },
+    { take: 'moments-creep', from: 'speed(0.0)', to: 'speed(0.05)' },
+  ] },
+  { id: 'paint-time', title: 'Paint Time', take: 'paint', changes: [
+    { take: 'paint-loud', from: 'level * 8.0', to: 'level * 2.0' },
+    { take: 'paint-far', from: 'lag(0.25 * i)', to: 'lag(0.5 * i)' },
+    { take: 'paint-slow', from: '* 0.1;', to: '* 0.01;' },
+  ] },
+];
+
+export const chain = [
+  { id: 'a-layer-stack-is-one-texture', code: 'create_chimera()', title: 'A Layer Stack Is One Texture' },
+  { id: 'where-layers-come-from', code: '.layer().from()', title: 'Where Layers Come From' },
+  { id: 'the-ring-and-what-it-costs', code: 'builder.record()', title: 'The Ring and What It Costs' },
+  { id: 'the-verbs-of-a-ring-layer', code: '.lag() .speed()', title: 'The Verbs of a Ring Layer' },
+  { id: 'what-the-shader-receives', code: 'layerData[2 * i]', title: 'What the Shader Receives' },
+  { id: 'knobs-controls-and-staying-alive', code: 'builder.every()', title: 'Knobs, Controls and Staying Alive' },
+  { id: 'driving-a-chimera-from-sound', code: 'pulse->on_impulse()', title: 'Driving a Chimera From Sound' },
+  { id: 'emergence-by-order', code: 'sort_values()', title: 'Emergence by Order' },
+  { id: 'a-layer-from-the-gpu', code: 'get_output_image(0)', title: 'A Layer From the GPU' },
+];
+
+<FoundationLesson>
+
+<h3 id="the-next-step">The Next Step</h3>
+
+<div class="lesson-opens">
 
 A picture is a grid of numbers. A stack of pictures is a much bigger block of numbers: a still, a film, a moment from a minute ago, all held at once as the layers of a single texture. The shader can read any layer at any pixel, so it can lay them out like stones, sort them, or let each corner of the picture live in a different moment.
 
 A Chimera is what fills that stack. You say what each layer is made of, a photograph, a film, a moment from the past, and the shader says what the pile means.
 
-Every block below needs one small helper, which lists the pictures in a folder. Paste it above `compose()` in each file, together with the include:
+<ExampleDownload bundle="foundations-stacks" float={false} />
+
+</div>
+
+<FilmBench about="stacks" programs={programs}>
+
+<p slot="by">The pictures are pages of an <a href="https://clevelandart.org/art/1988.105">Album of Actor Portraits</a>, Japan, about 1790 to 1810, from the Cleveland Museum of Art, in the public domain.</p>
+
+<LessonProgram id="a-pile-of-pictures">
+
+### A Pile of Pictures
+
+<Disclosure title={"Above the program, `pictures()` lists a folder"}>
+
 ```cpp
 #include "MayaFlux/Kakshya/Source/DynamicVideoStream.hpp"
 
@@ -34,11 +101,15 @@ inline std::vector<std::string> pictures(const std::string& folder, size_t limit
     return found;
 }
 ```
-Save each shader in the `data/shaders` folder of your project, under the name written above it. The code asks for it by that file name alone. The program looks for `data/shaders` in the folder you run it from, and one folder up, so run it from the project folder or its build folder. If the window stays blank or never appears, the shader was not found: look in the terminal for an error about failing to read the shader, and check the folder and the name. Use a folder with at least eight photographs for the first block and at least twenty-four for the second, written as `path/to/stills`.
 
-### A Pile of Pictures
+</Disclosure>
 
 ```cpp
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+}
+
 void compose() {
     auto window = create_window({ "A Pile of Pictures", 1024, 1024 });
     window->show();
@@ -68,12 +139,23 @@ void compose() {
     store(builder.start());
 }
 ```
+
+<Fragment slot="says">
+
 Run this code. All eight pictures are in the window at once, as layers of one texture, and each breathes at its own pace. At any moment two or three of them are strong and the rest are a faint trace, so you see double and triple exposures, a face over a street over a field, and then one of them sinks away and another rises out of the mix. It never settles on one picture.
 
 The default shader does the mixing. It takes a mean of all the layers, weighted by each layer's `level`. Nothing else is happening: eight pictures, and eight numbers that change sixty times a second. The next blocks replace the shader, so that the pile means something other than a mix.
 
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="stones-in-a-ring">
+
 ### Stones in a Ring
-`data/shaders/stones.frag`
+
+<Disclosure title={"The shader, `data/shaders/stones.frag`"}>
+
 ```glsl
 #version 460
 #extension GL_EXT_buffer_reference : require
@@ -128,7 +210,37 @@ void main()
     outColor = vec4(colour, 1.0);
 }
 ```
+
+</Disclosure>
+
+<Disclosure title={"Above the program, `pictures()` lists a folder"}>
+
 ```cpp
+#include "MayaFlux/Kakshya/Source/DynamicVideoStream.hpp"
+
+inline std::vector<std::string> pictures(const std::string& folder, size_t limit)
+{
+    std::vector<std::string> found;
+    for (const auto& entry : std::filesystem::directory_iterator(folder)) {
+        const auto extension = entry.path().extension().string();
+        if (extension == ".png" || extension == ".jpg") {
+            found.push_back(entry.path().string());
+        }
+    }
+    std::sort(found.begin(), found.end());
+    found.resize(std::min(found.size(), limit));
+    return found;
+}
+```
+
+</Disclosure>
+
+```cpp
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+}
+
 void compose() {
     auto window = create_window({ "Stones in a Ring", 1024, 1024 });
     window->show();
@@ -172,9 +284,23 @@ void compose() {
     });
 }
 ```
+
+<Fragment slot="says">
+
 Run this code. A silent pulse every half second, and with each pulse a photograph is laid on a warm ground, each as a soft disc, spiralling outward from the middle the way seeds sit in a flower. They overlap like leaves. When the last stone is down the pulse goes on for six more beats, and then the tide takes them: every stone fades out slowly, and the laying starts again from the centre.
 
 Each photograph is cropped to a disc by the shader, so pictures without a transparent background work. Where a stone lies and how big it is comes from `params`, one four-number set per layer. How visible it is comes from `level`.
+
+Then change one thing at a time:
+
+- **`2.4F` to `0.5F`:** the stones fall in tight curling arms instead of a sunflower
+- **`0.07F` to `0.14F`:** large stones that bury each other
+- **`0.01` to `0.002`:** a very slow tide, so the next laying begins before the last has gone
+- **`Impulse(2.0F)` to `Impulse(0.4F)`:** one stone every two and a half seconds
+
+</Fragment>
+
+<Fragment slot="more">
 
 <Disclosure title={"Also: A Node That Only Keeps Time"}>
 
@@ -187,12 +313,13 @@ Leave the line out and the stones are laid to an audible click. Any node can be 
 
 </Disclosure>
 
-Then change one thing at a time:
+</Fragment>
 
-- **`2.4F` to `0.5F`:** the stones fall in tight curling arms instead of a sunflower
-- **`0.07F` to `0.14F`:** large stones that bury each other
-- **`0.01` to `0.002`:** a very slow tide, so the next laying begins before the last has gone
-- **`Impulse(2.0F)` to `Impulse(0.4F)`:** one stone every two and a half seconds
+</LessonProgram>
+
+</FilmBench>
+
+<FiguredList figures={['/images/foundations/stills.jpg', '/images/foundations/moves-pile.jpg', '/images/foundations/moves-stones.jpg', '/images/foundations/moves-stones-large.jpg']}>
 
 You have, in both blocks:
 
@@ -201,9 +328,11 @@ You have, in both blocks:
 - A shader that decides how the layers are read
 - Numbers per layer, placement and visibility, that you can change while it runs
 
-<Disclosure title={"Explanations"}>
+</FiguredList>
 
-<Disclosure title={"Expansion 1: A Layer Stack Is One Texture"}>
+<Explanations chain={chain} then={{ href: '#try-it', title: 'Try It' }}>
+
+<Disclosure id="a-layer-stack-is-one-texture" title={"Expansion 1: A Layer Stack Is One Texture"}>
 
 An array texture is a texture with many layers of the same size. The shader reads one with a third coordinate, the layer:
 ```glsl
@@ -226,9 +355,11 @@ The shader is set through the render config, like any other:
 ```
 A name ending in `.frag` is compiled from source when the program starts, and one ending in `.frag.spv` is loaded already compiled.
 
+The layers hold the numbers of your pictures as their files have them. `settings()` asks for a window that shows those numbers as they are. Without it the window brightens them, and the pictures come out pale.
+
 </Disclosure>
 
-<Disclosure title={"Expansion 2: Where Layers Come From"}>
+<Disclosure id="where-layers-come-from" title={"Expansion 2: Where Layers Come From"}>
 
 After `layer()`, one call says what fills it:
 ```cpp
@@ -244,17 +375,21 @@ When a picture is not the size of the layer, a fit decides how it lands. The thi
 ```cpp
 builder.layer().from("path/to/wide.png").fit(Portal::Graphics::FitMode::COVER);
 ```
+<FiguredList figures={['/images/foundations/fit-stretch.jpg', '/images/foundations/fit-contain.jpg', '/images/foundations/fit-cover.jpg', '/images/foundations/fit-center.jpg', '/images/foundations/fit-tile.jpg']} columns={3} square>
+
 - `STRETCH` squeezes the whole picture onto the layer
 - `CONTAIN` keeps its shape and centres it, the rest of the layer stays transparent black
 - `COVER` keeps its shape and fills the layer, cropping the picture
 - `CENTER` does not scale it, and clips what does not fit
 - `TILE` and `TILE_MIRRORED` repeat it at its own size
 
+</FiguredList>
+
 If a picture is a different size and no fit is given anywhere, the layer is not filled, and nothing is logged. When a layer stays empty, check the sizes first.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 3: The Ring and What It Costs"}>
+<Disclosure id="the-ring-and-what-it-costs" title={"Expansion 3: The Ring and What It Costs"}>
 
 A film or a camera is brought in by recording it into a ring, a fixed number of frames that always holds the most recent ones. Layers then read moments out of the ring:
 ```cpp
@@ -270,12 +405,15 @@ The camera asks which camera and which mode, and the ring is sized from the mode
 
 **What it costs.** A frame is its width times its height times four bytes, and the ring keeps all of them in memory:
 
-| Size | One frame | A 600 frame ring (10 s) |
-|------|-----------|-------------------------|
-| 640 by 360 | 0.9 MB | 550 MB |
-| 640 by 480 | 1.2 MB | 740 MB |
-| 1280 by 720 | 3.7 MB | 2.2 GB |
-| 1920 by 1080 | 8.3 MB | 5 GB |
+<table class="costs">
+  <thead><tr><th>Size</th><th>One frame</th><th>A 600 frame ring (10 s)</th></tr></thead>
+  <tbody>
+    <tr><td>640 by 360</td><td>0.9 MB</td><td><span style="--much: 11%">550 MB</span></td></tr>
+    <tr><td>640 by 480</td><td>1.2 MB</td><td><span style="--much: 15%">740 MB</span></td></tr>
+    <tr><td>1280 by 720</td><td>3.7 MB</td><td><span style="--much: 44%">2.2 GB</span></td></tr>
+    <tr><td>1920 by 1080</td><td>8.3 MB</td><td><span style="--much: 100%">5 GB</span></td></tr>
+  </tbody>
+</table>
 
 Every layer costs a frame of video memory too, and every ring layer is uploaded every frame, which is a frame's worth of bytes times the layer count times sixty each second. The examples here use 640 by 360 and ten seconds so that they start on modest hardware. If you have a strong graphics card and plenty of memory, make the size and the ring larger, and give `target_width` and `target_height` the same numbers as the Chimera's width and height. `every_n_frames(2)` on a layer refreshes it every other frame and halves its cost.
 
@@ -283,7 +421,7 @@ A film plays once. When it ends the ring stops growing, so every layer that read
 
 </Disclosure>
 
-<Disclosure title={"Expansion 4: The Verbs of a Ring Layer"}>
+<Disclosure id="the-verbs-of-a-ring-layer" title={"Expansion 4: The Verbs of a Ring Layer"}>
 
 Each call after `layer().from_pipeline()` says how that layer moves through the ring:
 ```cpp
@@ -292,12 +430,16 @@ builder.layer().from_pipeline().lag(Kinesis::TimeMaps::triangle(0.5, 6.0, 0.4, 0
 builder.layer().from_pipeline().speed(0.0).enters_after(5.0);
 builder.layer().from_pipeline().speed(-0.5);
 ```
+<FiguredList figures={['line-lag', 'line-lag-map', 'line-free', 'line-smooth', 'line-enters', 'line-steps']} columns={3}>
+
 - `lag(seconds)` reads that many seconds behind the newest frame, never closer than two frames
 - `lag(map)` lets the lag change in time. The map takes seconds since the layer entered and returns a lag in seconds. The time maps of the second section work here
 - `speed(ratio)` plays freely instead. The layer starts at the newest frame and moves from there. Below 1 it falls further behind, 1 or above keeps it at the newest frame, 0 holds it on that moment, and a negative number plays backward
 - `smooth()` blends the two frames around a fractional position, so a slow or changing lag does not step
 - `enters_after(seconds)` keeps the layer empty until that long after the start
 - `every_n_frames(n)` refreshes the layer every n frames
+
+</FiguredList>
 
 A layer that reaches a moment the ring no longer holds keeps its last frame and says so once.
 
@@ -309,7 +451,7 @@ That moves layer 2 to four seconds behind the newest frame. A lagged layer carri
 
 </Disclosure>
 
-<Disclosure title={"Expansion 5: What the Shader Receives"}>
+<Disclosure id="what-the-shader-receives" title={"Expansion 5: What the Shader Receives"}>
 
 The array shaders use the texture stack, the push constants, and optional per-layer data. A shader that reads weights enables the buffer reference extension:
 ```glsl
@@ -344,7 +486,7 @@ Nothing here has a meaning of its own. The weights and params are numbers. The s
 
 </Disclosure>
 
-<Disclosure title={"Expansion 6: Knobs, Controls and Staying Alive"}>
+<Disclosure id="knobs-controls-and-staying-alive" title={"Expansion 6: Knobs, Controls and Staying Alive"}>
 
 The running Chimera has controls, and they are the way to change the stack while it runs:
 ```cpp
@@ -370,7 +512,7 @@ The Chimera runs as long as a copy of it exists. `store(builder.start())` keeps 
 
 </Disclosure>
 
-<Disclosure title={"Expansion 7: Driving a Chimera From Sound"}>
+<Disclosure id="driving-a-chimera-from-sound" title={"Expansion 7: Driving a Chimera From Sound"}>
 
 Sound is one way of deciding when and how far, not the only one. A node is a stream of numbers that can make a sound, and it can also say when something happens. These hooks fire as the node runs:
 
@@ -394,9 +536,15 @@ A continuous number works the same way. The Paint Time block measures the loudne
 
 </Disclosure>
 
-<Disclosure title={"Expansion 8: Emergence by Order"}>
+<Disclosure id="emergence-by-order" title={"Expansion 8: Emergence by Order"}>
 
 Put many pictures of the same kind of thing on top of each other and the thing they have in common is what holds still. Mixing, as the first block does, lets every picture leave a trace, and the traces cloud each other. Choosing does better. At every pixel the shader collects the layers' values, sorts them, and picks by rank: the lowest is the darkest of all the pictures at that pixel, the middle is the typical one, the highest is the brightest. Red, green and blue are sorted separately, so the three channels of a pixel can come from different pictures, and a rank between two whole numbers blends its two neighbours.
+
+<div class="amounts" style="--columns: 3">
+  <figure><img class="grain-figure" src="/images/foundations/rank-low.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>lowest</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/rank-middle.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>middle</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/rank-high.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>highest</code></figcaption></figure>
+</div>
 
 A shader of your own does this. `emerge.frag` below picks any rank with a dial, and can scatter the rank from grain to grain.
 
@@ -409,13 +557,20 @@ auto array = create_texture_array(
 
 auto builder = create_chimera(array);
 ```
-The last number is the mode: 0 the mean weighted by each layer's `level`, 1 the sum, 2 the highest value at each pixel, 3 the layers laid over each other in order. `create_chimera(array)` takes an array that is already drawing, so you do not give it a render config again.
+The last number is the mode: 0 the mean weighted by each layer's `level`, 1 the sum, 2 the highest value at each pixel, 3 the layers laid over each other in order. `create_chimera(array)` takes an array that is already drawing, so you do not give it a render config again. Here are three pictures at levels 0.6, 0.5 and 0.4, in each mode:
+
+<div class="amounts" style="--columns: 4">
+  <figure><img class="grain-figure" src="/images/foundations/mode-0.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>0</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/mode-1.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>1</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/mode-2.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>2</code></figcaption></figure>
+  <figure><img class="grain-figure" src="/images/foundations/mode-3.jpg" alt="" loading="lazy" decoding="async" /><figcaption><code>3</code></figcaption></figure>
+</div>
 
 The sort is done for every pixel, every frame, so a lot of layers cost a lot. Thirty is the most the shipped weights cover.
 
 </Disclosure>
 
-<Disclosure title={"Expansion 9: A Layer From the GPU"}>
+<Disclosure id="a-layer-from-the-gpu" title={"Expansion 9: A Layer From the GPU"}>
 
 A layer can follow an image that a shader is writing. The compute morph of the previous section made one:
 ```cpp
@@ -425,12 +580,22 @@ The picture the morph wrote is copied into that layer every second frame. A laye
 
 </Disclosure>
 
-</Disclosure>
+</Explanations>
 
-<Disclosure title={"Try It → Recap"}>
+<section class="lesson-try">
+
+<h2 id="try-it">Try It → Recap</h2>
+
+<FilmBench about="stacks" programs={tries}>
+
+<p slot="by">The faces are from the <a href="https://clevelandart.org/art/1988.105">Album of Actor Portraits</a>. The film is one shot of <a href="https://archive.org/details/USAF-1064">Arts and Crafts, Kyoto</a>, 1946, by the United States Army Air Forces. Both are in the public domain, and so are the drums, on <a href="https://archive.org/details/aporee_18167_21100">Freedom Square, Taipei</a>, recorded by Wu Tsan-Cheng.</p>
+
+<LessonProgram id="emergence">
 
 ### Emergence
-`data/shaders/emerge.frag`
+
+<Disclosure title={"The shader, `data/shaders/emerge.frag`"}>
+
 ```glsl
 #version 460
 #extension GL_EXT_buffer_reference : require
@@ -535,7 +700,37 @@ void main()
             1.0);
 }
 ```
+
+</Disclosure>
+
+<Disclosure title={"Above the program, `pictures()` lists a folder"}>
+
 ```cpp
+#include "MayaFlux/Kakshya/Source/DynamicVideoStream.hpp"
+
+inline std::vector<std::string> pictures(const std::string& folder, size_t limit)
+{
+    std::vector<std::string> found;
+    for (const auto& entry : std::filesystem::directory_iterator(folder)) {
+        const auto extension = entry.path().extension().string();
+        if (extension == ".png" || extension == ".jpg") {
+            found.push_back(entry.path().string());
+        }
+    }
+    std::sort(found.begin(), found.end());
+    found.resize(std::min(found.size(), limit));
+    return found;
+}
+```
+
+</Disclosure>
+
+```cpp
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+}
+
 void compose() {
     auto window = create_window({ "Emergence", 1024, 1024 });
     window->show();
@@ -566,6 +761,9 @@ void compose() {
     store(builder.start());
 }
 ```
+
+<Fragment slot="says">
+
 Use twenty to thirty photographs of the same kind of thing: windows, clouds, faces, a harbour at dawn, the same street on different days.
 
 Run it. Two knobs move fast and out of step with each other. The first is the dial, which swings between the darkest of all your pictures and the brightest in a couple of seconds, with a second, quicker wobble on top, so it never repeats the same sweep. The second is the spread. The picture is scattered into a few thousand small, irregular grains, and at every moment each grain is given its own push away from the dial, drawn fresh eight times a second. When the spread is low the whole picture moves together. When it is high, neighbouring grains pick pictures of different ranks, and the window becomes a flickering dust where one grain shows the darkest picture, the next the typical one and the next the brightest.
@@ -580,6 +778,10 @@ Change one thing at a time:
 - **`90.0` to `20.0`:** coarse flakes, like torn paper
 - **`8.0` in the shader to `1.0`:** the grains change once a second and hold their picture between
 - **Fewer pictures, six:** the ranks become coarse, and the pictures show through as separate wins
+
+</Fragment>
+
+<Fragment slot="more">
 
 <Disclosure title={"Also: A Film Instead of Stills"}>
 
@@ -603,8 +805,16 @@ Point it at a film of a street, a crowd or a room. The median of nine seconds is
 
 </Disclosure>
 
+</Fragment>
+
+</LessonProgram>
+
+<LessonProgram id="time-is-not-one-place">
+
 ### Time Is Not One Place
-`data/shaders/uncanny.frag`
+
+<Disclosure title={"The shader, `data/shaders/uncanny.frag`"}>
+
 ```glsl
 #version 460
 #extension GL_EXT_buffer_reference : require
@@ -669,8 +879,16 @@ void main()
     outColor = vec4(colour * mix(0.3, 1.0, seam), 1.0);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 #include "MayaFlux/Kinesis/Tendency/TimeMap.hpp"
+
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+}
 
 void compose() {
     auto window = create_window({ "Time Is Not One Place", 1280, 720 });
@@ -717,11 +935,25 @@ void compose() {
     });
 }
 ```
+
+<Fragment slot="says">
+
 Run it with a film that has a person, a room or a street in it.
 
 Six layers read the same film at six different times: now, three seconds ago, a moment held still, a lag that wanders between half a second and six, one that plays backward at half speed, and one six seconds back. A slow field of noise decides, pixel by pixel, which of the six you see, so the picture is made of patches of different times with a dark seam between them. The patches drift. Someone's arm is where it is now, and the chair beside it is where it was.
 
 Every few seconds the clock ticks, and one of the five layers after the first, chosen at random, is thrown to some other moment of the last eight seconds. The patch that belonged to it changes, and the whole field lurches. The room has reset in one place.
+
+Change one thing at a time:
+
+- **`Impulse(0.37F)` to `Impulse(1.3F)`:** a nervous room that cannot settle
+- **`2.5` in the phase to `0.0`:** the cuts change the layers but not the map
+- **`vec2(3.0, 2.0)` in the shader to `vec2(12.0, 8.0)`:** the patches become a fine mosaic of times
+- **`speed(0.0)` to `speed(0.05)`:** the held layer creeps, and does not stay still
+
+</Fragment>
+
+<Fragment slot="more">
 
 <Disclosure title={"Memory and Size"}>
 
@@ -741,15 +973,16 @@ Walk in front of it. You are in six places at six times, and every few seconds o
 
 </Disclosure>
 
-Change one thing at a time:
+</Fragment>
 
-- **`Impulse(0.37F)` to `Impulse(1.3F)`:** a nervous room that cannot settle
-- **`2.5` in the phase to `0.0`:** the cuts change the layers but not the map
-- **`vec2(3.0, 2.0)` in the shader to `vec2(12.0, 8.0)`:** the patches become a fine mosaic of times
-- **`speed(0.0)` to `speed(0.05)`:** the held layer creeps, and does not stay still
+</LessonProgram>
+
+<LessonProgram id="paint-time">
 
 ### Paint Time
-`data/shaders/paint_time.frag`
+
+<Disclosure title={"The shader, `data/shaders/paint_time.frag`"}>
+
 ```glsl
 #version 460
 #extension GL_EXT_buffer_reference : require
@@ -790,7 +1023,15 @@ void main()
     outColor = mix(a, b, fract(pos));
 }
 ```
+
+</Disclosure>
+
 ```cpp
+void settings() {
+    auto& surface = Config::get_global_graphics_config().surface_info;
+    surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
+}
+
 void compose() {
     auto window = create_window({ "Paint Time", 1280, 720 });
     window->show();
@@ -831,6 +1072,9 @@ void compose() {
     store(builder.start());
 }
 ```
+
+<Fragment slot="says">
+
 Before you run it, paint a picture. Any size, any program: a black background with white strokes, a grey wash, a gradient from one corner. This picture is never shown. It is a map of time.
 
 Run it with a film. In the quiet, the painting does nothing and you see the film as it is now. As the sound gets louder, every pixel reads the past by as much as the painting is bright there: black stays in the present, and white reaches nearly four seconds back. A white stroke across a face lets the face live a few seconds late, so as someone crosses the picture the stroke drags behind them. A grey wash is a veil of the recent past. A gradient is a slow tear from now to then. When the sound drops, the picture closes back into the present.
@@ -844,7 +1088,15 @@ Change one thing at a time:
 - **`0.1` to `0.01`:** the depth follows the sound slowly and smears its changes
 - **A painting with soft edges, not hard ones:** the past blends into the present like a glaze, a hard edge gives a cut
 
+</Fragment>
+
+</LessonProgram>
+
+</FilmBench>
+
 ### What You Achieved
+
+<FiguredList figures={['/images/foundations/stills.jpg', '/images/foundations/moves-stones.jpg', '/images/foundations/rank-middle.jpg', '/images/foundations/moves-moments.jpg', '/images/foundations/moves-paint.jpg', 'line-ring']} columns={3}>
 
 You have:
 
@@ -855,6 +1107,10 @@ You have:
 - Painted a map of time, and let the loudness of a sound decide how far into it the film reaches
 - Seen how many megabytes a ring costs, and where to make it larger
 
-Nothing here changed the pictures. The layers were data, the shader was the meeting point, and what the pile meant was a few lines of GLSL. In the next section the data stops being a picture: a sound becomes the vertices of a shape.
+</FiguredList>
 
-</Disclosure>
+<p class="lesson-ends">Nothing here changed the pictures. The layers were data, the shader was the meeting point, and what the pile meant was a few lines of GLSL. In the next section the data stops being a picture: a sound becomes the vertices of a shape.</p>
+
+</section>
+
+</FoundationLesson>

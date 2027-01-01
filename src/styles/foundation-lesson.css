@@ -231,6 +231,13 @@ article:has(> .foundation-lesson) > h1 {
 
 .films__stage video { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
 
+/* A square film is as tall as a wide one, and leaves more room beside it. */
+@media (min-width: 62.01rem) {
+  .films__stage[data-square] { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+  .films__stage[data-square] .films__beside { align-content: start; }
+  .films__stage[data-square] .films__versions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 .films__beside { display: grid; gap: 1rem; }
 
 .foundation-lesson .films__beside figure { margin: 0; }
@@ -288,6 +295,15 @@ article:has(> .foundation-lesson) > h1 {
 .grain-figure { display: block; inline-size: 100%; block-size: auto; }
 
 .figured img.grain-figure { aspect-ratio: 16 / 9; object-fit: cover; }
+.figured--square img.grain-figure { aspect-ratio: 1; border: 1px solid var(--border); }
+
+/* What a thing costs, each row with a bar as long as its last number is large. */
+.content .foundation-lesson .costs { inline-size: 100%; margin-block: 1.5rem 2rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.content .foundation-lesson .costs :is(th, td) { padding: 0.55rem 1.5rem 0.55rem 0; border: 0; border-block-end: 1px solid var(--border); background: none; text-align: start; white-space: nowrap; }
+.content .foundation-lesson .costs th { color: var(--soft); font-weight: 500; }
+.content .foundation-lesson .costs :is(th, td):last-child { inline-size: 60%; padding-inline-end: 0; }
+.costs span { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; }
+.costs span::after { content: ''; block-size: 0.7rem; inline-size: var(--much); background: var(--late); }
 
 .films + .bench-of-one__by { margin-block-start: 1rem; }
 
