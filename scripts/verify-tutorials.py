@@ -62,6 +62,10 @@ class LessonCards(HTMLParser):
 def main() -> None:
     expected = {page_url(path) for path in SOURCE.rglob("*") if path.suffix in {".md", ".mdx"}}
     built = {"/" + str(path.relative_to(DIST).parent).strip("/") + "/" for path in (DIST / "tutorials").rglob("index.html")}
+    # The first lesson became the opening page, and its old address leads there.
+    moved = "/tutorials/sculpting-data/foundations/01-bring-it-in/"
+    assert 'url=/tutorials/sculpting-data/foundations/"' in (DIST / moved.strip("/") / "index.html").read_text()
+    built.remove(moved)
     assert expected == built, f"Missing routes: {expected - built}; extra routes: {built - expected}"
 
     for page in (DIST / "tutorials").rglob("index.html"):

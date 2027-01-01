@@ -636,10 +636,25 @@ article:has(> .foundation-lesson) > h1 {
 
 .door__on small { color: var(--soft); font-size: 0.95rem; line-height: 1.35; }
 
-/* Explanations that wait: the pieces of the program hang on one line, and the piece that is chosen opens under it. */
-.explained[data-folded] { --late: var(--study-accent); margin-block: 1.5rem 0; }
+/* Where one part of the opening ends and the next begins: the door is one sheet, what is said of it another, and the lessons stand under a line of their own. */
+.door { padding: clamp(1rem, 2vw, 2rem); border: 1px solid var(--line); border-block-start: 3px solid var(--study-accent); background: color-mix(in srgb, var(--study-accent) 2.5%, #15171b); }
 
-.content .foundation-lesson .explained[data-folded] > h2 { margin-block: 0 1.25rem; color: var(--heading); font-size: 1.35rem; font-weight: 400; letter-spacing: -0.01em; }
+.doors__tabs { margin-block-end: 1.25rem; }
+
+.door__on { padding-block-start: 1.25rem; border-block-start: 1px solid var(--line); }
+
+.door__more { margin-inline: calc(-1 * clamp(1rem, 2vw, 2rem)); margin-block-end: calc(-1 * clamp(1rem, 2vw, 2rem)); padding: 1.5rem clamp(1rem, 2vw, 2rem) clamp(1rem, 2vw, 2rem); border-block-start: 1px solid var(--line); background: rgb(0 0 0 / 0.18); }
+
+.doors__on { margin-block-start: 4.5rem; padding-block-start: 2.5rem; border-block-start: 1px solid var(--line); }
+
+.foundation-says { padding-block: 2.75rem; border-block: 1px solid var(--line); }
+
+.foundation-lesson > .explained[data-folded] { padding: 1.5rem clamp(1rem, 2vw, 2rem) clamp(1rem, 2vw, 2rem); border: 1px solid var(--line); background: #15171b; }
+
+/* Explanations that wait: the pieces of the program hang on one line, and the piece that is chosen opens under it. */
+.explained[data-folded] { --late: var(--study-accent); margin-block: 0; }
+
+.content .foundation-lesson .explained[data-folded] > :is(h2, h3) { margin-block: 0 1.25rem; color: var(--heading); font-size: 1.35rem; font-weight: 400; letter-spacing: -0.01em; }
 
 .explained[data-folded][data-one] .explained__room { grid-template-columns: minmax(0, 1fr); gap: 0; }
 

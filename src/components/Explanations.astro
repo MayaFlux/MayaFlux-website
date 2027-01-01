@@ -8,14 +8,16 @@ interface Props {
   then?: { href: string; title: string };
   id?: string;
   title?: string;
+  /** The heading the title is, h3 under a heading of its own. */
+  as?: 'h2' | 'h3';
   /** Closed until a link of the chain is chosen, with the chain as a line across the page. */
   folded?: boolean;
 }
 
-const { chain, then, id = 'explanations', title = 'Explanations', folded = false } = Astro.props;
+const { chain, then, id = 'explanations', title = 'Explanations', as: Title = 'h2', folded = false } = Astro.props;
 ---
 <explanations-read class="explained" data-then={then && JSON.stringify(then)} data-folded={folded || undefined}>
-  <h2 id={id}>{title}</h2>
+  <Title id={id}>{title}</Title>
   <div class="explained__room">
     <nav aria-label={title} data-markdown-exclude="true">
       <ol>{chain.map(({ id, code, title }) => <li><a href={`#${id}`}><code>{code}</code><span>{title}</span></a></li>)}</ol>

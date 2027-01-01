@@ -200,7 +200,8 @@ function scan(html, route, catalog) {
     const actualLessons = [...descend(root)].filter((node) => {
       const classes = attr(node, 'class')?.split(/\s+/) ?? [];
       return (node.tagName === 'details' && classes.includes('tutorial-lesson')) ||
-        (node.tagName === 'section' && classes.includes('study-preview'));
+        (node.tagName === 'section' && classes.includes('study-preview')) ||
+        (node.tagName === 'li' && classes.includes('doors__lesson'));
     })
       .map((node) => attr(node, 'id')).join(' ');
     if (actualLessons !== expectedLessons) {

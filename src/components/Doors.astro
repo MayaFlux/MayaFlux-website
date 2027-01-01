@@ -21,7 +21,7 @@ const tiles = (await foundationTiles(lessons)).map((tile) => ({ ...tile, for: do
     <slot name="on" />
     <ul class="doors__lessons">
       {tiles.map(({ fragment, url, title, accent, src, still, makes, for: ids }) => (
-        <li id={fragment} data-study-accent={accent} data-for={ids.join(' ')} data-lit={ids.includes(doors[0].id) || undefined}>
+        <li class="doors__lesson" id={fragment} data-study-accent={accent} data-for={ids.join(' ')} data-lit={ids.includes(doors[0].id) || undefined}>
           <a href={url} target="_blank" rel="noopener">
             <span class="doors__film"><img src={still} alt="" loading="lazy" decoding="async" />{src && <video src={src} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</span>
             <strong>{title} <span aria-label="opens in a new window">↗</span></strong>

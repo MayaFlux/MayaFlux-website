@@ -89,7 +89,7 @@ To skip the dialog, give it a path: `vega.read_audio("path/to/file.wav")`.
 
 <Fragment slot="more">
 
-<Explanations folded id="sound-explained" title="What those lines did for you" chain={[
+<Explanations folded as="h3" id="sound-explained" title="What those lines did for you" chain={[
   { id: 'behind-sound', code: 'vega.read_audio()', title: 'The Container and Its Processor' },
   { id: 'sound-buffers', code: '| Audio', title: 'One Buffer per Channel' },
   { id: 'behind-microphone', code: 'input.enabled = true', title: 'Sound from a Microphone' },
@@ -228,7 +228,7 @@ Change `width` and `height` and run again: the same picture, a different window.
 
 <Fragment slot="more">
 
-<Explanations folded id="picture-explained" title="What those lines did for you" chain={[
+<Explanations folded as="h3" id="picture-explained" title="What those lines did for you" chain={[
   { id: 'behind-picture', code: 'vega.read_image()', title: 'Pixels in a TextureBuffer' },
   { id: 'picture-rendering', code: 'setup_rendering()', title: 'Where It Is Drawn' },
 ]}>
@@ -316,7 +316,7 @@ Run this code. `EXTRACT_AUDIO` asks the reader to decode the soundtrack; it does
 
 <Fragment slot="more">
 
-<Explanations folded id="film-explained" title="What those lines did for you" chain={[
+<Explanations folded as="h3" id="film-explained" title="What those lines did for you" chain={[
   { id: 'behind-film', code: 'choose_video()', title: 'A Pair of Containers' },
   { id: 'film-hook', code: 'video | Graphics', title: 'The Buffer and the Hook' },
   { id: 'film-by-hand', code: 'setup_rendering()', title: 'Why the Video Is Wired by Hand' },
@@ -471,7 +471,7 @@ A model file can place several meshes, or place the same mesh more than once. Th
 
 <Fragment slot="more">
 
-<Explanations folded id="model-explained" title="What those lines did for you" chain={[
+<Explanations folded as="h3" id="model-explained" title="What those lines did for you" chain={[
   { id: 'behind-model', code: 'vega.read_mesh()', title: 'One Buffer per Placed Mesh' },
   { id: 'model-network', code: 'vega.read_mesh_network()', title: 'A Network of Parts' },
 ]}>
@@ -590,7 +590,7 @@ Loading it is one line, `vega.read_volume()`. The rest is machinery, and it need
 
 <Fragment slot="more">
 
-<Explanations folded id="vdb-explained" title="What those lines did for you" chain={[
+<Explanations folded as="h3" id="vdb-explained" title="What those lines did for you" chain={[
   { id: 'behind-vdb', code: 'vega.read_volume()', title: 'Numbers in a Box' },
   { id: 'vdb-drawing', code: 'RaymarchBuffer', title: 'Looking Through the Box' },
   { id: 'vdb-standing', code: 'get_bounds()', title: 'Where to Stand' },
@@ -684,7 +684,7 @@ Opening it is one line here too, and it needs more machinery than the others: th
 
 <Fragment slot="more">
 
-<Explanations folded id="alembic-explained" title="What those lines did for you" chain={[
+<Explanations folded as="h3" id="alembic-explained" title="What those lines did for you" chain={[
   { id: 'behind-alembic', code: 'SpatialFileFrames', title: 'A File of Frames' },
   { id: 'alembic-drawing', code: 'RecordedGeometryBuffer', title: 'Room for the Largest Frame' },
   { id: 'alembic-playing', code: 'create_spatial_reflow()', title: 'Something That Plays It' },

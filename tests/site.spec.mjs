@@ -50,8 +50,8 @@ test('poster examples open by keyboard and provide copy feedback', async ({ page
 });
 
 test('article fragments reopen lessons and remain below the sticky navigation', async ({ page }) => {
-  const route = '/tutorials/sculpting-data/foundations/';
-  const anchor = 'the-next-step-2';
+  const route = '/tutorials/sculpting-data/processing_expression/';
+  const anchor = 'the-simplest-path-2';
   await page.goto(route);
   const target = page.locator(`#${anchor}`);
   await target.evaluate((heading) => { heading.closest('details.tutorial-lesson').open = false; });
@@ -61,6 +61,30 @@ test('article fragments reopen lessons and remain below the sticky navigation', 
   await expect.poll(() => target.evaluate((heading) =>
     heading.getBoundingClientRect().top >= document.querySelector('.navbar').getBoundingClientRect().bottom,
   )).toBe(true);
+});
+
+test('the opening of Foundations shows one thing at a time and leads to its lessons', async ({ page }) => {
+  const route = '/tutorials/sculpting-data/foundations/';
+  await page.goto('/tutorials/sculpting-data/foundations/01-bring-it-in/');
+  await expect(page).toHaveURL(new RegExp(`${route}$`));
+  await expect(page.locator('.door:visible')).toHaveAttribute('id', 'sound');
+  const further = page.locator('#sound .door__on a');
+  await expect(further).toHaveCount(2);
+  await expect(further.first()).toHaveAttribute('href', `${route}02-sampling-and-taps/`);
+  const explained = page.locator('#sound .explained');
+  await expect(explained.locator('details[open]')).toHaveCount(0);
+  const piece = explained.locator('nav a').nth(1);
+  await piece.click();
+  await expect(explained.locator('details[open]')).toHaveAttribute('id', 'sound-buffers');
+  await piece.click();
+  await expect(explained.locator('details[open]')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'an Alembic' }).click();
+  await expect(page.locator('.door:visible')).toHaveAttribute('id', 'alembic');
+  // A link to what stands behind a door opens the door.
+  await page.goto('/');
+  await page.goto(`${route}#behind-camera`);
+  await expect(page.locator('.door:visible')).toHaveAttribute('id', 'film');
+  await expect(page.locator('#behind-camera')).toHaveAttribute('open', '');
 });
 
 test('release notes collapse commit history and keep its deep link usable', async ({ page }) => {

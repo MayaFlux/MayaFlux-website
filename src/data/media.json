@@ -74,6 +74,11 @@
     "size": 2880044,
     "sha256": "b9aca23c1b92e4f6ecd9f11e03327489d191ba7f1f567b7c6c522018863d3fb2"
   },
+  "/audio/foundations/opener-flute.m4a": {
+    "object": "audio/foundations/opener-flute.59fd2c1718c2.m4a",
+    "size": 349525,
+    "sha256": "59fd2c1718c2be43cbeb14ba81045d958b16a55010379a3c7530c5fdb8dd2b42"
+  },
   "/audio/foundations/read-bounce-duet.m4a": {
     "object": "audio/foundations/read-bounce-duet.6cb0bf859608.m4a",
     "size": 262941,
@@ -913,6 +918,16 @@
     "object": "video/foundations/moves-weather.64717417948d.mp4",
     "size": 13355929,
     "sha256": "64717417948d47f53d1f4357f4099543736f7fd239142a2b46e3c50e90097afb"
+  },
+  "/video/foundations/opener-film.mp4": {
+    "object": "video/foundations/opener-film.208608597d03.mp4",
+    "size": 5259346,
+    "sha256": "208608597d031b768ee29fc1b879da2637e2ea3d7a19bc447fa61789ef292584"
+  },
+  "/video/foundations/opener-ribbons.mp4": {
+    "object": "video/foundations/opener-ribbons.63bebc1959f6.mp4",
+    "size": 8546273,
+    "sha256": "63bebc1959f6e6230de7c4cbc19157b76ea16990bd5e5a797dcd9ae0ac5168fd"
   },
   "/video/home/paper.mp4": {
     "object": "video/home/paper.4799f004cf71.mp4",
