@@ -226,6 +226,65 @@ article:has(> .foundation-lesson) > h1 {
 
 .content .foundation-lesson .plate__before h3 { position: static; inline-size: auto; block-size: auto; margin-block: 0 0.6rem; overflow: visible; clip-path: none; font-size: 1.5rem; }
 
+/* A film of lesson 4 beside the picture it began with */
+.films__stage { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+
+.films__stage video { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+
+.films__beside { display: grid; gap: 1rem; }
+
+.foundation-lesson .films__beside figure { margin: 0; }
+
+.films__beside img { display: block; inline-size: 100%; block-size: auto; }
+
+.content .foundation-lesson .films__beside figcaption { margin-block-start: 0.35rem; }
+
+.films__versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 0.6rem; }
+
+.films__versions button { display: grid; align-content: start; gap: 0.3rem; min-block-size: 0; padding: 0; text-align: start; }
+
+.films__versions img { outline: 2px solid transparent; outline-offset: 2px; opacity: 0.72; }
+
+.films__versions button:is(:hover, [aria-pressed="true"]) img { opacity: 1; }
+
+.films__versions button[aria-pressed="true"] img { outline-color: var(--late); }
+
+.content .foundation-lesson .films__versions code { padding: 0; border: 0; background: none; color: inherit; font-size: 0.74rem; line-height: 1.3; }
+
+.foundation-lesson .films .crossing__play { color: var(--ink); font-size: 1.25rem; }
+
+.foundation-lesson .films__key { max-inline-size: none; margin: 0 0 0 auto; font-size: 0.95rem; font-weight: 600; }
+
+.films__key span { margin-inline-start: 1rem; }
+
+.foundation-lesson .bench-of-one__by p { max-inline-size: none; margin: 0; font-size: inherit; }
+
+.plate__more { grid-column: 1 / -1; }
+
+.content .foundation-lesson .plate__more details { border-block-start: 1px solid var(--line); }
+
+.content .foundation-lesson .plate__more summary { font-size: 1.12rem; color: var(--ink); }
+
+.plate__code > pre + p { margin-block-start: 2rem; }
+
+.ways-to-read { display: grid; gap: 2.5rem; margin-block: 1.75rem 2rem; }
+
+.ways-to-read section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 0 1.75rem; align-content: start; }
+
+.ways-to-read section > * { grid-column: 2; }
+
+.content .foundation-lesson .ways-to-read pre.astro-code { font-size: 0.8rem; margin-block: 0.5rem 0; padding-inline-start: 0.8rem; }
+
+.foundation-lesson .ways-to-read p { font-size: 1.02rem; }
+
+.foundation-lesson .ways-to-read figure { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+
+.grain-figure { display: block; inline-size: 100%; block-size: auto; }
+
+.figured img.grain-figure { aspect-ratio: 16 / 9; object-fit: cover; }
+
+.films + .bench-of-one__by { margin-block-start: 1rem; }
+
 /* What can be changed, and what can be asked about */
 .plate :is(.plate__change, .plate__term) {
   padding: 0;
@@ -444,6 +503,11 @@ article:has(> .foundation-lesson) > h1 {
 @media (max-width: 62rem) {
   .content .foundation-lesson .crossing__parts { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
   .plate__work { grid-template-columns: minmax(0, 1fr); }
+  .films__stage, .ways-to-read section { grid-template-columns: minmax(0, 1fr); }
+  .ways-to-read section > *, .foundation-lesson .ways-to-read figure { grid-column: 1; grid-row: auto; }
+  .films__versions { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+  .films__key { margin-inline-start: 0 !important; }
+  .films__key span:first-child { margin-inline-start: 0; }
   .plate__says { position: static; padding-block-start: 0; }
   .foundation-lesson h3 { margin-block-start: 4.5rem; }
   .explained__room, .foundation-lesson .lesson-opens { grid-template-columns: minmax(0, 1fr); }

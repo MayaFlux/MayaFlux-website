@@ -7,5 +7,6 @@ const { id } = Astro.props;
   <div class="plate__work">
     <div class="plate__code"><slot /></div>
     <div class="plate__says"><slot name="says" /></div>
+    {Astro.slots.has('more') && <div class="plate__more"><slot name="more" /></div>}
   </div>
 </section>

@@ -1,0 +1,37 @@
+---
+// The bench of lesson 4: a film of each program, in time with its sound. The films and strips come from the programs and shaders of the lesson, by
+// examples/drafts/foundations/films. Who made the pictures and sounds goes in the slot "by".
+import FilmStrip from './FilmStrip';
+import films from '../data/foundationsFilms.json';
+
+interface Props {
+  programs: {
+    id: string;
+    title: string;
+    /** The name of its film in foundationsFilms.json. */
+    take: string;
+    /** What the text offers to change, in the program or in its shader, each with a film of its own. */
+    changes?: { take: string; from: string; to: string }[];
+  }[];
+}
+
+const all: Record<string, { src: string; still: string; picture: string }> = films;
+const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => ({
+  ...program,
+  picture: all[take]?.picture,
+  versions: [{ take }, ...changes].map((version) => {
+    const film = all[version.take];
+    if (!film) throw new Error(`FilmBench: there is no film "${version.take}"`);
+    return { ...version, src: film.src, still: film.still };
+  }),
+}));
+---
+<div class="bench-of-one">
+  <FilmStrip client:load programs={programs} />
+  <div class="bench-of-one__by"><slot name="by" /></div>
+  <slot />
+  <script is:inline>
+    // Before anything is drawn, so that the page does not fold up under the reader.
+    document.currentScript.parentElement.querySelectorAll('.plate').forEach((plate, n) => { plate.hidden = n > 0; });
+  </script>
+</div>

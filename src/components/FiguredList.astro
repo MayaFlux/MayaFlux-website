@@ -16,5 +16,5 @@ if (items.length !== figures.length) throw new Error(`FiguredList: ${items.lengt
 ---
 <div class="figured" style={`--columns: ${columns}`}>
   <Fragment set:html={before.replace(/<[uo]l>\s*$/, '')} />
-  <ul>{items.map((item, n) => <li>{figures[n].startsWith('line-') ? <LineFigure name={figures[n]} /> : <GrainFigure name={figures[n]} />}<div><Fragment set:html={item.replace(/<\/li>[\s\S]*$/, '')} /></div></li>)}</ul>
+  <ul>{items.map((item, n) => <li>{figures[n].startsWith('/images/') ? <img class="grain-figure" src={figures[n]} alt="" loading="lazy" decoding="async" /> : figures[n].startsWith('line-') ? <LineFigure name={figures[n]} /> : <GrainFigure name={figures[n]} />}<div><Fragment set:html={item.replace(/<\/li>[\s\S]*$/, '')} /></div></li>)}</ul>
 </div>

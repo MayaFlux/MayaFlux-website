@@ -19,29 +19,35 @@ function wrap(code: HTMLElement, text: string, offset: number, element: HTMLElem
   range.insertNode(element);
 }
 
-/** What can be changed in a program, and the words in it that open their explanation. */
-function mark(code: HTMLElement, { title, versions }: Program, terms: Record<string, number>, change: (version: number) => void) {
-  if (code.dataset.marked) return;
-  code.dataset.marked = 'true';
+/** What can be changed in a program or in its shader, and the words in them that open their explanation. */
+function mark(panel: HTMLElement, { title, versions }: Program, terms: Record<string, number>, change: (versions: number[]) => void) {
+  const codes = [...panel.querySelectorAll<HTMLElement>('.plate__code pre code')];
+  if (!codes.length || panel.dataset.marked) return;
+  panel.dataset.marked = 'true';
   versions.forEach(({ from }, n) => {
     if (!from) return;
-    const offset = code.textContent!.indexOf(from);
-    if (offset < 0) throw new Error(`"${from}" is not in the program of ${title}`);
+    const code = codes.find(({ textContent }) => textContent!.includes(from));
+    if (!code) throw new Error(`"${from}" is not in the program of ${title}`);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'plate__change';
     button.dataset.version = String(n);
-    wrap(code, from, offset, button);
-    button.addEventListener('click', () => change(n));
+    // Two versions can change the same words, and then the words go from one to the next.
+    const same = panel.querySelector<HTMLElement>(`.plate__change[data-from="${CSS.escape(from)}"]`);
+    if (same) { same.dataset.version += ` ${n}`; return; }
+    button.dataset.from = from;
+    wrap(code, from, code.textContent!.indexOf(from), button);
+    button.addEventListener('click', () => change(button.dataset.version!.split(' ').map(Number)));
   });
   for (const [word, expansion] of Object.entries(terms)) {
-    const offset = code.textContent!.search(new RegExp(`(?<!\\w)${word}(?=\\()`));
-    if (offset < 0) continue;
+    const found = new RegExp(`(?<!\\w)${word}(?=\\()`);
+    const code = codes.find(({ textContent }) => found.test(textContent!));
+    if (!code) continue;
     const term = document.createElement('button');
     term.type = 'button';
     term.className = 'plate__term';
     term.title = 'What this does';
-    wrap(code, word, offset, term);
+    wrap(code, word, code.textContent!.search(found), term);
     // What can be changed is pressed to change it, and a button cannot hold another.
     if (term.closest('.plate__change')) term.replaceWith(...term.childNodes);
     else term.addEventListener('click', () => term.dispatchEvent(new CustomEvent('explain', { bubbles: true, detail: expansion })));
@@ -79,10 +85,11 @@ export function useBench(programs: Program[], terms: Record<string, number>) {
 
   useEffect(() => {
     programs.forEach((program, n) => {
-      const code = panel(n)?.querySelector<HTMLElement>('pre code');
-      if (code) mark(code, program, terms, (changed) => {
+      const own = panel(n);
+      if (own) mark(own, program, terms, (versions) => {
         resume.current = !after.current!.paused;
-        setVersion((was) => was === changed ? 0 : changed);
+        // From one change of these words to the next, and back to what is printed.
+        setVersion((was) => versions[versions.indexOf(was) + 1] ?? 0);
       });
     });
     // A link to a program, or to anything in its text, opens its tab.
@@ -100,11 +107,12 @@ export function useBench(programs: Program[], terms: Record<string, number>) {
 
   useEffect(() => {
     panel(on)?.querySelectorAll<HTMLElement>('.plate__change').forEach((mark) => {
-      const n = Number(mark.dataset.version), changed = n === version;
-      if (changed === (mark.getAttribute('aria-pressed') === 'true') && mark.hasAttribute('aria-pressed')) return;
+      const own = mark.dataset.version!.split(' ').map(Number), at = own.indexOf(version), changed = at >= 0, next = own[at + 1];
+      const text = changed ? versions[version].to! : versions[own[0]].from!;
+      if (mark.hasAttribute('aria-pressed') && mark.textContent === text) return;
       mark.setAttribute('aria-pressed', String(changed));
-      mark.title = changed ? `Back to ${versions[n].from}` : `Change it to ${versions[n].to}`;
-      mark.textContent = changed ? versions[n].to! : versions[n].from!;
+      mark.title = next ? `Change it to ${versions[next].to}` : `Back to ${versions[own[0]].from}`;
+      mark.textContent = text;
     });
     if (resume.current) after.current?.play();
     resume.current = false;
@@ -120,7 +128,7 @@ export function useBench(programs: Program[], terms: Record<string, number>) {
   const toggle = (which: 'before' | 'after') => {
     const [player, other] = which === 'before' ? [before.current!, after.current!] : [after.current!, before.current!];
     if (!player.paused) return player.pause();
-    other.currentTime = 0;
+    if (other) other.currentTime = 0;
     player.play();
   };
   const heard = (which: 'before' | 'after') => ({
