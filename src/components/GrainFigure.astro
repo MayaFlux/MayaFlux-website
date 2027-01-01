@@ -2,7 +2,7 @@
 // A small drawing of what the library did to the recording of the lesson, for an explanation to stand beside. Made while the site is built, from
 // foundationsCutFigures.json, which examples/drafts/foundations/cut makes with the calls the explanation names.
 import figures from '../data/foundationsCutFigures.json';
-import { grainColour } from '../data/grainColour';
+import { grainColour, partColours } from '../data/grainColour';
 
 interface Props { name: string }
 
@@ -23,6 +23,17 @@ const wave = data.recording.filter((_, n) => n % 2 === 0).map((peak, n, { length
   return { x: n * W / length, h: Math.max(1, peak / loudest * 44), fill: grainColour(at / WHOLE), lit: name !== 'cut-other' || rows.some(([from, long]) => from <= at + 10 && from + long >= at - 10) };
 });
 
+// A grain that reaches over two parts of the recording shows both.
+const PART = WHOLE / partColours.length;
+const blocks = kind !== 'cut' ? [] : rows.flatMap(([from, long]) => {
+  const pieces: { from: number; to: number; gap: number }[] = [];
+  for (let at = from; at < from + long;) {
+    const to = Math.min(from + long, (Math.floor(at / PART) + 1) * PART);
+    pieces.push({ from: at, to, gap: to === from + long ? 1.5 : 0 });
+    at = to;
+  }
+  return pieces;
+});
 const end = kind === 'contour' ? WHOLE : Math.max(WHOLE, ...rows.map(([, long, to]) => to + long));
 const X = (hundredths: number) => hundredths / end * W;
 const valued = /^select-(order|within|nearest)$|^readers$/.test(name);
@@ -33,7 +44,7 @@ const last = kind === 'cloud' ? Math.max(...rows.map((row) => row[2])) + 50 : 0;
 ---
 {kind === 'cut' && <svg class="grain-figure" viewBox={`0 0 ${W} 70`} aria-hidden="true">
   {wave.map(({ x, h, fill, lit }) => <rect x={r(x)} y={r(24 - h / 2)} width="1.5" height={r(h)} fill={fill} opacity={lit ? 1 : 0.2} />)}
-  {rows.map((row) => <rect x={r(X(row[0]))} y="54" width={r(Math.max(0.8, X(row[1]) - 1.5))} height="16" fill={colour(row)} />)}
+  {blocks.map(({ from, to, gap }) => <rect x={r(X(from))} y="54" width={r(Math.max(0.8, X(to - from) - gap))} height="16" fill={grainColour((from + to) / 2 / WHOLE)} />)}
 </svg>}
 
 {(kind === 'order' || kind === 'readers') && <svg class="grain-figure" viewBox={`0 0 ${W} ${valued ? 112 : name === 'select-cluster' ? 100 : 93}`} aria-hidden="true">

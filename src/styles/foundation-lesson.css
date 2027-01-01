@@ -1,4 +1,4 @@
-/* The look of Foundations. In the figures, blue is the start of the recording and gold is its end. The text has the colours the rest of the site gives to Markdown, and code in it those of the programs. */
+/* The look of Foundations. In the figures, each part of a recording has a colour and keeps it. The text has the colours the rest of the site gives to Markdown, and code in it those of the programs. */
 body:has(.foundation-lesson) {
   background: #0e0f12;
 }
@@ -106,6 +106,21 @@ article:has(> .foundation-lesson) > h1 {
   touch-action: pan-y;
 }
 
+.content .foundation-lesson .crossing__parts {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.content .foundation-lesson .crossing__parts li { margin: 0; padding-inline-end: 0.4rem; font-size: 1rem; font-weight: 600; line-height: 1.2; transition: opacity 0.12s; }
+
+/* While it plays, the names say what is heard. */
+.content .foundation-lesson .crossing[data-playing] .crossing__parts li:not([data-heard]) { opacity: 0.28; }
+
 .crossing__row {
   display: flex;
   flex-wrap: wrap;
@@ -163,13 +178,6 @@ article:has(> .foundation-lesson) > h1 {
   font-size: 0.85rem;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.crossing__now {
-  margin-inline-start: auto;
-  color: var(--soft);
-  font: 0.85rem var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .plate__work {
@@ -409,6 +417,7 @@ article:has(> .foundation-lesson) > h1 {
 .foundation-lesson .foundation-aside__title { color: var(--heading); font-size: 1.6rem; font-weight: 620; line-height: 1.15; letter-spacing: -0.02em; }
 
 @media (max-width: 62rem) {
+  .content .foundation-lesson .crossing__parts { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
   .plate__work { grid-template-columns: minmax(0, 1fr); }
   .plate__says { position: static; padding-block-start: 0; }
   .foundation-lesson h3 { margin-block-start: 4.5rem; }

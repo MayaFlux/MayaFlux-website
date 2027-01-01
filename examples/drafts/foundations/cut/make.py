@@ -7,12 +7,11 @@ usage: make.py write <project>   puts every take in the project's src/user_proje
 import json, pathlib, re, subprocess, sys, wave
 import numpy as np
 
+from journeys import JOURNEYS
+
 SITE = pathlib.Path(__file__).resolve().parents[4]
 PAGE = SITE / 'src/content/tutorials/sculpting-data/foundations/03-cut-measure-recompose.mdx'
-# Thirty seconds each, in mono, from radio aporee, with the public domain mark:
-# loom, "Bukoto, Kampala, Uganda - loom" by pit.sch, archive.org/details/aporee_19525_22677, from 0:13.
-# drums, "Freedom Square, Taiwan - drums" by Wu Tsan-Cheng, archive.org/details/aporee_18167_21100, from 0:00.
-SOURCES = {name: SITE / f'media/audio/foundations/{name}.wav' for name in ('loom', 'drums')}
+SOURCES = {name: SITE / f'media/audio/foundations/{name}.wav' for name in JOURNEYS}
 TRIES = ('contrary', 'scales', 'retold')
 RATE = 48000
 
@@ -37,7 +36,7 @@ TAKES = {
 
 
 def source(take):
-    return 'drums' if take.startswith(TRIES) else 'loom'
+    return 'journey-two' if take.startswith(TRIES) else 'journey-one'
 
 
 def program(heading):
@@ -104,7 +103,7 @@ void note(const std::string& take, const auto& grains, const auto& sound, const 
 ''')
         parts.append(f'namespace {take} {{\n{text}}}\n')
         calls.append(f'    if (take == "{take}") {take}::compose();\n')
-    parts.append(f'const std::string SOURCE = "{SOURCES["loom"]}";\n' + (pathlib.Path(__file__).parent / 'figures.hpp').read_text())
+    parts.append(f'const std::string SOURCE = "{SOURCES["journey-one"]}";\n' + (pathlib.Path(__file__).parent / 'figures.hpp').read_text())
     calls.append('    if (take == "figures") figures::compose();\n')
     parts.append('void compose()\n{\n    const std::string take = std::getenv("TAKE");\n' + ''.join(calls) + '}\n')
     out.write_text('\n'.join(parts))
@@ -143,7 +142,7 @@ def explain(folder):
     for line in (folder / 'cloud.rows').read_text().splitlines():
         _, a, n, o, weight, left, right, top = map(float, line.split())
         figures['cloud'].append([round(a / RATE * 100), round(n / RATE * 1000), round(o / RATE * 1000), round(right / (left + right + 1e-9), 2), round(top, 2)])
-    original = read(SOURCES['loom'])[0]
+    original = read(SOURCES['journey-one'])[0]
     figures['recording'] = peaks(original, len(original) / RATE, 10)
     (SITE / 'src/data/foundationsCutFigures.json').write_text(json.dumps(figures, separators=(',', ':')) + '\n')
     print('figures', {name: len(rows) for name, rows in figures.items()})
@@ -155,7 +154,8 @@ def draw(folder):
     audio = SITE / 'media/audio/foundations'
     audio.mkdir(parents=True, exist_ok=True)
     originals = {name: read(path)[0] for name, path in SOURCES.items()}
-    data = {'sources': {name: {'src': f'/audio/foundations/{name}.wav', 'seconds': len(sound) / RATE, 'peaks': peaks(sound, len(sound) / RATE)}
+    data = {'sources': {name: {'src': f'/audio/foundations/{name}.wav', 'seconds': len(sound) / RATE, 'peaks': peaks(sound, len(sound) / RATE),
+                               'parts': [{'name': part, 'by': by, 'place': where, 'item': item} for part, _, _, _, by, where, item in JOURNEYS[name]]}
                         for name, sound in originals.items()}, 'takes': {}}
     for take, (_, _, seconds, heads) in TAKES.items():
         original = originals[source(take)]
@@ -172,6 +172,7 @@ def draw(folder):
             if in_place:
                 grains = [[a, n, a, *rest] for a, n, _, *rest in grains]
             lanes.append(grains)
+        assert np.abs(heard).max() > 0.01, f'{take} is silent, record it again'
         last = max(g[2] + g[1] for lane in lanes for g in lane) / RATE
         loops = len(heads) > 1
         assert heard.shape[1] / RATE > (seconds if loops else last) - 0.01, f'{take} is cut short: {heard.shape[1] / RATE}'

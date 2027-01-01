@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { grainColour } from '../data/grainColour';
+import { grainColour, partAt, partColours } from '../data/grainColour';
 
 /** Seconds into the recording, its length, seconds into the result, its weight, and its level left and right. */
 type Grain = [from: number, long: number, to: number, weight: number, left: number, right: number];
@@ -11,19 +11,17 @@ interface Data { sources: Record<string, Source>; takes: Record<string, Take> }
 
 export interface Version { take: string; src: string; from?: string; to?: string }
 export interface Shown { id: string; title: string; versions: Version[] }
-interface Props { source: string; recording: string; programs: Shown[] }
+interface Props { source: string; parts: string[]; programs: Shown[] }
 
 const PER_SECOND = 40;
 const SOURCE = 92, CROSSING = 150, RESULT = 104, NEXT = 74;
 
-const COLOURS = Array.from({ length: 256 }, (_, n) => grainColour(n / 255));
 
 /** The words of the chain, and the explanation each one has in the lesson. */
 const TERMS: Record<string, number> = {
   Grains: 1, windows: 2, cut: 2, select: 3, order: 4, joined: 5, scatter: 5, contour: 6, to_container: 7, to_stream: 7,
 };
 
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
 const around = (at: number, whole: number) => ((at % whole) + whole) % whole;
 
 /** Put the text at an offset of some code in an element, whatever it was coloured with. */
@@ -70,7 +68,7 @@ function mark(code: HTMLElement, { title, versions }: Shown, change: (version: n
   }
 }
 
-export default function GrainCrossing({ source, recording, programs }: Props) {
+export default function GrainCrossing({ source, parts, programs }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const settled = useRef(false);
@@ -82,7 +80,8 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
   const [version, setVersion] = useState(0);
   const { title, versions } = programs[on];
   const [playing, setPlaying] = useState<'before' | 'after'>();
-  const [now, setNow] = useState('');
+  /** The parts of the recording that are heard, one bit each. */
+  const [now, setNow] = useState(0);
   const take = data?.takes[versions[version].take];
   const whole = take && data?.sources[take.source];
   const lanes = take?.lanes.length ?? 1;
@@ -95,7 +94,7 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
     before.current?.pause();
     after.current?.pause();
     setVersion(0);
-    setNow('');
+    setNow(0);
     setOn(n);
   };
 
@@ -153,12 +152,13 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
     const top = (lane: number) => SOURCE + CROSSING + lane * NEXT + (lane ? RESULT - NEXT : 0);
     const tall = (lane: number) => lane ? NEXT - 10 : take.lanes.length > 1 ? NEXT - 10 : RESULT;
 
-    /** The stretch of a strip a grain covers, each bar as high as the sound there. */
-    const bars = (to: CanvasRenderingContext2D, left: number[], right: number[] | undefined, at: number, long: number, y: number, h: number, loud: number) => {
+    /** The stretch of a strip a grain covers, each bar as high as the sound there and in the colour of where in the recording it is from. */
+    const bars = (to: CanvasRenderingContext2D, left: number[], right: number[] | undefined, at: number, from: number, long: number, y: number, h: number, loud: number) => {
       const step = wide / span / PER_SECOND;
       const first = Math.round(at * PER_SECOND), end = Math.max(first + 1, Math.round((at + long) * PER_SECOND));
       for (let n = first; n < end && n < left.length; n++) {
         const up = Math.max(0.5, left[n] / loud * h / 2), down = Math.max(0.5, (right ?? left)[n] / loud * h / 2);
+        to.fillStyle = grainColour((from + (n + 0.5) / PER_SECOND - at) / whole.seconds);
         to.fillRect(n * step, y + h / 2 - up, Math.max(0.7, step - 0.5), up + down);
       }
     };
@@ -173,11 +173,11 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
     };
     const draw = (to: CanvasRenderingContext2D, lane: number, grain: Grain, strips: number, thread: number, width: number) => {
       const [from, long, laid] = grain;
-      to.fillStyle = to.strokeStyle = COLOURS[Math.min(255, Math.floor((from + long / 2) / whole.seconds * 256))];
+      to.strokeStyle = grainColour((from + long / 2) / whole.seconds);
       cross(to, lane, grain, thread, width);
       to.globalAlpha = strips;
-      bars(to, whole.peaks, undefined, from, long, 0, SOURCE, most[0]);
-      bars(to, take.lanes[lane].left, take.lanes[lane].right, laid, long, top(lane), tall(lane), most[lane + 1]);
+      bars(to, whole.peaks, undefined, from, from, long, 0, SOURCE, most[0]);
+      bars(to, take.lanes[lane].left, take.lanes[lane].right, laid, from, long, top(lane), tall(lane), most[lane + 1]);
     };
     const fit = (sheet: HTMLCanvasElement) => {
       sheet.width = wide * scale;
@@ -210,12 +210,16 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
       if (player) {
         const heads = player === first ? take.lanes.map((_, lane) => ({ lane, on: at, of: 0 })) : take.heads.map((head) => ({ lane: head[0], on: place(head, at), of: 2 }));
         const lit: [number, Grain][] = [];
+        let heardNow = 0;
         for (const { lane, on, of } of heads) {
           for (const grain of take.lanes[lane].grains) {
             if (grain[of] > on || grain[of] + grain[1] <= on) {
               // What went by between two pictures is filled in, so a slow screen leaves no holes.
               if (!(grain[of] <= on && grain[of] > last && take.heads.length === 1)) continue;
-            } else lit.push([lane, grain]);
+            } else {
+              lit.push([lane, grain]);
+              heardNow |= 1 << partAt((grain[0] + on - grain[of]) / whole.seconds);
+            }
             if (passed[lane].has(grain)) continue;
             passed[lane].add(grain);
             draw(to, lane, grain, 0.95, many(lane), 1);
@@ -226,10 +230,7 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
         context.globalAlpha = 1;
         context.fillStyle = '#fff';
         for (const { lane, on, of } of heads) context.fillRect(x(on) - 0.75, of ? top(lane) - 2 : 0, 1.5, of ? tall(lane) + 4 : SOURCE);
-        if (player === second && lit.length) {
-          const places = [...new Set(lit.slice(-2).map(([, [from]]) => clock(from)))];
-          setNow(take.heads.length > 1 && take.lanes.length < 2 && places.length > 1 ? `left from ${places[0]}, right from ${places[1]}` : `from ${places.at(-1)}`);
-        }
+        setNow(heardNow);
       }
       last = at;
       if (come || (player && !player.paused)) frame = requestAnimationFrame(show);
@@ -287,7 +288,7 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
   const heard = (which: 'before' | 'after') => ({
     onPlay: () => setPlaying(which),
     onPause: () => setPlaying((was) => was === which ? undefined : was),
-    onEnded: (event: { currentTarget: HTMLAudioElement }) => { event.currentTarget.currentTime = 0; setNow(''); },
+    onEnded: (event: { currentTarget: HTMLAudioElement }) => { event.currentTarget.currentTime = 0; },
   });
 
   const step = (event: React.KeyboardEvent) => {
@@ -308,8 +309,11 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
         {programs.map(tab)}
       </div>
       <div className="crossing__row">
-        <button type="button" className="crossing__play" aria-pressed={playing === 'before'} onClick={() => toggle('before')}>{recording}</button>
+        <button type="button" className="crossing__play" aria-pressed={playing === 'before'} onClick={() => toggle('before')}>The recording</button>
       </div>
+      <ol className="crossing__parts" aria-label="What the recording is put together from">
+        {parts.map((name, n) => <li key={name} style={{ color: partColours[n] }} data-heard={(playing && now >> n & 1) || undefined}>{name}</li>)}
+      </ol>
       <canvas ref={canvas} style={{ height }} aria-hidden="true" />
       <div className="crossing__row">
         <button type="button" className="crossing__play" aria-pressed={playing === 'after'} onClick={() => toggle('after')}>{title}</button>
@@ -320,9 +324,8 @@ export default function GrainCrossing({ source, recording, programs }: Props) {
             ))}
           </div>
         )}
-        <span className="crossing__now">{playing === 'after' ? now : ''}</span>
       </div>
-      <audio ref={before} src={source} preload="none" aria-label={recording} {...heard('before')} />
+      <audio ref={before} src={source} preload="none" aria-label="The recording" {...heard('before')} />
       <audio ref={after} src={versions[version].src} preload="none" aria-label={title} {...heard('after')} />
     </div>
   );
