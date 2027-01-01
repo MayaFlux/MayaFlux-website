@@ -56,7 +56,7 @@ void record(const std::shared_ptr<Core::Window>& window)
 ''' % SECONDS], []
     for name, (heading, shader, _, _, change) in FILMS.items():
         code = re.search(r'^### ' + re.escape(heading) + r'$.*?^```cpp\n(.*?)^```$', page, re.M | re.S)[1]
-        glsl = re.search(r'`data/shaders/' + shader + r'\.frag`\n```glsl\n(.*?)^```$', page, re.M | re.S)[1]
+        glsl = re.search(r'`data/shaders/' + shader + r'\.frag`"\}>\n\n```glsl\n(.*?)^```$', page, re.M | re.S)[1]
         if change:
             assert (code + glsl).count(change[0]) == 1, (name, change, (code + glsl).count(change[0]))
             code, glsl = code.replace(*change), glsl.replace(*change)

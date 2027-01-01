@@ -261,6 +261,12 @@ article:has(> .foundation-lesson) > h1 {
 
 .plate__more { grid-column: 1 / -1; }
 
+.content .foundation-lesson .plate__code details { margin-block-end: 1.25rem; border-block-end: 1px solid var(--line); }
+
+.content .foundation-lesson .plate__code summary { font-size: 1.06rem; font-weight: 550; color: var(--ink); }
+
+.content .foundation-lesson .plate__code summary code { color: var(--soft); }
+
 .content .foundation-lesson .plate__more details { border-block-start: 1px solid var(--line); }
 
 .content .foundation-lesson .plate__more summary { font-size: 1.12rem; color: var(--ink); }

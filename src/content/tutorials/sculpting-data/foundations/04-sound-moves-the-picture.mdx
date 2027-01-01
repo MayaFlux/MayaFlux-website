@@ -69,7 +69,8 @@ Each block below is a complete `compose()`, with the shader that goes with it. S
 
 ### Rows of Sound
 
-`data/shaders/audio_rows.frag`
+<Disclosure title={"The shader, `data/shaders/audio_rows.frag`"}>
+
 ```glsl
 #version 460
 
@@ -98,6 +99,9 @@ void main()
     outColor = texture(texSampler, uv);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 void compose() {
     auto window = create_window({ "Rows of Sound", 1280, 720 });
@@ -162,7 +166,8 @@ The film plays once. The camera asks which camera and which mode when it starts,
 
 ### Loudness as Weather
 
-`data/shaders/ripple.frag`
+<Disclosure title={"The shader, `data/shaders/ripple.frag`"}>
+
 ```glsl
 #version 460
 
@@ -197,6 +202,9 @@ void main()
         1.0);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 struct Push {
     float level;
@@ -482,7 +490,8 @@ The weights are just a list of numbers. They could as easily be the energy of a 
 
 ### Throw the Paint
 
-`data/shaders/splash.frag`
+<Disclosure title={"The shader, `data/shaders/splash.frag`"}>
+
 ```glsl
 #version 460
 
@@ -528,6 +537,9 @@ void main()
     outColor = texture(texSampler, uv);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 struct Splash {
     float level;
@@ -611,7 +623,8 @@ Then change one thing at a time:
 
 ### The Red Room
 
-`data/shaders/red_room.frag`
+<Disclosure title={"The shader, `data/shaders/red_room.frag`"}>
+
 ```glsl
 #version 460
 
@@ -644,6 +657,9 @@ void main()
 }
 ```
 
+</Disclosure>
+
+
 <Fragment slot="says">
 
 Use the C++ of Loudness as Weather, with `ripple.frag` changed to `red_room.frag` in `setup_rendering`. Choose a low, slow recording: a drone, a room tone, a voice far away.
@@ -660,7 +676,8 @@ Change `4.0` to `10.0` and a soft sound is enough to flood it. Change `10.0` in 
 
 ### Left Ear, Right Ear
 
-`data/shaders/two_axes.frag`
+<Disclosure title={"The shader, `data/shaders/two_axes.frag`"}>
+
 ```glsl
 #version 460
 
@@ -693,6 +710,9 @@ void main()
     outColor = texture(texSampler, uv);
 }
 ```
+
+</Disclosure>
+
 ```cpp
 void compose() {
     auto window = create_window({ "Left Ear, Right Ear", 1280, 720 });
