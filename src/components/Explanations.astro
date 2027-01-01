@@ -28,6 +28,29 @@ const { chain, then } = Astro.props;
     const links = [...room.querySelectorAll<HTMLAnchorElement>('nav a')], next = room.querySelector<HTMLAnchorElement>('[data-next]')!;
     const pages = links.map(({ hash }) => room.querySelector<HTMLDetailsElement>(hash)!);
     const then: { href: string; title: string } = JSON.parse(room.dataset.then!);
+    // On a wide page, code and drawings stand beside the sentences that lead to them.
+    for (const page of pages) {
+      const body = page.querySelector(':scope > :not(summary)')!;
+      let text: Element[] = [], pair: HTMLElement | undefined;
+      for (const block of [...body.children]) {
+        if (block.matches('pre, .amounts, table')) {
+          if (!pair) {
+            if (!text.length) continue;
+            pair = document.createElement('div');
+            pair.className = 'explained__pair';
+            pair.append(document.createElement('div'), document.createElement('div'));
+            text[0].before(pair);
+            pair.firstElementChild!.append(...text);
+            text = [];
+          }
+          pair.lastElementChild!.append(block);
+        } else {
+          pair = undefined;
+          if (block.matches('p, ul, ol')) text.push(block);
+          else text = [];
+        }
+      }
+    }
     const show = (n: number) => {
       pages.forEach((page, each) => { page.open = each === n; links[each].toggleAttribute('data-read', each < n || links[each].hasAttribute('data-read')); });
       links.forEach((link, each) => { if (each === n) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });

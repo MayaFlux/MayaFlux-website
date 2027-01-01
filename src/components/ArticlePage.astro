@@ -32,6 +32,7 @@ const guide = entry.collection === 'guides';
 const compatibility = tutorial ? entry.data.compatibility : guide
   ? entry.data.compatibility ?? (/^\/(onboarding|personas)\//.test(url) ? '0.5' : undefined)
   : undefined;
+const legacy = tutorial && entry.data.legacy;
 const tutorials = tutorial ? await getCollection('tutorials') : [];
 const all = tutorial ? tutorials : await siteEntries();
 const sequence = tutorial || guide ? await tutorialSequence(entry) : undefined;
@@ -77,6 +78,12 @@ const discovery = release || (entry.collection === 'pages' && entry.data.automat
       data-release-summary={release?.release ? release.summary : undefined} data-mayaflux-compatibility={compatibility}
       data-lesson-sequence={sequence?.lessons.map(({ fragment }) => fragment).join(' ')} {...lessonAttributes}>
       <h1>{title}</h1>
+      {legacy && <aside class="legacy-note" aria-label="Legacy tutorial">
+        <p><strong>Legacy tutorial, for MayaFlux {compatibility}.</strong> {legacy === 'replaced'
+          ? 'New lessons have replaced it. It stays here for those who are following it.'
+          : 'It stays here for those who are following it, until it is rewritten.'}</p>
+        <p>New here? Begin with <a href="/tutorials/sculpting-data/foundations/">Foundations</a>, or with a guide <a href="/personas/">by what you do</a> or <a href="/onboarding/">by what you have used</a>.</p>
+      </aside>}
       {releaseJumps.length > 0 && <nav class="release-jumps" aria-label="Release sections" data-markdown-exclude="true">
         <ul>{releaseJumps.map(({ slug, text }) => <li>
           <a href={`#${slug}`}>{text.replace(/^Pillar \d+: /, '')}</a>

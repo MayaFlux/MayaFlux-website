@@ -7,6 +7,21 @@ article:has(> .foundation-lesson[data-study-accent="mint"]) { --study-accent: #8
 article:has(> .foundation-lesson[data-study-accent="rose"]) { --study-accent: #e2a9cc; }
 article:has(> .foundation-lesson[data-study-accent="lime"]) { --study-accent: #bfd589; }
 
+/* The page is as wide as the window lets it be. The logo beside it has what is left, where that is enough to be seen. */
+@media (min-width: 62.01rem) {
+  .container:has(.foundation-lesson) {
+    /* The tab of the contents stands at the edge of the window. */
+    --page: min(100vw - 6rem, 108rem);
+    max-width: var(--page);
+  }
+}
+
+.content .foundation-lesson .guide-marks { --side: calc((100vw - var(--page)) / 2); display: none; }
+
+@media (min-width: 132rem) {
+  .content .foundation-lesson .guide-marks { display: block; }
+}
+
 .foundation-lesson,
 article:has(> .foundation-lesson) > h1 {
   --ink: #eceae6;
@@ -554,6 +569,23 @@ article:has(> .foundation-lesson) > h1 {
 }
 
 .foundation-lesson .foundation-aside__title { color: var(--heading); font-size: 1.6rem; font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
+
+@media (min-width: 88rem) {
+  .films__stage { grid-template-columns: minmax(0, 66rem) minmax(22rem, 1fr); gap: 2rem; }
+  .films__stage[data-square] { grid-template-columns: minmax(0, 46rem) minmax(0, 1fr); }
+  .films__stage[data-square] figure { max-inline-size: 48rem; }
+  .content .foundation-lesson .films__changes ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .plate__work { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .content .foundation-lesson .plate__code pre.astro-code { font-size: 0.88rem; }
+  .explained__room { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); }
+  .explained__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 3rem; align-items: start; }
+  .explained__pair > div > :first-child { margin-block-start: 0 !important; }
+  /* Level with the sentence that leads to it, which is the last. */
+  .explained__pair > :last-child { align-self: end; }
+  .explained__pair:has(+ *) { margin-block-end: 1.6rem; }
+  .explained__pair pre.astro-code:last-child { margin-block-end: 0 !important; }
+  .beside { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
+}
 
 @media (max-width: 62rem) {
   .content .foundation-lesson .crossing__parts { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
