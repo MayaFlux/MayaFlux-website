@@ -363,6 +363,20 @@
         ]
       },
       "asks": "Where a program says path/to, write where your pictures or your film are. The first asks for eight pictures and the second for twenty-four."
+    },
+    {
+      "id": "foundations-shapes",
+      "title": "Sound Takes Shape",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/06-sound-takes-shape.mdx",
+      "material": {
+        "a-figure-that-dances": [],
+        "the-potters-wheel-remembers": [],
+        "a-membrane-that-keeps-ringing": [],
+        "a-spine-of-time": [
+          "moon.flac"
+        ]
+      },
+      "asks": "The pot and the membrane listen to your microphone. For A Spine of Time a file dialog opens, and your own recording does as well."
     }
   ]
 }

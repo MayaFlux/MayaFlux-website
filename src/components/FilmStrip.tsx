@@ -26,11 +26,11 @@ export interface Shown {
   ratio: number;
   versions: { take: string; src: string; still: string; from?: string; to?: string }[];
 }
-interface Props { programs: Shown[]; about: 'shaders' | 'stacks' }
+interface Props { programs: Shown[]; about: 'shaders' | 'stacks' | 'shapes' }
 
 const LEFT = '#7b86ff', RIGHT = '#f7bd4f', BOTH = '#e87be0', MOVED = '#4fd0b0';
 const SOUND = 76, GAP = 12, PICTURE = 46, CUTS = 5 * 15;
-const LINES = ['#4fd0b0', '#f7bd4f'];
+const LINES = ['#4fd0b0', '#f7bd4f', '#7b86ff'];
 const rowHeight = (rows: string[]) => rows.length > 12 ? 4 : 11;
 
 /** The bands under a film, from the top, as far as it has them. */
@@ -53,13 +53,22 @@ const TERMS: Record<string, number> = {
 const STACK_TERMS: Record<string, number> = {
   create_chimera: 1, settings: 1, from: 2, record: 3, lag: 4, speed: 4, cut: 4, layer_data: 5, params: 5, every: 6, level: 6, on_impulse: 7, get_buffer: 7, sort_values: 8,
 };
+const SHAPE_TERMS: Record<string, number> = {
+  mint: 2, generate_parametric_surface: 3, generate_explicit_surface: 3, generate_tube: 3, set_mesh: 4, bind_orbit_preset: 5, settings: 6, Phasor: 7, Polynomial: 7, on_impulse: 7,
+  rms: 8, kurtosis: 8, estimate_frequency: 8, low_frequency_energy: 8, create_sampler: 8, get_slot: 9, save_mesh_snapshot: 12,
+};
+const ABOUT = {
+  shaders: { terms: TERMS, tabs: 'What a sound does to a picture' },
+  stacks: { terms: STACK_TERMS, tabs: 'What a stack of pictures can become' },
+  shapes: { terms: SHAPE_TERMS, tabs: 'What a sound does to a shape' },
+};
 
 /** What is different in a version, without the words around it that are the same. */
 const short = (to: string) => to.length > 30 ? `${to.slice(0, 28)}…` : to;
 
 /** A film of each program beside the pictures it began with, over the sound or the numbers that moved it, in the film's own time. */
 export default function FilmStrip({ programs, about }: Props) {
-  const { root, after, on, version, choose, playing, toggle, heard, step, tab } = useBench(programs, about === 'stacks' ? STACK_TERMS : TERMS);
+  const { root, after, on, version, choose, playing, toggle, heard, step, tab } = useBench(programs, ABOUT[about].terms);
   const film = after as unknown as React.RefObject<HTMLVideoElement>;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [data, setData] = useState<Record<string, Strip>>();
@@ -180,7 +189,7 @@ export default function FilmStrip({ programs, about }: Props) {
 
   return (
     <div className="crossing films" ref={root} data-playing={playing}>
-      <div className="crossing__tabs" role="tablist" aria-label={about === 'stacks' ? 'What a stack of pictures can become' : 'What a sound does to a picture'} onKeyDown={step}>
+      <div className="crossing__tabs" role="tablist" aria-label={ABOUT[about].tabs} onKeyDown={step}>
         {programs.map(({ id, title: name }, n) => <button key={id} {...tab(n)}>{name}</button>)}
       </div>
       <div className="films__stage" data-square={ratio < 1.2 || undefined}>

@@ -1,0 +1,122 @@
+---
+// A small drawing of a shape as its triangles, of a motion, or of a sound, for an explanation to stand beside. Each is worked out here, while the
+// site is built, from the rule the explanation gives.
+import { spread } from '../data/grainColour';
+
+interface Props { name: string }
+
+const { name } = Astro.props;
+type V = [x: number, y: number, z: number];
+type Mesh = { points: V[]; faces: number[][]; part?: number };
+const W = 300, H = 168, TAU = Math.PI * 2;
+const round = (n: number) => +n.toFixed(1);
+
+/** A rule from two numbers to a point, as a grid of points joined by triangles. */
+const surface = (rule: (u: number, v: number) => V, across: number, along: number): Mesh => {
+  const points: V[] = [], faces: number[][] = [];
+  for (let j = 0; j <= along; j++) for (let i = 0; i <= across; i++) points.push(rule(i / across, j / along));
+  for (let j = 0; j < along; j++) for (let i = 0; i < across; i++) {
+    const a = j * (across + 1) + i, c = a + across + 1;
+    faces.push([a, a + 1, c], [a + 1, c + 1, c]);
+  }
+  return { points, faces };
+};
+const revolution = (profile: (t: number) => [number, number], around = 20, along = 16) => surface((u, t) => { const [r, y] = profile(t); return [r * Math.cos(u * TAU), y, -r * Math.sin(u * TAU)]; }, around, along);
+const tube = (path: (t: number) => V, radius: (t: number) => number, sides = 10, along = 30) => surface((u, t) => {
+  const [x, y, z] = path(t), e = 1e-3, [x1, y1] = path(t + e), [x0, y0] = path(t - e), long = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / long, ny = (x1 - x0) / long, r = radius(t);
+  return [x + nx * r * Math.cos(u * TAU), y + ny * r * Math.cos(u * TAU), z + r * Math.sin(u * TAU)];
+}, sides, along);
+const box = ([cx, cy, cz]: V, [hx, hy, hz]: V): Mesh => {
+  const points = [0, 1, 2, 3, 4, 5, 6, 7].map((n): V => [cx + (n & 1 ? hx : -hx), cy + (n & 2 ? hy : -hy), cz + (n & 4 ? hz : -hz)]);
+  return { points, faces: [[0, 1, 2], [1, 3, 2], [4, 6, 5], [5, 6, 7], [0, 4, 1], [1, 4, 5], [2, 3, 6], [3, 7, 6], [0, 2, 4], [2, 6, 4], [1, 5, 3], [3, 5, 7]] };
+};
+const moved = (mesh: Mesh, [x, y, z]: V, turn = 0, size = 1, part?: number): Mesh => ({ ...mesh, part, points: mesh.points.map(([a, b, c]) => [x + size * (a * Math.cos(turn) - b * Math.sin(turn)), y + size * (a * Math.sin(turn) + b * Math.cos(turn)), z + size * c]) });
+const limb = (long: number, r: number) => tube((t) => [0, long * t, 0], (t) => r * Math.sqrt(Math.max(0, 1 - Math.max(0, 1 - Math.min(t, 1 - t) * long / r) ** 2)) + 0.001, 10, 12);
+const vase = (around = 20, along = 16) => revolution((t) => [(0.42 + 0.2 * Math.sin(t * 5.2 + 0.4)) * Math.min(1, Math.sqrt(t * 12)), t * 2 - 1], around, along);
+const tree = (trunk: number, branch: number): Mesh[] => {
+  const top: V = [-Math.sin(trunk) * 1.1, -0.9 + Math.cos(trunk) * 1.1, 0];
+  return [moved(limb(1.5, 0.13), [0, -0.9, 0], trunk, 1, 2), moved(limb(0.9, 0.09), top, trunk + branch, 1, 9)];
+};
+const ring = (turned: boolean) => Array.from({ length: 7 }, (_, n) => { const a = n / 7 * TAU + 0.3; return moved(vase(10, 8), [1.5 * Math.cos(a), 0, 1.1 * Math.sin(a)], turned ? [0.5, -0.35, 0.15, -0.6][n % 4] : 0, 0.42, n * 2); });
+const height = (x: number, z: number) => 0.42 * Math.exp(-3 * ((x - 0.35) ** 2 + (z + 0.2) ** 2)) * Math.cos(9 * Math.hypot(x - 0.35, z + 0.2)) + 0.16 * Math.sin(x * 4 + z * 2);
+
+const meshes: Record<string, () => Mesh[]> = {
+  'mesh-points': () => [vase()],
+  'mesh-triangles': () => [vase()],
+  'mesh-object': () => [vase()],
+  'mesh-parametric': () => [surface((u, v) => [(u - 0.5) * 2.6, 0.55 * Math.sin(u * 6) * v, (v - 0.5) * 2], 22, 12)],
+  'mesh-explicit': () => [surface((u, v) => [(u - 0.5) * 2.8, height(u * 2 - 1, v * 2 - 1) - 0.1, (v - 0.5) * 2.4], 26, 18)],
+  'mesh-revolution': () => [revolution((t) => [0.5 + 0.3 * Math.sin(t * 9), t * 2 - 1])],
+  'mesh-tube': () => [tube((t) => [(t - 0.5) * 2.9, 0.5 * Math.sin(t * 7.5), 0.5 * Math.cos(t * 6)], (t) => 0.07 + 0.13 * t, 10, 40)],
+  'mesh-box': () => [box([0, 0, 0], [0.9, 0.65, 0.65])],
+  'mesh-grid': () => [surface((u, v) => [(u - 0.5) * 2.8, -0.1, (v - 0.5) * 2.2], 10, 8)],
+  'mesh-model': () => [moved(limb(0.62, 0.15), [0, -0.1, 0], 0, 1.3, 6), moved(limb(0.24, 0.11), [0, 0.7, 0], 0, 1.3, 11), moved(limb(0.55, 0.07), [0.24, 0.55, 0], -1.0, 1.3, 9), moved(limb(0.55, 0.07), [-0.24, 0.55, 0], 2.0, 1.3, 3), moved(limb(0.8, 0.09), [0.13, 0, 0], Math.PI + 0.1, 1.3, 0), moved(limb(0.8, 0.09), [-0.13, 0, 0], Math.PI - 0.1, 1.3, 2)],
+  'mesh-instances': () => ring(false),
+  'mesh-instances-turned': () => ring(true),
+  'mesh-assembly': () => [moved(vase(12, 10), [-1.15, 0, 0], 0, 0.75, 1), moved(box([0, 0, 0], [0.45, 0.45, 0.45]), [0.05, -0.2, 0.3], 0, 1, 6), moved(tube((t) => [0.3 * Math.sin(t * 9), t * 1.6 - 0.8, 0.3 * Math.cos(t * 9)], () => 0.07, 8, 30), [1.25, 0, 0], 0, 1, 10)],
+  'mesh-isosurface': () => [surface((u, v) => { const a = u * TAU, b = (v - 0.5) * Math.PI, r = 0.85 + 0.2 * Math.sin(3 * a) * Math.cos(b) ** 2 + 0.14 * Math.sin(5 * b); return [1.25 * r * Math.cos(a) * Math.cos(b), r * Math.sin(b), r * Math.sin(a) * Math.cos(b)]; }, 26, 16)],
+  'mesh-trunk': () => tree(0, -0.8),
+  'mesh-trunk-turned': () => tree(0.45, -0.8),
+  'mesh-branch-turned': () => tree(0, 0.9),
+};
+
+// Seen from a little above and a little to one side, the farthest triangles first.
+const AZ = 0.42, EL = 0.36;
+const seen = ([x, y, z]: V): V => {
+  const a = x * Math.cos(AZ) - z * Math.sin(AZ), b = x * Math.sin(AZ) + z * Math.cos(AZ);
+  return [a, y * Math.cos(EL) - b * Math.sin(EL), y * Math.sin(EL) + b * Math.cos(EL)];
+};
+const shape = meshes[name]?.().flatMap(({ points, faces, part }) => {
+  const flat = points.map(seen), low = Math.min(...points.map(([, y]) => y)), high = Math.max(...points.map(([, y]) => y));
+  return faces.map((face) => {
+    const [a, b, c] = face.map((n) => flat[n]), mid = face.reduce((sum, n) => sum + points[n][1], 0) / 3;
+    const n = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])];
+    const light = Math.abs(n[0] * 0.45 + n[1] * 0.72 + n[2] * 0.53) / (Math.hypot(...n) || 1);
+    return { corners: [a, b, c], deep: a[2] + b[2] + c[2], light, fill: spread(part ?? Math.floor((1 - (mid - low) / (high - low || 1)) * 12.99), 13) };
+  });
+}).sort((a, b) => a.deep - b.deep);
+// As large as the frame takes it, and drawings that are compared are all to one scale.
+const alike = ['mesh-trunk', 'mesh-trunk-turned', 'mesh-branch-turned'];
+const around = shape && (alike.includes(name) ? alike : [name]).flatMap((one) => meshes[one]().flatMap(({ points }) => points.map(seen)));
+const span = (of: 0 | 1) => { const all = around?.map((p) => p[of]) ?? [0, 1]; return [Math.min(...all), Math.max(...all)]; };
+const [[left, right], [low, high]] = [span(0), span(1)];
+const SCALE = Math.min((W - 12) / (right - left), (H - 12) / (high - low));
+const at = ([x, y]: V) => [round(W / 2 + (x - (left + right) / 2) * SCALE), round(H / 2 - (y - (low + high) / 2) * SCALE)];
+const wire = name === 'mesh-triangles';
+/** The colour of a triangle in its light. */
+const lit = (colour: string, light: number) => {
+  const channels = colour.startsWith('#') ? [1, 3, 5].map((n) => parseInt(colour.slice(n, n + 2), 16)) : colour.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+  return `#${channels.map((n) => Math.round(n * (0.3 + 0.7 * light)).toString(16).padStart(2, '0')).join('')}`;
+};
+
+// Motions over two turns of their clock, the slow ones over one, and the four ways to follow a sound. What is followed is faint.
+const turn = (rule: (x: number) => number, times = 2) => (t: number) => rule((t * times) % 1);
+const jumps = (t: number) => t < 0.12 ? 0.12 : t < 0.45 ? 0.9 : t < 0.72 ? 0.35 : 0.68;
+const eased = (share: number) => { const all = [0.12]; for (let n = 1; n <= 300; n++) all.push(all[n - 1] + (jumps(n / 300) - all[n - 1]) * share); return (t: number) => all[Math.round(t * 300)]; };
+const strikes = [0.06, 0.36, 0.5, 0.56];
+const curves: Record<string, { of: (t: number) => number; faint?: boolean; marks?: number[] }[]> = {
+  'curve-thump': [{ of: turn((x) => 0.06 + 0.84 * Math.exp(-6 * x)) }],
+  'curve-whip': [{ of: turn((x) => 0.42 + 0.62 * Math.exp(-4 * x) * Math.sin(18 * x)) }],
+  'curve-sway': [{ of: turn((x) => 0.5 + 0.4 * Math.sin(TAU * x), 1) }],
+  'curve-reach': [{ of: turn((x) => 0.5 - 0.4 * Math.cos(TAU * x), 1) }],
+  'way-follow': [{ of: jumps, faint: true }, { of: eased(0.06) }],
+  'way-kicked': [{ of: (t) => 0.45 + 0.6 * Math.exp(-7 * ((t * 3) % 1)) * Math.sin(20 * ((t * 3) % 1)), marks: [0, 1 / 3, 2 / 3] }],
+  'way-speed': [{ of: (t) => 0.5 + 0.4 * Math.sin(t < 0.5 ? t * 26 : 13 + (t - 0.5) * 62), marks: [0.5] }],
+  'way-table': [{ of: (t) => strikes.reduce((sum, at) => sum + (t >= at ? 0.3 * Math.exp(-3.2 * (t - at)) : 0), 0.06), marks: strikes }],
+};
+// Blocks of sound, each as far from nothing as it is loud.
+const sounds: Record<string, (t: number) => number> = {
+  'sound-soft': (t) => 0.16 * Math.sin(t * 50), 'sound-loud': (t) => 0.92 * Math.sin(t * 50),
+  'sound-low': (t) => 0.7 * Math.sin(t * 19), 'sound-high': (t) => 0.7 * Math.sin(t * 150),
+  'sound-smooth': (t) => 0.7 * Math.sin(t * 44), 'sound-click': (t) => 0.03 * Math.sin(t * 90) + (t > 0.4 ? 0.95 * Math.exp(-38 * (t - 0.4)) * Math.sin((t - 0.4) * 240) : 0),
+};
+const line = (of: (t: number) => number, steps = 300) => `M${Array.from({ length: steps + 1 }, (_, n) => `${round(6 + n / steps * (W - 12))} ${round(H - 14 - of(n / steps) * (H - 28))}`).join('L')}`;
+const drawn = curves[name] ?? (sounds[name] && [{ of: (t: number) => 0.5 + sounds[name](t) / 2, faint: false, marks: undefined }]);
+if (!shape && !drawn) throw new Error(`ShapeFigure: there is nothing to draw for "${name}"`);
+---
+<svg class="grain-figure shape-figure" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+  {name === 'mesh-points' && around!.map((p) => <circle cx={at(p)[0]} cy={at(p)[1]} r="1.6" fill={spread(Math.floor((1 - (p[1] - low) / (high - low)) * 12.99), 13)} />)}
+  {shape && name !== 'mesh-points' && <g fill="none" stroke="#0d0e12" stroke-width={wire ? 0.8 : 0.5} stroke-linejoin="round">{shape.map(({ corners, light, fill }) => <path d={`M${corners.map((p) => at(p).join(' ')).join('L')}Z`} {...(wire ? { stroke: fill } : { fill: lit(fill, light) })} />)}</g>}
+  {drawn?.map(({ marks }) => marks?.map((at) => <path d={`M${round(6 + at * (W - 12))} 8V${H - 8}`} stroke="#f7bd4f" stroke-width="1" stroke-dasharray="3 4" />))}
+  {drawn?.map(({ of, faint }) => <path d={line(of)} fill="none" stroke={faint ? '#8b8d95' : sounds[name] ? '#e87be0' : '#4fd0b0'} stroke-opacity={faint ? 0.6 : 1} stroke-width={faint ? 1.5 : 2.5} stroke-linejoin="round" />)}
+</svg>

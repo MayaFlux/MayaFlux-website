@@ -305,7 +305,7 @@ article:has(> .foundation-lesson) > h1 {
 .costs span { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; }
 .costs span::after { content: ''; block-size: 0.7rem; inline-size: var(--much); background: var(--late); }
 
-.films + .bench-of-one__by { margin-block-start: 1rem; }
+.bench-of-one:has(.films) > .bench-of-one__by { margin-block-start: 1rem; }
 
 /* What can be changed, and what can be asked about */
 .plate :is(.plate__change, .plate__term) {
@@ -492,6 +492,12 @@ article:has(> .foundation-lesson) > h1 {
 
 .foundation-lesson .amounts figure { margin: 0; }
 
+/* A drawing at the left of the paragraph and the code it belongs to. */
+.beside { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0 2rem; align-items: start; margin-block: 1.75rem; }
+/* A name in a narrow column is smaller, and is not broken. */
+.content .foundation-lesson .explained__page .figured li code { font-size: 0.78em; overflow-wrap: normal; }
+.beside > div > :first-child { margin-block-start: 0; }
+
 .foundation-lesson .lesson-try h2 { scroll-margin-block-start: 8rem; }
 
 .foundation-lesson .lesson-try > h3 { margin-block: 7rem 1rem; }
@@ -543,4 +549,6 @@ article:has(> .foundation-lesson) > h1 {
   .content .foundation-lesson .readings__parts[data-plain] li { padding-inline-end: 0.4rem; font-size: 0.8rem; white-space: nowrap; }
   .content .foundation-lesson .figured > ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   .amounts { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  .beside { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .beside > svg { max-inline-size: 16rem; }
 }

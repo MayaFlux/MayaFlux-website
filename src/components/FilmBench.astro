@@ -5,8 +5,8 @@ import FilmStrip from './FilmStrip';
 import films from '../data/foundationsFilms.json';
 
 interface Props {
-  /** Which words of the programs open an explanation: those of lesson 4, or those of lesson 5. */
-  about?: 'shaders' | 'stacks';
+  /** Which words of the programs open an explanation: those of lesson 4, 5 or 6. */
+  about?: 'shaders' | 'stacks' | 'shapes';
   programs: {
     id: string;
     title: string;
@@ -19,7 +19,7 @@ interface Props {
 
 const { about = 'shaders' } = Astro.props;
 const all: Record<string, { src: string; still: string; picture: string; width?: number; height?: number }> = films;
-const PICTURED: Record<string, string> = { stills: 'The pictures', staffs: 'The film' };
+const PICTURED: Record<string, string> = { stills: 'The pictures', staffs: 'The film', ...Object.fromEntries(['dance', 'pot', 'skin', 'spine'].map((shape) => [`wire-${shape}`, 'The shape as its triangles, fewer of them so that they can be seen'])) };
 const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => ({
   ...program,
   picture: all[take]?.picture,
