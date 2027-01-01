@@ -9,6 +9,7 @@ compatibility: "0.6.1"
 ---
 
 import Disclosure from '../../../../components/Disclosure.astro';
+import ExampleDownload from '../../../../components/ExampleDownload.astro';
 import Explanations from '../../../../components/Explanations.astro';
 import FiguredList from '../../../../components/FiguredList.astro';
 import FilmBench from '../../../../components/FilmBench.astro';
@@ -57,7 +58,9 @@ A picture is a grid of numbers, and a shader is the small program that decides, 
 
 A sound is also a list of numbers. Hand that list to the shader and the sound decides where each pixel looks. The picture is a still, and the sound is what moves it.
 
-Each block below is a complete `compose()`, with the shader that goes with it. Save each shader in the `data/shaders` folder of your project, under the name written above it. The code asks for it by that file name alone. The program looks for `data/shaders` in the folder you run it from, and one folder up, so run it from the project folder or its build folder. If the window stays blank or never appears, the shader was not found: look in the terminal for an error about failing to read the shader, and check the folder and the name. A file dialog opens for the picture, and another for the sound.
+Download the programs with their shaders, pictures and sounds, or copy them from the page: each is a complete `compose()`, and its shader goes in `data/shaders` under its own name. A file dialog opens for the picture, and another for the sound.
+
+<ExampleDownload bundle="foundations-picture" float={false} />
 
 </div>
 

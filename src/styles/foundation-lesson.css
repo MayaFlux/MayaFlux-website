@@ -335,6 +335,10 @@ article:has(> .foundation-lesson) > h1 {
 
 .foundation-lesson .lesson-opens p { font-size: 1.25rem; line-height: 1.6; }
 
+.foundation-lesson .lesson-opens .example-download { grid-column: 2; justify-content: flex-start; margin: -0.75rem 0 0; }
+
+.content .foundation-lesson .lesson-opens .example-download :is(p, li) { font-size: 1rem; }
+
 .foundation-lesson :is(.lesson-opens p:first-of-type, .lesson-ends) {
   grid-column: 1 / -1;
   font-size: clamp(1.45rem, 2.65vw, 2.2rem);
@@ -518,6 +522,7 @@ article:has(> .foundation-lesson) > h1 {
   .foundation-lesson h3 { margin-block-start: 4.5rem; }
   .explained__room, .foundation-lesson .lesson-opens { grid-template-columns: minmax(0, 1fr); }
   .explained nav { position: static; }
+  .foundation-lesson .lesson-opens .example-download { grid-column: 1; }
   .readings__figure { grid-template-columns: 4.9rem minmax(0, 1fr); }
   .content .foundation-lesson .readings__parts[data-plain] li { padding-inline-end: 0.4rem; font-size: 0.8rem; white-space: nowrap; }
   .content .foundation-lesson .figured > ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }

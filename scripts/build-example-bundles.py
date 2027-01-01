@@ -3,9 +3,13 @@
 
 A zip holds a README and the bundle's example folders, which Weave turns into projects. The zips are built, not
 committed, and are the same bytes for the same examples.
+
+A bundle with a lesson has no folders: its examples are made from the programs and shaders on the lesson's page, each with
+the pictures and sounds it is shown with, from examples/foundations/.
 """
 
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -53,8 +57,60 @@ def add(archive, path, data):
     archive.writestr(info, data)
 
 
+LESSON = """{title}: the programs of the lesson, ready to become MayaFlux projects.
+
+You need Weave 0.6.2 or later with MayaFlux {needs} or later installed
+(https://mayaflux.org/download/).
+
+In Weave, choose Create Project, then under Start from a folder choose this unzipped
+folder, pick where the projects go and create them. Or in a terminal:
+
+    Weave new --from <this folder> <where the projects go>
+
+Each program asks for its picture or its sound when it starts. Those it is shown with
+are in the material folder here, and your own do as well. Who made them is on the page of
+the lesson.
+"""
+
+
+def lesson_programs(bundle):
+    """The files of each program on a lesson's page, by the path they have in their bundle."""
+    page = (ROOT / bundle["lesson"]).read_text(encoding="utf-8")
+    parts = dict(re.findall(r'<LessonProgram id="([^"]+)">\n(.*?)</LessonProgram>', page, re.S))
+    codes = {key: re.findall(r"^```cpp\n(.*?)^```$", part.split('<Fragment slot="says">')[0], re.S | re.M) for key, part in parts.items()}
+    files = {}
+    for key, part in parts.items():
+        code = codes[key]
+        if key in bundle.get("same_as", {}):
+            # It is shown as another program with a shader of its own.
+            other, old, new = bundle["same_as"][key]
+            code = [codes[other][0].replace(f'"{old}"', f'"{new}"')]
+            assert f'"{new}"' in code[0], key
+        assert len(code) == 1, f"{key} has {len(code)} programs"
+        includes = re.findall(r"^#include .*$", code[0], re.M)
+        body = re.sub(r"^#include .*\n\n?", "", code[0], flags=re.M)
+        settings = "" if re.search(r"^void settings\(\)", body, re.M) else "void settings()\n{\n}\n\n"
+        folder = key.replace("-", "_")
+        files[f"{folder}/src/user_project.hpp"] = "\n".join(["#pragma once", "", '#include "MayaFlux/MayaFlux.hpp"', *includes, "", settings + body]).encode()
+        for shader, text in re.findall(r"`data/shaders/(\w+\.\w+)`\"\}>\n\n```glsl\n(.*?)^```$", part, re.S | re.M):
+            files[f"{folder}/data/shaders/{shader}"] = text.encode()
+        for used in bundle["material"][key]:
+            found = EXAMPLES / "foundations" / used
+            for f in sorted(found.iterdir()) if found.is_dir() else [found]:
+                files[f"material/{f.relative_to(EXAMPLES / 'foundations').as_posix()}"] = f.read_bytes()
+    return files
+
+
 def build(bundle):
     name = f"{bundle['id']}-examples"
+    if "lesson" in bundle:
+        files = lesson_programs(bundle)
+        target = OUT / f"{name}.zip"
+        with zipfile.ZipFile(target, "w") as archive:
+            add(archive, f"{name}/README.txt", LESSON.format(title=bundle["title"], needs=bundle.get("needs", "0.6.1")).encode())
+            for path, data in sorted(files.items()):
+                add(archive, f"{name}/{path}", data)
+        return target, len(files)
     folder = EXAMPLES / bundle["folder"]
     files = sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     target = OUT / f"{name}.zip"

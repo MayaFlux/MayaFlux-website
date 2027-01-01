@@ -245,6 +245,96 @@
         "src/content/guides/onboarding/max_msp.mdx"
       ],
       "from_library": []
+    },
+    {
+      "id": "foundations-readings",
+      "title": "Many Readings of One Sound",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/02-sampling-and-taps.mdx",
+      "material": {
+        "a-region-of-a-sound": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "taps-on-a-sound": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "a-bouncing-ball": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "a-playhead-that-obeys-an-equation": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "a-drunken-playhead": [
+          "voice.flac",
+          "duet.flac"
+        ],
+        "forking-the-past": []
+      }
+    },
+    {
+      "id": "foundations-cut",
+      "title": "Cut, Measure, Recompose",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/03-cut-measure-recompose.mdx",
+      "needs": "0.6.2",
+      "material": {
+        "quiet-to-loud": [
+          "journey-one.flac"
+        ],
+        "a-path-of-likeness": [
+          "journey-one.flac"
+        ],
+        "a-cloud-across-the-room": [
+          "journey-one.flac"
+        ],
+        "the-recording-keeps-its-place": [
+          "journey-one.flac"
+        ],
+        "contrary-motion": [
+          "journey-two.flac"
+        ],
+        "the-same-gesture-at-three-scales": [
+          "journey-two.flac"
+        ],
+        "retold-by-its-own-pieces": [
+          "journey-two.flac"
+        ]
+      }
+    },
+    {
+      "id": "foundations-picture",
+      "title": "Sound Moves the Picture",
+      "lesson": "src/content/tutorials/sculpting-data/foundations/04-sound-moves-the-picture.mdx",
+      "same_as": {
+        "the-red-room": [
+          "loudness-as-weather",
+          "ripple.frag",
+          "red_room.frag"
+        ]
+      },
+      "material": {
+        "rows-of-sound": [
+          "ikat.jpg",
+          "voice.flac"
+        ],
+        "loudness-as-weather": [
+          "ikat.jpg",
+          "drums.flac"
+        ],
+        "throw-the-paint": [
+          "puppet.jpg"
+        ],
+        "the-red-room": [
+          "ikat.jpg",
+          "barge.flac"
+        ],
+        "left-ear-right-ear": [
+          "puppet.jpg",
+          "duet.flac"
+        ]
+      }
     }
   ]
 }

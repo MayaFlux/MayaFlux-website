@@ -7,6 +7,7 @@ is one of the bundle's files (blocks in a variation marked programKind="patch" a
 assets.json is a Weave project asset list that cites a licence page or carries its notice.
 """
 
+import importlib.util
 import json
 import re
 import sys
@@ -25,6 +26,12 @@ SHADER_SUFFIXES = {".vert", ".frag", ".comp", ".geom", ".tesc", ".tese", ".glsl"
 
 # Functions of a project's own main.cpp. With no arguments and outside a class, one of these names is defined twice.
 TAKEN = re.compile(r"^(?:inline |static )*[A-Za-z][\w:<>,&* ]* \*?&?(initialize|run)\(\)", re.M)
+
+
+_builder = importlib.util.spec_from_file_location("bundles", Path(__file__).with_name("build-example-bundles.py"))
+_bundles = importlib.util.module_from_spec(_builder)
+_builder.loader.exec_module(_bundles)
+lesson_programs = _bundles.lesson_programs
 
 
 def text(path):
@@ -97,6 +104,10 @@ def main():
     errors = []
     summary = []
     for bundle in json.loads((EXAMPLES / "bundles.json").read_text())["bundles"]:
+        if "lesson" in bundle:
+            # Made from the page itself when the zips are built, which stops when a program has no place in its bundle.
+            summary.append(f"{bundle['id']} ({len(lesson_programs(bundle))} files from its lesson)")
+            continue
         found, examples, fences = check(bundle)
         errors += found
         summary.append(f"{bundle['id']} ({examples} examples, {fences} code blocks)")
