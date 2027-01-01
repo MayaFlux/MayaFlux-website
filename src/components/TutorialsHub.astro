@@ -1,0 +1,40 @@
+---
+// The page of all tutorials: what there is to learn from, and nothing that is only planned.
+import { foundationTiles, type Tile } from '../data/foundationTiles';
+import '../styles/tutorials-hub.css';
+
+interface Props {
+  have: { door: string; title: string; accent: string }[];
+  lessons: Tile[];
+  held: { title: string; href: string; when: string; state: string }[];
+}
+
+const { have, lessons, held } = Astro.props;
+const foundations = '/tutorials/sculpting-data/foundations/';
+const tiles = await foundationTiles(lessons);
+---
+<section class="learn" aria-labelledby="foundations">
+  <div class="learn__say">
+    <h2 id="foundations"><a href={foundations}>Foundations</a></h2>
+    <slot name="foundations" />
+  </div>
+  <p class="learn__have"><span>I have</span> {have.map(({ door, title, accent }) => <><a href={`${foundations}#${door}`} data-study-accent={accent}>{title}</a>{' '}</>)}</p>
+  <ul class="learn__lessons">
+    {tiles.map(({ url, title, makes, still, accent }) => (
+      <li data-study-accent={accent}>
+        <a href={url}><img src={still} alt="" loading="lazy" decoding="async" /><strong>{title}</strong><span>{makes}</span></a>
+      </li>
+    ))}
+  </ul>
+  <slot name="series" />
+</section>
+
+<section class="learn__record" aria-labelledby="workshops">
+  <div>
+    <h2 id="workshops"><a href="/tutorials/workshops/">Workshops</a></h2>
+    <slot name="workshops" />
+  </div>
+  <ul>
+    {held.map(({ title, href, when, state }) => <li><a href={href}>{title}</a><span>{when}</span><span>{state}</span></li>)}
+  </ul>
+</section>

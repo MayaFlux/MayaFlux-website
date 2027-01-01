@@ -1,0 +1,171 @@
+---
+title: "Sculpting Data"
+url: "/tutorials/sculpting-data/"
+description: "Four ways into one idea: a sound, a picture, a moment and a movement are numbers, and you can work them with the same hand."
+navigation:
+  kind: "section"
+  weight: 10
+  unlisted: true
+compatibility: "0.6.1"
+---
+
+import FoundationLesson from '../../../components/FoundationLesson.astro';
+import '../../../styles/tutorials-hub.css';
+
+export const stills = [
+  ['02-sampling-and-taps', 'lesson-2', 'Many Readings of One Sound'],
+  ['03-cut-measure-recompose', 'lesson-3', 'Cut, Measure, Recompose'],
+  ['04-sound-moves-the-picture', 'moves-splash', 'Sound Moves the Picture'],
+  ['05-a-picture-made-of-many', 'moves-stones', 'A Picture Made of Many'],
+  ['06-sound-takes-shape', 'moves-skin', 'Sound Takes Shape'],
+  ['07-simulations-you-play', 'moves-hands', 'Simulations You Can Play'],
+];
+
+<FoundationLesson accent="lime">
+
+<div class="lesson-opens">
+
+Data is material. You shape it.
+
+A sound, a picture, a moment and a movement arrive in MayaFlux as numbers, and the same hand can work all of them. These are four ways into that one idea.
+
+Begin with Foundations. Each part stands alone after it, so go on with the one you are curious about.
+
+</div>
+
+<section class="learn" data-study-accent="lime" aria-labelledby="foundations">
+
+<div class="learn__say">
+
+<h2 id="foundations"><a href="/tutorials/sculpting-data/foundations/">Foundations of Form</a></h2>
+
+What can it become? Bring in a sound, a picture, a film or a model of your own, and take it further in six lessons.
+
+</div>
+
+<div class="learn__first">{stills.map(([page, still, title]) => <a href={`/tutorials/sculpting-data/foundations/${page}/`}><img src={`/images/foundations/${still}.jpg`} alt={title} title={title} loading="lazy" decoding="async" /></a>)}</div>
+
+</section>
+
+<section class="learn" data-study-accent="lavender" aria-labelledby="processing-expression">
+
+<div class="learn__say">
+
+<h2 id="processing-expression">Processing Expression</h2>
+
+Where can you say it yourself? In many places MayaFlux does not offer a list of choices. It takes a function of yours, and calls it: for a sample, for a place in space, for a movement of the hand, for a moment.
+
+This part will be written again, as a map of all those places. Here are six that Foundations already uses.
+
+</div>
+
+<div class="learn__functions">
+
+<div>
+
+What shape a movement has, in [A Figure That Dances](/tutorials/sculpting-data/foundations/06-sound-takes-shape/#a-figure-that-dances)
+
+```cpp
+[](double x) { return std::exp(-4.0 * x) * std::sin(18.0 * x); }
+```
+
+</div>
+
+<div>
+
+Where in a recording to read, in [A Playhead That Obeys an Equation](/tutorials/sculpting-data/foundations/02-sampling-and-taps/#a-playhead-that-obeys-an-equation)
+
+```cpp
+[centre, reach](const double& t) -> double { return centre + reach * std::sin(t * 0.50); }
+```
+
+</div>
+
+<div>
+
+Which way the air goes, at every point of a box, in [A Start You Author](/tutorials/sculpting-data/foundations/07-simulations-you-play/#a-start-you-author)
+
+```cpp
+[](glm::vec3 p) {
+    return glm::vec3(-p.z, 0.4F * std::sin(p.x * 5.0F), p.x) * 1.4F;
+}
+```
+
+</div>
+
+<div>
+
+What a shader is told on every frame, in [Throw the Paint](/tutorials/sculpting-data/foundations/04-sound-moves-the-picture/#throw-the-paint)
+
+```cpp
+[&origin]() { return static_cast<double>(origin.x); }
+```
+
+</div>
+
+<div>
+
+What a hand does, in [Hands on the Fire](/tutorials/sculpting-data/foundations/07-simulations-you-play/#hands-on-the-fire)
+
+```cpp
+on_mouse_move(window, [&hand, reach](double x, double y) { hand.at = reach(x, y); });
+```
+
+</div>
+
+<div>
+
+What happens twelve seconds from now, in [Fire From a File](/tutorials/sculpting-data/foundations/07-simulations-you-play/#fire-from-a-file)
+
+```cpp
+chain.then([&armed]() { armed = true; }, 12.0).start();
+```
+
+</div>
+
+</div>
+
+The older tutorial, for MayaFlux 0.5, is about functions on sound: [Processing Expression](/tutorials/sculpting-data/processing_expression/).
+
+</section>
+
+<section class="learn" data-study-accent="coral" aria-labelledby="visual-materiality">
+
+<div class="learn__say">
+
+<h2 id="visual-materiality">Visual Materiality</h2>
+
+What is a picture made of? This part will be written again from the start.
+
+The older tutorial, for MayaFlux 0.5, begins with one point and goes on to collections, movement, sound and form: [Visual Materiality I](/tutorials/sculpting-data/visual_materiality_i/).
+
+</div>
+
+</section>
+
+<section class="learn" data-study-accent="amber" aria-labelledby="temporal-plurality">
+
+<div class="learn__say">
+
+<h2 id="temporal-plurality"><a href="/tutorials/sculpting-data/temporal_plurality/">Temporal Plurality</a></h2>
+
+Whose time is it? A program can hold many times at once: what you declare and leave running, what answers an event, what waits, and what comes from outside.
+
+It was written for MayaFlux 0.5 and will be revised. Its ideas hold, and it is the older part most worth reading now.
+
+</div>
+
+1. [Declare Once vs. Control](/tutorials/sculpting-data/temporal_plurality/01-difference-detail/)
+2. [Control as Side Effect](/tutorials/sculpting-data/temporal_plurality/02-side-effect-detail/)
+3. [Tiered Control](/tutorials/sculpting-data/temporal_plurality/03-tiered-control-detail/)
+4. [ONLYWHENs](/tutorials/sculpting-data/temporal_plurality/04-onlywhen-detail/)
+5. [External Time](/tutorials/sculpting-data/temporal_plurality/05-external-time-detail/)
+6. [Creative Variations](/tutorials/sculpting-data/temporal_plurality/06-creative-variations-detail/)
+7. [Declarative Compositions](/tutorials/sculpting-data/temporal_plurality/07-declarative-compositions/)
+8. [Raw Routines](/tutorials/sculpting-data/temporal_plurality/08-raw-routines/)
+
+</section>
+
+What the first [Foundations of Form](/tutorials/sculpting-data/foundations-old/) said is in the new one. It is kept for those who are following it.
+
+</FoundationLesson>

@@ -91,11 +91,7 @@
     "releases/release/040/index.html": {},
     "releases/release/050/index.html": {},
     "tags/index.html": {},
-    "tutorials/index.html": {
-      "sections": [
-        "/tutorials/workshops/"
-      ]
-    },
+    "tutorials/index.html": {},
     "tutorials/sculpting-data/foundations/02-sampling-and-taps/index.html": {},
     "tutorials/sculpting-data/foundations/03-cut-measure-recompose/index.html": {},
     "tutorials/sculpting-data/foundations/04-sound-moves-the-picture/index.html": {},

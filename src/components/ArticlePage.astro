@@ -101,7 +101,8 @@ const discovery = release || (entry.collection === 'pages' && entry.data.automat
         </nav>
       )}
       <Content lessonSequence={sequence} lessonSlots={sequence?.slots} components={release ? { ReleaseInlineCode } : undefined} />
-      {!releaseLanding && <SectionIndex url={url} />}
+      {/* The page of all tutorials shows what is under it by itself. */}
+      {!releaseLanding && url !== '/tutorials/' && <SectionIndex url={url} />}
     </article>
     <PrevNext entry={entry} neighbors={neighbors} />
   </div>

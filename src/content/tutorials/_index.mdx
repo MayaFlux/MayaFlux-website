@@ -1,0 +1,72 @@
+---
+title: "Tutorials"
+url: "/tutorials/"
+description: "Learn MayaFlux in order, from a sound, a picture, a film or a model of your own, by running short programs and changing them."
+navigation:
+  kind: "section"
+  unlisted: true
+compatibility: "0.6.1"
+---
+
+import FoundationLesson from '../../components/FoundationLesson.astro';
+import TutorialsHub from '../../components/TutorialsHub.astro';
+
+export const have = [
+  { door: 'sound', title: 'a sound', accent: 'lavender' },
+  { door: 'picture', title: 'a picture', accent: 'coral' },
+  { door: 'film', title: 'a film', accent: 'rose' },
+  { door: 'model', title: 'a model', accent: 'mint' },
+  { door: 'vdb', title: 'a VDB', accent: 'amber' },
+  { door: 'alembic', title: 'an Alembic', accent: 'blue' },
+  { door: 'nothing', title: 'nothing yet', accent: 'lime' },
+];
+
+export const lessons = [
+  { page: '02', accent: 'lavender', still: '/images/foundations/lesson-2.jpg', makes: 'One recording, read by many voices at their own speeds' },
+  { page: '03', accent: 'blue', still: '/images/foundations/lesson-3.jpg', makes: 'A recording cut into pieces and told in another order' },
+  { page: '04', accent: 'coral', film: 'splash', makes: 'A still picture that a sound pulls apart' },
+  { page: '05', accent: 'rose', film: 'stones', makes: 'Many pictures, or many moments of a film, in one' },
+  { page: '06', accent: 'mint', film: 'skin', makes: 'A sound that bends, presses and strikes a shape' },
+  { page: '07', accent: 'amber', film: 'hands', makes: 'A fire you can reach into' },
+];
+
+export const held = [
+  { title: 'The first workshop', href: '/tutorials/workshops/theisro1/', when: 'Bengaluru, February 2026', state: 'Written for MayaFlux 0.1, with parts of a 0.2 nightly' },
+  { title: 'The second workshop', href: '/tutorials/workshops/theisro2/', when: 'Online, May 2026', state: 'Older too, but its programs have been brought to 0.6.1' },
+];
+
+<FoundationLesson accent="lime">
+
+<div class="lesson-opens">
+
+Data is material. You shape it.
+
+Here you learn MayaFlux in order, by running short programs and changing them. You do not need to know C++, only to be curious about what a number does when you move it.
+
+To start from your own practice instead, there are guides [by what you do](/personas/) and [by what you have used](/onboarding/).
+
+</div>
+
+<TutorialsHub have={have} lessons={lessons} held={held}>
+
+<Fragment slot="foundations">
+
+Begin with something you already have. A few lines bring it in, and each of the six lessons after that takes it further. Every program can be copied or downloaded.
+
+</Fragment>
+
+<Fragment slot="series">
+
+Foundations is the first part of [Sculpting Data](/tutorials/sculpting-data/). The other three, on expression, pictures and time, will be written again, and the older ones can still be followed there.
+
+</Fragment>
+
+<Fragment slot="workshops">
+
+Two were held with the Indian Sonic Research Organisation. They are here to keep track of what was taught, **not to learn from**. Nothing in them is wrong, but the code is old.
+
+</Fragment>
+
+</TutorialsHub>
+
+</FoundationLesson>

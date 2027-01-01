@@ -3,6 +3,24 @@ title: "Workshop 2 - Computational Audio-Visual Thinking"
 url: "/tutorials/workshops/theisro2/"
 ---
 
+<p class="legacy-note"><strong>Kept as a record, not as a place to learn from.</strong> This workshop took place online on 8 to 10 May 2026, and it was written for an older MayaFlux. To learn MayaFlux as it is now, begin with <a href="/tutorials/sculpting-data/foundations/">Foundations</a>.</p>
+
+## What was made
+
+**Day 1, one system put together.** Eleven programs in three layers. A cloud of points turns in a field and a string is plucked. Then a body that rings grows a mesh of lines as its parts are coupled. Last, eight paths are pulled by the sound while a light, moved by hand, both lights them and strikes them. [The programs of day 1](/tutorials/workshops/theisro2/day_1.zip)
+
+**Day 2, one system taken apart.** Eight programs. The first is the whole: a video bent by three sounds, and a second window where eight parts of a ringing body each read a part of the first. The others take it apart, one idea at a time: noise that bends a picture, a string that bends it, a sound that decides which moment of the video is seen, and a picture that changes the speed of the sound that chose it. The video, the recording and the picture have to be yours. [The programs of day 2](/tutorials/workshops/theisro2/day_2.zip)
+
+**Day 3, your own direction.** Everybody made a piece. Those belong to the people who made them and are not here.
+
+Each download has the programs as they were taught, and the same programs brought to MayaFlux 0.6.1.
+
+---
+
+## The invitation
+
+It is kept as it was.
+
 ## Quick info
 - **Online**
 - **Organized with the Indian Sonic Research Organization**
@@ -120,4 +138,4 @@ Please feel free to explore the various documentation on this website
 - [Getting started as a visual artist (basic)](/personas/visual_artist_starting)
 - [Conceptual crossover from PureData](/onboarding/pure_data)
 - [Conceptual crossover from Max](/onboarding/max_msp)
-- [Full scope tutorials (Three complete, 4th in progress)](/tutorials/sculpting-data/)
+- [Full scope tutorials (Three complete, 4th in progress)](/tutorials/)
