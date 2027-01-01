@@ -240,7 +240,16 @@
     {
       "id": "p5-somebody",
       "title": "Somebody",
-      "folder": "p5",
+      "folder": "p5/body",
+      "cards": [
+        "src/content/guides/onboarding/p5js.mdx"
+      ],
+      "from_library": []
+    },
+    {
+      "id": "p5-mark",
+      "title": "One mark",
+      "folder": "p5/mark",
       "cards": [
         "src/content/guides/onboarding/p5js.mdx"
       ],

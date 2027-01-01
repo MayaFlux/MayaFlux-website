@@ -1,0 +1,165 @@
+#version 460
+layout(local_size_x = 256) in;
+
+// Every mark is a crystal now. A place belongs to whichever stands highest there, and takes the tone of its face.
+
+layout(set = 0, binding = 0, std430) readonly buffer Mark { vec4 kept[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices { float vertices[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float written;
+    float aspect;
+    vec4 from;
+    float down;
+    float chosen;
+    float first;
+    float now;
+} pc;
+
+const uint MANY = 220u;
+const uint STEPS = 512u;
+const vec3 LAMP = normalize(vec3(-0.5, 0.65, 0.58));
+
+vec2 even(uint n) { return vec2(uvec2(n * 3242174889u, n * 2447445414u)) / 4294967296.0; }
+vec2 turn(vec2 a, vec2 p) { return vec2(a.x * p.x - a.y * p.y, a.x * p.y + a.y * p.x); }
+vec2 back(vec2 a, vec2 p) { return vec2(a.x * p.x + a.y * p.y, a.x * p.y - a.y * p.x) / dot(a, a); }
+
+float chance(uint n)
+{
+    n = (n ^ 61u) ^ (n >> 16u);
+    n *= 9u;
+    n ^= n >> 4u;
+    n *= 0x27d4eb2du;
+    n ^= n >> 15u;
+    return float(n) / 4294967295.0;
+}
+
+vec4 line(float t)
+{
+    float at = clamp(t, 0.0, 1.0) * float(STEPS - 1u);
+    uint n = min(uint(at), STEPS - 2u);
+    return mix(kept[MANY + n], kept[MANY + n + 1u], at - float(n));
+}
+
+/** The crystal that stands highest at p, its face, and how near the next face is. */
+bool cut(vec2 p, float grown, out uint mine, out vec3 face, out float edge, out vec2 inside)
+{
+    float highest = 0.0;
+    float second = 0.0;
+    mine = MANY;
+    for (uint k = 0u; k < MANY; ++k) {
+        vec2 a = kept[k].xy;
+        float size = length(a);
+        vec2 q = p - kept[k].zw;
+        if (dot(q, q) > size * size * 1.7)
+            continue;
+        // Long, six sided, and its point leans its own way.
+        float spin = chance(k * 7u + 3u) * 0.9 - 0.45 + 1.15;
+        q = back(a, q);
+        q = vec2(q.x * cos(spin) + q.y * sin(spin), -q.x * sin(spin) + q.y * cos(spin));
+        float long_ = (1.0 + 0.9 * chance(k * 5u)) * grown;
+        float wide = (0.26 + 0.20 * chance(k * 3u + 1u)) * grown;
+        vec2 lean = vec2(0.30 * (chance(k * 11u) - 0.5) * wide, 0.5 * (chance(k * 13u) - 0.5) * long_);
+        vec2 d = q - lean;
+        float taller = size * (0.75 + 0.5 * chance(k * 17u));
+        vec2 way = vec2(0.0);
+        float most = -1.0;
+        for (int f = 0; f < 6; ++f) {
+            float t = (float(f) + 0.5) / 6.0 * 6.2831853 + 0.35 * (chance(k * 19u + uint(f)) - 0.5);
+            vec2 n = vec2(cos(t), sin(t));
+            vec2 m = n / vec2(wide, long_ * 0.72);
+            float reach = dot(d, m) / (1.0 - dot(lean, m) * 0.999);
+            if (reach > most) {
+                most = reach;
+                way = m;
+            }
+        }
+        float high = taller * (1.0 - most);
+        if (high > highest) {
+            second = highest;
+            highest = high;
+            mine = k;
+            way = vec2(way.x * cos(spin) - way.y * sin(spin), way.x * sin(spin) + way.y * cos(spin));
+            face = normalize(vec3(turn(a / size, way) * 0.30, 1.0));
+            inside = back(a, p - kept[k].zw);
+        } else
+            second = max(second, high);
+    }
+    edge = (highest - second) / 0.05;
+    return mine < MANY;
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    uint count = pc.width * pc.height;
+    if (i >= count)
+        return;
+
+    vec2 at = (even(i) * 2.0 - 1.0) * vec2(pc.aspect, 1.0);
+    float gap = sqrt(4.0 * pc.aspect / float(count)) * pc.down * 0.5;
+    vec2 a = pc.from.xy;
+    vec2 p = back(a, at - pc.from.zw);
+    float pixels = length(a) * pc.down * 0.5;
+    bool lost = true;
+    vec3 colour = vec3(0.0);
+
+    // The stroke itself, in ink, until it is covered.
+    float near = 9.0;
+    if (pc.first > 0.5 && pc.now < 9.0)
+        for (int n = 0; n < 128; ++n) {
+            float t = float(n) / 127.0;
+            vec4 l = line(t);
+            if (t <= pc.written)
+                near = min(near, distance(p, l.xy) - l.z * 0.5);
+        }
+    if (near < 0.0) {
+        lost = false;
+        colour = vec3(0.010, 0.012, 0.020);
+    }
+
+    float through = 1.0;
+    vec3 sum = vec3(0.0);
+    bool any = false;
+    for (int depth = 0; depth < 3; ++depth) {
+        float grown = depth == 0 && pc.first > 0.5 ? smoothstep(2.9, 6.5, pc.now) : smoothstep(260.0, 900.0, pixels);
+        if (grown < 0.02)
+            break;
+        uint k;
+        vec3 face;
+        float edge;
+        vec2 inside;
+        if (!cut(p, grown, k, face, edge, inside))
+            break;
+        any = true;
+        float red = float(k) == pc.chosen ? 1.0 : 0.0;
+        float lit = max(dot(face, LAMP), 0.0);
+        float angle = atan(face.y, face.x);
+        vec3 glass = mix(vec3(0.012, 0.035, 0.085), vec3(0.62, 0.80, 0.92), pow(lit, 2.6));
+        glass += (0.02 + 0.07 * lit) * cos(vec3(0.0, 2.1, 4.2) + angle * 2.0 + 9.0 * chance(k * 23u));
+        glass = mix(glass, vec3(0.40, 0.006, 0.022) * (0.05 + 1.9 * lit * lit), red * 0.97);
+        float line_ = 1.0 - smoothstep(0.0, 0.0045 * 900.0 / max(pixels, 1.0) * 1.6, edge * 0.05);
+        glass = mix(glass, vec3(1.0), line_ * 0.55);
+        glass += vec3(1.0) * pow(lit, 26.0) * mix(1.3, 0.16, red);
+
+        // What is left goes on into it, bent by the face.
+        float shows = depth == 0 ? 0.50 : 0.62;
+        sum += through * shows * glass;
+        through *= 1.0 - shows;
+        pixels *= length(kept[k].xy);
+        p = inside * 0.44 + face.xy * 0.34;
+    }
+    if (any) {
+        lost = false;
+        colour = sum + through * vec3(0.10, 0.17, 0.27);
+    }
+
+    vec2 place = lost ? vec2(50.0) : at;
+    uint v = i * 18u;
+    float point[18] = float[](place.x / pc.aspect, place.y, 0.0, colour.r, colour.g, colour.b, 1.0, clamp(gap * 1.7, 1.6, 4.0), 0.0, 0.0,
+        0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0);
+    for (uint k = 0u; k < 18u; ++k)
+        vertices[v + k] = point[k];
+}

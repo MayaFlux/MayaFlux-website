@@ -1,7 +1,7 @@
 ---
 title: "Coming from p5.js"
 url: "/onboarding/p5js/"
-description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it."
+description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it. Then a single stroke that is made of itself, and becomes a forest and cut stone."
 automatedDiscovery: true
 navigation:
   parent: "/onboarding/"
@@ -26,6 +26,13 @@ export const made = [
   { id: 'a-throat', title: 'A throat', accent: 'rose', src: '/video/onboarding/p5-throat.mp4', poster: '/images/onboarding/p5-throat.jpg', alt: 'A long dark passage whose walls are the folds of the body, seen from within', caption: 'Going in, without going in.' },
   { id: 'a-land', title: 'A land', accent: 'amber', src: '/video/onboarding/p5-land.mp4', poster: '/images/onboarding/p5-land.jpg', alt: 'A wide grey country under a black sky, with dark valleys, and terraced red and gold hills where the hand has been', caption: 'The terraces are where the hand has been.' },
   { id: 'a-sea', title: 'A sea', accent: 'lavender', src: '/video/onboarding/p5-sea.mp4', poster: '/images/onboarding/p5-sea.jpg', alt: 'The same country, with its hills and valleys moving like a swell', caption: 'The same land, and every place has its own time.' },
+];
+
+export const marks = [
+  { id: 'made-of-itself', title: 'Made of itself', accent: 'amber', src: '/video/onboarding/p5-mark.mp4', poster: '/images/onboarding/p5-mark.jpg', alt: 'A black ink stroke on light paper, shaped like a hook. Closer, it is a crowd of the same small stroke, one of them red, and that red one is a crowd too', caption: 'The red one is where you go.' },
+  { id: 'another-mark', title: 'Another mark', accent: 'coral', src: '/video/onboarding/p5-yours.mp4', poster: '/images/onboarding/p5-yours.jpg', alt: 'A new winding stroke is drawn over the empty paper. It settles in the middle, and opens into knots and chains made of itself', caption: 'Drawn while the program runs. The hand is a script.' },
+  { id: 'a-forest', title: 'A forest', accent: 'lime', src: '/video/onboarding/p5-forest.mp4', poster: '/images/onboarding/p5-forest.jpg', alt: 'The same hook stands up as a trunk. Branches, twigs and leaves grow out of it, all in its shape, and then there is a misty wood to walk through', caption: 'Trunk, branch, twig and leaf are the one stroke.' },
+  { id: 'cut-stone', title: 'Cut stone', accent: 'blue', src: '/video/onboarding/p5-shards.mp4', poster: '/images/onboarding/p5-shards.jpg', alt: 'The stroke breaks out into blue and violet crystal with sharp faces, and one dark red stone among them. Smaller crystal shows through the faces', caption: 'Inside each stone is the whole mark again.' },
 ];
 
 _Work in progress. For people who sketch in p5.js. The programs run on MayaFlux 0.6.1._
@@ -79,7 +86,7 @@ The points you see are not the cells either. The cells keep what they feel where
 
 <StudyProgram id="somebody-program" title="Somebody, all of it">
 
-<ProgramFiles example="p5/somebody" files={[
+<ProgramFiles example="p5/body/somebody" files={[
   { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you. Start here.' },
   { path: 'src/visit.hpp', about: 'Your side of it: where your hand is, and the way in, through and out. Move the stands to take another way.' },
   { path: 'data/shaders/rule.comp', about: 'What one cell does. The fear, the tiredness, the trust and the breath are all here.' },
@@ -124,7 +131,7 @@ Take `1.8f` up to `5.0f`, or let it go below zero.
 
 <Fragment slot="program">
 
-<ProgramFiles example="p5/somebody_wound" files={[
+<ProgramFiles example="p5/body/somebody_wound" files={[
   { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
   { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
   { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
@@ -152,7 +159,7 @@ They are not copies. There is one body with one memory, and you meet it everywhe
 
 <Fragment slot="program">
 
-<ProgramFiles example="p5/somebody_endless" files={[
+<ProgramFiles example="p5/body/somebody_endless" files={[
   { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
   { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
   { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
@@ -181,7 +188,7 @@ Nothing was hollowed out. The word *out* means something else.
 
 <Fragment slot="program">
 
-<ProgramFiles example="p5/somebody_throat" files={[
+<ProgramFiles example="p5/body/somebody_throat" files={[
   { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
   { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
   { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
@@ -209,7 +216,7 @@ The folds are valleys. The places that know you are hills, with terraces, and yo
 
 <Fragment slot="program">
 
-<ProgramFiles example="p5/somebody_land" files={[
+<ProgramFiles example="p5/body/somebody_land" files={[
   { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
   { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
   { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
@@ -237,7 +244,7 @@ With `way.x * 12.0f` the swell is short and quick. Put `way.y` there, and it com
 
 <Fragment slot="program">
 
-<ProgramFiles example="p5/somebody_sea" files={[
+<ProgramFiles example="p5/body/somebody_sea" files={[
   { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
   { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
   { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
@@ -256,6 +263,126 @@ With `way.x * 12.0f` the swell is short and quick. Put `way.y` there, and it com
 They can be put together. An endless land is two lines, and so is a sea you are inside of. Somewhere among them is a place that nobody has been to, and you will know it when you see it.
 
 Go far enough and the points run out. In the endless one you can watch them do it: further off, each body has fewer left, until the last ones go dark. That is where this one ends, and you can move the end by changing `FAR` in `emit.glsl`, for as long as your graphics card keeps up.
+
+</PieceSet>
+
+<PieceSet accent="amber" note="A stroke">
+
+## One mark
+
+Draw one. Everything after it is made of it.
+
+<P5Sketch sketch="mark" title="A stroke that is made of itself" rules={[
+  { id: 'itself', name: 'Made of itself', on: true },
+  { id: 'turned', name: 'Turned as the hand went', on: true },
+  { id: 'hurry', name: 'Thin where you hurried', on: true },
+]} />
+
+Each small one is your stroke again. Then you look at a small one, and it is a line. What if it were not?
+
+<StepPlayer label="What is made of one mark" steps={marks}>
+
+<PlayerStep step={marks[0]}>
+
+The stroke is a crowd of itself. Go into the red one, and that is a crowd too, with a red one in it.
+
+There is no last one. Nothing was drawn beforehand, and nothing is kept: each drop of ink asks which small mark it belongs to, and which smaller one in that, until they are too small to tell apart. So it is always as fine as you are near.
+
+#### To try
+
+Scroll to go in and out yourself. In `mark.hpp`, `many` is how many it is made of.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_ink" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, what the card is told, and how you go in and out. Start here.' },
+  { path: 'data/shaders/ink.comp', about: 'How the ink finds its place: from the one mark into a mark it is made of, and on.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark stays as it was made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[1]}>
+
+The same program. Press, draw, and let go.
+
+Where you were slow it is wide, and where you hurried it is thin and runs dry. That is in every one of them, all the way down. One bend more in your hand, and what was hanging branches is knots and chains.
+
+Nobody designed either place. You find out what your mark was when you are in it.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_ink" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, what the card is told, and how you go in and out. Start here.' },
+  { path: 'data/shaders/ink.comp', about: 'How the ink finds its place: from the one mark into a mark it is made of, and on.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark stays as it was made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[2]}>
+
+What changed is where the smaller ones go. They no longer lie along the stroke. They grow out of it, each one further round than the last, and a little towards the light.
+
+That is a trunk, a branch, a twig and a leaf, and every one of them is the stroke. Draw another, and it is another wood.
+
+#### To try
+
+In `forest.comp`, `open` is how far a branch leans away from what it grows on.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_forest" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, how the stroke is stood on the ground, and the way through the wood. Start here.' },
+  { path: 'data/shaders/forest.comp', about: 'Where the smaller marks go, and the light between them.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark stays as it was made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[3]}>
+
+Here it is what a mark is made of. Each one is a stone with six sides and a point, leaning its own way. A place belongs to whichever stands highest there, and takes the tone of that face.
+
+Nobody drew an edge. An edge is where one stone stops being the highest.
+
+The faces let you look in, and what you see there is the whole mark again, smaller and bent by the glass.
+
+#### To try
+
+In `shards.comp`, `wide` and `long_` say how the stones are cut. Thin and long, they are needles.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_shards" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, what the card is told, and how you go in and out. Start here.' },
+  { path: 'data/shaders/shards.comp', about: 'How a stone is cut, which one stands highest, and what shows through it.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark stays as it was made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+</StepPlayer>
+
+One stroke, and a question asked in three ways: where do they go, what are they made of, and whose hand was it. None of the answers looks like the others, and all of them are still that stroke.
+
+<ExampleDownload bundle="p5-mark" label="Download the programs" float={false} />
 
 </PieceSet>
 
