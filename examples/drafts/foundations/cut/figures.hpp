@@ -41,6 +41,11 @@ void compose()
 
     RegionSelectorConfig level;
     const auto loud = RegionSelector::measure(halves.data, halves.get_container(), level);
+    /** The grains are kept and sought by values this recording has: its middle half, and its median. */
+    std::vector<double> levels(loud.data(), loud.data() + loud.size());
+    std::ranges::sort(levels);
+    const auto low = levels[levels.size() / 4], middle = levels[levels.size() / 2], high = levels[levels.size() * 3 / 4];
+    std::ofstream("figures.limits") << low << ' ' << middle << ' ' << high;
     const auto select = [&](const std::string& name, const RegionSelectorConfig& config) {
         const auto [taken, record] = select_regions(regions, halves.get_container(), config);
         std::vector<double> more;
@@ -52,12 +57,12 @@ void compose()
     select("select-order", level);
     auto within = level;
     within.method = SelectionMethod::WITHIN;
-    within.measures[0].low = 0.03;
-    within.measures[0].high = 0.1;
+    within.measures[0].low = low;
+    within.measures[0].high = high;
     select("select-within", within);
     auto nearest = level;
     nearest.method = SelectionMethod::NEAREST;
-    nearest.measures[0].target = 0.06;
+    nearest.measures[0].target = middle;
     select("select-nearest", nearest);
     auto cluster = level;
     cluster.method = SelectionMethod::CLUSTER;

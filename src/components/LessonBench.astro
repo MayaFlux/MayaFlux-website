@@ -5,6 +5,8 @@ import GrainCrossing from './GrainCrossing';
 import cut from '../data/foundationsCut.json';
 
 interface Props {
+  /** What its recording is, and where it comes from. */
+  recording: { name: string; by: string; href: string };
   programs: {
     id: string;
     title: string;
@@ -15,7 +17,8 @@ interface Props {
   }[];
 }
 
-const takes: Record<string, { src: string }> = cut.takes;
+const { recording } = Astro.props;
+const takes: Record<string, { src: string; source: string }> = cut.takes;
 const programs = Astro.props.programs.map(({ take, changes = [], ...program }) => ({
   ...program,
   versions: [{ take }, ...changes].map((version) => {
@@ -23,9 +26,13 @@ const programs = Astro.props.programs.map(({ take, changes = [], ...program }) =
     return { ...version, src: takes[version.take].src };
   }),
 }));
+const used = new Set(programs.flatMap(({ versions }) => versions.map(({ take }) => takes[take].source)));
+if (used.size !== 1) throw new Error('LessonBench: its programs are made of more than one recording');
+const sources: Record<string, { src: string }> = cut.sources;
 ---
 <div class="bench-of-one">
-  <GrainCrossing client:load source="/audio/musician/jabberwocky-source.wav" programs={programs} />
+  <GrainCrossing client:load source={sources[[...used][0]].src} recording={`The recording: ${recording.name}`} programs={programs} />
+  <p class="bench-of-one__by"><a href={recording.href}>{recording.name}</a>, recorded by {recording.by}, public domain. Thirty seconds of it.</p>
   <slot />
   <script is:inline>
     // Before anything is drawn, so that the page does not fold up under the reader.

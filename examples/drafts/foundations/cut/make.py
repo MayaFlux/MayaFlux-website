@@ -9,7 +9,11 @@ import numpy as np
 
 SITE = pathlib.Path(__file__).resolve().parents[4]
 PAGE = SITE / 'src/content/tutorials/sculpting-data/foundations/03-cut-measure-recompose.mdx'
-SOURCE = SITE / 'public/audio/musician/jabberwocky-source.wav'
+# Thirty seconds each, in mono, from radio aporee, with the public domain mark:
+# loom, "Bukoto, Kampala, Uganda - loom" by pit.sch, archive.org/details/aporee_19525_22677, from 0:13.
+# drums, "Freedom Square, Taiwan - drums" by Wu Tsan-Cheng, archive.org/details/aporee_18167_21100, from 0:00.
+SOURCES = {name: SITE / f'media/audio/foundations/{name}.wav' for name in ('loom', 'drums')}
+TRIES = ('contrary', 'scales', 'retold')
 RATE = 48000
 
 # Each take: the heading its program stands under, what is changed in it, how long it is recorded, and what reads the result.
@@ -30,6 +34,10 @@ TAKES = {
     'retold_contour': ('Retold by Its Own Pieces', ('.scatter(told)', '.contour({})'), 30, ONCE),
     'retold_place': ('Retold by Its Own Pieces', ('ScatterField::NOVELTY', 'ScatterField::PLACE'), 33, ONCE),
 }
+
+
+def source(take):
+    return 'drums' if take.startswith(TRIES) else 'loom'
 
 
 def program(heading):
@@ -80,7 +88,7 @@ void note(const std::string& take, const auto& grains, const auto& sound, const 
             assert text.count(change[0]) == 1, (take, change)
             text = text.replace(*change)
         assert text.count('vega.read_audio()') == 1
-        text = text.replace('vega.read_audio()', f'vega.read_audio("{SOURCE}")')
+        text = text.replace('vega.read_audio()', f'vega.read_audio("{SOURCES[source(take)]}")')
         chain = re.search(r'(Granular::Grains\(sound\).*)\.(?:(joined)\(\)|scatter\((\w+)\)|(contour)\(\{\}\))\.to_\w+\(\);\n', text)
         assert chain, take
         told = f'&{chain[3]}' if chain[3] else 'nullptr'
@@ -96,7 +104,7 @@ void note(const std::string& take, const auto& grains, const auto& sound, const 
 ''')
         parts.append(f'namespace {take} {{\n{text}}}\n')
         calls.append(f'    if (take == "{take}") {take}::compose();\n')
-    parts.append(f'const std::string SOURCE = "{SOURCE}";\n' + (pathlib.Path(__file__).parent / 'figures.hpp').read_text())
+    parts.append(f'const std::string SOURCE = "{SOURCES["loom"]}";\n' + (pathlib.Path(__file__).parent / 'figures.hpp').read_text())
     calls.append('    if (take == "figures") figures::compose();\n')
     parts.append('void compose()\n{\n    const std::string take = std::getenv("TAKE");\n' + ''.join(calls) + '}\n')
     out.write_text('\n'.join(parts))
@@ -123,6 +131,7 @@ def explain(folder):
         name, *numbers = line.split()
         a, n, o, more = map(float, numbers)
         figures.setdefault(name, []).append([round(a / RATE * 100), round(n / RATE * 100), round(o / RATE * 100), round(more, 3)])
+    figures['limits'] = [float(x) for x in (folder / 'figures.limits').read_text().split()]
     # How loud each tenth of a second is, for every amount of a contour.
     for amount in ('-0.5', '+0.0', '+0.5', '+1.0', '+1.5'):
         sound = folder / f'contour{amount}.flat.wav'
@@ -134,7 +143,7 @@ def explain(folder):
     for line in (folder / 'cloud.rows').read_text().splitlines():
         _, a, n, o, weight, left, right, top = map(float, line.split())
         figures['cloud'].append([round(a / RATE * 100), round(n / RATE * 1000), round(o / RATE * 1000), round(right / (left + right + 1e-9), 2), round(top, 2)])
-    original = read(SOURCE)[0]
+    original = read(SOURCES['loom'])[0]
     figures['recording'] = peaks(original, len(original) / RATE, 10)
     (SITE / 'src/data/foundationsCutFigures.json').write_text(json.dumps(figures, separators=(',', ':')) + '\n')
     print('figures', {name: len(rows) for name, rows in figures.items()})
@@ -145,10 +154,12 @@ def draw(folder):
     explain(folder)
     audio = SITE / 'media/audio/foundations'
     audio.mkdir(parents=True, exist_ok=True)
-    original = read(SOURCE)[0]
-    length = len(original) / RATE
-    data = {'seconds': length, 'source': peaks(original, length), 'takes': {}}
+    originals = {name: read(path)[0] for name, path in SOURCES.items()}
+    data = {'sources': {name: {'src': f'/audio/foundations/{name}.wav', 'seconds': len(sound) / RATE, 'peaks': peaks(sound, len(sound) / RATE)}
+                        for name, sound in originals.items()}, 'takes': {}}
     for take, (_, _, seconds, heads) in TAKES.items():
+        original = originals[source(take)]
+        length = len(original) / RATE
         sound = folder / f'{take}.flat.wav'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', folder / f'{take}.wav', '-c:a', 'pcm_s16le', sound], check=True)
         heard = read(sound)
@@ -181,7 +192,7 @@ def draw(folder):
                         '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', audio / f'cut-{name}.m4a'], check=True)
         level = 20 * np.log10(np.sqrt((heard ** 2).mean(1)) + 1e-9)
         print(f'{take:18} rows {[len(l) for l in lanes]} begins {begins:.3f} keeps {keep:.2f} of {heard.shape[1] / RATE:.2f} s, peak {np.abs(heard).max():.2f}, dB {level.round(1)}')
-        data['takes'][name] = {'src': f'/audio/foundations/cut-{name}.m4a', 'seconds': round(keep, 3), 'laid': round(keep if not loops else last, 3),
+        data['takes'][name] = {'src': f'/audio/foundations/cut-{name}.m4a', 'source': source(take), 'seconds': round(keep, 3), 'laid': round(keep if not loops else last, 3),
                                'heads': heads, 'lanes': drawn}
     (SITE / 'src/data/foundationsCut.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
 

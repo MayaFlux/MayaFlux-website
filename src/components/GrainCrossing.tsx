@@ -5,12 +5,13 @@ import { grainColour } from '../data/grainColour';
 /** Seconds into the recording, its length, seconds into the result, its weight, and its level left and right. */
 type Grain = [from: number, long: number, to: number, weight: number, left: number, right: number];
 interface Lane { grains: Grain[]; left: number[]; right?: number[] }
-interface Take { seconds: number; laid: number; heads: [lane: number, speed: number, side: number][]; lanes: Lane[] }
-interface Data { seconds: number; source: number[]; takes: Record<string, Take> }
+interface Source { seconds: number; peaks: number[] }
+interface Take { source: string; seconds: number; laid: number; heads: [lane: number, speed: number, side: number][]; lanes: Lane[] }
+interface Data { sources: Record<string, Source>; takes: Record<string, Take> }
 
 export interface Version { take: string; src: string; from?: string; to?: string }
 export interface Shown { id: string; title: string; versions: Version[] }
-interface Props { source: string; programs: Shown[] }
+interface Props { source: string; recording: string; programs: Shown[] }
 
 const PER_SECOND = 40;
 const SOURCE = 92, CROSSING = 150, RESULT = 104, NEXT = 74;
@@ -69,7 +70,7 @@ function mark(code: HTMLElement, { title, versions }: Shown, change: (version: n
   }
 }
 
-export default function GrainCrossing({ source, programs }: Props) {
+export default function GrainCrossing({ source, recording, programs }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const settled = useRef(false);
@@ -83,6 +84,7 @@ export default function GrainCrossing({ source, programs }: Props) {
   const [playing, setPlaying] = useState<'before' | 'after'>();
   const [now, setNow] = useState('');
   const take = data?.takes[versions[version].take];
+  const whole = take && data?.sources[take.source];
   const lanes = take?.lanes.length ?? 1;
   const height = SOURCE + CROSSING + RESULT + (lanes - 1) * NEXT;
 
@@ -139,14 +141,14 @@ export default function GrainCrossing({ source, programs }: Props) {
 
   useEffect(() => {
     const face = canvas.current;
-    if (!face || !data || !take) return;
+    if (!face || !whole || !take) return;
     const context = face.getContext('2d')!;
     const heard = document.createElement('canvas'), faint = document.createElement('canvas');
     let wide = 0, scale = 1, frame = 0, come = settled.current && !matchMedia('(prefers-reduced-motion: reduce)').matches ? performance.now() : 0, passed: Set<Grain>[] = [], last = 0;
-    const span = Math.max(data.seconds, take.laid);
+    const span = Math.max(whole.seconds, take.laid);
     const loudest = (...strips: (number[] | undefined)[]) => Math.max(1, ...strips.flatMap((strip) => strip ?? []));
     // A strip is drawn as tall as it can be, so its height says nothing about the strips beside it.
-    const most = [loudest(data.source), ...take.lanes.map(({ left, right }) => loudest(left, right))];
+    const most = [loudest(whole.peaks), ...take.lanes.map(({ left, right }) => loudest(left, right))];
     const x = (seconds: number) => seconds / span * wide;
     const top = (lane: number) => SOURCE + CROSSING + lane * NEXT + (lane ? RESULT - NEXT : 0);
     const tall = (lane: number) => lane ? NEXT - 10 : take.lanes.length > 1 ? NEXT - 10 : RESULT;
@@ -171,10 +173,10 @@ export default function GrainCrossing({ source, programs }: Props) {
     };
     const draw = (to: CanvasRenderingContext2D, lane: number, grain: Grain, strips: number, thread: number, width: number) => {
       const [from, long, laid] = grain;
-      to.fillStyle = to.strokeStyle = COLOURS[Math.min(255, Math.floor((from + long / 2) / data.seconds * 256))];
+      to.fillStyle = to.strokeStyle = COLOURS[Math.min(255, Math.floor((from + long / 2) / whole.seconds * 256))];
       cross(to, lane, grain, thread, width);
       to.globalAlpha = strips;
-      bars(to, data.source, undefined, from, long, 0, SOURCE, most[0]);
+      bars(to, whole.peaks, undefined, from, long, 0, SOURCE, most[0]);
       bars(to, take.lanes[lane].left, take.lanes[lane].right, laid, long, top(lane), tall(lane), most[lane + 1]);
     };
     const fit = (sheet: HTMLCanvasElement) => {
@@ -254,7 +256,7 @@ export default function GrainCrossing({ source, programs }: Props) {
       const { left, top: upper } = face.getBoundingClientRect();
       const y = event.clientY - upper, seconds = (event.clientX - left) / wide * span;
       const player = y < SOURCE + CROSSING / 2 ? before.current! : after.current!;
-      const end = player === before.current ? data.seconds : Math.min(take.seconds, take.laid);
+      const end = player === before.current ? whole.seconds : Math.min(take.seconds, take.laid);
       if (seconds >= end) return;
       const go = () => { player.currentTime = seconds; };
       if (player.readyState) go();
@@ -270,7 +272,7 @@ export default function GrainCrossing({ source, programs }: Props) {
       face.removeEventListener('pointerdown', seek);
       for (const player of players) for (const what of ['play', 'pause', 'seeked', 'ended']) player.removeEventListener(what, soon);
     };
-  }, [data, take, height]);
+  }, [whole, take, height]);
 
   const toggle = (which: 'before' | 'after') => {
     const [player, other] = which === 'before' ? [before.current!, after.current!] : [after.current!, before.current!];
@@ -306,7 +308,7 @@ export default function GrainCrossing({ source, programs }: Props) {
         {programs.map(tab)}
       </div>
       <div className="crossing__row">
-        <button type="button" className="crossing__play" aria-pressed={playing === 'before'} onClick={() => toggle('before')}>The recording</button>
+        <button type="button" className="crossing__play" aria-pressed={playing === 'before'} onClick={() => toggle('before')}>{recording}</button>
       </div>
       <canvas ref={canvas} style={{ height }} aria-hidden="true" />
       <div className="crossing__row">
@@ -320,7 +322,7 @@ export default function GrainCrossing({ source, programs }: Props) {
         )}
         <span className="crossing__now">{playing === 'after' ? now : ''}</span>
       </div>
-      <audio ref={before} src={source} preload="none" aria-label="The recording" {...heard('before')} />
+      <audio ref={before} src={source} preload="none" aria-label={recording} {...heard('before')} />
       <audio ref={after} src={versions[version].src} preload="none" aria-label={title} {...heard('after')} />
     </div>
   );

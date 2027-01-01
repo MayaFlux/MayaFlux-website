@@ -63,6 +63,9 @@ article:has(> .foundation-lesson) > h1 {
 /* One recording, and the programs over it */
 .bench-of-one { margin-block: 4.5rem 6rem; }
 
+
+.foundation-lesson .bench-of-one__by { max-inline-size: none; margin: 0 0 1.5rem; color: var(--soft); font-size: 0.95rem; }
+
 .crossing { scroll-margin-block-start: 7rem; }
 
 .crossing__tabs {
