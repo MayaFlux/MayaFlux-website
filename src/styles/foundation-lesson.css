@@ -1,0 +1,299 @@
+/* The look of Foundations. In the figures, blue is the start of the recording and gold is its end. The text has the colours the rest of the site gives to Markdown, and code in it those of the programs. */
+body:has(.foundation-lesson) {
+  background: #0e0f12;
+}
+
+.foundation-lesson,
+article:has(> .foundation-lesson) > h1 {
+  --ink: #eceae6;
+  --soft: #a9a8ab;
+  --line: #2a2c33;
+  --early: oklch(0.66 0.16 275);
+  --late: oklch(0.86 0.14 85);
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+article:has(> .foundation-lesson) > h1 {
+  color: var(--heading);
+  margin-block: 1.5rem 2.5rem;
+  font-size: clamp(2.6rem, 6.4vw, 5.2rem);
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-shadow: none;
+}
+
+.foundation-lesson :is(p, ul, ol) {
+  max-inline-size: 66ch;
+  font-size: 1.06rem;
+  line-height: 1.65;
+}
+
+.foundation-lesson h3 {
+  margin-block: 7rem 1.5rem;
+  color: var(--heading);
+  font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.foundation-lesson > h3:first-child {
+  margin-block: 0 0.75rem;
+  color: var(--soft);
+  font-size: 1.06rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.content .foundation-lesson :not(pre) > code {
+  padding: 0.12em 0.36em;
+  border-color: var(--line);
+  background: #191b21;
+  color: #adbac7;
+  font-size: 0.88em;
+}
+
+.content .foundation-lesson code[data-word="call"] { color: #dcbdfb; }
+.content .foundation-lesson code[data-word="type"] { color: #f69d50; }
+.content .foundation-lesson code[data-word="value"] { color: #6cb6ff; }
+
+.foundation-lesson strong { color: #fff; font-weight: 650; }
+
+.content .foundation-lesson :is(ul, ol) { margin-inline-start: 0; padding-inline-start: 1.2rem; }
+
+.content .foundation-lesson li { margin-block-end: 0.5rem; }
+
+.content .foundation-lesson li::marker { color: var(--primary); }
+
+/* One recording, and the programs over it */
+.bench-of-one { margin-block: 4.5rem 6rem; }
+
+.crossing { scroll-margin-block-start: 7rem; }
+
+.crossing__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 3rem;
+  margin-block-end: 1.5rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.crossing__tabs > div { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+
+.crossing__tabs [data-try-it]::before {
+  align-self: center;
+  color: var(--soft);
+  font: 0.8rem var(--font-mono);
+  content: "Try it";
+}
+
+.crossing .crossing__tabs button {
+  margin-block-end: -1px;
+  padding: 0.4rem 0;
+  border-block-end: 2px solid transparent;
+  font-size: 1rem;
+  font-weight: 550;
+}
+
+.crossing .crossing__tabs button[aria-selected="true"] { border-color: var(--ink); color: var(--ink); }
+
+/* The tab says it. It stays for the outline and for those who listen to the page. */
+.content .foundation-lesson .plate h3 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.plate__code > p { margin-block: 1.1rem 0.5rem; }
+
+.crossing canvas {
+  display: block;
+  inline-size: 100%;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.crossing__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+  min-block-size: 44px;
+  margin-block: 0.6rem;
+}
+
+.crossing button {
+  min-block-size: 44px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.crossing button:is(:hover, [aria-pressed="true"]) { color: var(--ink); }
+
+.crossing__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.06rem;
+  font-weight: 550;
+}
+
+.crossing__play::before {
+  inline-size: 0.8rem;
+  block-size: 0.95rem;
+  background: currentcolor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  content: "";
+}
+
+.crossing__play[aria-pressed="true"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+
+.crossing canvas + .crossing__row .crossing__play { color: var(--ink); font-size: 1.25rem; }
+
+.crossing__versions { display: flex; flex-wrap: wrap; gap: 0 1.1rem; min-inline-size: 0; }
+
+.crossing__versions button { padding: 0; border-block-end: 2px solid transparent; }
+
+.crossing__versions button[aria-pressed="true"] { border-color: var(--late); }
+
+.content .foundation-lesson .crossing__versions code {
+  padding: 0;
+  color: inherit;
+  display: block;
+  max-inline-size: min(24rem, calc(100vw - 3rem));
+  overflow: hidden;
+  border: 0;
+  background: none;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crossing__now {
+  margin-inline-start: auto;
+  color: var(--soft);
+  font: 0.85rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.plate__work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+  gap: 1.5rem clamp(1.5rem, 3vw, 2.75rem);
+  align-items: start;
+  margin-block-start: 1.75rem;
+}
+
+.content .foundation-lesson pre.astro-code {
+  margin: 0;
+  padding: 1.1rem 0 1.1rem 1.1rem;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: none !important;
+  box-shadow: none;
+  font-size: 0.81rem;
+  line-height: 1.75;
+}
+
+.plate__says { position: sticky; inset-block-start: 7rem; padding-block-start: 1.1rem; }
+
+.plate__says > :last-child { margin-block-end: 0; }
+
+/* What can be changed, and what can be asked about */
+.plate :is(.plate__change, .plate__term) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.plate__term { text-decoration: underline dotted #6d7078; text-underline-offset: 0.35em; }
+
+.plate__term:is(:hover, [data-open]) { text-decoration: underline solid var(--ink); }
+
+.plate .plate__change {
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--late) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--late) 16%, transparent);
+}
+
+.plate .plate__change:is(:hover, [aria-pressed="true"]) {
+  background: var(--late);
+  box-shadow: 0 0 0 3px var(--late);
+  color: #14151a;
+}
+
+.plate .plate__change:is(:hover, [aria-pressed="true"]) span { color: inherit !important; }
+
+.foundation-lesson :is(button, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* The explanations, as a list and not as boxes */
+.content .foundation-lesson details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.content .foundation-lesson summary {
+  padding-block: 0.8rem;
+  color: var(--ink);
+  font: 500 1.06rem/1.5 var(--font-body);
+  cursor: pointer;
+}
+
+.content .foundation-lesson > details { margin-block-start: 6rem; }
+
+.content .foundation-lesson > details > summary { color: var(--heading); font-size: 1.5rem; font-weight: 620; letter-spacing: -0.02em; }
+
+.foundation-lesson > details > .tutorial-detail__body > h3:first-child { margin-block-start: 2.5rem; }
+
+.foundation-aside {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 200;
+  inline-size: min(100vw, 40rem);
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 1.25rem clamp(1.25rem, 3vw, 2.25rem) 3rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: #16181d;
+  color: var(--ink);
+}
+
+.foundation-aside form { display: flex; justify-content: end; }
+
+.foundation-aside form button {
+  min-block-size: 44px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.foundation-lesson .foundation-aside__title { color: var(--heading); font-size: 1.6rem; font-weight: 620; line-height: 1.15; letter-spacing: -0.02em; }
+
+@media (max-width: 62rem) {
+  .plate__work { grid-template-columns: minmax(0, 1fr); }
+  .plate__says { position: static; padding-block-start: 0; }
+  .foundation-lesson h3 { margin-block-start: 4.5rem; }
+}

@@ -1,0 +1,11 @@
+---
+// One program of a bench: its code, and what is said about it beside it.
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<section class="plate" id={`program-${id}`}>
+  <div class="plate__work">
+    <div class="plate__code"><slot /></div>
+    <div class="plate__says"><slot name="says" /></div>
+  </div>
+</section>
