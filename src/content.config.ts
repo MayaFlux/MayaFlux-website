@@ -26,6 +26,8 @@ const tutorials = defineCollection({
     navigation,
     automatedDiscovery: z.literal(true).optional(),
     compatibility: z.enum(['0.5', '0.6.1', 'nightly']).default('0.5'),
+    // An older tutorial, kept at its address: one that waits for its rewrite, or one that has been replaced.
+    legacy: z.enum(['awaiting', 'replaced']).optional(),
     lessonSequence: z.array(z.union([
       lesson.extend({ page: reference('tutorials').optional() }),
       z.strictObject({

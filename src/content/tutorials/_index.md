@@ -12,7 +12,7 @@ Each path is composed of several tutorials designed to be read in order.
 ## Available Series
 
 - [Sculpting Data](/tutorials/sculpting-data/)  
-  Understanding data as material and learning the MayaFlux approach to form, structure, and transformation.
+  Understanding data as material and learning the MayaFlux approach to form, structure, and transformation. Begin with [Foundations](/tutorials/sculpting-data/foundations/). The older tutorials in the series are marked as legacy.
 
 <hr />
 

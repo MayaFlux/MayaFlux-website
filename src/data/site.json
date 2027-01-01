@@ -6,31 +6,39 @@
     },
     {
       "label": "Personas",
-      "href": "/personas/"
+      "href": "/personas/",
+      "children": [
+        {
+          "label": "Musician",
+          "href": "/personas/musician_starting/"
+        },
+        {
+          "label": "Visual artist",
+          "href": "/personas/visual_artist_starting/"
+        }
+      ]
     },
     {
       "label": "Onboarding",
-      "href": "/onboarding/"
+      "href": "/onboarding/",
+      "children": [
+        {
+          "label": "openFrameworks",
+          "href": "/onboarding/openframeworks/"
+        },
+        {
+          "label": "Pure Data",
+          "href": "/onboarding/pure_data/"
+        },
+        {
+          "label": "Max",
+          "href": "/onboarding/max_msp/"
+        }
+      ]
     },
     {
       "label": "Tutorials",
-      "href": "/tutorials/",
-      "children": [
-        {
-          "label": "Workshops",
-          "href": "/tutorials/workshops/",
-          "children": [
-            {
-              "label": "The ISRO Workshop I",
-              "href": "/tutorials/workshops/theisro1/"
-            }
-          ]
-        },
-        {
-          "label": "Sculpting Data",
-          "href": "/tutorials/sculpting-data/"
-        }
-      ]
+      "href": "/tutorials/"
     },
     {
       "label": "Docs",
