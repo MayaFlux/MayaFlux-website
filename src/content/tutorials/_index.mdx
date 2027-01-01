@@ -1,0 +1,85 @@
+---
+title: "Tutorials"
+url: "/tutorials/"
+description: "Learn MayaFlux in order, from a sound, a picture, a film or a model of your own, by running short programs and changing them."
+navigation:
+  kind: "section"
+  unlisted: true
+compatibility: "0.6.1"
+---
+
+import FoundationLesson from '../../components/FoundationLesson.astro';
+import TutorialsHub from '../../components/TutorialsHub.astro';
+
+export const have = [
+  { door: 'sound', title: 'a sound', accent: 'lavender' },
+  { door: 'picture', title: 'a picture', accent: 'coral' },
+  { door: 'film', title: 'a film', accent: 'rose' },
+  { door: 'model', title: 'a model', accent: 'mint' },
+  { door: 'vdb', title: 'a VDB', accent: 'amber' },
+  { door: 'alembic', title: 'an Alembic', accent: 'blue' },
+  { door: 'nothing', title: 'nothing yet', accent: 'lime' },
+];
+
+export const lessons = [
+  { page: '02', accent: 'lavender', still: '/images/foundations/lesson-2.jpg', makes: 'One recording, read by many voices at their own speeds' },
+  { page: '03', accent: 'blue', still: '/images/foundations/lesson-3.jpg', makes: 'A recording cut into pieces and told in another order' },
+  { page: '04', accent: 'coral', film: 'splash', makes: 'A still picture that a sound pulls apart' },
+  { page: '05', accent: 'rose', film: 'stones', makes: 'Many pictures, or many moments of a film, in one' },
+  { page: '06', accent: 'mint', film: 'skin', makes: 'A sound that bends, presses and strikes a shape' },
+  { page: '07', accent: 'amber', film: 'hands', makes: 'A fire you can reach into' },
+];
+
+export const days = [
+  { day: 'day_1', title: 'Day 1', accent: 'rose', still: '/images/workshops/theisro1-day-1.jpg',
+    say: 'Bodies that ring, a string and a voice, and four ways to decide when they sound. Points on the screen are drawn from the same numbers.',
+    pieces: [['First Bell', 'tutorial-first-bell'], ['Wandering String', 'tutorial-wandering-string'], ['Breathing Vowel', 'tutorial-breathing-vowel'], ['Two Bodies', 'tutorial-two-bodies'], ['Playground', 'tutorial-playground']] },
+  { day: 'day_2', title: 'Day 2', accent: 'coral', still: '/images/workshops/theisro1-day-2.jpg',
+    say: 'One drum machine, and five pictures that it drives, from three columns of points to a scene that it builds and takes down.',
+    pieces: [['Rhythm Machine', 'tutorial-rhythm-machine'], ['Rhythm Topology', 'tutorial-rhythm-topology'], ['Living Topology', 'tutorial-living-topology'], ['Rhythm Particles', 'tutorial-rhythm-particles'], ['Composite Scene', 'tutorial-composite-scene']] },
+  { day: 'day_3', title: 'Day 3', accent: 'mint', still: '/images/workshops/theisro1-day-3.jpg',
+    say: 'Shaders. Three ways to hand a sound to the graphics card, from one number a frame to a shape that it works out by itself.',
+    pieces: [['Dual Stream', 'tutorial-dual-stream-nodebindingsprocessor'], ['Breathing Geometry', 'tutorial-breathing-geometry'], ['Polar Warp', 'tutorial-polar-warp-camera'], ['Phasor Ring', 'tutorial-phasor-ring'], ['Wave Mesh', 'tutorial-wave-mesh'], ['Orbit Cloud', 'tutorial-orbit-cloud'], ['IFS Tree', 'tutorial-ifs-tree']] },
+];
+
+<FoundationLesson accent="lime">
+
+<div class="lesson-opens">
+
+Data is material. You shape it.
+
+Here you learn MayaFlux in order, by running short programs and changing them. You do not need to know C++, only to be curious about what a number does when you move it.
+
+To start from your own practice instead, there are guides [by what you do](/personas/) and [by what you have used](/onboarding/).
+
+</div>
+
+<TutorialsHub have={have} lessons={lessons} days={days}>
+
+<Fragment slot="foundations">
+
+Begin with something you already have. A few lines bring it in, and each of the six lessons after that takes it further. Every program can be copied or downloaded.
+
+</Fragment>
+
+<Fragment slot="workshop">
+
+A workshop held in Bengaluru with the Indian Sonic Research Organisation, in February 2026. Its programs and films are all here, and each day can be followed alone. They were written for an earlier version of MayaFlux.
+
+</Fragment>
+
+<Fragment slot="second">
+
+A second one was held online on 8 to 10 May 2026. [Its invitation](/tutorials/workshops/theisro2/) tells what the three days were about.
+
+</Fragment>
+
+<Fragment slot="series">
+
+Foundations is the first part of [Sculpting Data](/tutorials/sculpting-data/). The other three, on expression, pictures and time, will be written again, and the older ones can still be followed there.
+
+</Fragment>
+
+</TutorialsHub>
+
+</FoundationLesson>

@@ -3,6 +3,8 @@ title: "Workshop 2 - Computational Audio-Visual Thinking"
 url: "/tutorials/workshops/theisro2/"
 ---
 
+<p class="legacy-note">This workshop took place on 8 to 10 May 2026. Its invitation is kept as it was.</p>
+
 ## Quick info
 - **Online**
 - **Organized with the Indian Sonic Research Organization**
@@ -120,4 +122,4 @@ Please feel free to explore the various documentation on this website
 - [Getting started as a visual artist (basic)](/personas/visual_artist_starting)
 - [Conceptual crossover from PureData](/onboarding/pure_data)
 - [Conceptual crossover from Max](/onboarding/max_msp)
-- [Full scope tutorials (Three complete, 4th in progress)](/tutorials/sculpting-data/)
+- [Full scope tutorials (Three complete, 4th in progress)](/tutorials/)

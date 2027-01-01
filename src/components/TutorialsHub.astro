@@ -1,0 +1,48 @@
+---
+// The page of all tutorials: what there is to learn from, and nothing that is only planned.
+import { foundationTiles, type Tile } from '../data/foundationTiles';
+import '../styles/tutorials-hub.css';
+
+interface Props {
+  have: { door: string; title: string; accent: string }[];
+  lessons: Tile[];
+  days: { day: string; title: string; say: string; still: string; accent: string; pieces: [title: string, fragment: string][] }[];
+}
+
+const { have, lessons, days } = Astro.props;
+const foundations = '/tutorials/sculpting-data/foundations/', workshop = '/tutorials/workshops/theisro1/';
+const tiles = await foundationTiles(lessons);
+---
+<section class="learn" aria-labelledby="foundations">
+  <div class="learn__say">
+    <h2 id="foundations"><a href={foundations}>Foundations</a></h2>
+    <slot name="foundations" />
+  </div>
+  <p class="learn__have"><span>I have</span> {have.map(({ door, title, accent }) => <><a href={`${foundations}#${door}`} data-study-accent={accent}>{title}</a>{' '}</>)}</p>
+  <ul class="learn__lessons">
+    {tiles.map(({ url, title, makes, still, accent }) => (
+      <li data-study-accent={accent}>
+        <a href={url}><img src={still} alt="" loading="lazy" decoding="async" /><strong>{title}</strong><span>{makes}</span></a>
+      </li>
+    ))}
+  </ul>
+  <slot name="series" />
+</section>
+
+<section class="learn" data-study-accent="rose" aria-labelledby="workshops">
+  <div class="learn__say">
+    <h2 id="workshops"><a href={workshop}>Three days at TheISRO</a></h2>
+    <slot name="workshop" />
+  </div>
+  <ul class="learn__days">
+    {days.map(({ day, title, say, still, accent, pieces }) => (
+      <li data-study-accent={accent}>
+        <a class="learn__day" href={`${workshop}${day}/`}><img src={still} alt="" loading="lazy" decoding="async" /><h3>{title}</h3></a>
+        <p>{say}</p>
+        <ul>{pieces.map(([piece, fragment]) => <li><a href={`${workshop}${day}/#${fragment}`}>{piece}</a></li>)}</ul>
+        <p><a href={`${workshop}${day}/${day}.zip`} download>The programs of this day</a></p>
+      </li>
+    ))}
+  </ul>
+  <slot name="second" />
+</section>
