@@ -134,6 +134,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     openframeworks = origin + "/onboarding/openframeworks/"
     pure_data = origin + "/onboarding/pure_data/"
     max_msp = origin + "/onboarding/max_msp/"
+    p5js = origin + "/onboarding/p5js/"
     download = origin + "/download/"
     archived_article = "/releases/news/the_shape_of_material/"
     home = (DIST / "index.html").read_text(encoding="utf-8")
@@ -179,13 +180,13 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     ], "The visual artist guide, its familiar page and its Form, Ghosts, Influence, Living, Motion, Touch and Vision cards are in discovery"
     assert visual in sitemap_urls
     assert sorted(url for url in urls if url.startswith(origin + "/onboarding/")) == [
-        max_msp + "index.md", openframeworks + "index.md", pure_data + "index.md",
-    ], "The Max, openFrameworks and Pure Data pages are in discovery"
-    assert {max_msp, openframeworks, pure_data} <= sitemap_urls
+        max_msp + "index.md", openframeworks + "index.md", p5js + "index.md", pure_data + "index.md",
+    ], "The Max, openFrameworks, p5.js and Pure Data pages are in discovery"
+    assert {max_msp, openframeworks, p5js, pure_data} <= sitemap_urls
     assert urls[0] == download + "index.md", "The download page comes first in discovery"
     landings = [origin + "/tutorials/", origin + "/tutorials/sculpting-data/"]
     assert {url + "index.md" for url in landings} <= set(urls), "The pages of all tutorials and of Sculpting Data are in discovery"
-    assert all(url.startswith((download, releases, foundations, musician, visual, openframeworks, pure_data, max_msp)) or url.removesuffix("index.md") in landings for url in urls)
+    assert all(url.startswith((download, releases, foundations, musician, visual, openframeworks, pure_data, max_msp, p5js)) or url.removesuffix("index.md") in landings for url in urls)
 
     for path in (archived_article, "/personas/"):
         directory = DIST / path.strip("/")
@@ -208,7 +209,7 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
         assert ('name="robots" content="noindex"' in html) != publish, source
         assert f"Source: [MayaFlux]({source})" in markdown, url
         assert "/.well-known/agent-skills/mayaflux/SKILL.md)" in markdown, url
-        if url.startswith((foundations, musician, visual, openframeworks, pure_data, max_msp)):
+        if url.startswith((foundations, musician, visual, openframeworks, pure_data, max_msp, p5js)):
             assert "Compatibility: MayaFlux 0.6" in markdown, url
         if url.startswith(releases) and source != releases:
             version = re.search(r'data-release-version="([^"]+)"', html)
@@ -317,7 +318,7 @@ def main() -> None:
     for reading in ("A row of numbers", "As a sound, read from left to right", "As a picture, sixteen to a line"):
         assert reading in home, f"The landing page lost one reading of its numbers: {reading}"
     for guide in ("/personas/", "/personas/musician_starting/", "/personas/visual_artist_starting/", "/onboarding/", "/onboarding/openframeworks/",
-                  "/onboarding/pure_data/", "/onboarding/max_msp/", "/tutorials/sculpting-data/foundations/"):
+                  "/onboarding/pure_data/", "/onboarding/max_msp/", "/onboarding/p5js/", "/tutorials/sculpting-data/foundations/"):
         assert f'href="{guide}"' in home, f"The landing page does not lead to {guide}"
     assert len(re.findall(r'class="card collapsible(?: download-details-card)?"', download)) == 3
     assert download.count("<strong>Requires:</strong>") == 3

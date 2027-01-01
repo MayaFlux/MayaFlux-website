@@ -205,6 +205,7 @@ def main():
     assert nodes["page:" + SAMPLING_AND_TAPS].get("compatibility") == "0.6.1"
     assert nodes["page:/onboarding/pure_data/"].get("compatibility") == "0.6.1"
     assert nodes["page:/onboarding/max_msp/"].get("compatibility") == "0.6.1"
+    assert nodes["page:/onboarding/p5js/"].get("compatibility") == "0.6.1"
     assert nodes["page:" + OPENFRAMEWORKS].get("compatibility") == "0.6.1"
     for href in (GRANULAR_LESSON + "#the-next-step",):
         assert nodes["passage:" + href].get("compatibility") == "0.6.1", href

@@ -33,6 +33,10 @@
         {
           "label": "Max",
           "href": "/onboarding/max_msp/"
+        },
+        {
+          "label": "p5.js",
+          "href": "/onboarding/p5js/"
         }
       ]
     },

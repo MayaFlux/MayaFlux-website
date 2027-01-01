@@ -1,0 +1,102 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// One cell, asked thirty times a second. It knows itself, its neighbours, and whether it is touched.
+// x is its fear, y how tired it is of being afraid, z how well it knows you, w its breath.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    vec2 clock; // now, and how long since the last time
+    vec4 hand;  // what it is on, and how fast it goes
+} pc;
+
+#include "cell.glsl"
+
+vec4 at(uint column, uint row) { return before[row * pc.width + column]; }
+
+vec4 on_skin(ivec2 place)
+{
+    int column = (place.x + int(pc.width)) % int(pc.width);
+    return at(uint(column), uint(clamp(place.y, 0, int(SKIN) - 1)));
+}
+
+/** Along a column, and out onto the skin at both ends. */
+vec4 on_strand(uint s, int column, uint row)
+{
+    if (column < 0)
+        return on_skin(ivec2(root(s)));
+    if (column >= int(pc.width))
+        return on_skin(ivec2(root(far_end(s))));
+    return at(uint(column), SKIN + s * THICK + row % THICK);
+}
+
+void main()
+{
+    uvec2 me = gl_GlobalInvocationID.xy;
+    if (me.x >= pc.width || me.y >= pc.height)
+        return;
+
+    uint i = me.y * pc.width + me.x;
+    bool is_skin = me.y < SKIN;
+    vec4 cell = before[i];
+    float seconds = pc.clock.y;
+
+    vec4 others[8];
+    for (int k = 0; k < 8; ++k) {
+        float a = (float(k) + chance(i + uint(pc.clock.x * 30.0) * 7919u)) / 8.0 * TAU;
+        others[k] = is_skin
+            ? on_skin(ivec2(me) + ivec2(round(vec2(cos(a) * 7.0, sin(a) * 14.0))))
+            : on_strand((me.y - SKIN) / THICK, int(me.x) + (k < 4 ? -4 - 5 * k : 4 + 5 * (k - 4)), me.y + uint(k) * 3u);
+    }
+    if (is_skin) {
+        // Where a column is rooted, the skin hears from the other side of the body.
+        uint patch_ = me.y / PATCH.y * PATCHES.x + me.x / PATCH.x;
+        vec2 gap = (vec2(me) - vec2(root(patch_))) * vec2(1.0, 0.5);
+        if (dot(gap, gap) < 200.0) {
+            others[0] = at(3u, SKIN + patch_ * THICK + me.x % THICK);
+            others[4] = at(pc.width - 4u, SKIN + arriving(patch_) * THICK + me.x % THICK);
+        }
+    }
+
+    vec4 mean = vec4(0.0);
+    float alarm = 0.0;
+    float pull = 0.0;
+    for (int k = 0; k < 8; ++k) {
+        mean += others[k] / 8.0;
+        alarm = max(alarm, others[k].x);
+        pull += sin(others[k].w - cell.w) / 8.0;
+    }
+
+    // Fright goes from neighbour to neighbour. One that knows you hardly passes it on.
+    float passes = mix(0.992, 0.5, smoothstep(0.55, 0.85, cell.z));
+    cell.x *= 0.945;
+    cell.y *= 0.965;
+    if (cell.y < 0.08 && alarm * passes > 0.16) {
+        cell.x = alarm * passes;
+        cell.y = 1.0;
+    }
+
+    vec3 place = is_skin ? seat(me, pc.width) * 0.95
+                         : strand((me.y - SKIN) / THICK, (float(me.x) + 0.5) / float(pc.width), pc.width, cell.w);
+    vec3 gap = place - pc.hand.xyz;
+    float touch = exp(-14.0 * dot(gap, gap));
+    if (pc.hand.w > 1.5 * (1.0 + cell.z) && touch > 0.45) {
+        cell.x = 1.0;
+        cell.y = 1.0;
+        cell.z -= 0.12 * touch;
+    }
+
+    float gentle = 1.0 - smoothstep(0.7, 1.4, pc.hand.w);
+    cell.z += touch * gentle * seconds * 0.45;
+    cell.z -= cell.x * seconds * 0.15;
+    cell.z += (0.42 - cell.z) * seconds * 0.006;
+    cell.z = clamp(mix(cell.z, mean.z, 0.03), 0.0, 1.0);
+
+    // Nobody tells them to breathe together. They listen to each other.
+    cell.w += seconds * (1.3 + 5.0 * cell.x) + pull * 0.25;
+    after[i] = cell;
+}
