@@ -183,7 +183,9 @@ def verify_automated_discovery(sitemap_urls: set[str], publish: bool) -> None:
     ], "The Max, openFrameworks and Pure Data pages are in discovery"
     assert {max_msp, openframeworks, pure_data} <= sitemap_urls
     assert urls[0] == download + "index.md", "The download page comes first in discovery"
-    assert all(url.startswith((download, releases, foundations, musician, visual, openframeworks, pure_data, max_msp)) for url in urls)
+    landings = [origin + "/tutorials/", origin + "/tutorials/sculpting-data/"]
+    assert {url + "index.md" for url in landings} <= set(urls), "The pages of all tutorials and of Sculpting Data are in discovery"
+    assert all(url.startswith((download, releases, foundations, musician, visual, openframeworks, pure_data, max_msp)) or url.removesuffix("index.md") in landings for url in urls)
 
     for path in (archived_article, "/personas/"):
         directory = DIST / path.strip("/")

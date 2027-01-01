@@ -22,7 +22,7 @@ const tiles = await foundationTiles(lessons);
   <ul class="learn__lessons">
     {tiles.map(({ url, title, makes, still, accent }) => (
       <li data-study-accent={accent}>
-        <a href={url}><img src={still} alt="" loading="lazy" decoding="async" /><strong>{title}</strong><span>{makes}</span></a>
+        <a href={url}><img src={still} alt="" loading="lazy" decoding="async" /><strong>{title}</strong>{' '}<span>{makes}</span></a>
       </li>
     ))}
   </ul>
@@ -35,6 +35,6 @@ const tiles = await foundationTiles(lessons);
     <slot name="workshops" />
   </div>
   <ul>
-    {held.map(({ title, href, when, state }) => <li><a href={href}>{title}</a><span>{when}</span><span>{state}</span></li>)}
+    {held.map(({ title, href, when, state }) => <li><a href={href}>{title}</a>{' '}<span>{when}.</span>{' '}<span>{state}</span></li>)}
   </ul>
 </section>
