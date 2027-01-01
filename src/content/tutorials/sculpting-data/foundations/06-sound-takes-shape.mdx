@@ -264,7 +264,7 @@ const auto& samples = block->get_data();
 const auto n = static_cast<uint32_t>(samples.size());
 const auto arms = 0.2F + 8.0F * static_cast<float>(Kinesis::Discrete::rms(samples, 1, n, n)[0]);
 ```
-The first line goes before the `schedule_metro` and the rest replace the `arms` line inside it. The measuring comes with `#include "MayaFlux/WorkflowIncludes.hpp"`, above the program. Input has to be switched on before the program starts, which Expansion 8 of the first section shows how to do. The next blocks listen to the microphone like this, and Expansion 8 below lists what else a block can tell you besides its level.
+The first line goes before the `schedule_metro` and the rest replace the `arms` line inside it. The measuring comes with `#include "MayaFlux/WorkflowIncludes.hpp"`, above the program. Input has to be switched on before the program starts, which is done in [the settings of a project](/tutorials/sculpting-data/foundations/#settings). The next blocks listen to the microphone like this, and Expansion 8 below lists what else a block can tell you besides its level.
 
 </Disclosure>
 

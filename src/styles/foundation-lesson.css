@@ -570,6 +570,81 @@ article:has(> .foundation-lesson) > h1 {
 
 .foundation-lesson .foundation-aside__title { color: var(--heading); font-size: 1.6rem; font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
 
+/* The opening of Foundations */
+.doors { display: block; margin-block: 4rem 6rem; }
+
+.doors:not([data-ready]) .doors__tabs { display: none; }
+
+.doors[data-ready] .door__title { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+.doors__tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin-block-end: 2rem; border-block-end: 1px solid var(--line); font-size: clamp(1.5rem, 2.6vw, 2.3rem); }
+
+.doors__tabs > span { color: var(--soft); }
+
+.doors__tabs button { min-block-size: 44px; margin-block-end: -1px; padding: 0.35rem 0; border: 0; border-block-end: 3px solid transparent; background: none; color: var(--soft); font: inherit; cursor: pointer; }
+
+.doors__tabs button:hover { color: var(--ink); }
+
+.doors__tabs button[aria-selected="true"] { border-color: var(--study-accent); color: var(--study-accent); }
+
+.door { --heading: color-mix(in srgb, var(--study-accent) 65%, #fff); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem 2.25rem; align-items: start; margin-block-end: 2.75rem; }
+
+.door[hidden] { display: none; }
+
+.door__makes :is(img, video) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; background: #000; }
+
+.door__makes > :is(p, figcaption) { max-inline-size: none; margin: 0.7rem 0 0; color: var(--soft); font-size: 0.95rem; }
+
+.door__sound { display: grid; align-content: space-between; aspect-ratio: 16 / 9; padding: clamp(1rem, 3vw, 2.5rem); border: 1px solid var(--line); background: #0d0f12; color: var(--study-accent); }
+
+.door__sound { grid-template-rows: minmax(0, 1fr) auto; gap: 1.5rem; }
+
+.door__sound > svg { min-block-size: 0; }
+
+.door__sound audio { inline-size: 100%; }
+
+.door__code > pre.astro-code { margin-block-end: 1.1rem !important; font-size: 0.95rem !important; }
+
+/* What is folded away stands in a row, and opens over the whole width. */
+.door__more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 2.5rem; border-block: 1px solid var(--line); }
+
+.content .foundation-lesson .door__more > details { padding-block: 0.5rem; }
+
+.content .foundation-lesson .door__more > details[open] { flex-basis: 100%; order: 1; padding-block-end: 2rem; }
+
+.content .foundation-lesson .door__more > details > summary { font-size: 1.15rem; }
+
+/* The lessons are the pictures below, and need no list of their own. */
+article:has(.doors) > .tutorial-lesson-navigation { display: none; }
+
+.doors__on > p { max-inline-size: none; margin: 0 0 1.5rem; font-size: 1.6rem; }
+
+.content .foundation-lesson .doors__lessons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.75rem; max-inline-size: none; margin: 0; padding: 0; list-style: none; }
+
+.content .foundation-lesson .doors__lessons li { margin: 0; opacity: 0.4; transition: opacity 0.25s; }
+
+.content .foundation-lesson .doors__lessons li:is([data-lit], :hover, :focus-within) { opacity: 1; }
+
+.doors__lessons a { display: grid; gap: 0.2rem; color: var(--ink); text-decoration: none; }
+
+.doors__film { position: relative; display: block; margin-block-end: 0.5rem; overflow: hidden; border-block-end: 3px solid transparent; }
+
+.doors__lessons li[data-lit] .doors__film { border-color: var(--study-accent); }
+
+.doors__film :is(img, video) { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0d0f12; }
+
+.doors__film video { position: absolute; inset: 0; block-size: 100%; opacity: 0; transition: opacity 0.3s; }
+
+.doors__lessons li[data-plays] video { opacity: 1; }
+
+.content .foundation-lesson .doors__lessons strong { color: var(--study-accent); font-size: 1.45rem; font-weight: 400; line-height: 1.2; }
+
+.foundation-says { columns: 2; column-gap: clamp(2rem, 5vw, 5rem); margin-block: 2rem 5rem; }
+
+.foundation-says p { max-inline-size: none !important; break-inside: avoid; }
+
+.foundation-says > :first-child { margin-block-start: 0; }
+
 @media (min-width: 88rem) {
   .films__stage { grid-template-columns: minmax(0, 66rem) minmax(22rem, 1fr); gap: 2rem; }
   .films__stage[data-square] { grid-template-columns: minmax(0, 46rem) minmax(0, 1fr); }
@@ -590,6 +665,10 @@ article:has(> .foundation-lesson) > h1 {
 @media (max-width: 62rem) {
   .content .foundation-lesson .crossing__parts { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
   .plate__work { grid-template-columns: minmax(0, 1fr); }
+  .door { grid-template-columns: minmax(0, 1fr); }
+  .door__more { display: block; }
+  .content .foundation-lesson .doors__lessons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .foundation-says { columns: 1; }
   .films__stage, .ways-to-read section { grid-template-columns: minmax(0, 1fr); }
   .ways-to-read section > *, .foundation-lesson .ways-to-read figure { grid-column: 1; grid-row: auto; }
   .content .foundation-lesson .films__changes ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }

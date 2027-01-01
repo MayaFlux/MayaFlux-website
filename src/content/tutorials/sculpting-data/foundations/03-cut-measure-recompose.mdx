@@ -73,6 +73,10 @@ Each of those is three decisions. Where the cuts fall, how the grains are chosen
 ```cpp
 #include "MayaFlux/WorkflowIncludes.hpp"
 
+void settings() {
+    Config::get_global_stream_info().buffer_size = 1024;
+}
+
 void compose() {
     auto sound = vega.read_audio();
     const auto grain = Config::get_sample_rate() / 10;
@@ -99,6 +103,10 @@ Read the chain left to right: `windows` cuts, `select` measures and orders, `joi
 
 ```cpp
 #include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings() {
+    Config::get_global_stream_info().buffer_size = 1024;
+}
 
 void compose() {
     auto sound = vega.read_audio();
@@ -137,6 +145,10 @@ On a long recording this takes a few seconds before it plays.
 
 ```cpp
 #include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings() {
+    Config::get_global_stream_info().buffer_size = 1024;
+}
 
 void compose() {
     auto sound = vega.read_audio();
@@ -192,6 +204,10 @@ That last coupling is the point. Each step reads the table of grains the steps b
 
 ```cpp
 #include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings() {
+    Config::get_global_stream_info().buffer_size = 1024;
+}
 
 void compose() {
     auto sound = vega.read_audio();
@@ -406,7 +422,7 @@ auto moved = Granular::Grains(sound).windows(grain, grain).select().contour(both
 
 <Disclosure id="a-container-or-a-stream" title={"Expansion 7: A Container, or a Stream"}>
 
-`to_container()` returns a `SoundFileContainer`, the same kind of thing `vega.read_audio()` gives you. `| Audio` plays it from start to end, exactly as in the first card.
+`to_container()` returns a `SoundFileContainer`, the same kind of thing `vega.read_audio()` gives you. `| Audio` plays it from start to end, exactly as [a file does](/tutorials/sculpting-data/foundations/#sound). It hands its sound out 1024 samples at a time, and in MayaFlux 0.6.1 the engine has to run at the same pace to play all of it. That is what `settings()` asks for in the programs that end this way. Without it the engine takes 512 at a time and every other piece is left out.
 
 `to_stream()` returns a `DynamicSoundStream`, the same kind of thing the samplers of the last card read from. That makes everything from that card available to the result:
 ```cpp
@@ -555,6 +571,10 @@ The recording told again from its own phrases, each one chosen because it sounds
 
 ```cpp
 #include "MayaFlux/WorkflowIncludes.hpp"
+
+void settings() {
+    Config::get_global_stream_info().buffer_size = 1024;
+}
 
 void compose() {
     auto sound = vega.read_audio();

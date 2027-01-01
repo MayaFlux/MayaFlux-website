@@ -1,0 +1,93 @@
+---
+// The opening of Foundations: what the reader has, each as a tab, with the lines that bring it in and what they make. The lessons that take it further are lit
+// below, and each shows its film when it is pointed at. Without script every door stands open, one under the other.
+import { getCollection } from 'astro:content';
+import { tutorialPlacement } from '../data/tutorials';
+import films from '../data/foundationsFilms.json';
+
+interface Props {
+  doors: { id: string; title: string; accent: string; lessons: string[] }[];
+  /** The lessons, by the number their page begins with, with the film or the picture that stands for each. */
+  lessons: { page: string; accent: string; film?: string; still?: string; makes: string }[];
+}
+
+const { doors, lessons } = Astro.props;
+const pages = await getCollection('tutorials');
+const all: Record<string, { src: string; still: string }> = films;
+const tiles = await Promise.all(lessons.map(async ({ page, film, still, ...lesson }) => {
+  const entry = pages.find(({ data }) => data.url.startsWith(`/tutorials/sculpting-data/foundations/${page}-`));
+  if (!entry) throw new Error(`Doors: there is no lesson ${page}`);
+  const placed = await tutorialPlacement(entry, pages);
+  return { ...lesson, page, fragment: placed?.lesson.fragment, url: entry.data.url, title: entry.data.title, src: film && all[film].src, still: still ?? all[film!].still, for: doors.filter((door) => door.lessons.includes(page)).map(({ id }) => id) };
+}));
+---
+<foundation-doors class="doors">
+  <div class="doors__tabs" role="tablist" aria-label="What you have" data-markdown-exclude="true">
+    <span>I have</span>
+    {doors.map(({ id, title, accent }, n) => <button type="button" role="tab" id={`tab-${id}`} aria-controls={id} aria-selected={n === 0 ? 'true' : 'false'} tabindex={n ? -1 : 0} data-study-accent={accent}>{title}</button>)}
+  </div>
+  <slot />
+  <div class="doors__on">
+    <slot name="on" />
+    <ul class="doors__lessons">
+      {tiles.map(({ fragment, url, title, accent, src, still, makes, for: ids }) => (
+        <li id={fragment} data-study-accent={accent} data-for={ids.join(' ')} data-lit={ids.includes(doors[0].id) || undefined}>
+          <a href={url}>
+            <span class="doors__film"><img src={still} alt="" loading="lazy" decoding="async" />{src && <video src={src} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</span>
+            <strong>{title}</strong>
+            <span>{makes}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</foundation-doors>
+
+<script>
+  for (const room of document.querySelectorAll<HTMLElement>('foundation-doors')) {
+    const tabs = [...room.querySelectorAll<HTMLButtonElement>('[role="tab"]')], tiles = [...room.querySelectorAll<HTMLElement>('.doors__lessons li')];
+    const doors = tabs.map((tab) => room.querySelector<HTMLElement>(`#${tab.getAttribute('aria-controls')}`)!);
+    const open = (n: number) => {
+      tabs.forEach((tab, each) => { tab.setAttribute('aria-selected', String(each === n)); tab.tabIndex = each === n ? 0 : -1; });
+      doors.forEach((door, each) => {
+        door.hidden = each !== n;
+        if (each !== n) door.querySelectorAll<HTMLMediaElement>('video, audio').forEach((media) => media.pause());
+      });
+      tiles.forEach((tile) => tile.toggleAttribute('data-lit', tile.dataset.for!.split(' ').includes(doors[n].id)));
+    };
+    room.dataset.ready = '';
+    tabs.forEach((tab, n) => {
+      tab.addEventListener('click', () => { open(n); history.replaceState(null, '', `#${doors[n].id}`); });
+      tab.addEventListener('keydown', ({ key }) => {
+        const to = { ArrowRight: n + 1, ArrowLeft: n - 1, Home: 0, End: tabs.length - 1 }[key];
+        if (to === undefined) return;
+        const next = (to + tabs.length) % tabs.length;
+        open(next);
+        tabs[next].focus();
+      });
+    });
+    // A link to a door, or to something behind one.
+    const follow = () => {
+      const aim = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      const n = aim ? doors.findIndex((door) => door.contains(aim)) : -1;
+      if (n >= 0) open(n);
+      for (let fold = aim?.closest('details'); fold; fold = fold.parentElement?.closest('details')) fold.open = true;
+      if (aim && (n >= 0 || aim.closest('details'))) requestAnimationFrame(() => aim.scrollIntoView());
+    };
+    open(0);
+    follow();
+    window.addEventListener('hashchange', follow);
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    for (const tile of tiles) {
+      const film = tile.querySelector('video'), link = tile.querySelector('a')!;
+      if (!film) continue;
+      const play = () => { if (!still.matches) film.play().then(() => tile.setAttribute('data-plays', ''), () => {}); };
+      const rest = () => { film.pause(); tile.removeAttribute('data-plays'); };
+      link.addEventListener('pointerenter', play);
+      link.addEventListener('focus', play);
+      link.addEventListener('pointerleave', rest);
+      link.addEventListener('blur', rest);
+    }
+  }
+</script>

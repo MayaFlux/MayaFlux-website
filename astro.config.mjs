@@ -11,6 +11,8 @@ export default defineConfig({
   site: 'https://mayaflux.org',
   output: 'static',
   redirects: {
+    // The first lesson of Foundations is now its opening.
+    '/tutorials/sculpting-data/foundations/01-bring-it-in/': '/tutorials/sculpting-data/foundations/',
     ...Object.fromEntries(['', 'ghosts/', 'vision/', 'form/', 'influence/'].map((card) => [
       `/personas/visual_artist_draft/${card}`, `/personas/visual_artist_starting/${card}`,
     ])),

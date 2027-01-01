@@ -279,7 +279,6 @@
       "id": "foundations-cut",
       "title": "Cut, Measure, Recompose",
       "lesson": "src/content/tutorials/sculpting-data/foundations/03-cut-measure-recompose.mdx",
-      "needs": "0.6.2",
       "material": {
         "quiet-to-loud": [
           "journey-one.flac"

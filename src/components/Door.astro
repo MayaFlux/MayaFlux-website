@@ -1,0 +1,11 @@
+---
+// One thing a reader can have: what the program makes of it at the left, and the program at the right.
+interface Props { id: string; title: string; accent: string }
+const { id, title, accent } = Astro.props;
+---
+<section class="door" id={id} data-study-accent={accent} aria-labelledby={`tab-${id}`}>
+  <h2 class="door__title">{title}</h2>
+  <div class="door__makes"><slot name="makes" /></div>
+  <div class="door__code"><slot /></div>
+  {Astro.slots.has('more') && <div class="door__more"><slot name="more" /></div>}
+</section>
