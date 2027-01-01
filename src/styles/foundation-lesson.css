@@ -605,14 +605,74 @@ article:has(> .foundation-lesson) > h1 {
 
 .door__code > pre.astro-code { margin-block-end: 1.1rem !important; font-size: 0.95rem !important; }
 
-/* What is folded away stands in a row, and opens over the whole width. */
-.door__more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 2.5rem; border-block: 1px solid var(--line); }
+.door__more { grid-column: 1 / -1; }
 
-.content .foundation-lesson .door__more > details { padding-block: 0.5rem; }
+/* Under a program, the lessons that take it further. */
+.door { grid-template-rows: auto 1fr; }
 
-.content .foundation-lesson .door__more > details[open] { flex-basis: 100%; order: 1; padding-block-end: 2rem; }
+.door__code { grid-area: 1 / 2 / span 2; }
 
-.content .foundation-lesson .door__more > details > summary { font-size: 1.15rem; }
+.door[data-short] .door__makes { grid-area: 1 / 1 / span 2; }
+
+.door[data-short] .door__code { grid-area: 1 / 2; }
+
+.door__on { grid-column: 1; }
+
+.door[data-short] .door__on { grid-column: 2; }
+
+.door__on > p { margin: 0 0 1rem; color: var(--heading); font-size: 1.35rem; }
+
+.content .foundation-lesson .door__on ul { display: flex; flex-wrap: wrap; gap: 1.1rem; max-inline-size: none; margin: 0; padding: 0; list-style: none; }
+
+.content .foundation-lesson .door__on li { flex: 1 1 100%; margin: 0; }
+
+.door__on a { display: grid; grid-template-columns: clamp(8.5rem, 13vw, 14rem) minmax(0, 1fr); gap: 0 1.25rem; align-items: start; color: var(--ink); text-decoration: none; }
+
+.door__on img { grid-row: span 2; inline-size: 100%; aspect-ratio: 16 / 9; border-block-end: 3px solid var(--study-accent); object-fit: cover; }
+
+.content .foundation-lesson .door__on strong { align-self: end; color: var(--study-accent); font-size: 1.2rem; font-weight: 400; line-height: 1.25; }
+
+.door__on a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+
+.door__on small { color: var(--soft); font-size: 0.95rem; line-height: 1.35; }
+
+/* Explanations that wait: the pieces of the program hang on one line, and the piece that is chosen opens under it. */
+.explained[data-folded] { --late: var(--study-accent); margin-block: 1.5rem 0; }
+
+.content .foundation-lesson .explained[data-folded] > h2 { margin-block: 0 1.25rem; color: var(--heading); font-size: 1.35rem; font-weight: 400; letter-spacing: -0.01em; }
+
+.explained[data-folded][data-one] .explained__room { grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+.explained[data-folded] nav { position: static; }
+
+.content .foundation-lesson .explained[data-folded] nav ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-inline-size: none; }
+
+.content .explained[data-folded] nav a { position: relative; align-content: start; block-size: 100%; padding: 1.1rem 1.25rem 1.1rem 0; border: 0; border-block-start: 2px solid var(--line); }
+
+.content .explained[data-folded] nav a::before { position: absolute; inset-block-start: -7px; inset-inline-start: 0; inline-size: 12px; block-size: 12px; border: 2px solid var(--soft); border-radius: 50%; background: var(--bg, #101216); content: ''; }
+
+.content .explained[data-folded] nav a[data-read]::before { background: var(--soft); }
+
+.content .explained[data-folded] nav a:is(:hover, [aria-current])::before { border-color: var(--study-accent); background: var(--study-accent); }
+
+/* From the piece that is open, a stem goes down to what is said of it. */
+.content .explained[data-folded] nav a[aria-current]::after { position: absolute; inset-block: 5px 0; inset-inline-start: 5px; inline-size: 2px; background: var(--study-accent); content: ''; }
+
+.content .explained[data-folded] nav a[aria-current] { padding-inline-start: 1.6rem; }
+
+.content .foundation-lesson .explained[data-folded] nav code { overflow-wrap: anywhere; font-size: 0.95rem; }
+
+.explained[data-folded][data-one] .explained__page:has(> details[open]) { padding: 2rem clamp(1.25rem, 2.5vw, 2.5rem) 2rem; border-block-start: 2px solid var(--study-accent); background: color-mix(in srgb, var(--study-accent) 4%, transparent); }
+
+.explained__next[hidden] { display: none !important; }
+
+.content .foundation-lesson .explained[data-folded][data-one] summary { padding-block-end: 0.25rem; }
+
+.explained__two { columns: 2; column-gap: 3rem; margin-block: 1rem; }
+
+.explained__two > * { max-inline-size: none !important; break-inside: avoid; }
+
+.explained__two > :first-child { margin-block-start: 0; }
 
 /* The lessons are the pictures below, and need no list of their own. */
 article:has(.doors) > .tutorial-lesson-navigation { display: none; }
@@ -662,11 +722,21 @@ article:has(.doors) > .tutorial-lesson-navigation { display: none; }
   .beside { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
 }
 
+@media (min-width: 62rem) {
+  .explained[data-folded] .explained__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 3rem; align-items: start; margin-block: 1.6rem; }
+  .explained[data-folded] .explained__pair > div > :first-child { margin-block-start: 0 !important; }
+}
+
 @media (max-width: 62rem) {
   .content .foundation-lesson .crossing__parts { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
   .plate__work { grid-template-columns: minmax(0, 1fr); }
   .door { grid-template-columns: minmax(0, 1fr); }
-  .door__more { display: block; }
+  .door > *, .door[data-short] > * { grid-area: auto !important; }
+  .content .foundation-lesson .explained[data-folded] nav ol { grid-auto-flow: row; }
+  .content .explained[data-folded] nav a { padding: 0.6rem 0 0.6rem 1.6rem; border: 0; border-inline-start: 2px solid var(--line); }
+  .content .explained[data-folded] nav a::before { inset-block-start: 0.85rem; inset-inline-start: -7px; }
+  .content .explained[data-folded] nav a::after { display: none; }
+  .explained__two { columns: 1; }
   .content .foundation-lesson .doors__lessons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   .foundation-says { columns: 1; }
   .films__stage, .ways-to-read section { grid-template-columns: minmax(0, 1fr); }

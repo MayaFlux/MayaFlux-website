@@ -1,11 +1,32 @@
 ---
-// One thing a reader can have: what the program makes of it at the left, and the program at the right.
-interface Props { id: string; title: string; accent: string }
-const { id, title, accent } = Astro.props;
+// One thing a reader can have: what the program makes of it at the left, the program at the right, and under the program the lessons that take it further.
+import { foundationTiles, type Tile } from '../data/foundationTiles';
+
+interface Props {
+  door: { id: string; title: string; accent: string; lessons: string[]; /** A program so short that the lessons fit under it. Otherwise they stand under what it makes. */ short?: boolean };
+  lessons: Tile[];
+}
+
+const { door: { id, title, accent, lessons: on, short }, lessons } = Astro.props;
+const further = await foundationTiles(lessons.filter(({ page }) => on.includes(page)));
 ---
-<section class="door" id={id} data-study-accent={accent} aria-labelledby={`tab-${id}`}>
-  <h2 class="door__title">{title}</h2>
+<section class="door" id={id} data-short={short || undefined} data-study-accent={accent} aria-labelledby={`tab-${id}`}>
+  <h2 class="door__title">{title[0].toUpperCase() + title.slice(1)}</h2>
   <div class="door__makes"><slot name="makes" /></div>
   <div class="door__code"><slot /></div>
+  <div class="door__on">
+    <p>Take it further</p>
+    <ul>
+      {further.map(({ url, title, accent, still, makes }) => (
+        <li data-study-accent={accent}>
+          <a href={url} target="_blank" rel="noopener">
+            <img src={still} alt="" loading="lazy" decoding="async" />
+            <strong>{title} <span aria-label="opens in a new window">↗</span></strong>
+            <small>{makes}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
   {Astro.slots.has('more') && <div class="door__more"><slot name="more" /></div>}
 </section>

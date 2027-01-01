@@ -5,20 +5,24 @@ interface Props {
   /** What each explanation is about, in code, in the order they stand. */
   chain: { id: string; code: string; title: string }[];
   /** Where the lesson goes on once they are read. */
-  then: { href: string; title: string };
+  then?: { href: string; title: string };
+  id?: string;
+  title?: string;
+  /** Closed until a link of the chain is chosen, with the chain as a line across the page. */
+  folded?: boolean;
 }
 
-const { chain, then } = Astro.props;
+const { chain, then, id = 'explanations', title = 'Explanations', folded = false } = Astro.props;
 ---
-<explanations-read class="explained" data-then={JSON.stringify(then)}>
-  <h2 id="explanations">Explanations</h2>
+<explanations-read class="explained" data-then={then && JSON.stringify(then)} data-folded={folded || undefined}>
+  <h2 id={id}>{title}</h2>
   <div class="explained__room">
-    <nav aria-label="Explanations" data-markdown-exclude="true">
+    <nav aria-label={title} data-markdown-exclude="true">
       <ol>{chain.map(({ id, code, title }) => <li><a href={`#${id}`}><code>{code}</code><span>{title}</span></a></li>)}</ol>
     </nav>
     <div class="explained__page">
       <slot />
-      <a class="explained__next" href={then.href} data-next data-markdown-exclude="true" hidden><small>Next</small><span></span></a>
+      <a class="explained__next" href={then?.href} data-next data-markdown-exclude="true" hidden><small>Next</small><span></span></a>
     </div>
   </div>
 </explanations-read>
@@ -27,7 +31,7 @@ const { chain, then } = Astro.props;
   for (const room of document.querySelectorAll<HTMLElement>('explanations-read')) {
     const links = [...room.querySelectorAll<HTMLAnchorElement>('nav a')], next = room.querySelector<HTMLAnchorElement>('[data-next]')!;
     const pages = links.map(({ hash }) => room.querySelector<HTMLDetailsElement>(hash)!);
-    const then: { href: string; title: string } = JSON.parse(room.dataset.then!);
+    const then: { href: string; title: string } | null = JSON.parse(room.dataset.then ?? 'null'), folded = 'folded' in room.dataset;
     // On a wide page, code and drawings stand beside the sentences that lead to them.
     for (const page of pages) {
       const body = page.querySelector(':scope > :not(summary)')!;
@@ -50,17 +54,33 @@ const { chain, then } = Astro.props;
           else text = [];
         }
       }
+      // What has no code to stand beside is set in two columns.
+      if (!folded) continue;
+      let run: Element[] = [];
+      for (const block of [...body.children, null]) {
+        if (block?.matches('p, ul, ol')) { run.push(block); continue; }
+        if (run.length > 1) {
+          const two = document.createElement('div');
+          two.className = 'explained__two';
+          run[0].before(two);
+          two.append(...run);
+        }
+        run = [];
+      }
     }
     const show = (n: number) => {
       pages.forEach((page, each) => { page.open = each === n; links[each].toggleAttribute('data-read', each < n || links[each].hasAttribute('data-read')); });
       links.forEach((link, each) => { if (each === n) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
-      next.href = n + 1 < pages.length ? links[n + 1].hash : then.href;
-      next.querySelector('span')!.textContent = n + 1 < pages.length ? links[n + 1].querySelector('span')!.textContent : then.title;
+      const on = n < 0 ? null : links[n + 1] ? { href: links[n + 1].hash, title: links[n + 1].querySelector('span')!.textContent } : then;
+      next.hidden = !on;
+      if (on) { next.href = on.href; next.querySelector('span')!.textContent = on.title; }
     };
     const go = (event: MouseEvent, link: HTMLAnchorElement) => {
       const n = links.findIndex(({ hash }) => hash === link.hash);
       if (n < 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
+      // Chosen again, a folded one closes.
+      if (folded && link !== next && link.hasAttribute('aria-current')) { show(-1); return; }
       history.replaceState(null, '', link.hash);
       show(n);
       // Only a reader who is past its beginning is taken there.
@@ -71,10 +91,9 @@ const { chain, then } = Astro.props;
     pages.forEach((page, n) => {
       page.querySelector('summary')!.addEventListener('click', (event) => event.preventDefault());
       // Opened from a link to something in it.
-      page.addEventListener('toggle', () => { if (page.open && pages.some((other) => other !== page && other.open)) show(n); });
+      page.addEventListener('toggle', () => { if (page.open && !links[n].hasAttribute('aria-current')) show(n); });
     });
     room.dataset.one = '';
-    next.hidden = false;
-    show(Math.max(0, pages.findIndex(({ open }) => open)));
+    show(Math.max(folded ? -1 : 0, pages.findIndex(({ open }) => open)));
   }
 </script>

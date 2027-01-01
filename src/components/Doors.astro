@@ -1,25 +1,15 @@
 ---
 // The opening of Foundations: what the reader has, each as a tab, with the lines that bring it in and what they make. The lessons that take it further are lit
 // below, and each shows its film when it is pointed at. Without script every door stands open, one under the other.
-import { getCollection } from 'astro:content';
-import { tutorialPlacement } from '../data/tutorials';
-import films from '../data/foundationsFilms.json';
+import { foundationTiles, type Tile } from '../data/foundationTiles';
 
 interface Props {
-  doors: { id: string; title: string; accent: string; lessons: string[] }[];
-  /** The lessons, by the number their page begins with, with the film or the picture that stands for each. */
-  lessons: { page: string; accent: string; film?: string; still?: string; makes: string }[];
+  doors: { id: string; title: string; accent: string; lessons: string[]; short?: boolean }[];
+  lessons: Tile[];
 }
 
 const { doors, lessons } = Astro.props;
-const pages = await getCollection('tutorials');
-const all: Record<string, { src: string; still: string }> = films;
-const tiles = await Promise.all(lessons.map(async ({ page, film, still, ...lesson }) => {
-  const entry = pages.find(({ data }) => data.url.startsWith(`/tutorials/sculpting-data/foundations/${page}-`));
-  if (!entry) throw new Error(`Doors: there is no lesson ${page}`);
-  const placed = await tutorialPlacement(entry, pages);
-  return { ...lesson, page, fragment: placed?.lesson.fragment, url: entry.data.url, title: entry.data.title, src: film && all[film].src, still: still ?? all[film!].still, for: doors.filter((door) => door.lessons.includes(page)).map(({ id }) => id) };
-}));
+const tiles = (await foundationTiles(lessons)).map((tile) => ({ ...tile, for: doors.filter((door) => door.lessons.includes(tile.page)).map(({ id }) => id) }));
 ---
 <foundation-doors class="doors">
   <div class="doors__tabs" role="tablist" aria-label="What you have" data-markdown-exclude="true">
@@ -32,9 +22,9 @@ const tiles = await Promise.all(lessons.map(async ({ page, film, still, ...lesso
     <ul class="doors__lessons">
       {tiles.map(({ fragment, url, title, accent, src, still, makes, for: ids }) => (
         <li id={fragment} data-study-accent={accent} data-for={ids.join(' ')} data-lit={ids.includes(doors[0].id) || undefined}>
-          <a href={url}>
+          <a href={url} target="_blank" rel="noopener">
             <span class="doors__film"><img src={still} alt="" loading="lazy" decoding="async" />{src && <video src={src} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}</span>
-            <strong>{title}</strong>
+            <strong>{title} <span aria-label="opens in a new window">↗</span></strong>
             <span>{makes}</span>
           </a>
         </li>
