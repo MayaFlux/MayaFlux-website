@@ -41,6 +41,7 @@ article:has(> .foundation-lesson) > h1 {
 }
 
 .content .foundation-lesson :not(pre) > code {
+  overflow-wrap: anywhere;
   padding: 0.12em 0.36em;
   border-color: var(--line);
   background: #191b21;
@@ -159,7 +160,7 @@ article:has(> .foundation-lesson) > h1 {
 
 .crossing__play[aria-pressed="true"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
 
-.crossing canvas + .crossing__row .crossing__play { color: var(--ink); font-size: 1.25rem; }
+.crossing :is(canvas, .readings__figure) + .crossing__row .crossing__play { color: var(--ink); font-size: 1.25rem; }
 
 .crossing__versions { display: flex; flex-wrap: wrap; gap: 0 1.1rem; min-inline-size: 0; }
 
@@ -202,6 +203,28 @@ article:has(> .foundation-lesson) > h1 {
 .plate__says { position: sticky; inset-block-start: 7rem; padding-block-start: 1.1rem; }
 
 .plate__says > :last-child { margin-block-end: 0; }
+
+/* The recording of lesson 2, upright, with its words where they are spoken */
+.readings__figure { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); }
+
+.content .foundation-lesson .readings__parts { position: relative; max-inline-size: none; margin: 0; padding: 0; list-style: none; }
+
+.content .foundation-lesson .readings__parts li { margin: 0; padding-inline-end: 0.8rem; font-size: 0.95rem; font-weight: 600; line-height: 1; text-align: end; transition: opacity 0.1s; }
+
+.content .foundation-lesson .readings__parts[data-plain] li { position: absolute; inset-inline: 0; }
+
+/* Where the past grows longer than the recording, the names have no one place to stand. */
+.readings__figure:has(> :not([data-plain], canvas)) { grid-template-columns: minmax(0, 1fr); block-size: auto !important; }
+
+.content .foundation-lesson .readings__parts:not([data-plain]) { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-block-end: 0.8rem; }
+
+.content .foundation-lesson .readings__parts:not([data-plain]) li { padding: 0; text-align: start; }
+
+.content .foundation-lesson .crossing[data-playing] .readings__parts li:not([data-heard]) { opacity: 0.28; }
+
+.content .foundation-lesson .plate__before { grid-column: 1 / -1; }
+
+.content .foundation-lesson .plate__before h3 { position: static; inline-size: auto; block-size: auto; margin-block: 0 0.6rem; overflow: visible; clip-path: none; font-size: 1.5rem; }
 
 /* What can be changed, and what can be asked about */
 .plate :is(.plate__change, .plate__term) {
@@ -339,6 +362,8 @@ article:has(> .foundation-lesson) > h1 {
 
 .explained[data-one] details:not([open]) { display: none; }
 
+.content .foundation-lesson summary code { padding: 0; border: 0; background: none; color: inherit; font-size: 0.92em; }
+
 .content .foundation-lesson .explained[data-one] summary {
   padding-block: 0 1.25rem;
   font-size: clamp(1.7rem, 3vw, 2.5rem);
@@ -378,7 +403,7 @@ article:has(> .foundation-lesson) > h1 {
 
 .foundation-lesson figcaption { margin-block-start: 0.75rem; color: var(--soft); font-size: 0.98rem; line-height: 1.5; }
 
-.amounts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-block: 1.5rem 2rem; }
+.amounts { display: grid; grid-template-columns: repeat(var(--columns, 5), minmax(0, 1fr)); gap: 1rem clamp(1rem, 2.5vw, 2.5rem); margin-block: 1.5rem 2rem; }
 
 .foundation-lesson .amounts figure { margin: 0; }
 
@@ -423,6 +448,8 @@ article:has(> .foundation-lesson) > h1 {
   .foundation-lesson h3 { margin-block-start: 4.5rem; }
   .explained__room, .foundation-lesson .lesson-opens { grid-template-columns: minmax(0, 1fr); }
   .explained nav { position: static; }
+  .readings__figure { grid-template-columns: 4.9rem minmax(0, 1fr); }
+  .content .foundation-lesson .readings__parts[data-plain] li { padding-inline-end: 0.4rem; font-size: 0.8rem; white-space: nowrap; }
   .content .foundation-lesson .figured > ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   .amounts { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 }

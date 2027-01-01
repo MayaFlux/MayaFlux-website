@@ -1,0 +1,81 @@
+---
+// A small drawing of playheads in a recording, for an explanation to stand beside. Time runs to the right and the recording downwards, as on the
+// benches of the lesson, and each line is worked out here from what the explanation says about it.
+import { spread } from '../data/grainColour';
+
+interface Props { name: string }
+
+const { name } = Astro.props;
+type Path = (t: number) => number;
+type Drawn = { at: Path; from?: number; to?: number; faint?: boolean };
+const W = 300, H = 120;
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const wave = (t: number, lo: number, hi: number, v: number) => { const u = (t * v) % (2 * (hi - lo)); return lo + (u < hi - lo ? u : 2 * (hi - lo) - u); };
+const hand = [0.3, 0.12, 0.2, 0.55, 0.5, 0.78, 0.92, 0.7, 0.74, 0.4];
+// A walk that comes out the same each time the site is built.
+const walked = Array.from({ length: 46 }).reduce<number[]>((all, _, n) => [...all, clamp(all.at(-1)! + (Math.abs(Math.sin(n * 12.9898 + 4) * 43758.5453) % 1 - 0.5) * 0.26, 0.08, 0.92)], [0.5]);
+const through = (points: number[]): Path => (t) => { const at = clamp(t) * (points.length - 1), n = Math.min(points.length - 2, Math.floor(at)); return points[n] + (points[n + 1] - points[n]) * (at - n); };
+const blocks = (speed: number): Path => (t) => { const block = Math.floor(t * 6 + 1e-6); return clamp((block * speed + (t * 6 - block)) / 12); };
+const again = (length: (t: number) => number): Path => {
+  const starts = [0];
+  while (starts.at(-1)! < 1) starts.push(starts.at(-1)! + length(starts.at(-1)!));
+  return (t) => 0.08 + (t - starts.findLast((start) => start <= t)!) * 4.6;
+};
+
+const all: Record<string, Drawn[]> = {
+  'line-one': [{ at: (t) => t }],
+  'line-several': [{ at: (t) => t }, { at: (t) => ((t - 0.15) * 1.5) % 1, from: 0.15 }, { at: (t) => ((t - 0.3) * 2) % 1, from: 0.3 }],
+  'line-regions': [{ at: (t) => (t * 2.4) % 0.2 }, { at: (t) => 0.2 + (t * 2.4) % 0.3 }],
+  'line-linear': [{ at: (t) => clamp(t / 0.7, 0, 1) * 0.84 + 0.08 }],
+  'line-quadratic': [{ at: (t) => 0.06 + 0.9 * t * t }],
+  'line-triangle': [{ at: (t) => wave(t, 0.14, 0.86, 2.9) }],
+  'line-points': [{ at: through(hand) }],
+  'line-exponential': [{ at: (t) => 0.04 * 24 ** clamp(t / 0.9) }],
+  'line-plain': [{ at: blocks(1) }],
+  'line-skips': [{ at: blocks(2) }],
+  'line-overlaps': [{ at: blocks(0.5) }],
+  'line-speeds': [{ at: (t) => t / 2 }, { at: (t) => t * 0.75 }, { at: (t) => t }],
+  'line-shrinks': [{ at: again((t) => Math.max(0.012, 0.19 * 0.07 ** t)) }],
+  'line-shrinks-evenly': [{ at: again((t) => Math.max(0.02, 0.19 - 0.17 * t)) }],
+  'line-backward': [{ at: (t) => wave(t, 0.08, 0.92, 1.7) }, { at: (t) => 1 - t * 0.9, faint: true }],
+  'line-sine': [{ at: (t) => 0.5 + 0.42 * Math.sin(t * 11) }],
+  'line-walk': [{ at: through(walked) }],
+  'line-each': [{ at: (t) => 0.5 + 0.4 * Math.sin(t * 7) }, { at: (t) => 0.5 + 0.4 * Math.sin(t * 10.5) }],
+  'line-obeys': [{ at: (t) => 0.5 + 0.4 * Math.sin(t * 9) }, { at: through(walked), faint: true }],
+  'line-behind': [{ at: (t) => t, faint: true }, { at: (t) => t - 0.06, from: 0.06 }, { at: (t) => t - 0.05 - 0.4 * t, from: 0.09 }, { at: (t) => t - wave(t + 0.1, 0.1, 0.34, 0.9), from: 0.2 }],
+};
+const drawn = all[name];
+if (!drawn) throw new Error(`LineFigure: there is nothing to draw for "${name}"`);
+
+const PARTS = 13, STRIP = 9;
+const strokes = drawn.flatMap(({ at, from = 0, to = 1, faint }) => {
+  const made: { d: string; part: number; faint?: boolean }[] = [];
+  let last: [number, number] | undefined;
+  for (let n = 0; n <= 480; n++) {
+    const t = n / 480;
+    if (t < from || t > to) continue;
+    const p = at(t), part = clamp(Math.floor(p * PARTS), 0, PARTS - 1);
+    const here: [number, number] = [STRIP + 8 + t * (W - STRIP - 10), 3 + p * (H - 6)];
+    const jumps = last && Math.abs(here[1] - last[1]) > 3;
+    const spot = `${here[0].toFixed(1)} ${here[1].toFixed(1)}`;
+    const open = made.at(-1);
+    if (!last || jumps || !open) made.push({ d: `M${spot}`, part, faint });
+    else if (open.part !== part) { open.d += `L${spot}`; made.push({ d: `M${spot}`, part, faint }); }
+    else if (n % 4 === 0) open.d += `L${spot}`;
+    last = here;
+  }
+  return made.filter(({ d }) => d.includes('L'));
+});
+---
+<svg class="line-figure" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+  {Array.from({ length: PARTS }, (_, n) => <rect x="0" y={(3 + n * (H - 6) / PARTS).toFixed(1)} width={STRIP} height={((H - 6) / PARTS - 1).toFixed(1)} fill={spread(n, PARTS)} />)}
+  {strokes.map(({ d, part, faint }) => <path d={d} fill="none" stroke={spread(part, PARTS)} stroke-width={faint ? 1.3 : 2.4} opacity={faint ? 0.55 : 1} stroke-linecap="round" stroke-linejoin="round" />)}
+</svg>
+
+<style>
+  .line-figure {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+</style>

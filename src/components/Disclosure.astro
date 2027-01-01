@@ -7,6 +7,6 @@ interface Props {
 const { title, id } = Astro.props;
 ---
 <details class="tutorial-detail" id={id}>
-  <summary>{title}</summary>
+  <summary>{title.split('`').map((words, n) => n % 2 ? <code>{words}</code> : words)}</summary>
   <div class="tutorial-detail__body"><slot /></div>
 </details>

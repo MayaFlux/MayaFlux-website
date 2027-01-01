@@ -1,6 +1,7 @@
 ---
 // A list with a drawing over each of its items, so that what the words describe is seen first. The text is the list as it is written.
 import GrainFigure from './GrainFigure.astro';
+import LineFigure from './LineFigure.astro';
 
 interface Props {
   /** The drawing of each item, in their order. */
@@ -15,5 +16,5 @@ if (items.length !== figures.length) throw new Error(`FiguredList: ${items.lengt
 ---
 <div class="figured" style={`--columns: ${columns}`}>
   <Fragment set:html={before.replace(/<[uo]l>\s*$/, '')} />
-  <ul>{items.map((item, n) => <li><GrainFigure name={figures[n]} /><div><Fragment set:html={item.replace(/<\/li>[\s\S]*$/, '')} /></div></li>)}</ul>
+  <ul>{items.map((item, n) => <li>{figures[n].startsWith('line-') ? <LineFigure name={figures[n]} /> : <GrainFigure name={figures[n]} />}<div><Fragment set:html={item.replace(/<\/li>[\s\S]*$/, '')} /></div></li>)}</ul>
 </div>

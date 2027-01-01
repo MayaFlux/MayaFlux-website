@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type React from 'react';
 import { grainColour, partAt, partColours } from '../data/grainColour';
+import { useBench } from './useBench';
 
 /** Seconds into the recording, its length, seconds into the result, its weight, and its level left and right. */
 type Grain = [from: number, long: number, to: number, weight: number, left: number, right: number];
@@ -16,7 +16,6 @@ interface Props { source: string; parts: string[]; programs: Shown[] }
 const PER_SECOND = 40;
 const SOURCE = 92, CROSSING = 150, RESULT = 104, NEXT = 74;
 
-
 /** The words of the chain, and the explanation each one has in the lesson. */
 const TERMS: Record<string, number> = {
   Grains: 1, windows: 2, cut: 2, select: 3, order: 4, joined: 5, scatter: 5, contour: 6, to_container: 7, to_stream: 7,
@@ -24,119 +23,18 @@ const TERMS: Record<string, number> = {
 
 const around = (at: number, whole: number) => ((at % whole) + whole) % whole;
 
-/** Put the text at an offset of some code in an element, whatever it was coloured with. */
-function wrap(code: HTMLElement, text: string, offset: number, element: HTMLElement) {
-  const range = document.createRange();
-  const walk = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
-  let at = 0, begun = false;
-  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-    const length = node.textContent!.length;
-    if (!begun && offset < at + length) { range.setStart(node, offset - at); begun = true; }
-    if (begun && offset + text.length <= at + length) { range.setEnd(node, offset + text.length - at); break; }
-    at += length;
-  }
-  element.append(range.extractContents());
-  range.insertNode(element);
-}
-
-/** What can be changed in a program, and the words in it that open their explanation. */
-function mark(code: HTMLElement, { title, versions }: Shown, change: (version: number) => void) {
-  if (code.dataset.marked) return;
-  code.dataset.marked = 'true';
-  versions.forEach(({ from }, n) => {
-    if (!from) return;
-    const offset = code.textContent!.indexOf(from);
-    if (offset < 0) throw new Error(`"${from}" is not in the program of ${title}`);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'plate__change';
-    button.dataset.version = String(n);
-    wrap(code, from, offset, button);
-    button.addEventListener('click', () => change(n));
-  });
-  for (const [word, expansion] of Object.entries(TERMS)) {
-    const offset = code.textContent!.search(new RegExp(`(?<=\\.|::)${word}(?=\\()`));
-    if (offset < 0) continue;
-    const term = document.createElement('button');
-    term.type = 'button';
-    term.className = 'plate__term';
-    term.title = 'What this does';
-    wrap(code, word, offset, term);
-    // What can be changed is pressed to change it, and a button cannot hold another.
-    if (term.closest('.plate__change')) term.replaceWith(...term.childNodes);
-    else term.addEventListener('click', () => term.dispatchEvent(new CustomEvent('explain', { bubbles: true, detail: expansion })));
-  }
-}
-
 export default function GrainCrossing({ source, parts, programs }: Props) {
-  const root = useRef<HTMLDivElement>(null);
+  const { root, before, after, on, version, choose, playing, now, setNow, toggle, heard, step, tab } = useBench(programs, TERMS);
   const canvas = useRef<HTMLCanvasElement>(null);
   const settled = useRef(false);
-  const before = useRef<HTMLAudioElement>(null);
-  const after = useRef<HTMLAudioElement>(null);
-  const resume = useRef(false);
   const [data, setData] = useState<Data>();
-  const [on, setOn] = useState(0);
-  const [version, setVersion] = useState(0);
   const { title, versions } = programs[on];
-  const [playing, setPlaying] = useState<'before' | 'after'>();
-  /** The parts of the recording that are heard, one bit each. */
-  const [now, setNow] = useState(0);
   const take = data?.takes[versions[version].take];
   const whole = take && data?.sources[take.source];
   const lanes = take?.lanes.length ?? 1;
   const height = SOURCE + CROSSING + RESULT + (lanes - 1) * NEXT;
 
   useEffect(() => { import('../data/foundationsCut.json').then(({ default: read }) => setData(read as unknown as Data)); }, []);
-
-  const panel = (n: number) => document.getElementById(`program-${programs[n].id}`);
-  const open = (n: number) => {
-    before.current?.pause();
-    after.current?.pause();
-    setVersion(0);
-    setNow(0);
-    setOn(n);
-  };
-
-  useEffect(() => {
-    programs.forEach((program, n) => {
-      const code = panel(n)?.querySelector<HTMLElement>('pre code');
-      if (code) mark(code, program, (changed) => {
-        resume.current = !after.current!.paused;
-        setVersion((was) => was === changed ? 0 : changed);
-      });
-    });
-    // A link to a program, or to anything in its text, opens its tab.
-    const follow = () => {
-      const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      const n = target ? programs.findIndex((_, each) => panel(each)?.contains(target)) : -1;
-      if (n >= 0) { open(n); root.current?.scrollIntoView(); }
-    };
-    follow();
-    window.addEventListener('hashchange', follow);
-    return () => window.removeEventListener('hashchange', follow);
-  }, []);
-
-  useEffect(() => { programs.forEach((_, n) => { panel(n)?.toggleAttribute('hidden', n !== on); }); }, [on]);
-
-  useEffect(() => {
-    panel(on)?.querySelectorAll<HTMLElement>('.plate__change').forEach((mark) => {
-      const n = Number(mark.dataset.version), changed = n === version;
-      if (changed === (mark.getAttribute('aria-pressed') === 'true') && mark.hasAttribute('aria-pressed')) return;
-      mark.setAttribute('aria-pressed', String(changed));
-      mark.title = changed ? `Back to ${versions[n].from}` : `Change it to ${versions[n].to}`;
-      mark.textContent = changed ? versions[n].to! : versions[n].from!;
-    });
-    if (resume.current) after.current?.play();
-    resume.current = false;
-  }, [on, version]);
-
-  // One sound at a time on the page.
-  useEffect(() => {
-    const quiet = ({ target }: Event) => [before, after].forEach(({ current }) => { if (current !== target) current?.pause(); });
-    document.addEventListener('play', quiet, true);
-    return () => document.removeEventListener('play', quiet, true);
-  }, []);
 
   useEffect(() => {
     const face = canvas.current;
@@ -275,38 +173,10 @@ export default function GrainCrossing({ source, parts, programs }: Props) {
     };
   }, [whole, take, height]);
 
-  const toggle = (which: 'before' | 'after') => {
-    const [player, other] = which === 'before' ? [before.current!, after.current!] : [after.current!, before.current!];
-    if (!player.paused) return player.pause();
-    other.currentTime = 0;
-    player.play();
-  };
-  const choose = (n: number) => {
-    resume.current = playing === 'after';
-    setVersion(n);
-  };
-  const heard = (which: 'before' | 'after') => ({
-    onPlay: () => setPlaying(which),
-    onPause: () => setPlaying((was) => was === which ? undefined : was),
-    onEnded: (event: { currentTarget: HTMLAudioElement }) => { event.currentTarget.currentTime = 0; },
-  });
-
-  const step = (event: React.KeyboardEvent) => {
-    const to = { ArrowRight: on + 1, ArrowLeft: on - 1, Home: 0, End: programs.length - 1 }[event.key];
-    if (to === undefined) return;
-    event.preventDefault();
-    const n = (to + programs.length) % programs.length;
-    open(n);
-    root.current!.querySelectorAll<HTMLElement>('[role="tab"]')[n].focus();
-  };
-  const tab = ({ id, title: name }: Shown, n: number) => (
-    <button type="button" role="tab" key={id} aria-selected={n === on} aria-controls={`program-${id}`} tabIndex={n === on ? 0 : -1} onClick={() => open(n)}>{name}</button>
-  );
-
   return (
     <div className="crossing" ref={root} data-playing={playing}>
       <div className="crossing__tabs" role="tablist" aria-label="What is made of the recording" onKeyDown={step}>
-        {programs.map(tab)}
+        {programs.map(({ id, title: name }, n) => <button key={id} {...tab(n)}>{name}</button>)}
       </div>
       <div className="crossing__row">
         <button type="button" className="crossing__play" aria-pressed={playing === 'before'} onClick={() => toggle('before')}>The recording</button>
