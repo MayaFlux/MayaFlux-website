@@ -31,7 +31,7 @@ export const programs = [
     { take: 'pot-forgets', from: '0.998F', to: '0.99F' },
     { take: 'pot-quick', from: 'dt * 0.35F', to: 'dt * 1.5F' },
     { take: 'pot-deep', from: 'loud * 3.0F', to: 'loud * 8.0F' },
-    { take: 'pot-pits', from: '12.0F * (1.0F - bend)', to: '1.0F * (1.0F - bend)' },
+    { take: 'pot-pits', from: '12.0F * (1.0F - sound.sharp)', to: '1.0F * (1.0F - sound.sharp)' },
     { take: 'pot-higher', from: 'pitch / 110.0F', to: 'pitch / 220.0F' },
   ] },
 ];
@@ -48,7 +48,7 @@ export const tries = [
     { take: 'spine-jerky', from: 'follow = 0.15F', to: 'follow = 0.6F' },
     { take: 'spine-languid', from: 'follow = 0.15F', to: 'follow = 0.04F' },
     { take: 'spine-longer', from: 'points = 240', to: 'points = 600' },
-    { take: 'spine-wide', from: '3.0F * (glm', to: '6.0F * (glm' },
+    { take: 'spine-wide', from: '3.0F * (where', to: '6.0F * (where' },
     { take: 'spine-ribbon', from: 'sides = 48', to: 'sides = 4' },
   ] },
 ];
@@ -63,7 +63,7 @@ export const chain = [
   { id: 'nodes-that-make-and-move', code: 'Phasor >> Polynomial', title: 'Nodes That Make and Move' },
   { id: 'hearing-a-block-in-many-ways', code: 'Kinesis::Discrete::rms()', title: 'Hearing a Block in Many Ways' },
   { id: 'a-model-is-many-parts', code: '.parent_component', title: 'A Model Is Many Parts' },
-  { id: 'weight-and-memory', code: 'target - height', title: 'Weight and Memory' },
+  { id: 'weight-and-memory', code: 'high - wheel.height', title: 'Weight and Memory' },
   { id: 'one-shape-many-times', code: 'StructureConfig::Instances', title: 'One Shape, Many Times' },
   { id: 'keeping-a-shape', code: 'IO::save_mesh_snapshot()', title: 'Keeping a Shape' },
 ];
@@ -173,16 +173,15 @@ void compose() {
 
     auto limb = [](float length, float radius) {
         return [=] {
-            std::vector<glm::vec3> path;
-            for (int i = 0; i <= 64; ++i) {
-                path.emplace_back(0.0F, -length * 0.5F * (1.0F - std::cos(glm::pi<float>() * i / 64.0F)), 0.0F);
-            }
-            const auto round = [=](float t) {
-                const float along = t * std::abs(length);
-                const float end = std::clamp(1.0F - std::min(along, std::abs(length) - along) / radius, 0.0F, 1.0F);
-                return radius * std::sqrt(1.0F - end * end) + 0.0001F;
-            };
-            return Kinesis::generate_tube(std::span(path), round, 64, true);
+            return Kinesis::generate_parametric_surface([=](float u, float v) {
+                const float around = u * glm::two_pi<float>();
+                const float angle = v * glm::pi<float>();
+                const float ring = radius * std::sin(angle) + 0.0001F;
+                const float end = (v < 0.5F) == (length > 0.0F) ? -length : 0.0F;
+                const float middle = end + (v < 0.5F ? radius : -radius);
+                const float y = middle - radius * std::cos(angle);
+                return glm::vec3(ring * std::cos(around), y, -ring * std::sin(around));
+            }, 64, 65);
         };
     };
 
@@ -299,9 +298,51 @@ void main()
 
 </Disclosure>
 
+<Disclosure title={"Above the program, `measure()` listens to the block"}>
+
+```cpp
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+struct Sound {
+    float loud = 0.0F;
+    float sharp = 0.0F;
+    float bass = 0.0F;
+    std::optional<float> high;
+    bool heard = false;
+};
+
+inline Sound measure(const std::shared_ptr<Buffers::AudioBuffer>& block) {
+    namespace Hear = Kinesis::Discrete;
+
+    const auto& samples = block->get_data();
+    const auto n = static_cast<uint32_t>(samples.size());
+    if (n < 16) {
+        return {};
+    }
+
+    Sound sound;
+    sound.loud = static_cast<float>(Hear::rms(samples, 1, n, n)[0]);
+    sound.heard = sound.loud > 0.01F;
+
+    const auto peaked = static_cast<float>(Hear::kurtosis(samples, 1, n, n)[0]);
+    sound.sharp = std::clamp((peaked + 1.5F) / 8.0F, 0.0F, 1.0F);
+
+    const auto low = static_cast<float>(Hear::low_frequency_energy(samples, 1, n, n, 0.02)[0]);
+    sound.bass = std::min(1.0F, std::sqrt(low) / 16.0F);
+
+    const auto pitch = static_cast<float>(
+        Hear::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
+    if (sound.heard && pitch > 0.0F) {
+        sound.high = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
+    }
+    return sound;
+}
+```
+
+</Disclosure>
+
 ```cpp
 #include "MayaFlux/IO/Model/ModelExport.hpp"
-#include "MayaFlux/WorkflowIncludes.hpp"
 
 void settings() {
     auto& surface = Config::get_global_graphics_config().surface_info;
@@ -312,10 +353,45 @@ void settings() {
     input.channels = 1;
 }
 
+constexpr int columns = 384;
+constexpr int rows = 256;
+constexpr float dt = 1.0F / 60.0F;
+
 struct Wheel {
+    std::vector<float> clay = std::vector<float>(columns * rows, 0.0F);
     float turns = 0.0F;
     float height = 0.0F;
 };
+
+void turn(Wheel& wheel, const Sound& sound) {
+    wheel.turns += dt * 0.35F;
+    wheel.turns -= std::floor(wheel.turns);
+
+    if (sound.high) {
+        wheel.height += (*sound.high - wheel.height) * 0.2F;
+    }
+
+    for (auto& cell : wheel.clay) {
+        cell *= 0.998F;
+    }
+}
+
+void press(Wheel& wheel, const Sound& sound) {
+    const float sigma = 4.0F + 12.0F * (1.0F - sound.sharp);
+    const int reach = static_cast<int>(sigma * 4.0F);
+    const int ic = static_cast<int>(wheel.turns * columns);
+    const int jc = static_cast<int>(wheel.height * (rows - 1));
+
+    for (int j = std::max(0, jc - reach); j <= std::min(rows - 1, jc + reach); ++j) {
+        for (int di = -reach; di <= reach; ++di) {
+            const int i = (ic + di + columns) % columns;
+            const int dj = j - jc;
+            const float falloff = std::exp(-static_cast<float>(di * di + dj * dj) / (2.0F * sigma * sigma));
+            float& cell = wheel.clay[j * columns + i];
+            cell = std::min(0.6F, cell + sound.loud * 3.0F * dt * falloff);
+        }
+    }
+}
 
 void compose() {
     auto window = create_window({
@@ -328,19 +404,16 @@ void compose() {
 
     auto block = create_input_listener_buffer(0);
 
-    constexpr int columns = 384;
-    constexpr int rows = 256;
+    auto wheel = std::make_shared<Wheel>();
 
-    auto clay = std::make_shared<std::vector<float>>(columns * rows, 0.0F);
-
-    auto vessel = [clay] {
+    auto vessel = [wheel] {
         return Kinesis::generate_parametric_surface(
-            [clay](float u, float v) {
+            [wheel](float u, float v) {
                 const int i = static_cast<int>(u * columns + 0.5F) % columns;
                 const int j = std::clamp(static_cast<int>(v * (rows - 1) + 0.5F), 0, rows - 1);
                 const float belly = 0.55F * (1.0F + 0.15F * std::sin(glm::pi<float>() * v));
                 const float foot = std::sqrt(std::clamp(v * 12.0F, 0.0F, 1.0F));
-                const float r = belly * foot * (1.0F - (*clay)[j * columns + i]);
+                const float r = belly * foot * (1.0F - wheel->clay[j * columns + i]);
                 const float a = u * glm::two_pi<float>();
                 return glm::vec3(r * std::cos(a), v * 2.0F - 1.0F, -r * std::sin(a));
             },
@@ -357,56 +430,12 @@ void compose() {
 
     bind_orbit_preset(window, { .initial_distance = 2.7F, .initial_elevation = 0.22F });
 
-    auto wheel = std::make_shared<Wheel>();
-
-    schedule_metro(1.0 / 60.0, [node, block, clay, wheel, vessel]() {
-        const auto& samples = block->get_data();
-        const auto n = static_cast<uint32_t>(samples.size());
-        if (n < 16) {
-            return;
+    schedule_metro(1.0 / 60.0, [node, block, wheel, vessel]() {
+        const Sound sound = measure(block);
+        turn(*wheel, sound);
+        if (sound.heard) {
+            press(*wheel, sound);
         }
-
-        constexpr float dt = 1.0F / 60.0F;
-
-        const auto loud = static_cast<float>(Kinesis::Discrete::rms(samples, 1, n, n)[0]);
-        const auto sharp = static_cast<float>(Kinesis::Discrete::kurtosis(samples, 1, n, n)[0]);
-        const auto pitch = static_cast<float>(
-            Kinesis::Discrete::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
-        const bool heard = loud > 0.01F;
-
-        wheel->turns += dt * 0.35F;
-        wheel->turns -= std::floor(wheel->turns);
-
-        if (heard && pitch > 0.0F) {
-            const float target = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
-            wheel->height += (target - wheel->height) * 0.2F;
-        }
-
-        for (auto& cell : *clay) {
-            cell *= 0.998F;
-        }
-
-        if (heard) {
-            const float bend = std::clamp((sharp + 1.5F) / 8.0F, 0.0F, 1.0F);
-            const float sigma = 4.0F + 12.0F * (1.0F - bend);
-            const int reach = static_cast<int>(sigma * 4.0F);
-            const int ic = static_cast<int>(wheel->turns * columns);
-            const int jc = static_cast<int>(wheel->height * (rows - 1));
-
-            for (int dj = -reach; dj <= reach; ++dj) {
-                const int j = jc + dj;
-                if (j < 0 || j >= rows) {
-                    continue;
-                }
-                for (int di = -reach; di <= reach; ++di) {
-                    const int i = (ic + di + columns) % columns;
-                    const float falloff = std::exp(-static_cast<float>(di * di + dj * dj) / (2.0F * sigma * sigma));
-                    float& cell = (*clay)[j * columns + i];
-                    cell = std::min(0.6F, cell + loud * 3.0F * dt * falloff);
-                }
-            }
-        }
-
         node->set_mesh(vessel());
     }, "potter", Vruta::ProcessingToken::FRAME_ACCURATE);
 
@@ -527,7 +556,7 @@ Kinesis::generate_parametric_surface(
 
 </div></div>
 
-There are `u_segs + 1` by `v_segs + 1` vertices. The pot is this: `u` is the angle round it and `v` the height, and the function reads the clay table at that spot. Which way round `u` goes decides which side of the triangles is the outside, and the minus sign before the sine in the pot turns it outward.
+There are `u_segs + 1` by `v_segs + 1` vertices. The pot is this: `u` is the angle round it and `v` the height, and the function reads the clay table at that spot. Which way round `u` goes decides which side of the triangles is the outside, and the minus sign before the sine in the pot turns it outward. Every limb of the figure is this too: a ball, pulled apart in the middle by the length of the limb.
 
 <div class="beside"><ShapeFigure name="mesh-explicit" /><div>
 
@@ -561,7 +590,7 @@ Kinesis::generate_tube(path, [](float t) { return 0.05F + 0.03F * t; }, 12, true
 
 </div></div>
 
-Every limb of the figure and the spine of time are this. Points that sit on top of each other are allowed, so a thread that has collapsed to a point in a silent room does not break.
+The spine of time is this. Points that sit on top of each other are allowed, so a thread that has collapsed to a point in a silent room does not break.
 
 **Box and grid.** `generate_box(center, half_extents, subdivisions)` and `generate_grid(center, extent_x, extent_z, columns, rows, normal)` give the plain shapes.
 
@@ -748,6 +777,8 @@ const double loud = Kinesis::Discrete::rms(samples, 1, n, n)[0];
   <figure><ShapeFigure name="sound-click" /><figcaption>large <code>kurtosis</code></figcaption></figure>
 </div>
 
+The pot, the membrane and the spine take all their measurements in one place, `measure()`. It answers with numbers from 0 to 1, where `high` is 0 at 110 Hz and 1 four octaves above it, and is empty when no pitch was found.
+
 What each measurement says about the moment:
 
 - `rms` and `peak`: how loud. `peak` is the largest single sample and reacts to a click. `rms` is the steady level
@@ -800,7 +831,7 @@ slot.dirty = true;
 
 Two things to know. `local_transform` is relative to the parent, so turning the trunk turns the branch with it, and turning an upper arm carries the forearm and the hand. And nothing shows until you set `dirty = true`, which is what tells the graphics card to take the new transforms.
 
-A part turns about its own origin. So build each limb hanging from its joint, with the joint at the origin of its shape. The figure's `limb` helper does this: the points of the tube run from `0, 0, 0` down to `0, -length, 0`, close together near the ends where the radius rounds them off, and the part is placed with a translation to the joint on its parent. A positive length hangs down, and a negative one rises, which is how the torso and the head are made.
+A part turns about its own origin. So build each limb hanging from its joint, with the joint at the origin of its shape. The figure's `limb` helper does this: the limb runs from `0, 0, 0` down to `0, -length, 0`, and the part is placed with a translation to the joint on its parent. A positive length hangs down, and a negative one rises, which is how the torso and the head are made.
 
 The figure has one slot for each part, numbered in the order they were listed: torso, head, left arm, right arm, left leg, right leg. Its `joint` helper builds a transform from a place and three angles, and `glm::quat(angles)` turns the angles into a rotation.
 
@@ -818,7 +849,7 @@ Setting a shape directly from a number makes it twitch with the number and stop 
 
 **Follow slowly.** The shape moves a fraction of the way to where the sound says, every frame. A fraction of 0.1 is slow and 0.5 is quick:
 ```cpp
-wheel->height += (target - wheel->height) * 0.2F;
+wheel.height += (*sound.high - wheel.height) * 0.2F;
 ```
 
 </div></div>
@@ -853,7 +884,7 @@ So a body keeps its rhythm and the sound only pushes it faster or slower. A shap
 
 **Keep a table.** The sound writes into a table and a rule slowly forgets it. This is memory:
 ```cpp
-for (auto& cell : *clay) {
+for (auto& cell : wheel.clay) {
     cell *= 0.998F;
 }
 ```
@@ -955,9 +986,51 @@ void main()
 
 </Disclosure>
 
+<Disclosure title={"Above the program, `measure()` listens to the block"}>
+
+```cpp
+#include "MayaFlux/WorkflowIncludes.hpp"
+
+struct Sound {
+    float loud = 0.0F;
+    float sharp = 0.0F;
+    float bass = 0.0F;
+    std::optional<float> high;
+    bool heard = false;
+};
+
+inline Sound measure(const std::shared_ptr<Buffers::AudioBuffer>& block) {
+    namespace Hear = Kinesis::Discrete;
+
+    const auto& samples = block->get_data();
+    const auto n = static_cast<uint32_t>(samples.size());
+    if (n < 16) {
+        return {};
+    }
+
+    Sound sound;
+    sound.loud = static_cast<float>(Hear::rms(samples, 1, n, n)[0]);
+    sound.heard = sound.loud > 0.01F;
+
+    const auto peaked = static_cast<float>(Hear::kurtosis(samples, 1, n, n)[0]);
+    sound.sharp = std::clamp((peaked + 1.5F) / 8.0F, 0.0F, 1.0F);
+
+    const auto low = static_cast<float>(Hear::low_frequency_energy(samples, 1, n, n, 0.02)[0]);
+    sound.bass = std::min(1.0F, std::sqrt(low) / 16.0F);
+
+    const auto pitch = static_cast<float>(
+        Hear::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
+    if (sound.heard && pitch > 0.0F) {
+        sound.high = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
+    }
+    return sound;
+}
+```
+
+</Disclosure>
+
 ```cpp
 #include "MayaFlux/IO/Model/ModelExport.hpp"
-#include "MayaFlux/WorkflowIncludes.hpp"
 
 void settings() {
     auto& surface = Config::get_global_graphics_config().surface_info;
@@ -994,27 +1067,16 @@ void compose() {
     bind_orbit_preset(window, { .initial_distance = 3.9F, .initial_elevation = 0.75F });
 
     schedule_metro(1.0 / 60.0, [node, block, height, speed]() {
-        const auto& samples = block->get_data();
-        const auto n = static_cast<uint32_t>(samples.size());
-        if (n < 16) {
-            return;
-        }
+        const Sound sound = measure(block);
 
-        const auto loud = static_cast<float>(Kinesis::Discrete::rms(samples, 1, n, n)[0]);
-        const auto sharp = static_cast<float>(Kinesis::Discrete::kurtosis(samples, 1, n, n)[0]);
-        const auto pitch = static_cast<float>(
-            Kinesis::Discrete::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
-
-        if (loud > 0.01F && pitch > 0.0F) {
-            const float across = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
-            const float depth = std::clamp((sharp + 1.5F) / 8.0F, 0.0F, 1.0F);
-            const int cx = 20 + static_cast<int>(across * (size - 41));
-            const int cy = 20 + static_cast<int>(depth * (size - 41));
+        if (sound.high) {
+            const int cx = 20 + static_cast<int>(*sound.high * (size - 41));
+            const int cy = 20 + static_cast<int>(sound.sharp * (size - 41));
 
             for (int dy = -18; dy <= 18; ++dy) {
                 for (int dx = -18; dx <= 18; ++dx) {
                     const float falloff = std::exp(-0.02F * static_cast<float>(dx * dx + dy * dy));
-                    (*speed)[(cy + dy) * size + cx + dx] += loud * 0.11F * falloff;
+                    (*speed)[(cy + dy) * size + cx + dx] += sound.loud * 0.11F * falloff;
                 }
             }
         }
@@ -1066,7 +1128,7 @@ Change one thing at a time:
 - **`0.35F` to `0.1F`:** slow, heavy waves. Do not raise it above `0.5F`, or the skin blows up
 - **`0.11F` to `0.4F` in the blow:** a tall surface from soft sounds
 - **`size = 256` to `64`:** a coarse skin, where every blow is four times as wide and crosses in a quarter of the time, so the whole of it heaves
-- **Swap `across` and `depth`:** pitch lands front to back, and sharpness left to right
+- **Swap `cx` and `cy` in the blow:** pitch lands front to back, and sharpness left to right
 
 </Fragment>
 
@@ -1102,9 +1164,50 @@ void main()
 
 </Disclosure>
 
+<Disclosure title={"Above the program, `measure()` listens to the block"}>
+
 ```cpp
 #include "MayaFlux/WorkflowIncludes.hpp"
 
+struct Sound {
+    float loud = 0.0F;
+    float sharp = 0.0F;
+    float bass = 0.0F;
+    std::optional<float> high;
+    bool heard = false;
+};
+
+inline Sound measure(const std::shared_ptr<Buffers::AudioBuffer>& block) {
+    namespace Hear = Kinesis::Discrete;
+
+    const auto& samples = block->get_data();
+    const auto n = static_cast<uint32_t>(samples.size());
+    if (n < 16) {
+        return {};
+    }
+
+    Sound sound;
+    sound.loud = static_cast<float>(Hear::rms(samples, 1, n, n)[0]);
+    sound.heard = sound.loud > 0.01F;
+
+    const auto peaked = static_cast<float>(Hear::kurtosis(samples, 1, n, n)[0]);
+    sound.sharp = std::clamp((peaked + 1.5F) / 8.0F, 0.0F, 1.0F);
+
+    const auto low = static_cast<float>(Hear::low_frequency_energy(samples, 1, n, n, 0.02)[0]);
+    sound.bass = std::min(1.0F, std::sqrt(low) / 16.0F);
+
+    const auto pitch = static_cast<float>(
+        Hear::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
+    if (sound.heard && pitch > 0.0F) {
+        sound.high = std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F);
+    }
+    return sound;
+}
+```
+
+</Disclosure>
+
+```cpp
 void settings() {
     auto& surface = Config::get_global_graphics_config().surface_info;
     surface.format = Core::GraphicsSurfaceInfo::SurfaceFormat::B8G8R8A8_UNORM;
@@ -1154,26 +1257,12 @@ void compose() {
     });
 
     schedule_metro(1.0 / 60.0, [node, block, path, loudness, aim, thread]() {
-        const auto& samples = block->get_data();
-        const auto n = static_cast<uint32_t>(samples.size());
-        if (n < 16) {
-            return;
-        }
+        const Sound sound = measure(block);
 
-        const auto loud = static_cast<float>(Kinesis::Discrete::rms(samples, 1, n, n)[0]);
-        const auto bass = static_cast<float>(Kinesis::Discrete::low_frequency_energy(samples, 1, n, n, 0.02)[0]);
-        const auto sharp = static_cast<float>(Kinesis::Discrete::kurtosis(samples, 1, n, n)[0]);
-        const auto pitch = static_cast<float>(
-            Kinesis::Discrete::estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));
-        const bool heard = loud > 0.01F;
-
-        const float across = heard && pitch > 0.0F
-            ? std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F)
-            : 0.5F;
-        const float depth = heard ? std::clamp((sharp + 1.5F) / 8.0F, 0.0F, 1.0F) : 0.5F;
-        const float weight = heard ? std::min(1.0F, std::sqrt(bass) / 16.0F) : 0.5F;
-
-        const glm::vec3 target = 3.0F * (glm::vec3(across, depth, weight) - 0.5F);
+        const glm::vec3 where = sound.heard
+            ? glm::vec3(sound.high.value_or(0.5F), sound.sharp, sound.bass)
+            : glm::vec3(0.5F);
+        const glm::vec3 target = 3.0F * (where - 0.5F);
         const glm::vec3 last = path->back();
 
         std::rotate(path->begin(), path->begin() + 1, path->end());
@@ -1182,7 +1271,7 @@ void compose() {
 
         const double before = loudness->back();
         std::rotate(loudness->begin(), loudness->begin() + 1, loudness->end());
-        loudness->back() = before + (std::min(1.0, static_cast<double>(loud) * 4.0) - before) * 0.2;
+        loudness->back() = before + (std::min(1.0, static_cast<double>(sound.loud) * 4.0) - before) * 0.2;
 
         node->set_mesh(thread());
     }, "spine", Vruta::ProcessingToken::FRAME_ACCURATE);

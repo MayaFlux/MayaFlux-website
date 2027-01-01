@@ -12,18 +12,18 @@ SITE = pathlib.Path(__file__).resolve().parents[4]
 PAGE = SITE / 'src/content/tutorials/sculpting-data/foundations/06-sound-takes-shape.mdx'
 IMAGES, FILMS = SITE / 'public/images/foundations', SITE / 'media/video/foundations'
 SECONDS = 20
-SHARP = 'heard ? std::clamp((sharp + 1.5F) / 8.0F, 0.0F, 1.0F) : 0.0F'
+HIGH, SHARP = 'sound.high.value_or(0.0F)', 'sound.heard ? sound.sharp : 0.0F'
+LISTENS = 'const Sound sound = measure(block);'
 # Each program: what it hears, the text after which its numbers are written down, and the numbers, from 0 to 1.
 PROGRAMS = {
     'dance': (None, 'const float left = *lead ? 1.0F : 0.2F;', {'the arms': '(arms - 0.2F) / 2.4F', 'the knees': 'bend / 0.6F'}),
-    'pot': ('hulusi', 'wheel->height += (target - wheel->height) * 0.2F;\n        }', {'how high it is': 'wheel->height', 'how sharp it is': SHARP}),
-    'skin': ('mridangam', 'estimate_frequency(samples, Config::get_sample_rate(), 0.0, 0.0));', {
-        'how high it is': 'loud > 0.01F && pitch > 0.0F ? std::clamp(std::log2(pitch / 110.0F) / 4.0F, 0.0F, 1.0F) : 0.0F', 'how sharp it is': SHARP.replace('heard', 'loud > 0.01F')}),
-    'spine': ('moon', ': 0.5F;\n\n', {'how high it is': 'heard ? across : 0.0F', 'how sharp it is': 'heard ? depth : 0.0F', 'how much bass': 'heard ? weight : 0.0F'}),
+    'pot': ('hulusi', LISTENS, {'how high it is': HIGH, 'how sharp it is': SHARP}),
+    'skin': ('mridangam', LISTENS, {'how high it is': HIGH, 'how sharp it is': SHARP}),
+    'spine': ('moon', LISTENS, {'how high it is': HIGH, 'how sharp it is': SHARP, 'how much bass': 'sound.heard ? sound.bass : 0.0F'}),
 }
 # The same shapes with fewer triangles, drawn as lines, for the picture beside each film.
 WIRES = {
-    'dance': [('i <= 64', 'i <= 14'), ('i / 64.0F', 'i / 14.0F'), ('round, 64, true', 'round, 12, true')],
+    'dance': [('}, 64, 65);', '}, 12, 15);')],
     'pot': [('columns = 384', 'columns = 56'), ('rows = 256', 'rows = 40'), ('4.0F + 12.0F *', '1.0F + 2.0F *')],
     'skin': [('size = 256', 'size = 48'), ('-0.02F *', '-0.3F *')],
     'spine': [('points = 240', 'points = 110'), ('sides = 48', 'sides = 10')],
@@ -85,7 +85,7 @@ void record(const std::shared_ptr<Core::Window>& window)
 ''' % SECONDS], []
     for key, (name, take, changes) in films().items():
         part = re.search(r'<LessonProgram id="' + name + r'">\n(.*?)<Fragment slot="says">', page, re.S)[1]
-        code, glsl = (re.search(r'^```' + kind + r'\n(.*?)^```$', part, re.S | re.M)[1] for kind in ('cpp', 'glsl'))
+        code, glsl = ('\n'.join(re.findall(r'^```' + kind + r'\n(.*?)^```$', part, re.S | re.M)) for kind in ('cpp', 'glsl'))
         for old, new in changes:
             assert (code + glsl).count(old) == 1, (key, old, (code + glsl).count(old))
             code, glsl = code.replace(old, new), glsl.replace(old, new)
@@ -97,7 +97,7 @@ void record(const std::shared_ptr<Core::Window>& window)
         code = re.sub(r'^void settings\(\) \{.*?^\}\n\n', '', code, flags=re.S | re.M)
         hears, after, log = PROGRAMS[take]
         code = code.replace('create_input_listener_buffer(0)', f'listened("{hears}")').replace('create_sampler(48000 * 60)', f'create_sampler(MATERIAL + "/lesson6_{hears}.wav", 48000 * 60)')
-        at = code.rindex(after) + len(after) if take == 'spine' else code.index(after) + len(after)
+        at = code.index(after) + len(after)
         code = code[:at] + '\n' + ''.join(f'        note({n}, {value});\n' for n, value in enumerate(log.values())) + code[at:]
         end = code.rstrip().rindex('}')
         parts.append(f'namespace {key} {{\n{code[:end]}    record(window);\n}}\n}}\n')

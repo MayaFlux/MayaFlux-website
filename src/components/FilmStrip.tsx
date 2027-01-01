@@ -54,8 +54,8 @@ const STACK_TERMS: Record<string, number> = {
   create_chimera: 1, settings: 1, from: 2, record: 3, lag: 4, speed: 4, cut: 4, layer_data: 5, params: 5, every: 6, level: 6, on_impulse: 7, get_buffer: 7, sort_values: 8,
 };
 const SHAPE_TERMS: Record<string, number> = {
-  mint: 2, generate_parametric_surface: 3, generate_explicit_surface: 3, generate_tube: 3, set_mesh: 4, bind_orbit_preset: 5, settings: 6, Phasor: 7, Polynomial: 7, on_impulse: 7,
-  rms: 8, kurtosis: 8, estimate_frequency: 8, low_frequency_energy: 8, create_sampler: 8, get_slot: 9, save_mesh_snapshot: 12,
+  mint: 2, generate_parametric_surface: 3, generate_explicit_surface: 3, generate_tube: 3, generate_revolution: 3, set_mesh: 4, bind_orbit_preset: 5, settings: 6, Phasor: 7, Polynomial: 7, on_impulse: 7,
+  measure: 8, rms: 8, kurtosis: 8, estimate_frequency: 8, low_frequency_energy: 8, create_sampler: 8, get_slot: 9, save_mesh_snapshot: 12,
 };
 const ABOUT = {
   shaders: { terms: TERMS, tabs: 'What a sound does to a picture' },
