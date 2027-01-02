@@ -10,6 +10,7 @@ compatibility: "0.6.1"
 ---
 
 import BigClaim from '../../../components/BigClaim.astro';
+import BodyScale from '../../../components/BodyScale.astro';
 import ExampleDownload from '../../../components/ExampleDownload.astro';
 import FilmParts from '../../../components/FilmParts.astro';
 import MarkPairs from '../../../components/MarkPairs.astro';
@@ -38,7 +39,7 @@ export const made = [
   { id: 'no-end-of-them', title: 'No end of them', accent: 'blue', src: '/video/onboarding/p5-endless.mp4', poster: '/images/onboarding/p5-endless.jpg', alt: 'The same wound body, again and again in every direction, each with its terraces in the same place. A strike turns all of them to dust at once', caption: 'One hand, on all of them.' },
   { id: 'a-throat', title: 'A throat', accent: 'rose', src: '/video/onboarding/p5-throat.mp4', poster: '/images/onboarding/p5-throat.jpg', alt: 'A long dark passage whose walls are the folds of the body, seen from within', caption: 'Going in, without going in.' },
   { id: 'a-land', title: 'A land', accent: 'amber', src: '/video/onboarding/p5-land.mp4', poster: '/images/onboarding/p5-land.jpg', alt: 'A wide grey country under a black sky, with dark valleys, and terraced red and gold hills where the hand has been', caption: 'The terraces are where the hand has been.' },
-  { id: 'a-sea', title: 'A sea', accent: 'lavender', src: '/video/onboarding/p5-sea.mp4', poster: '/images/onboarding/p5-sea.jpg', alt: 'The same country, with long folds running through it like surf', caption: 'The same land, and every place has its own time.' },
+  { id: 'a-city-at-night', title: 'A city at night', accent: 'lavender', src: '/video/onboarding/p5-city.mp4', poster: '/images/onboarding/p5-city.jpg', alt: 'A lit room with nobody in it, seen through its window. Then the house, the street, and a city to the horizon. One part of it grows warm. A blow puts out the lights from street to street, and only the warm part stays lit. Back at the first window, somebody is standing in the room', caption: 'It begins and ends at the same window.' },
 ];
 
 export const marks = [
@@ -254,26 +255,28 @@ The folds are valleys. The places that know you are hills, with terraces, and yo
 
 <PlayerStep step={made[4]}>
 
-<Code code={`return t + 40.0f\n    * sin(t * 1.1f + way.x * 11.0f + 2.0f * sin(way.y * 9.0f));\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
+<Code code={`// Some are out or asleep. Where they know you,\n// they have left the light on.\nfloat home = step(chance(i * 3u + 7u),\n    mix(0.34, 0.86, knows));\n\n`} lang="glsl" theme="github-dark-dimmed" wrap />
 
-The space stays as it was. This line is in the other field, `when`, which answers what time it is at a place. Until now that was the same everywhere.
+There is no skin any more. Every cell lives behind a window, and there are two million windows, in streets of towers with eight hundred each.
 
-Now one place is ahead and the next is behind, and they take turns. The hills are the same hills, and they run through the land as surf, with their terraces on.
+Their rule is the one from Somebody, to the letter. But where a cell knows you, somebody has left the light on and come to the window. And where it is afraid, it sits in the dark, until the fright wears off and the lights come back one by one.
+
+Go close, and it is a room, with a lamp and a picture on the wall. Go far enough, and it is the glow over a city. Nothing is exchanged on the way. Strike, and the dark goes from street to street, until you can see the stars.
 
 #### To try
 
-With `way.x * 30.0f` the waves are short and steep. With `way.y * 11.0f` in its place, they come from another side.
+Move slowly over a few streets before you strike. In `show.comp`, `waits` is how long they stay in the dark. With `15.0` in place of `9.5`, the last of them take a quarter of a minute.
 
 <Fragment slot="program">
 
-<ProgramFiles example="p5/body/somebody_sea" files={[
-  { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
+<ProgramFiles example="p5/body/somebody_city" files={[
+  { path: 'data/shaders/show.comp', about: 'What can be seen of a cell from outside: whether there is light behind its window. Start here.' },
   { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
-  { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
-  { path: 'src/visit.hpp', about: 'Your hand and your walk. The pointer asks the same line where it is.' },
+  { path: 'src/visit.hpp', about: 'Your hand over the roofs, and your way through the town.' },
   { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
-  { path: 'data/shaders/cell.glsl', about: 'The shape: how the skin folds and what opens.' },
-  { path: 'data/shaders/emit.glsl', about: 'How it is drawn. Every point looks along its own line, and stays where it meets the skin.' },
+  { path: 'data/shaders/cell.glsl', about: 'Where a cell sits: which house, which side and which floor.' },
+  { path: 'data/shaders/night.frag', about: 'The city: its streets, its houses, and a room behind every window.' },
+  { path: 'data/shaders/night.vert', about: 'One triangle, as large as the window.' },
 ]} />
 
 </Fragment>
@@ -282,11 +285,69 @@ With `way.x * 30.0f` the waves are short and steep. With `way.y * 11.0f` in its 
 
 </StepPlayer>
 
-They can be put together. An endless land is two lines, and so is a sea you are inside of. Somewhere among them is a place that nobody has been to, and you will know it when you see it.
+The first four can be put together. An endless land is two lines, and so is a throat that is wound round itself. Somewhere among them is a place that nobody has been to, and you will know it when you see it.
 
 Go far enough and the points run out. In the endless one you can watch them do it: further off, each body has fewer left, until the last ones go dark. That is where this one ends, and you can move the end by changing `FAR` in `emit.glsl`, for as long as your graphics card keeps up.
 
 </PieceSet>
+
+<Fragment slot="theory">
+
+<PieceSet accent="mint" note="Idea">
+
+## A hundred times as many is not more of it
+
+With two thousand, you have two thousand things. You can look at each, and say where it goes. With two hundred thousand you would expect the same again, only finer, or fuller.
+
+That is not what happens. Something comes into it that was not there before in a smaller size. It was not there at all.
+
+<BigClaim>More of them is another kind of thing.</BigClaim>
+
+### One rule, twice
+
+Here is one sentence of Somebody's rule: be afraid if your neighbour is, and then be tired of it for a while. It is the same on both sides, with the same numbers, and it gets the same two blows.
+
+<BodyScale />
+
+On the left it is over in a few seconds. On the right the second blow begins something else. Ahead of it everybody is still tired, so its fright can only run back, and round both sides. When the two ends meet, the place where you struck has just rested, and they go through it and begin again. Now it needs no blow any more. It feeds itself, and it will still be turning when you have read this page.
+
+The left one has the same rule and got the same blows. But a way round has to be long enough for somebody to rest in the meantime, and in there it is over before they have. Other blows, in other places, do find a way in the small one, about one pair in twenty. On the large one it was nearly every second. Nobody forbade it in the small one. It hardly has anywhere to be.
+
+### What there is from then on
+
+Nothing in the rule speaks of any of these. They need room, and that is all they need.
+
+- **A way round.** A fright can come from behind, or meet itself. So it matters what stands in the middle.
+- **Here and there.** News takes time. One side is in panic while the other has not heard, and for those seconds there are two truths in one body.
+- **A place for the past.** Be slow with one spot, and that spot knows you. Its neighbours have only heard of you. With a few cells you could be liked or not liked. Here you can be liked *there*.
+- **An inside.** Enough of them close into a skin, and something is kept from the rest of the world.
+- **A weather.** Several things go on at once, and they get in each other's way. Nobody has to be thinking of something next.
+
+### The smallest part
+
+What you look at, and what you write, are no longer the same size. That is the real change. With two thousand, a cell is a dot, and you place it, and it looks placed. With a million it is smaller than anything you can see of the body, and the folds, the edge of a wound and the calm spot under your hand are what they do together.
+
+So you do not work on the thing any more. You work on what it is made of. Change what a dot does, and there is another dot. Change what one of these does, and it is another substance. Let them rest for longer, and it turns sluggish. Let fear pass more easily one way than the other, and it has a grain, like wood. Let them pull where they now only tell, and it is cloth.
+
+### Skin, or a city
+
+[The city at night](#a-city-at-night) has the same cells and the same rule. All that changed is what a cell shows of itself: a light behind a window.
+
+It is two million rooms, and it is the glow over a town. Those are not two models. Seen from one window, the other two million are a light on the horizon that can go out. With two thousand you would have to choose which of them you are making.
+
+### The seed, and not the ceiling
+
+Fear and trust are the first two things we thought of, and skin and windows the first two ways to show them.
+
+- **A choir.** Every cell is a voice, and a fright is a breath held that runs through the rows. Those who know you go on singing, and the others find their note again from them.
+- **A language.** Every cell is a word and its neighbours are what it is said with. What you were careless with is no longer used when you are there.
+- **A forest floor.** Every cell is a thread that feeds the next. Cut one, and something wilts a long way off.
+
+Do not ask what you could draw with a million dots. Ask what one of them should know about the next. Then make enough of them, and go and see what it is.
+
+</PieceSet>
+
+</Fragment>
 
 </Subject>
 
