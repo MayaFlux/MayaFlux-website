@@ -13,11 +13,16 @@ export interface Step {
   sound?: boolean;
 }
 
-interface Props { label: string; steps: Step[]; }
+interface Props {
+  label: string;
+  steps: Step[];
+  /** The film as wide as the page lets it be, with the steps in a row over it and the text and the program below. */
+  wide?: boolean;
+}
 
-const { label, steps } = Astro.props;
+const { label, steps, wide = false } = Astro.props;
 ---
-<step-player class="step-player">
+<step-player class:list={['step-player', { 'step-player--wide': wide }]}>
   <nav class="step-player__list" aria-label={label}>
     <ol>
       {steps.map(({ id, title, accent, sound }, index) => (
@@ -193,6 +198,60 @@ const { label, steps } = Astro.props;
 
   .step-player.is-player :global(.step:not([hidden])) {
     display: contents;
+  }
+
+  .step-player--wide .step-player__list ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    border: 0;
+  }
+
+  .step-player--wide .step-player__list a {
+    min-block-size: 44px;
+    align-items: center;
+    gap: 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.4rem 1.1rem;
+  }
+
+  .step-player--wide .step-player__list a[aria-current] {
+    border-color: var(--study-accent);
+  }
+
+  .step-player--wide .step-player__list button {
+    border-radius: 999px;
+    padding-inline: 1.1rem;
+  }
+
+  .step-player--wide.is-player .step-player__list {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .step-player--wide .step-player__list button {
+    flex: none;
+    margin: 0;
+  }
+
+  .step-player--wide.step-player.is-player,
+  :global(.step-player--wide.step-player.is-player:has(.step:not([hidden]) .study-program[open])) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "list" "film" "text" "code";
+  }
+
+  .step-player--wide :global(.step__text) {
+    max-inline-size: 72ch;
+    margin-block-start: 0.6rem;
+    font-size: 1.16rem;
+  }
+
+  .step-player--wide :global(.step__text > pre) {
+    margin-block: 0 1rem;
   }
 
   @media (max-width: 56rem) {

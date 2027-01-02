@@ -10,7 +10,7 @@
 
 constexpr struct {
     uint32_t across = 1280;
-    uint32_t down = 1536;
+    uint32_t down = 2048;
     uint32_t a_second = 30;
     float size = 1.55F; ///< how large the mark is when you are outside
 } drops;

@@ -1,0 +1,124 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// What one mark does. Afraid, it flies with whoever is near. When the fright is over, it goes home to its place on the line.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float now;
+    float passed;
+    vec4 points; // which way the pointer points, and how quick it is
+    vec4 eye;
+    vec4 whole;  // where the line is, and its size
+} pc;
+
+const uint LINE = 220u;
+const uint STEPS = 512u;
+const uint FIRST = 1024u;
+const uint MANY = 6144u;
+const float LONG = 21.0; // seconds of fright
+
+float chance(uint n)
+{
+    n = (n ^ 61u) ^ (n >> 16u);
+    n *= 9u;
+    n ^= n >> 4u;
+    n *= 0x27d4eb2du;
+    n ^= n >> 15u;
+    return float(n) / 4294967295.0;
+}
+
+vec4 line(float t)
+{
+    float at = clamp(t, 0.0, 1.0) * float(STEPS - 1u);
+    uint n = min(uint(at), STEPS - 2u);
+    return mix(before[LINE + n], before[LINE + n + 1u], at - float(n));
+}
+
+vec3 home(uint me)
+{
+    float t = (float(me) + 0.5) / float(MANY);
+    vec4 l = line(t);
+    vec2 on = normalize(line(t + 0.006).xy - line(t - 0.006).xy + 1e-6);
+    float aside = chance(me * 3u + 5u) * 2.0 - 1.0;
+    return vec3((l.xy + vec2(-on.y, on.x) * aside * l.z) * pc.whole.z + pc.whole.xy, 0.03 * (chance(me * 7u) - 0.5));
+}
+
+void main()
+{
+    uvec2 cell = gl_GlobalInvocationID.xy;
+    if (cell.x >= pc.width || cell.y >= pc.height)
+        return;
+    uint at = cell.y * pc.width + cell.x;
+    after[at] = before[at];
+    if (at < FIRST || at >= FIRST + 2u * MANY)
+        return;
+
+    uint me = (at - FIRST) / 2u;
+    vec3 p = before[FIRST + 2u * me].xyz;
+    float beat = before[FIRST + 2u * me].w;
+    vec3 v = before[FIRST + 2u * me + 1u].xyz;
+    float fright = before[FIRST + 2u * me + 1u].w;
+    vec3 rest = home(me);
+    if (beat == 0.0) {
+        p = rest;
+        beat = 1.0 + 6.28 * chance(me);
+    }
+
+    // How near your hand passes.
+    vec3 gap = p - pc.eye.xyz;
+    gap -= pc.points.xyz * dot(gap, pc.points.xyz);
+    float off = length(gap);
+    float struck = exp(-off * off * 14.0) * smoothstep(0.8, 3.0, pc.points.w);
+
+    bool sits = fright <= 0.0 && distance(p, rest) < 0.03;
+    vec3 along = vec3(0.0), middle = vec3(0.0), room = vec3(0.0);
+    float near = 0.0;
+    for (uint k = 0u; k < MANY; ++k) {
+        vec3 to = before[FIRST + 2u * k].xyz - p;
+        float d = dot(to, to);
+        if (k == me || d > 0.04)
+            continue;
+        vec4 other = before[FIRST + 2u * k + 1u];
+        if (sits) {
+            if (d < 0.02 && other.w > LONG - 4.0 && chance(me * 13u + k * 7u + uint(pc.now * 30.0) * 101u) < 0.02)
+                struck = 1.0;
+            continue;
+        }
+        if (other.w <= 0.0)
+            continue;
+        near += 1.0;
+        along += other.xyz;
+        middle += to;
+        room -= to / (d + 0.0004) * smoothstep(0.0064, 0.0, d);
+    }
+    if (sits && struck > 0.35)
+        fright = LONG + 3.0 * chance(me * 17u);
+
+    if (fright > 0.0) {
+        fright -= pc.passed;
+        vec3 push = vec3(0.0);
+        if (near > 0.0)
+            push += 2.6 * (along / near - v) + 5.0 * middle / near + 0.9 * room / (1.0 + 0.15 * near);
+        // Somewhere to be, that nobody stays at.
+        float t = pc.now;
+        vec3 place = vec3(0.95 * sin(0.52 * t), 0.05 + 0.35 * sin(0.71 * t + 1.0), -0.9 + 0.7 * sin(0.43 * t + 2.0));
+        push += 1.5 * (place - p);
+        push += 1.1 * vec3(sin(2.1 * p.y + 1.3 * t), sin(2.7 * p.z + 1.1 * t), sin(2.3 * p.x + 0.9 * t));
+        push += gap / max(off, 0.02) * struck * 22.0;
+        v += push * pc.passed;
+        v *= clamp(length(v), 0.7, 2.1) / max(length(v), 0.001);
+    } else {
+        vec3 to = rest - p;
+        vec3 wanted = to * min(2.4, 1.9 / max(length(to), 0.001));
+        v = mix(v, wanted, 1.0 - exp(-4.0 * pc.passed));
+        if (length(to) < 0.006)
+            v *= 0.5;
+    }
+    p += v * pc.passed;
+    beat += pc.passed * (sits ? 0.0 : mix(9.0, 20.0, clamp(0.5 + v.y, 0.0, 1.0)));
+    after[at] = (at - FIRST) % 2u == 0u ? vec4(p, beat) : vec4(v, max(fright, 0.0));
+}

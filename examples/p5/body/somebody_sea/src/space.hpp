@@ -12,7 +12,7 @@ const auto space = MF_FIELD(space, [](vec3 p) -> vec3 {
 
 /** What time it is there. */
 const auto when = MF_FIELD_T(when, [](vec3 way, float t) -> float {
-    return t + 22.0f * sin(t * 0.5f + way.x * 2.0f);
+    return t + 40.0f * sin(t * 1.1f + way.x * 11.0f + 2.0f * sin(way.y * 9.0f));
 });
 }
 

@@ -1,0 +1,48 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+#include "include/water.glsl"
+
+// One drop of ink. It goes where the water goes.
+
+layout(set = 0, binding = 0, std430) readonly buffer Velocity { vec4 velocity[]; };
+layout(set = 0, binding = 1, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 2, std430) writeonly buffer After { vec4 after[]; };
+
+vec3 water(vec3 p)
+{
+    vec3 q = (p - lowest()) / cell_size() - 0.5;
+    ivec3 c = ivec3(floor(q));
+    vec3 f = q - vec3(c);
+    vec3 sum = vec3(0.0);
+    for (int n = 0; n < 8; ++n) {
+        ivec3 corner = ivec3(n & 1, (n >> 1) & 1, n >> 2);
+        vec3 w = mix(1.0 - f, f, vec3(corner));
+        sum += velocity[at(c + corner)].xyz * w.x * w.y * w.z;
+    }
+    return sum;
+}
+
+void main()
+{
+    uvec3 c = gl_GlobalInvocationID;
+    if (outside(c))
+        return;
+    uint me = at(ivec3(c));
+
+    // Until you let go it keeps its place on the stroke.
+    if (held()) {
+        float t = chance(me * 4u);
+        vec4 l = line(t);
+        vec3 on = along(t);
+        float round_ = 6.2831853 * chance(me * 4u + 1u);
+        float out_ = sqrt(chance(me * 4u + 2u)) * l.z;
+        vec3 side = vec3(-on.y, on.x, 0.0) * cos(round_) + vec3(0.0, 0.0, 1.0) * sin(round_);
+        after[me] = t <= written() ? vec4(vec3(l.xy, 0.0) + side * out_, t) : vec4(0.0, 0.0, 0.0, -1.0);
+        return;
+    }
+    vec3 p = before[me].xyz;
+    vec3 halfway = p + 0.5 * passed() * water(p);
+    p += passed() * water(halfway);
+    vec3 edge = 0.6 * cell_size();
+    after[me] = vec4(clamp(p, lowest() + edge, lowest() + vec3(cells()) * cell_size() - edge), before[me].w);
+}

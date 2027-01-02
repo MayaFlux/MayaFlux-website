@@ -1,0 +1,129 @@
+#version 460
+layout(local_size_x = 256) in;
+
+// The sky, and everybody in front of it. Each of them is the stroke, and the stroke is its wings.
+
+layout(set = 0, binding = 0, std430) readonly buffer Mark { vec4 kept[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices { float vertices[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float now;
+    float down;
+    vec4 eye;    // where you are, and how much wider than high you see
+    vec4 ahead;  // which way you look, and how wide
+    vec4 whole;
+    float written;
+    float chosen;
+} pc;
+
+const uint LINE = 220u;
+const uint STEPS = 512u;
+const uint FIRST = 1024u;
+const uint MANY = 6144u;
+
+uint seed;
+float chance()
+{
+    seed = seed * 747796405u + 2891336453u;
+    uint n = ((seed >> ((seed >> 28u) + 4u)) ^ seed) * 277803737u;
+    return float((n >> 22u) ^ n) / 4294967295.0;
+}
+
+vec2 even(uint n) { return vec2(uvec2(n * 3242174889u, n * 2447445414u)) / 4294967296.0; }
+
+vec4 line(float t)
+{
+    float at = clamp(t, 0.0, 1.0) * float(STEPS - 1u);
+    uint n = min(uint(at), STEPS - 2u);
+    return mix(kept[LINE + n], kept[LINE + n + 1u], at - float(n));
+}
+
+/** The evening, by where you look. */
+vec3 sky(vec3 ray)
+{
+    float high = ray.y + 0.30;
+    vec3 c = mix(vec3(0.86, 0.30, 0.075), vec3(0.72, 0.36, 0.26), smoothstep(0.0, 0.25, high));
+    c = mix(c, vec3(0.26, 0.24, 0.36), smoothstep(0.18, 0.55, high));
+    c = mix(c, vec3(0.055, 0.085, 0.19), smoothstep(0.45, 1.0, high));
+    float bank = sin(ray.x * 3.1 + 2.0 * sin(ray.y * 7.0)) * sin(ray.y * 26.0 + 2.2 * sin(ray.x * 2.3)) + 0.5 * sin(ray.y * 61.0 + ray.x * 5.0);
+    c = mix(c, c * vec3(0.72, 0.62, 0.72), smoothstep(0.1, 1.1, bank) * smoothstep(0.75, 0.1, high));
+    vec2 sun = vec2(ray.x + 0.34, high - 0.05);
+    return c + vec3(0.9, 0.42, 0.10) * exp(-dot(sun, sun) * 11.0);
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    uint count = pc.width * pc.height;
+    if (i >= count)
+        return;
+    seed = i * 1973u + 9277u;
+    vec3 right = normalize(cross(pc.ahead.xyz, vec3(0.0, 1.0, 0.0)));
+    vec3 over = cross(right, pc.ahead.xyz);
+    float unit = pc.down * 0.5 / pc.ahead.w;
+
+    vec3 place, colour;
+    float size;
+    uint air = count / 3u;
+    if (i < air) {
+        vec2 at = (even(i) * 2.0 - 1.0) * vec2(pc.eye.w, 1.0) * pc.ahead.w * 1.02;
+        vec3 ray = normalize(pc.ahead.xyz + right * at.x + over * at.y);
+        place = pc.eye.xyz + ray * 30.0;
+        colour = sky(ray);
+        size = 2.5 * sqrt(pc.eye.w * pc.down * pc.down / float(air));
+    } else {
+        // Whoever is near takes more of them.
+        uint who = 0u;
+        vec3 p;
+        float away = 1.0;
+        for (int again = 0; again < 9; ++again) {
+            who = min(uint(chance() * float(MANY)), MANY - 1u);
+            p = kept[FIRST + 2u * who].xyz;
+            vec3 to = p - pc.eye.xyz;
+            away = dot(to, pc.ahead.xyz);
+            bool inside = away > 0.06 && abs(dot(to, right)) < away * pc.ahead.w * pc.eye.w + 0.08 && abs(dot(to, over)) < away * pc.ahead.w + 0.08;
+            if (inside && chance() < 0.10 + 1.0 / (away * away))
+                break;
+        }
+        float beat = kept[FIRST + 2u * who].w;
+        vec4 flies = kept[FIRST + 2u * who + 1u];
+        float up_ = smoothstep(0.04, 0.5, length(flies.xyz));
+
+        float h = fract(float(who) * 0.618034);
+        float t = chance();
+        float across = chance() * 2.0 - 1.0;
+        vec4 l = line(t);
+        vec2 on = normalize(line(t + 0.006).xy - line(t - 0.006).xy + 1e-6);
+        vec2 q = l.xy + vec2(-on.y, on.x) * across * l.z * mix(1.0, 0.8, up_);
+
+        // At home it lies the way the hand went. In the air its two halves are wings.
+        float its = (float(who) + 0.5) / float(MANY);
+        vec2 went = line(its + 0.012).xy - line(its - 0.012).xy;
+        vec2 whole = line(1.0).xy - line(0.0).xy;
+        float turned = atan(went.y, went.x) - atan(whole.y, whole.x) + 0.7 * (h - 0.5);
+        vec3 lies = vec3(q.x * cos(turned) - q.y * sin(turned), q.x * sin(turned) + q.y * cos(turned), 0.0);
+        vec3 fore = normalize(flies.xyz + vec3(0.0, 0.0, 1e-4));
+        vec3 wing = normalize(cross(fore, vec3(0.0, 1.0, 0.0)) + 1e-5);
+        vec3 top = cross(wing, fore);
+        float open = (t * 2.0 - 1.0);
+        float lift = sin(beat) * 0.75 + 0.15;
+        vec3 wings = wing * open * 0.62 * cos(lift * abs(open)) + top * abs(open) * 0.62 * sin(lift) + fore * (0.16 - 0.30 * abs(open) + dot(q, vec2(0.45, 0.55)) + across * l.z * 0.9);
+        float its_size = mix(0.085, 0.050, up_) * mix(0.75, 1.25, h);
+        place = p + mix(lies, wings, up_) * its_size;
+
+        vec3 ray = normalize(place - pc.eye.xyz);
+        colour = float(who) == pc.chosen ? vec3(0.62, 0.030, 0.012) : vec3(0.008, 0.009, 0.018) + 0.010 * h;
+        colour = mix(colour, sky(ray), (1.0 - exp(-0.085 * max(away - 1.0, 0.0))) * up_);
+        size = clamp(its_size * l.z * unit / max(away, 0.05), 1.7, 5.0);
+        if (its > pc.written || away < 0.05)
+            place = pc.eye.xyz - pc.ahead.xyz * 5.0;
+    }
+
+    uint v = i * 18u;
+    float point[18] = float[](place.x, place.y, place.z, colour.r, colour.g, colour.b, 1.0, size, 0.0, 0.0,
+        0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0);
+    for (uint k = 0u; k < 18u; ++k)
+        vertices[v + k] = point[k];
+}

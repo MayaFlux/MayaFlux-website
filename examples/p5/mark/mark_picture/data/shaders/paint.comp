@@ -1,0 +1,186 @@
+#version 460
+layout(local_size_x = 256) in;
+
+// The picture, painted in one mark. Large ones first, and smaller ones over them where there is more to see.
+
+layout(set = 0, binding = 0, std430) readonly buffer Mark { vec4 kept[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices { float vertices[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float now;
+    float aspect;
+    vec4 where;  // what is in the middle, how near you are, and how fine the marks may be
+    vec4 drawn;  // where the hand drew the mark, its size, and 1 while it is drawing
+    float down;
+} pc;
+
+const uint LINE = 220u;
+const uint STEPS = 512u;
+const uint PICTURE = 1024u;
+const float APART = 0.24; // from one mark to the next, in lengths of a mark
+
+float fixed_(uvec3 what)
+{
+    uint n = what.x * 73856093u ^ what.y * 19349663u ^ what.z * 83492791u;
+    n = (n ^ (n >> 15u)) * 2246822519u;
+    n = (n ^ (n >> 13u)) * 3266489917u;
+    return float(n ^ (n >> 16u)) / 4294967295.0;
+}
+
+vec4 line(float t)
+{
+    float at = clamp(t, 0.0, 1.0) * float(STEPS - 1u);
+    uint n = min(uint(at), STEPS - 2u);
+    return mix(kept[LINE + n], kept[LINE + n + 1u], at - float(n));
+}
+
+/** What the picture is at a place, 1 high and as wide as it is. */
+vec3 seen(vec2 p)
+{
+    vec2 size = kept[PICTURE - 1u].xy;
+    vec2 q = clamp(p * size.y - 0.5, vec2(0.0), size - 1.001);
+    uvec2 c = uvec2(q);
+    vec2 f = q - vec2(c);
+    uvec2 n = min(c + 1u, uvec2(size) - 1u);
+    uint w = uint(size.x);
+    return mix(mix(kept[PICTURE + c.y * w + c.x].rgb, kept[PICTURE + c.y * w + n.x].rgb, f.x),
+        mix(kept[PICTURE + n.y * w + c.x].rgb, kept[PICTURE + n.y * w + n.x].rgb, f.x), f.y);
+}
+
+float light(vec3 c) { return sqrt(dot(c, vec3(0.30, 0.59, 0.11))); }
+
+void put(uint i, vec2 place, vec3 colour, float size)
+{
+    float point[18] = float[](place.x / pc.aspect, place.y, 0.0, colour.r, colour.g, colour.b, 1.0, size, 0.0, 0.0,
+        0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0);
+    for (uint k = 0u; k < 18u; ++k)
+        vertices[i * 18u + k] = point[k];
+}
+
+/** A place on the mark, and the track a hair of the brush left there. */
+vec2 on_it(vec2 r, out float hair, out vec4 l)
+{
+    float t = r.x;
+    float across = r.y * 2.0 - 1.0;
+    l = line(t);
+    vec2 on = normalize(line(t + 0.004).xy - line(t - 0.004).xy + 1e-6);
+    hair = sin(across * 23.0 + sin(t * 9.0) * 2.0) * sin(across * 51.0 + 4.0 + sin(t * 5.0));
+    return l.xy + vec2(-on.y, on.x) * across * l.z;
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    uint count = pc.width * pc.height;
+    if (i >= count)
+        return;
+
+    // The first one is the one that was drawn.
+    uint first = count / 10u;
+    vec2 picture = kept[PICTURE - 1u].xy;
+    float shape = picture.x / picture.y;
+    float near = exp2(pc.where.z) * 2.0 * max(pc.aspect / shape, 1.0); // half heights of the window in one height of the picture
+    vec2 middle = pc.where.xy * vec2(shape, 1.0);
+    float hair;
+    vec4 l;
+    if (i < first && pc.now > 9.0) {
+        // Near by there is no paper left between them.
+        vec2 q = (vec2(uvec2(i * 3242174889u, i * 2447445414u)) / 2147483648.0 - 1.0) * vec2(pc.aspect, 1.0);
+        vec2 at = vec2(q.x, -q.y) / near + middle;
+        bool there = fixed_(uvec3(i, 3u, 5u)) < smoothstep(0.6, 2.2, pc.where.z) && at.x > 0.0 && at.y > 0.0 && at.x < shape && at.y < 1.0;
+        put(i, there ? q : vec2(50.0), seen(at) * 0.9, 1.9 * sqrt(pc.aspect / float(first)) * pc.down);
+        return;
+    }
+    if (i < first) {
+        vec2 r = vec2(uvec2(i * 3242174889u, i * 2447445414u)) / 4294967296.0;
+        vec2 q = on_it(r, hair, l) * pc.drawn.z + pc.drawn.xy;
+        bool there = pc.drawn.w > 0.5 || (r.x < smoothstep(0.4, 2.3, pc.now) && pc.now < 9.0);
+        bool dry = hair < smoothstep(0.35, 1.0, l.w) * 2.0 - 1.35;
+        vec3 ink = mix(vec3(0.010, 0.012, 0.020), seen(vec2(q.x, -q.y) / near + middle), smoothstep(2.4, 3.6, pc.now));
+        put(i, there && !dry ? q : vec2(50.0), ink, clamp(l.z * pc.drawn.z * pc.down * 0.02, 2.2, 4.0));
+        return;
+    }
+    i -= first;
+
+    // Six sizes, each half as large as the one before. The largest are as long as the window is high.
+    uint left = count - first;
+    const float share[7] = float[](0.0, 0.08, 0.18, 0.31, 0.47, 0.70, 1.0);
+    int s = 0;
+    while (s < 5 && float(i) >= share[s + 1] * float(left))
+        ++s;
+    uint start = uint(share[s] * float(left));
+    uint mine = uint(share[s + 1] * float(left)) - start;
+    uint n = i - start;
+    i += first;
+
+    float coarse = floor(pc.where.z); // as you come nearer, each takes the place of the next
+    float between = pc.where.z - coarse;
+    float level = coarse + float(s);
+    float size = 0.95 * exp2(-level);
+    float grown = clamp(pc.where.w - float(s), 0.0, 1.0);
+    if (s == 5)
+        grown *= between;
+    float cell = size * APART;
+    vec2 half_ = vec2(pc.aspect, 1.0) / near + size * 0.5;
+    ivec2 low = ivec2(floor((middle - half_) / cell / 4.0)) * 4;
+    ivec2 high = ivec2(ceil((middle + half_) / cell / 4.0)) * 4;
+    uvec2 fours = uvec2(high - low) / 4u;
+    uint marks = fours.x * fours.y * 16u;
+    uint each = max(mine / marks, 1u);
+    uint which = n / each;
+    if (which >= marks || grown <= 0.0) {
+        put(i, vec2(50.0), vec3(0.0), 1.0);
+        return;
+    }
+
+    // Neighbours are never painted one right after the other.
+    uint turn_ = which / (marks / 16u) * 7u % 16u;
+    uint block = which % (marks / 16u);
+    ivec2 c = low + ivec2(block % fours.x, block / fours.x) * 4 + ivec2(turn_ % 4u, turn_ / 4u);
+    uvec3 name = uvec3(uvec2(c + 100000), uint(level + 20.0));
+    vec2 at = (vec2(c) + 0.5 + 0.9 * (vec2(fixed_(name), fixed_(name + 7u)) - 0.5)) * cell;
+
+    // What is there, how much it changes, and which way it lies.
+    vec3 mean = vec3(0.0);
+    float a = 0.0, b = 0.0, low_ = 9.0, high_ = 0.0;
+    float reach = max(size * 0.16, 1.2 / picture.y);
+    for (int y = -1; y <= 1; ++y)
+        for (int x = -1; x <= 1; ++x) {
+            vec2 q = at + vec2(x, y) * reach;
+            vec3 here = seen(q);
+            mean += here / 9.0;
+            float bright = light(here);
+            low_ = min(low_, bright);
+            high_ = max(high_, bright);
+            float dx = light(seen(q + vec2(reach, 0.0))) - light(seen(q - vec2(reach, 0.0)));
+            float dy = light(seen(q + vec2(0.0, reach))) - light(seen(q - vec2(0.0, reach)));
+            a += dx * dx - dy * dy;
+            b += 2.0 * dx * dy;
+        }
+    for (int n = 0; n < 4; ++n) {
+        float bright = light(seen(at + vec2(n < 2 ? float(n * 2 - 1) : 0.0, n < 2 ? 0.0 : float(n * 2 - 5)) * size * 0.9));
+        low_ = min(low_, bright);
+        high_ = max(high_, bright);
+    }
+    float lies = 0.5 * atan(b, a) + 1.5708;
+    if (abs(a) + abs(b) < 0.0006)
+        lies = 0.6 * sin(at.x * 5.0) + 0.5 * sin(at.y * 7.0);
+    vec2 whole = line(1.0).xy - line(0.0).xy;
+    float turned = -lies - atan(whole.y, whole.x) + 0.5 * (fixed_(name + 13u) - 0.5);
+
+    bool there = fixed_(name + 19u) < grown * 1.05 && at.x > 0.0 && at.y > 0.0 && at.x < shape && at.y < 1.0;
+    there = there && (s < 2 || high_ - low_ > 0.035 * float(s - 1) * fixed_(name + 23u));
+    uint k = n % each;
+    vec2 r = fract(vec2((float(k) + fixed_(uvec3(k, which, 9u))) / float(each), float(k) * 0.61803399 + fixed_(name + 3u) + 0.10 * fixed_(uvec3(k, which, 5u))));
+    vec2 q = on_it(r, hair, l);
+    q = vec2(q.x * cos(turned) - q.y * sin(turned), q.x * sin(turned) + q.y * cos(turned)) * size * mix(0.8, 1.2, fixed_(name + 29u));
+    vec2 place = (vec2(at.x, -at.y) + q - vec2(middle.x, -middle.y)) * near;
+    there = there && abs(place.x) < pc.aspect && abs(place.y) < 1.0;
+
+    vec3 colour = mean * (1.0 + 0.16 * hair + 0.20 * (fixed_(name + 31u) - 0.5)) + 0.004 * hair;
+    float pixels = size * near * pc.down * 0.5;
+    float area = pixels * pixels * 0.11 / float(each); // how much of the mark each drop has to cover
+    put(i, there ? place : vec2(50.0), max(colour, vec3(0.0)), clamp(2.1 * sqrt(area), 1.8, 30.0));
+}

@@ -1,7 +1,7 @@
 ---
 title: "Coming from p5.js"
 url: "/onboarding/p5js/"
-description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it. Then a single stroke that is made of itself, and becomes a forest and cut stone."
+description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it. Then a single stroke that is made of itself, and becomes a forest, cut stone, ink in water, a flock, and your own picture."
 automatedDiscovery: true
 navigation:
   parent: "/onboarding/"
@@ -18,14 +18,21 @@ import PieceSet from '../../../components/PieceSet.astro';
 import ProgramFiles from '../../../components/ProgramFiles.astro';
 import StepPlayer from '../../../components/StepPlayer.astro';
 import StudyProgram from '../../../components/StudyProgram.astro';
+import Subject from '../../../components/Subject.astro';
+import SubjectTabs from '../../../components/SubjectTabs.astro';
 import { Code } from 'astro:components';
+
+export const works = [
+  { id: 'a-body', title: 'Somebody', hint: 'A million cells that remember you, and five other places to put them.', accent: 'mint' },
+  { id: 'a-stroke', title: 'One mark', hint: 'A stroke made of itself, and what else it can be made into.', accent: 'amber' },
+];
 
 export const made = [
   { id: 'wound-round-itself', title: 'Wound round itself', accent: 'mint', src: '/video/onboarding/p5-wound.mp4', poster: '/images/onboarding/p5-wound.jpg', alt: 'The folded body, wound round its own middle like cloth being wrung, with the terraces drawn out into long bands', caption: 'The hand is a script, as in the film above.' },
   { id: 'no-end-of-them', title: 'No end of them', accent: 'blue', src: '/video/onboarding/p5-endless.mp4', poster: '/images/onboarding/p5-endless.jpg', alt: 'The same wound body, again and again in every direction, each with its terraces in the same place. A strike turns all of them to dust at once', caption: 'One hand, on all of them.' },
   { id: 'a-throat', title: 'A throat', accent: 'rose', src: '/video/onboarding/p5-throat.mp4', poster: '/images/onboarding/p5-throat.jpg', alt: 'A long dark passage whose walls are the folds of the body, seen from within', caption: 'Going in, without going in.' },
   { id: 'a-land', title: 'A land', accent: 'amber', src: '/video/onboarding/p5-land.mp4', poster: '/images/onboarding/p5-land.jpg', alt: 'A wide grey country under a black sky, with dark valleys, and terraced red and gold hills where the hand has been', caption: 'The terraces are where the hand has been.' },
-  { id: 'a-sea', title: 'A sea', accent: 'lavender', src: '/video/onboarding/p5-sea.mp4', poster: '/images/onboarding/p5-sea.jpg', alt: 'The same country, with its hills and valleys moving like a swell', caption: 'The same land, and every place has its own time.' },
+  { id: 'a-sea', title: 'A sea', accent: 'lavender', src: '/video/onboarding/p5-sea.mp4', poster: '/images/onboarding/p5-sea.jpg', alt: 'The same country, with long folds running through it like surf', caption: 'The same land, and every place has its own time.' },
 ];
 
 export const marks = [
@@ -33,11 +40,18 @@ export const marks = [
   { id: 'another-mark', title: 'Another mark', accent: 'coral', src: '/video/onboarding/p5-yours.mp4', poster: '/images/onboarding/p5-yours.jpg', alt: 'A new winding stroke is drawn over the empty paper. It settles in the middle, and opens into knots and chains made of itself', caption: 'Drawn while the program runs. The hand is a script.' },
   { id: 'a-forest', title: 'A forest', accent: 'lime', src: '/video/onboarding/p5-forest.mp4', poster: '/images/onboarding/p5-forest.jpg', alt: 'The same hook stands up as a trunk. Branches, twigs and leaves grow out of it, all in its shape, and then there is a misty wood to walk through', caption: 'Trunk, branch, twig and leaf are the one stroke.' },
   { id: 'cut-stone', title: 'Cut stone', accent: 'blue', src: '/video/onboarding/p5-shards.mp4', poster: '/images/onboarding/p5-shards.jpg', alt: 'The stroke breaks out into blue and violet crystal with sharp faces, and one dark red stone among them. Smaller crystal shows through the faces', caption: 'Inside each stone is the whole mark again.' },
+  { id: 'let-go-in-water', title: 'Let go in water', accent: 'mint', src: '/video/onboarding/p5-water.mp4', poster: '/images/onboarding/p5-water.jpg', alt: 'The stroke hangs in clear water as blue and red ink. Then it is let go: it sinks in rings and mushroom heads on thin threads, and the view goes round it and closer. At last something turns in the middle, and winds all of it into long veils', caption: 'The hand that stirs is a script. In the program it is yours.' },
+  { id: 'a-flock', title: 'A flock', accent: 'coral', src: '/video/onboarding/p5-flock.mp4', poster: '/images/onboarding/p5-flock.jpg', alt: 'The stroke stands dark against an evening sky. Something passes, and it breaks up from one end to the other into thousands of birds. They wheel in front of the sunset, and then they settle into the stroke again', caption: 'The quick hand is a script. In the program it is yours.' },
+  { id: 'your-own-picture', title: 'Your own picture', accent: 'lavender', src: '/video/onboarding/p5-picture.mp4', poster: '/images/onboarding/p5-picture.jpg', alt: 'One ink stroke, then a few broad ones in green and grey, then thousands of small ones, and it is a young owl. The view goes into its yellow eye, and the strokes get finer all the way', caption: 'The owl: Jake Bonello, U.S. Fish and Wildlife Service, public domain.' },
 ];
 
 _Work in progress. For people who sketch in p5.js. The programs run on MayaFlux 0.6.1._
 
 You drew one circle, and then you wanted a thousand. Somewhere on the way up it stops being a lot of circles and turns into something else. This page is about that place, and about the machine you already own, which can take you there.
+
+<SubjectTabs id="works" label="Works" subjects={works}>
+
+<Subject id="a-body" title="Somebody" accent="mint">
 
 <PieceSet accent="mint" note="A body">
 
@@ -114,7 +128,7 @@ Somebody is finished, and now it is yours to take apart. In each of these the ce
 
 The line is a field, written in C++ among the rest. `MF_FIELD` is for a place, and `MF_FIELD_T` for a place and a time. MayaFlux keeps its text as well, so it can go into the shader, and a million points ask it where they are.
 
-<StepPlayer label="What is made of Somebody" steps={made}>
+<StepPlayer label="What is made of Somebody" steps={made} wide>
 
 <PlayerStep step={made[0]}>
 
@@ -127,7 +141,7 @@ Nobody bent the body. It still believes that it is round. The place it is in is 
 
 #### To try
 
-Take `1.8f` up to `5.0f`, or let it go below zero.
+Take `1.8f` up to `5.0f`, or to `-1.8f` to wind it the other way.
 
 <Fragment slot="program">
 
@@ -155,7 +169,7 @@ They are not copies. There is one body with one memory, and you meet it everywhe
 
 #### To try
 
-`2.6f` is how far it is from one to the next. At `1.9f` they grow into each other.
+`2.6f` is how far it is from one to the next, and it is there twice. At `2.2f` they crowd each other, and at `3.6f` each of them is alone.
 
 <Fragment slot="program">
 
@@ -184,7 +198,7 @@ Nothing was hollowed out. The word *out* means something else.
 
 #### To try
 
-`2.3f` is how wide it is. `0.7f` is how soon you come past the same place again.
+`2.3f` is how wide it is, and at `1.6f` it closes in on you. `0.7f` is how soon you come past the same place again.
 
 <Fragment slot="program">
 
@@ -232,15 +246,15 @@ The folds are valleys. The places that know you are hills, with terraces, and yo
 
 <PlayerStep step={made[4]}>
 
-<Code code={`return t + 22.0f * sin(t * 0.5f + way.x * 2.0f);\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
+<Code code={`return t + 40.0f\n    * sin(t * 1.1f + way.x * 11.0f + 2.0f * sin(way.y * 9.0f));\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
 
 The space stays as it was. This line is in the other field, `when`, which answers what time it is at a place. Until now that was the same everywhere.
 
-Now one place is ahead and the next is behind, and they take turns. The hills are the same hills, and they go through the land like a swell, with their terraces on.
+Now one place is ahead and the next is behind, and they take turns. The hills are the same hills, and they run through the land as surf, with their terraces on.
 
 #### To try
 
-With `way.x * 12.0f` the swell is short and quick. Put `way.y` there, and it comes from another side.
+With `way.x * 30.0f` the waves are short and steep. With `way.y * 11.0f` in its place, they come from another side.
 
 <Fragment slot="program">
 
@@ -266,6 +280,10 @@ Go far enough and the points run out. In the endless one you can watch them do i
 
 </PieceSet>
 
+</Subject>
+
+<Subject id="a-stroke" title="One mark" accent="amber">
+
 <PieceSet accent="amber" note="A stroke">
 
 ## One mark
@@ -280,7 +298,7 @@ Draw one. Everything after it is made of it.
 
 Each small one is your stroke again. Then you look at a small one, and it is a line. What if it were not?
 
-<StepPlayer label="What is made of one mark" steps={marks}>
+<StepPlayer label="What is made of one mark" steps={marks} wide>
 
 <PlayerStep step={marks[0]}>
 
@@ -290,7 +308,7 @@ There is no last one. Nothing was drawn beforehand, and nothing is kept: each dr
 
 #### To try
 
-Scroll to go in and out yourself. In `mark.hpp`, `many` is how many it is made of.
+Scroll to go in and out yourself. `many` in `mark.hpp` is how many it is made of, and `MANY` in `ink.comp` has to say the same.
 
 <Fragment slot="program">
 
@@ -336,7 +354,7 @@ That is a trunk, a branch, a twig and a leaf, and every one of them is the strok
 
 #### To try
 
-In `forest.comp`, `open` is how far a branch leans away from what it grows on.
+In `forest.comp`, `open` is how far a branch leans away from what it grows on. With `mix(1.3, 1.8, h)` they stand straight out and begin to hang.
 
 <Fragment slot="program">
 
@@ -378,13 +396,101 @@ In `shards.comp`, `wide` and `long_` say how the stones are cut. Thin and long, 
 
 </PlayerStep>
 
+<PlayerStep step={marks[4]}>
+
+Your stroke hangs in a tank of clear water, and then nobody holds it.
+
+This is not a picture of water. The tank is more than two million small cells, and thirty times a second every one of them works out how the water moves, from its neighbours and from its pressure. The ink is a little heavier than water, and that is all it is told. The rings, the mushroom heads and the threads they hang from are what water does with that.
+
+As many drops of ink go wherever the water goes. They give no light, they only take some away, so the ink is blue where it is thin and black where it is not.
+
+Where your hand was quick, the water gets a push. So another stroke does not only look different, it falls apart differently.
+
+#### To try
+
+Move your hand through it, and scroll to go in. In `user_project.hpp`, `heavier` is how much the ink weighs: below zero, it rises like smoke.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_water" files={[
+  { path: 'src/user_project.hpp', about: 'The tank, the stages the water goes through, and where you look from. Start here.' },
+  { path: 'data/shaders/stir.comp', about: 'What moves the water: the push of your stroke, and your hand.' },
+  { path: 'data/shaders/weigh.comp', about: 'Where the ink is when you let go, and how heavy.' },
+  { path: 'data/shaders/carry.comp', about: 'One drop of ink, going where the water goes.' },
+  { path: 'data/shaders/drop.vert', about: 'Where a drop is seen, and how much light it takes.' },
+  { path: 'data/shaders/drop.frag', about: 'It lets the rest of the light through.' },
+  { path: 'data/shaders/include/water.glsl', about: 'What all of them know: the cells, your stroke and your hand.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[5]}>
+
+And here they were only sitting on it. Pass over them quickly, and they let go.
+
+One that is afraid flies with whoever is near: it keeps to their way, stays close, and leaves them room. That is the whole rule, and nobody in it knows what shape the flock has. The fright goes along the line from neighbour to neighbour, so the far end is still asleep when the near end is in the air.
+
+Each of them remembers one thing, its place on the line. When the fright is over, they go home, and it is your stroke again.
+
+#### To try
+
+Scroll in, and stand among them. In `flock.comp`, `LONG` is how many seconds they stay afraid, and `push` is everything that pulls at one of them. Take one of its lines away, and see what a flock is without it.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_flock" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, where you stand, and how quick your hand is. Start here.' },
+  { path: 'data/shaders/flock.comp', about: 'What one of them does: sit, take fright, fly with the others, go home.' },
+  { path: 'data/shaders/dusk.comp', about: 'The evening, and how a stroke is folded into wings.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[6]}>
+
+The program asks you for a picture. Then it has one stroke to paint it with.
+
+It begins with a few as long as the window is high, and each takes one colour from where it lies. Smaller ones go over them, along the edges they find, and only where there is more to see. At some moment it stops being strokes and looks back at you.
+
+Go nearer, and they get finer under you. There is always a stroke, and it is always yours.
+
+#### To try
+
+Give it somebody you know. Scroll with the pointer on an eye, and you go there. Then draw another stroke: the same face, in another hand.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_picture" files={[
+  { path: 'src/user_project.hpp', about: 'Asks for the picture, lays it down behind the stroke, and takes you nearer. Start here.' },
+  { path: 'data/shaders/paint.comp', about: 'Which strokes there are, what colour each one takes, and which way it lies.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark and the picture stay as they were made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
 </StepPlayer>
 
-One stroke, and a question asked in three ways: where do they go, what are they made of, and whose hand was it. None of the answers looks like the others, and all of them are still that stroke.
+One stroke, and a few questions: where do they go, what are they made of, do they stay, and what have they seen. None of the answers looks like the others, and all of them are still that stroke.
 
 <ExampleDownload bundle="p5-mark" label="Download the programs" float={false} />
 
 </PieceSet>
+
+</Subject>
+
+</SubjectTabs>
 
 ## What it asks of you
 

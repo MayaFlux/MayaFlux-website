@@ -38,8 +38,63 @@ vec4 line(float t)
     return mix(kept[MANY + n], kept[MANY + n + 1u], at - float(n));
 }
 
+/** How much of a mark is in the window. */
+float seen_of(vec2 at, float reach)
+{
+    vec2 over = min(at + reach, vec2(pc.aspect, 1.0)) - max(at - reach, -vec2(pc.aspect, 1.0));
+    return over.x > 0.0 && over.y > 0.0 ? sqrt(over.x * over.y) : 0.0;
+}
+
+// What can be seen of the marks on your way down is the same for every drop, so a group of them finds it out together.
+const uint WAY = 4u;
+shared float here[WAY][256];
+shared float upto[WAY][256];
+
+void add_up()
+{
+    uint me = gl_LocalInvocationIndex;
+    barrier();
+    for (uint w = 0u; w < WAY; ++w) {
+        float sum = 0.0;
+        for (uint k = 0u; k <= me; ++k)
+            sum += here[w][k];
+        upto[w][me] = sum;
+    }
+    barrier();
+}
+
+/** One of those that can be seen from there. MANY when there is none. */
+uint one_of(uint w)
+{
+    float r = chance() * upto[w][255];
+    if (upto[w][255] <= 0.0)
+        return MANY;
+    uint low = 0u;
+    uint high = 255u;
+    while (low < high) {
+        uint middle = (low + high) / 2u;
+        if (upto[w][middle] > r)
+            high = middle;
+        else
+            low = middle + 1u;
+    }
+    return min(low, MANY - 1u);
+}
+
 void main()
 {
+    uint me = gl_LocalInvocationIndex;
+    vec2 in_a = pc.from.xy;
+    vec2 in_b = pc.from.zw;
+    for (uint w = 0u; w < WAY; ++w) {
+        // The larger it is there, the more ink it takes, and most goes where you go.
+        float share = me < MANY ? seen_of(turn(in_a, kept[me].zw) + in_b, length(in_a) * length(kept[me].xy) * 0.75) : 0.0;
+        here[w][me] = float(me) == pc.chosen ? share * 7.0 : share;
+        in_b = turn(in_a, kept[uint(pc.chosen)].zw) + in_b;
+        in_a = turn(in_a, kept[uint(pc.chosen)].xy);
+    }
+    add_up();
+
     uint i = gl_GlobalInvocationID.x;
     if (i >= pc.width * pc.height)
         return;
@@ -50,13 +105,14 @@ void main()
     bool lost = true;
 
     // A drop that falls outside the window is thrown again.
-    for (int again = 0; again < 5 && lost; ++again) {
+    for (int again = 0; again < 10 && lost; ++again) {
     a = pc.from.xy;
     b = pc.from.zw;
     red = pc.first > 0.5 ? 0.0 : 1.0;
     float there = pc.first > 0.5 ? pc.written : 1.0;
     lost = false;
     float pixels = 0.0;
+    bool going = true;
 
     for (int depth = 0; depth < 6; ++depth) {
         pixels = length(a) * pc.down * 0.5;
@@ -64,27 +120,23 @@ void main()
         if (chance() >= apart)
             break;
 
-        // One of those that can be seen. The larger it is there, the more ink it takes.
-        float seen = 0.0;
-        uint mine = 0u;
-        float r = chance();
-        for (uint k = 0u; k < MANY; ++k) {
-            vec2 at = turn(a, kept[k].zw) + b;
-            float reach = length(a) * length(kept[k].xy) * 0.75;
-            if (abs(at.x) > pc.aspect + reach || abs(at.y) > 1.0 + reach)
-                continue;
-            float share = min(reach * reach, 1.5);
-            seen += share;
-            r = fract(r * 7.31 + 0.617 + float(k) * 0.381966);
-            if (r * seen < share)
+        uint mine = MANY;
+        if (going && depth < int(WAY))
+            mine = one_of(uint(depth));
+        for (int n = 0; n < 24 && mine == MANY; ++n) {
+            uint k = min(uint(chance() * float(MANY)), MANY - 1u);
+            float size = length(kept[k].xy);
+            float reach = length(a) * size * 0.75;
+            if (chance() * 2.0 * reach < seen_of(turn(a, kept[k].zw) + b, reach) * size * 10.0)
                 mine = k;
         }
-        if (seen == 0.0) {
+        if (mine == MANY) {
             lost = true;
             break;
         }
         b = turn(a, kept[mine].zw) + b;
         a = turn(a, kept[mine].xy);
+        going = going && float(mine) == pc.chosen;
         red = float(mine) == pc.chosen ? 1.0 : red * (1.0 - smoothstep(350.0, 1100.0, pixels));
         there = 1.0;
     }

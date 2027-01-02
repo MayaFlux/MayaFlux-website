@@ -18,7 +18,7 @@ const code = `${(await source()).trimEnd()}\n\n`;
 ---
 <p5-sketch class="p5-sketch">
   <div class="p5-sketch__rules" role="group" aria-label={`Rules of ${title}`} data-markdown-exclude="true">
-    {rules.map(({ id, name, on = false }) => <button type="button" data-rule={id} aria-pressed={String(on)}>{name}</button>)}
+    {rules.map(({ id, name, on = false }) => <button type="button" data-rule={id} aria-pressed={on ? 'true' : 'false'}>{name}</button>)}
     <button type="button" data-run aria-pressed="true">Moving</button>
   </div>
   <iframe src={`${base}/sketches/${sketch}/sketch.html`} title={title} loading="lazy"></iframe>
