@@ -25,7 +25,6 @@ import P5Sketch from '../../../components/P5Sketch.astro';
 import PieceSet from '../../../components/PieceSet.astro';
 import ProgramFiles from '../../../components/ProgramFiles.astro';
 import StepPlayer from '../../../components/StepPlayer.astro';
-import StudyProgram from '../../../components/StudyProgram.astro';
 import Subject from '../../../components/Subject.astro';
 import SubjectTabs from '../../../components/SubjectTabs.astro';
 import { Code } from 'astro:components';
@@ -54,6 +53,13 @@ export const marks = [
   { id: 'let-go-in-water', title: 'Let go in water', accent: 'mint', src: '/video/onboarding/p5-water.mp4', poster: '/images/onboarding/p5-water.jpg', alt: 'The stroke hangs in clear water as blue and red ink. Then it is let go: it sinks in rings and mushroom heads on thin threads, and the view goes round it and closer. At last something turns in the middle, and winds all of it into long veils', caption: 'The hand that stirs is a script. In the program it is yours.' },
   { id: 'a-flock', title: 'A flock', accent: 'coral', src: '/video/onboarding/p5-flock.mp4', poster: '/images/onboarding/p5-flock.jpg', alt: 'The stroke stands dark against an evening sky. Something passes, and it breaks up from one end to the other into thousands of birds. They wheel in front of the sunset, and then they settle into the stroke again', caption: 'The quick hand is a script. In the program it is yours.' },
   { id: 'your-own-picture', title: 'Your own picture', accent: 'lavender', src: '/video/onboarding/p5-picture.mp4', poster: '/images/onboarding/p5-picture.jpg', alt: 'One ink stroke, then a few broad ones in green and grey, then thousands of small ones, and it is a young owl. The view goes into its yellow eye, and the strokes get finer all the way', caption: 'The owl: Jake Bonello, U.S. Fish and Wildlife Service, public domain.' },
+];
+
+export const lands = [
+  { id: 'let-go', title: 'Let go', accent: 'lavender', sound: true, src: '/video/onboarding/p5-let-go.mp4', poster: '/images/onboarding/p5-let-go.jpg', alt: 'A pale country of fine grains. A hand draws a green ring on it, which turns orange and grows. Red and dark seeds rise from it in tall plumes, and the view goes up through them. Then the plumes fall, and the view is down among the grains as the last of them fade. The ground turns blue in places, and red seeds burst out of it again', caption: 'The hand and the way through it are a script here. In the program they are yours. With sound.' },
+  { id: 'the-hungry', title: 'The hungry', accent: 'coral', sound: true, src: '/video/onboarding/p5-hungry.mp4', poster: '/images/onboarding/p5-hungry.jpg', alt: 'Dark heaps of grain roll slowly over a pale land and trail loose grains behind them. Life is given to the ground in the middle, and it spreads as a red and orange ring round burnt ground. The heaps turn towards it and push into it. The view goes down among the grains with them, and when it rises again the ring has broken into bands', caption: 'The hand and the way through it are a script here. In the program they are yours. With sound.' },
+  { id: 'the-river', title: 'The river', accent: 'blue', sound: true, src: '/video/onboarding/p5-river.mp4', poster: '/images/onboarding/p5-river.jpg', alt: 'A pale hill of fine grains. Dark, shining water wells up near the top, spreads, and runs down. It cuts a red wall into the hill, and green and orange growth lines its banks. The view goes down to the water and along it. Then the water drains away, and a branching valley with bare sandbanks is left', caption: 'The hand and the way through it are a script here. In the program they are yours. With sound.' },
+  { id: 'the-fire', title: 'The fire', accent: 'amber', sound: true, src: '/video/onboarding/p5-ember.mp4', poster: '/images/onboarding/p5-fire.jpg', alt: 'A knot of thick rope stands in the dark. It catches fire at its foot, and glowing cracks climb along it. The flames begin to turn and rise in a twisting column, lit smoke winding round them. Glowing seeds ride the wind up in the middle and come down outside. The rope breaks into pieces that burn away, and the light goes out. Then a faint light comes in low over drifts of pale ash, and green shoots come up in them', caption: 'The hand and the way through it are a script here. In the program they are yours. With sound.' },
 ];
 
 _Work in progress. For people who sketch in p5.js. The programs run on MayaFlux 0.6.1._
@@ -629,9 +635,15 @@ So there is not much to find out by asking what else can be done to a stroke. As
 
 <PieceSet accent="lavender" note="A land">
 
-## Let go
+## Beyond the sketch
 
-There is no sketch in front of this one. It did not begin with a picture.
+There is no sketch in front of this one. It did not begin with a picture. It begins with a land: things that each go by themselves, and threads you can tie between them, so that one feels what another does. Then you leave it alone, and see whether it needs you.
+
+<StepPlayer label="What becomes of one land" steps={lands} wide>
+
+<PlayerStep step={lands[0]}>
+
+<Fragment slot="film">
 
 <FilmParts label="One land, left alone twice" seconds={63.5} parts={[
   { at: 0, title: 'Give it life', text: 'A few seconds of it, with your hand.' },
@@ -641,23 +653,29 @@ There is no sketch in front of this one. It did not begin with a picture.
   { at: 54.4, title: 'Nobody is there', text: 'It comes back where it remembers having been.' },
 ]}>
 
-<MediaFrame kind="loop" sound src="/video/onboarding/p5-let-go.mp4" poster="/images/onboarding/p5-let-go.jpg" alt="A pale country of fine grains. A hand draws a green ring on it, which turns orange and grows. Red and dark seeds rise from it in tall plumes, and the view goes up through them. Then the plumes fall, and the view is down among the grains as the last of them fade. The ground turns blue in places, and red seeds burst out of it again" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+<MediaFrame kind="loop" sound src={lands[0].src} poster={lands[0].poster} alt={lands[0].alt} caption={lands[0].caption} />
 
 </FilmParts>
 
-**Why it is all little balls.** They are there to illustrate. The ground, the seeds, and whatever lives in the lands further down are drawn as plain balls, so that you can see each one do what its rule says. A membrane stretched over them, or real solids, would be more beautiful. It would also make these programs far larger than what they are here to show. What happens in them would stay the same. Only the drawing would be another, and that part is yours to take further.
+</Fragment>
 
 There is a ground, the air over it, a swarm of seeds, and a memory. Each of them goes by itself, and left to itself each comes to rest. What lives on the ground eats what is under it, and burns out. The air grows still. The seeds stay where they fell.
 
 Tie a thread from any of them to any other, and the second feels what the first one does. The living ground warms the air. The air takes up the ripe seeds. Where they come down, the ground begins again. That goes all the way round, and then the hardest thing is left for you to do, which is nothing.
 
+Each of the four has a mark, low in the window, and you tie a thread by drawing from one mark to another. The circle round the marks fills over the two minutes that the land goes without your hand.
+
 You have three threads. It can starve, and it can run wild. You have done it when it does not need you.
 
 And it sounds. A thousand places on the land have a voice each, and you hear one while what lives there is young. So you hear life go over the ground, and you hear best what is near you. What is remembered sings in another voice.
 
-**To try:** tie the ground to the swarm and the swarm to the ground, and nothing else. Then fly down, and wait for it. In `world.hpp`, `behind` is how many seconds late the memory is, and `threads` is how many of them you have.
+**Why it is all little balls.** They are there to illustrate. The ground, the seeds, and whatever lives in the lands that come after are drawn as plain balls, so that you can see each one do what its rule says. A membrane stretched over them, or real solids, would be more beautiful. It would also make these programs far larger than what they are here to show. What happens in them would stay the same. Only the drawing would be another, and that part is yours to take further.
 
-<StudyProgram id="let-go-program" title="Let go">
+#### To try
+
+Tie the ground to the swarm and the swarm to the ground, and nothing else. Then fly down, and wait for it. In `world.hpp`, `behind` is how many seconds late the memory is, and `threads` is how many of them you have.
+
+<Fragment slot="program">
 
 <ProgramFiles example="p5/beyond/let_go" files={[
   { path: 'src/user_project.hpp', about: 'The window, your flight and your hand, and the moment in which everything is joined. Start here.' },
@@ -681,11 +699,13 @@ And it sounds. A thousand places on the land have a voice each, and you hear one
   { path: 'data/shaders/threads.frag', about: 'The marks, the threads, and the time it has lived without you.' },
 ]} />
 
-</StudyProgram>
+</Fragment>
 
-## The hungry
+</PlayerStep>
 
-Something has moved in. Seven dark heaps go over the same land, and they have to eat.
+<PlayerStep step={lands[1]}>
+
+<Fragment slot="film">
 
 <FilmParts label="The same land, with the hungry on it" seconds={63.5} parts={[
   { at: 0, title: 'They are there already', text: 'They go about, keep out of each other\'s way, and find nothing.' },
@@ -695,21 +715,27 @@ Something has moved in. Seven dark heaps go over the same land, and they have to
   { at: 50, title: 'It is no ring any more', text: 'They have eaten it into pieces, and where they have been something grows again.' },
 ]}>
 
-<MediaFrame kind="loop" sound src="/video/onboarding/p5-hungry.mp4" poster="/images/onboarding/p5-hungry.jpg" alt="Dark heaps of grain roll slowly over a pale land and trail loose grains behind them. Life is given to the ground in the middle, and it spreads as a red and orange ring round burnt ground. The heaps turn towards it and push into it. The view goes down among the grains with them, and when it rises again the ring has broken into bands" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+<MediaFrame kind="loop" sound src={lands[1].src} poster={lands[1].poster} alt={lands[1].alt} caption={lands[1].caption} />
 
 </FilmParts>
+
+</Fragment>
+
+Something has moved in. Seven dark heaps go over the same land, and they have to eat.
 
 One of them is a heap of a hundred and twenty thousand grains. It smells its way, it keeps clear of the others, and it gets smaller until it finds something. When it has had enough there are two of them. When it has had nothing for too long it falls apart, and lies there as dust.
 
 It has a mark like the others, and can be tied to each of them, both ways. The ground feeds them, and they leave it richer than they found it. They swallow ripe seeds, or carry them off on their backs. Warm air draws them. They go back to where memory says that something lived.
 
-You have five threads here, and the circle only fills while something is alive.
+You have five threads here, and the circle round the marks now fills only while something is alive.
 
 And the land sounds otherwise. A place is struck when life comes to it, and then it rings out. The more there is alive, the further up the harmony opens. Over burnt ground the sound itself is worn down. A seed that lands near you is a single tick. And the hungry chew on what the land sang a few seconds ago, backwards.
 
-**To try:** leave the air and the memory alone, and let the hungry carry the seeds. In `hungry.hpp`, `starves` is how soon they need something, and `first` is how many of them are there when you come.
+#### To try
 
-<StudyProgram id="hungry-program" title="The hungry">
+Leave the air and the memory alone, and let the hungry carry the seeds. In `hungry.hpp`, `starves` is how soon they need something, and `first` is how many of them are there when you come.
+
+<Fragment slot="program">
 
 <ProgramFiles example="p5/beyond/hungry" files={[
   { path: 'src/hungry.hpp', about: 'The hungry: how they smell, feed, divide and die, and how they are let in. Start here.' },
@@ -735,11 +761,13 @@ And the land sounds otherwise. A place is struck when life comes to it, and then
   { path: 'data/shaders/threads.frag', about: 'The marks, the threads, and the time it has lived without you.' },
 ]} />
 
-</StudyProgram>
+</Fragment>
 
-## The river
+</PlayerStep>
 
-Until now the land had one shape, and everything happened on top of it. Water does not leave it at that.
+<PlayerStep step={lands[2]}>
+
+<Fragment slot="film">
 
 <FilmParts label="A river, from the first drop to a dry valley" seconds={49.5} parts={[
   { at: 0, title: 'Give it water', text: 'Your hand is a spring, high up on a dry hill.' },
@@ -749,9 +777,13 @@ Until now the land had one shape, and everything happened on top of it. Water do
   { at: 40, title: 'The valley stays', text: 'The sandbanks lie bare, and the arms that it has left turn green.' },
 ]}>
 
-<MediaFrame kind="loop" sound src="/video/onboarding/p5-river.mp4" poster="/images/onboarding/p5-river.jpg" alt="A pale hill of fine grains. Dark, shining water wells up near the top, spreads, and runs down. It cuts a red wall into the hill, and green and orange growth lines its banks. The view goes down to the water and along it. Then the water drains away, and a branching valley with bare sandbanks is left" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+<MediaFrame kind="loop" sound src={lands[2].src} poster={lands[2].poster} alt={lands[2].alt} caption={lands[2].caption} />
 
 </FilmParts>
+
+</Fragment>
+
+Until now the land had one shape, and everything happened on top of it. Water does not leave it at that.
 
 Nobody drew where it runs. There is how water wants to go, which is down. And there is what it does on its way: fast water takes soil up, slow water sets it down, and a bank that is too steep slides in. So it makes its own bed, and then has to run in it.
 
@@ -759,9 +791,11 @@ No soil is made, and none gets lost. Every sandbank was a piece of the hill, and
 
 And it sounds the way water does, which is by its bubbles. Each of them is one voice: small ones in the shallows are high, large ones in the deep are low. They come in surges that go down the river. A bank that comes alive rings, and how high depends on how high the river has left it. Soil in the water makes it all coarser. When the water has gone, the dry bed goes over what it sang, backwards.
 
-**To try:** give it water in one place, then in another, and see whether the two rivers meet. In `bed.comp`, `can` is how much soil the water is able to carry.
+#### To try
 
-<StudyProgram id="river-program" title="The river">
+Give it water in one place, then in another, and see whether the two rivers meet. In `bed.comp`, `can` is how much soil the water is able to carry.
+
+<Fragment slot="program">
 
 <ProgramFiles example="p5/beyond/river" files={[
   { path: 'src/river.hpp', about: 'Two grids that read each other, the surface of the water, and the ground that stands on what they leave. Start here.' },
@@ -782,11 +816,13 @@ And it sounds the way water does, which is by its bubbles. Each of them is one v
   { path: 'data/shaders/grain.frag', about: 'Far off it is a speck. Near by it is not quite round, and no two are alike.' },
 ]} />
 
-</StudyProgram>
+</Fragment>
 
-## The fire
+</PlayerStep>
 
-Here there is no land to begin with. There is only air, in the dark, and a knot of rope that stands in it.
+<PlayerStep step={lands[3]}>
+
+<Fragment slot="film">
 
 <FilmParts label="A knot, from the first spark to the first green" seconds={41.5} parts={[
   { at: 0, title: 'Set it alight', text: 'One touch at its foot. The fire finds its own way up, and seeds fly off what burns.' },
@@ -796,9 +832,13 @@ Here there is no land to begin with. There is only air, in the dark, and a knot 
   { at: 31, title: 'Something comes up', text: 'One seed in many was a good one.' },
 ]}>
 
-<MediaFrame kind="loop" sound src="/video/onboarding/p5-ember.mp4" poster="/images/onboarding/p5-fire.jpg" alt="A knot of thick rope stands in the dark. It catches fire at its foot, and glowing cracks climb along it. The flames begin to turn and rise in a twisting column, lit smoke winding round them. Glowing seeds ride the wind up in the middle and come down outside. The rope breaks into pieces that burn away, and the light goes out. Then a faint light comes in low over drifts of pale ash, and green shoots come up in them" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+<MediaFrame kind="loop" sound src={lands[3].src} poster={lands[3].poster} alt={lands[3].alt} caption={lands[3].caption} />
 
 </FilmParts>
+
+</Fragment>
+
+Here there is no land to begin with. There is only air, in the dark, and a knot of rope that stands in it.
 
 All of it is one volume of air. Each of its cells knows how fast the air goes there, how hot it is, how much smoke is in it, and what is left to burn. There is one rule for fire: where there is something to burn, and air, and heat, there is more heat, and smoke.
 
@@ -810,9 +850,11 @@ It does not end with the fire. When it is dark and the ground has come to rest, 
 
 And you hear it. The flames roar as hot as they are. What burns cracks, and the thinner it gets, the higher it rings. Air that turns howls, and smoke takes the brightness out of everything. Afterwards the seeds tick where they land, and each shoot has one note, and says it once.
 
-**To try:** light it at the top, and do not touch it again. Then light it at the foot, and circle one way until it stands, and then the other way. In `burn.comp`, the line with `blows` is how much the wind feeds it.
+#### To try
 
-<StudyProgram id="fire-program" title="The fire">
+Light it at the top, and do not touch it again. Then light it at the foot, and circle one way until it stands, and then the other way. In `burn.comp`, the line with `blows` is how much the wind feeds it.
+
+<Fragment slot="program">
 
 <ProgramFiles example="p5/beyond/fire" files={[
   { path: 'src/fire.hpp', about: 'The volume of air and what it carries, how you look through it, and two ears. Start here.' },
@@ -834,7 +876,13 @@ And you hear it. The flames roar as hot as they are. What burns cracks, and the 
   { path: 'data/shaders/whole.vert', about: 'It is drawn over the whole window.' },
 ]} />
 
-</StudyProgram>
+</Fragment>
+
+</PlayerStep>
+
+</StepPlayer>
+
+One land, then something that eats on it, then water that changes its shape, and then only the air over it. None of them was drawn, and each of them has something left to do when you take your hand away.
 
 <ExampleDownload bundle="p5-let-go" label="Download the programs" float={false} />
 

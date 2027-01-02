@@ -62,24 +62,31 @@ def keys() -> dict[str, str]:
 
 def token_id(account: str, token: str) -> str:
     """The token's id, which R2 takes as the access key. Account and user tokens are asked at different addresses."""
+    refusals = []
     for owner in (f"accounts/{account}", "user"):
         request = urllib.request.Request(f"https://api.cloudflare.com/client/v4/{owner}/tokens/verify",
-                                         headers={"Authorization": f"Bearer {token}"})
+                                         headers={"Authorization": f"Bearer {token}", "User-Agent": "mayaflux-media"})
         try:
             with urllib.request.urlopen(request, timeout=20) as answer:
                 return json.load(answer)["result"]["id"]
-        except urllib.error.HTTPError:
-            continue
-    raise SystemExit("Cloudflare does not accept this token for this account.")
+        except urllib.error.HTTPError as error:
+            refusals.append(f"as {owner.split('/')[0]} token: HTTP {error.code} {error.read(200).decode(errors='replace')}")
+    raise SystemExit("\n".join(["Cloudflare does not accept this token.", *refusals]))
 
 
 def make_keys() -> None:
     """Ask for the account and the token, and write the keys only if the bucket accepts them."""
     account = input("Cloudflare account ID: ").strip()
-    token = getpass.getpass("R2 API token, with Object Read and Write on the bucket (not shown): ").strip()
+    token = getpass.getpass("R2 token value, or the Access Key ID (not shown): ").strip()
+    if re.fullmatch("[0-9a-f]{32}", token):
+        access = token
+        key = getpass.getpass("That is an Access Key ID. Now the Secret Access Key (not shown): ").strip()
+    else:
+        print(f"Read {len(token)} characters. Asking Cloudflare about them.")
+        access = token_id(account, token)
+        key = hashlib.sha256(token.encode()).hexdigest()
     secret = {"R2_ENDPOINT": f"https://{account}.r2.cloudflarestorage.com",
-              "R2_ACCESS_KEY_ID": token_id(account, token),
-              "R2_SECRET_ACCESS_KEY": hashlib.sha256(token.encode()).hexdigest()}
+              "R2_ACCESS_KEY_ID": access, "R2_SECRET_ACCESS_KEY": key}
     known = next(iter(load_manifest().values()))["object"]
     answer = signed(secret, known, ["head", 'output = "/dev/null"'])
     if answer != "200":
