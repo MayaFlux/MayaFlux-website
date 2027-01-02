@@ -1,6 +1,7 @@
 """Send video and audio to the R2 bucket behind media.mayaflux.org, and check what the site uses.
 
 push [path ...]  Upload what is new or changed in media/ and record it in src/data/media.json.
+keys             Make this machine's R2 keys from a Cloudflare API token, test them, and save them.
 check            Fail if the site names media that is not recorded, if a recorded object does not
                  answer at its public address, or if dist/ is too large for GitHub Pages.
 
@@ -10,13 +11,16 @@ An object's name holds its hash, so an object is never overwritten and never del
 from __future__ import annotations
 
 import argparse
+import getpass
+import hashlib
 import http.client
 import json
 import re
 import subprocess
 import time
+import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from hashlib import file_digest
 from pathlib import Path
 
 
@@ -40,8 +44,11 @@ def describe(file: Path) -> tuple[str, dict]:
     path = "/" + file.relative_to(MEDIA).as_posix()
     if not NAME.fullmatch(path):
         raise SystemExit(f"Name media/{path[1:]} with letters, digits, - and _, as {', '.join(TYPES)} in video/ or audio/.")
+    hashed = hashlib.sha256()
     with file.open("rb") as stream:
-        digest = file_digest(stream, "sha256").hexdigest()
+        while block := stream.read(1 << 20):
+            hashed.update(block)
+    digest = hashed.hexdigest()
     stem, extension = path[1:].rsplit(".", 1)
     return path, {"object": f"{stem}.{digest[:12]}.{extension}", "size": file.stat().st_size, "sha256": digest}
 
@@ -51,6 +58,37 @@ def keys() -> dict[str, str]:
         raise SystemExit(f"No R2 keys in {KEYS}")
     values = dict(line.split("=", 1) for line in KEYS.read_text().splitlines() if "=" in line)
     return {name: values[name].strip() for name in ("R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY")}
+
+
+def token_id(account: str, token: str) -> str:
+    """The token's id, which R2 takes as the access key. Account and user tokens are asked at different addresses."""
+    for owner in (f"accounts/{account}", "user"):
+        request = urllib.request.Request(f"https://api.cloudflare.com/client/v4/{owner}/tokens/verify",
+                                         headers={"Authorization": f"Bearer {token}"})
+        try:
+            with urllib.request.urlopen(request, timeout=20) as answer:
+                return json.load(answer)["result"]["id"]
+        except urllib.error.HTTPError:
+            continue
+    raise SystemExit("Cloudflare does not accept this token for this account.")
+
+
+def make_keys() -> None:
+    """Ask for the account and the token, and write the keys only if the bucket accepts them."""
+    account = input("Cloudflare account ID: ").strip()
+    token = getpass.getpass("R2 API token, with Object Read and Write on the bucket (not shown): ").strip()
+    secret = {"R2_ENDPOINT": f"https://{account}.r2.cloudflarestorage.com",
+              "R2_ACCESS_KEY_ID": token_id(account, token),
+              "R2_SECRET_ACCESS_KEY": hashlib.sha256(token.encode()).hexdigest()}
+    known = next(iter(load_manifest().values()))["object"]
+    answer = signed(secret, known, ["head", 'output = "/dev/null"'])
+    if answer != "200":
+        raise SystemExit(f"The bucket answered HTTP {answer}. Nothing was written.")
+    KEYS.parent.mkdir(parents=True, exist_ok=True)
+    KEYS.touch(mode=0o600)
+    KEYS.chmod(0o600)
+    KEYS.write_text("".join(f"{name}={value}\n" for name, value in secret.items()))
+    print(f"The bucket accepts these keys. Saved in {KEYS}")
 
 
 def signed(secret: dict[str, str], name: str, options: list[str]) -> str:
@@ -160,6 +198,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("push").add_argument("paths", nargs="*")
+    commands.add_parser("keys")
     commands.add_parser("check")
     arguments = parser.parse_args()
-    push(arguments.paths) if arguments.command == "push" else check()
+    if arguments.command == "push":
+        push(arguments.paths)
+    elif arguments.command == "keys":
+        make_keys()
+    else:
+        check()

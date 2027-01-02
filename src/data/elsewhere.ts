@@ -57,6 +57,11 @@ const max = (anchor: string, title: string, accent: string, still: string, does:
   poster: `/images/onboarding/${still}.jpg`, does,
 });
 
+const p5 = (anchor: string, title: string, accent: string, still: string, does: string): Place => ({
+  href: `/onboarding/p5js/#${anchor}`, title, guide: 'Coming from p5.js', accent,
+  poster: `/images/onboarding/p5-${still}.jpg`, does,
+});
+
 /** The same, listed on that page only. */
 const alsoThere = (...place: Parameters<typeof openFrameworks>): Place => ({ ...openFrameworks(...place), own: true });
 
@@ -103,6 +108,8 @@ export const threads: Thread[] = [
       openFrameworks('time-switchboard', 'The switchboard', 'amber', 'time-switchboard', 'Five people call one another, wait, find the line engaged, and are cut off in the middle of a word.'),
       alsoThere('step-others', 'Others arrive', 'mint', 'sketch-others', 'Seven bodies bend towards one another where they come close, and their colours run together.'),
       pureData('nobody-tells-the-second-one-when', 'Nobody tells the second one when', 'mint', 'A second drummer has no line to play, and comes in wherever the first leaves room.'),
+      p5('a-flock', 'A flock', 'coral', 'flock', 'Thousands of birds sit on a stroke of yours, and fright goes along it from neighbour to neighbour.'),
+      p5('the-hungry', 'The hungry', 'lavender', 'hungry', 'Heaps that keep clear of each other go over a living land, and eat it.'),
     ],
   },
   {
@@ -118,6 +125,7 @@ export const threads: Thread[] = [
       openFrameworks('time-back-and-forth', 'Back and forth', 'mint', 'time-back-and-forth', 'What five voices sing folds a sheet, and the folds decide how they can sing on.'),
       foundations('07-simulations-you-play', 'hands-on-the-fire', 'Hands on the fire', 'A fire is measured, and the measure and your hand together set how it burns on.'),
       pureData('nobody-draws-the-envelope', 'Shehnai and sitar', 'coral', 'A reed wakes twelve strings, and the louder they ring, the less breath they leave it.'),
+      p5('the-fire', 'The fire', 'lavender', 'fire', 'Heat lifts the air, the air that rushes in makes the fire hotter, and it stands by itself.'),
     ],
   },
   {
@@ -135,6 +143,7 @@ export const threads: Thread[] = [
       alsoThere('step-heard', 'You hear it', 'coral', 'sketch-heard', 'The line you have drawn with the mouse is also the wave in the speakers.'),
       openFrameworks('time-paint', 'Paint', 'rose', 'time-paint', 'A brushstroke is where a word is kept, and moving the paint changes when, how long and from where it is said.'),
       foundations('06-sound-takes-shape', 'a-spine-of-time', 'A spine of time', 'A sound grows a thread in space, and its place, thickness and heat are what the sound was like.'),
+      p5('let-go', 'Let go', 'lavender', 'let-go', 'The eye and the ears ask the same grains of the ground, one for colour and one for sound.'),
     ],
   },
   {
@@ -145,6 +154,7 @@ export const threads: Thread[] = [
       { page: influence, does: 'A moving function becomes light only where a picture gives it a surface to land on.' },
       { page: influence, section: 'shadow', does: 'Scraps block two functions, and what does not arrive is read as well.' },
       { page: form, section: 'light', does: 'Glass tints what is behind it, metal shows the room, and a thin film breaks light into colour.' },
+      p5('cut-stone', 'Cut stone', 'blue', 'stones', 'Light goes into a crystal, bends, comes back from within, and leaves colour on the floor.'),
     ],
   },
   {
@@ -179,6 +189,7 @@ export const threads: Thread[] = [
       openFrameworks('time-sung', 'A sentence, sung', 'coral', 'time-sentence-sung', 'The vowels in what you say are found, and five of you hold them as a chord.'),
       foundations('03-cut-measure-recompose', 'retold-by-its-own-pieces', 'Retold by its own pieces', 'A recording is told again from its own phrases, each chosen because it sounds like the moment it replaces.'),
       max('ask-it', 'Ask it', 'coral', 'max-alike', 'A piece of a poem is asked about, and what sounds like it goes round.'),
+      p5('your-own-picture', 'Your own picture', 'lavender', 'picture', 'A picture you choose is painted again with the one stroke you drew.'),
     ],
   },
   {
@@ -205,6 +216,8 @@ export const threads: Thread[] = [
       openFrameworks('sheet-strips', 'Strips in the wind', 'amber', 'sheet-strips', 'Every thread of a sheet pulls on the next, and torn strips go on in the wind by the same rule.'),
       alsoThere('time-place', 'The rest of the place', 'blue', 'time-rest-of-the-place', 'Cells that grow only when something else happens, beside smoke that never stops.'),
       pureData('the-rhythm-that-nobody-plays', 'The rhythm that nobody plays', 'mint', 'Two metals tuned alike each keep themselves ringing, and what beats between them is in neither.'),
+      p5('each-remembers', 'Somebody', 'mint', 'somebody', 'A million cells, one short rule, and a wave of fright that can go on feeding itself.'),
+      p5('the-river', 'The river', 'lavender', 'river', 'Water takes soil and sets it down, and then has to run in the bed it made.'),
     ],
   },
   {
@@ -230,6 +243,8 @@ export const threads: Thread[] = [
       foundations('02-sampling-and-taps', 'forking-the-past', 'Forking the past', 'Three readings of your voice trail behind you while you are still speaking, and any of it can be kept.'),
       foundations('06-sound-takes-shape', 'the-potters-wheel-remembers', 'The potter’s wheel remembers', 'Sound presses into clay, and the clay stays pressed for longer than the sound lasts.'),
       { ...pureData('now-nobody-writes-the-phrase', 'Now nobody writes the phrase', 'coral', 'A path is there because you went that way, and fades when nobody does any more.', 'sitar-woven'), own: true },
+      p5('each-remembers', 'Somebody', 'mint', 'somebody', 'Each cell keeps how it was treated, so one place knows you and its neighbours have only heard.'),
+      p5('let-go', 'Let go', 'lavender', 'let-go', 'A memory gives the ground back what it was, long after.'),
     ],
   },
   {
@@ -306,6 +321,8 @@ export const threads: Thread[] = [
       foundations('07-simulations-you-play', 'hands-on-the-fire', 'Hands on the fire', 'A flame follows your pointer, and the faster you drag the hotter it burns.'),
       { ...pureData('now-nobody-writes-the-phrase', 'Now nobody writes the phrase', 'coral', 'Carry a tone somewhere else while it sounds, and the music leans that way.', 'sitar-pulled'), own: true },
       max('one-sound-open-in-three-places', 'One sound, open in three places', 'blue', 'max-three', 'Press a piece in any of three windows, and you have it in the others.'),
+      p5('cut-stone', 'Cut stone', 'blue', 'stones', 'Strike a stone, and it breaks, and what it held up comes down.'),
+      p5('let-go-in-water', 'Let go in water', 'mint', 'water', 'Move your hand through a tank of ink, and the water takes the push.'),
     ],
   },
 ];
