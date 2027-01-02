@@ -644,6 +644,8 @@ There is no sketch in front of this one. It did not begin with a picture.
 
 </FilmParts>
 
+**Why it is all little balls.** They are there to illustrate. The ground, the seeds, and whatever lives in the lands further down are drawn as plain balls, so that you can see each one do what its rule says. A membrane stretched over them, or real solids, would be more beautiful. It would also make these programs far larger than what they are here to show. What happens in them would stay the same. Only the drawing would be another, and that part is yours to take further.
+
 There is a ground, the air over it, a swarm of seeds, and a memory. Each of them goes by itself, and left to itself each comes to rest. What lives on the ground eats what is under it, and burns out. The air grows still. The seeds stay where they fell.
 
 Tie a thread from any of them to any other, and the second feels what the first one does. The living ground warms the air. The air takes up the ripe seeds. Where they come down, the ground begins again. That goes all the way round, and then the hardest thing is left for you to do, which is nothing.
@@ -734,6 +736,53 @@ And the land sounds otherwise. A place is struck when life comes to it, and then
 
 </StudyProgram>
 
+## The river
+
+Until now the land had one shape, and everything happened on top of it. Water does not leave it at that.
+
+<FilmParts label="A river, from the first drop to a dry valley" seconds={49.5} parts={[
+  { at: 0, title: 'Give it water', text: 'Your hand is a spring, high up on a dry hill.' },
+  { at: 10, title: 'It finds a way', text: 'It spreads, and then it cuts. Behind it stands a red wall, and that is what the hill is made of.' },
+  { at: 18.7, title: 'Stand on the bank', text: 'Where the ground is wet something comes up, and its roots hold the bank.' },
+  { at: 29.7, title: 'Take your hand away', text: 'No more water comes. What is there runs off.' },
+  { at: 40, title: 'The valley stays', text: 'The sandbanks lie bare, and the arms that it has left turn green.' },
+]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/p5-river.mp4" poster="/images/onboarding/p5-river.jpg" alt="A pale hill of fine grains. Dark, shining water wells up near the top, spreads, and runs down. It cuts a red wall into the hill, and green and orange growth lines its banks. The view goes down to the water and along it. Then the water drains away, and a branching valley with bare sandbanks is left" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+
+</FilmParts>
+
+Nobody drew where it runs. There is how water wants to go, which is down. And there is what it does on its way: fast water takes soil up, slow water sets it down, and a bank that is too steep slides in. So it makes its own bed, and then has to run in it.
+
+No soil is made, and none gets lost. Every sandbank was a piece of the hill, and what runs over the edge of the land is gone for good.
+
+And it sounds the way water does, which is by its bubbles. Each of them is one voice: small ones in the shallows are high, large ones in the deep are low. They come in surges that go down the river. A bank that comes alive rings, and how high depends on how high the river has left it. Soil in the water makes it all coarser. When the water has gone, the dry bed goes over what it sang, backwards.
+
+**To try:** give it water in one place, then in another, and see whether the two rivers meet. In `bed.comp`, `can` is how much soil the water is able to carry.
+
+<StudyProgram id="river-program" title="The river">
+
+<ProgramFiles example="p5/beyond/river" files={[
+  { path: 'src/river.hpp', about: 'Two grids that read each other, the surface of the water, and the ground that stands on what they leave. Start here.' },
+  { path: 'src/user_project.hpp', about: 'The window, your flight and your hand, and the moment in which everything is joined.' },
+  { path: 'src/world.hpp', about: 'Where you are, and where your hand gives water.' },
+  { path: 'src/sound.hpp', about: 'Two ears, and what they are given.' },
+  { path: 'data/shaders/flow.comp', about: 'How much water wants to leave a cell, and to which side.' },
+  { path: 'data/shaders/bed.comp', about: 'What the river does to the land: it takes soil, carries it and sets it down, and banks slide.' },
+  { path: 'data/shaders/rule.comp', about: 'What one grain of the ground does. It lives where it is wet, and drowns where it is deep.' },
+  { path: 'data/shaders/show.comp', about: 'The ground as it is seen. Where it is cut open you see its layers.' },
+  { path: 'data/shaders/water.vert', about: 'One corner of the water, as high as the bed says.' },
+  { path: 'data/shaders/water.frag', about: 'Dark where it is deep, brown where it carries soil, and everywhere a mirror.' },
+  { path: 'data/shaders/sing.comp', about: 'One sample of sound: bubbles, ringing banks, and a dry bed that remembers.' },
+  { path: 'data/shaders/include/bed.glsl', about: 'How the others ask the bed for a place.' },
+  { path: 'data/shaders/flows.comp', about: 'What the bed reads of the flow.' },
+  { path: 'data/shaders/lies.comp', about: 'What the others read of the bed.' },
+  { path: 'data/shaders/grain.vert', about: 'One crumb. Near by, every grain of the ground is twelve of them.' },
+  { path: 'data/shaders/grain.frag', about: 'Far off it is a speck. Near by it is not quite round, and no two are alike.' },
+]} />
+
+</StudyProgram>
+
 <ExampleDownload bundle="p5-let-go" label="Download the programs" float={false} />
 
 </PieceSet>
@@ -792,9 +841,10 @@ A drawing is finished when it looks right. A place is not finished. Something ca
 
 They do not go the same way twice, so the lines come out a little differently each time. We let the fire burn three times with them, and it lived through the two minutes each time. Without them it was gone well before that.
 
+[The river](#the-river) has a land to itself, because it changes what all the others took for granted. A hill was a hill. Now it is how things lie at the moment, and whoever lives there has to live with that.
+
 Others could come:
 
-- **A river.** It takes seeds where no wind goes, and drowns what is in its way.
 - **Your voice.** It is a wind, and the land grows where you have been talking.
 - **Another land.** It lies under this one, and whatever burns out above begins down there.
 

@@ -1,0 +1,87 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// What the river does to the land. x is how high it is, y how much water stands on it, z how much soil
+// that carries, and w how wet the ground is.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+layout(set = 0, binding = 2, std430) readonly buffer Flow { float flow[]; };
+layout(set = 0, binding = 3, std430) readonly buffer Told { vec4 told[]; };
+layout(set = 0, binding = 4, std430) readonly buffer Ground { float ground[]; };
+layout(push_constant) uniform PC { uint width; uint height; } pc;
+
+const int WIDE = 384;
+const float CELL = 2.0 / 384.0;
+const float STEEP = 0.75 * CELL; // steeper than this it slides
+
+bool inside(ivec2 c) { return all(greaterThanEqual(c, ivec2(0))) && all(lessThan(c, ivec2(WIDE))); }
+vec4 cell_at(ivec2 c)
+{
+    ivec2 k = clamp(c, ivec2(0), ivec2(WIDE - 1));
+    return before[k.y * WIDE + k.x];
+}
+float leaves(ivec2 c, int way) { return inside(c) ? flow[(c.y * WIDE + c.x) * 18 + way] : 0.0; }
+
+/** How much soil there is in the water of a cell. */
+float laden(ivec2 c)
+{
+    vec4 there = cell_at(c);
+    return there.z / max(there.y, 1e-7);
+}
+
+float slides(float here, ivec2 to)
+{
+    float off = (inside(to) ? cell_at(to).x : here) - here;
+    return sign(off) * max(abs(off) - STEEP, 0.0);
+}
+
+void main()
+{
+    ivec2 c = ivec2(gl_GlobalInvocationID.xy);
+    if (c.x >= WIDE || c.y >= WIDE)
+        return;
+    vec4 cell = cell_at(c);
+    vec2 p = (vec2(c) + 0.5) * CELL - 1.0;
+
+    vec4 out_ = vec4(leaves(c, 0), leaves(c, 1), leaves(c, 2), leaves(c, 3));
+    vec4 in_ = vec4(leaves(c - ivec2(1, 0), 1), leaves(c + ivec2(1, 0), 0),
+        leaves(c - ivec2(0, 1), 3), leaves(c + ivec2(0, 1), 2));
+    float deep = max(cell.y + dot(in_ - out_, vec4(1.0)), 0.0);
+    vec2 goes = 0.5 * vec2(in_.x - out_.x + out_.y - in_.y, in_.z - out_.z + out_.w - in_.w)
+        / max(0.5 * (cell.y + deep), 0.0008);
+    goes *= min(1.0, 1.0 / max(length(goes), 1e-6));
+    float fast = length(goes);
+
+    // The soil goes where the water goes, and as much comes in here as left there.
+    float leaving = min(dot(out_, vec4(1.0)) / max(cell.y, 1e-7), 1.0);
+    float soil = cell.z * (1.0 - leaving) + in_.x * laden(c - ivec2(1, 0)) + in_.y * laden(c + ivec2(1, 0))
+        + in_.z * laden(c - ivec2(0, 1)) + in_.w * laden(c + ivec2(0, 1));
+
+    // Fast water on a slope takes soil up, and slow water sets it down. Roots hold it.
+    vec2 slope = vec2(cell_at(c + ivec2(1, 0)).x - cell_at(c - ivec2(1, 0)).x,
+        cell_at(c + ivec2(0, 1)).x - cell_at(c - ivec2(0, 1)).x) / (2.0 * CELL);
+    float can = 0.055 * fast * clamp(length(slope), 0.03, 0.6) * smoothstep(0.0004, 0.004, deep);
+    ivec2 g = c * 3 + 1;
+    float roots = ground[(g.y * 1152 + g.x) * 18 + 8];
+    float takes = can > soil ? 0.070 * (can - soil) * (1.0 - 0.8 * roots) : 0.035 * (can - soil);
+    takes = clamp(takes, -soil, 0.0012);
+    float high = cell.x - takes;
+    soil += takes;
+    if (deep < 0.0003) {
+        high += soil;
+        soil = 0.0;
+    }
+    high += 0.16 * (slides(cell.x, c + ivec2(1, 0)) + slides(cell.x, c - ivec2(1, 0))
+        + slides(cell.x, c + ivec2(0, 1)) + slides(cell.x, c - ivec2(0, 1)));
+
+    vec2 gap = p - told[1].xz;
+    deep += told[1].w * 0.040 * exp(-dot(gap, gap) * 900.0) * told[0].y;
+    deep = max(deep - 0.00006 * told[0].y, 0.0);
+
+    float around = 0.25 * (cell_at(c + ivec2(1, 0)).w + cell_at(c - ivec2(1, 0)).w
+        + cell_at(c + ivec2(0, 1)).w + cell_at(c - ivec2(0, 1)).w);
+    float wet = mix(cell.w, around, 0.20) * 0.9990;
+    wet = max(wet, smoothstep(0.0003, 0.0012, deep));
+    after[c.y * WIDE + c.x] = vec4(max(high, -0.04), deep, max(soil, 0.0), wet);
+}

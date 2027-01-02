@@ -1,0 +1,216 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 256) in;
+
+// One sample of sound. Water sounds because of the bubbles in it, and here each of them is one voice:
+// small ones in the shallows are high, large ones in the deep are low, and each goes up as it closes.
+// A bank that comes alive is struck, and rings. And once the water has gone, its bed goes over what it sang.
+
+layout(set = 0, binding = 0, std430) writeonly buffer Block { uvec2 block[]; };
+#define BED_SET 0
+#define BED 2
+#include "include/bed.glsl"
+layout(set = 0, binding = 1, std430) readonly buffer Told { vec4 told[]; };
+layout(set = 0, binding = 3, std430) readonly buffer Flow { float flow[]; };
+layout(set = 0, binding = 4, std430) readonly buffer Ground { float ground[]; };
+layout(set = 0, binding = 5, std430) buffer Voices { float voices[]; };
+layout(set = 0, binding = 6, std430) readonly buffer When { uint when[]; }; // which block, samples a second, samples in a block
+layout(set = 0, binding = 7, std430) readonly buffer Ear { vec4 ear; };
+
+const uint BUBBLES = 224u;
+const uint BELLS = 48u;
+const uint VOICES = BUBBLES + BELLS;
+const uint RUSH = VOICES * 4u; // how the water near you rushes
+const uint MUD = RUSH + 1u;    // how much soil is in it
+const uint DRY = RUSH + 2u;    // how much of the ground near you is a bed without water
+const uint EACH = RUSH + 3u;
+const uint ECHO = EACH * 3u;   // after the three blocks, what was sung lately
+const uint LATELY = 262144u;
+const float TAU = 6.28318530718;
+
+uint slot(uint back) { return ((when[0] + 3u - back) % 3u) * EACH; }
+bool begins() { return when[0] < 4u; }
+float second() { return float(when[1]); }
+
+float speed(ivec2 c, float deep)
+{
+    int i = (c.y * WIDE + c.x) * 18;
+    return length(vec2(flow[i + 1] - flow[i], flow[i + 3] - flow[i + 2])) / max(deep, 0.0008);
+}
+
+ivec2 cell_of(vec2 p) { return clamp(ivec2((p * 0.5 + 0.5) * float(WIDE)), ivec2(0), ivec2(WIDE - 1)); }
+
+/** Somewhere near the ear, and more often very near. One in three is anywhere on the land. */
+vec2 somewhere(uint dice)
+{
+    // Where your hand gives water you always hear it.
+    if (told[1].w > 0.5 && chance(dice + 8u) < 0.12)
+        return told[1].xz + 0.07 * (vec2(chance(dice), chance(dice + 1u)) - 0.5);
+    if (chance(dice + 9u) < 0.33)
+        return vec2(chance(dice), chance(dice + 1u)) * 2.0 - 1.0;
+    float a = TAU * chance(dice);
+    float far = 0.85 * pow(chance(dice + 1u), 1.6);
+    return ear.xz + far * vec2(cos(a), sin(a));
+}
+
+float near(vec2 p)
+{
+    vec3 gap = (vec3(p.x, bed_of(cell_of(p), 0), p.y) - ear.xyz) / 0.42;
+    return 1.0 / (1.0 + dot(gap, gap));
+}
+
+/** Water does not come evenly. Surges go down the river, and between them it is nearly still. */
+float surge(vec2 p)
+{
+    float t = told[0].x;
+    float large = rough(vec2(p.x * 2.5 + 3.0, p.y * 3.5 - t * 0.55) + 20.0);
+    float small = rough(vec2(p.x * 9.0, p.y * 11.0 - t * 1.9) + 40.0);
+    return smoothstep(0.38, 0.78, 0.70 * large + 0.30 * small);
+}
+
+/** When a voice began, how high it is, how loud and how long. It goes on, or it is given to something new. */
+void listen(uint v)
+{
+    uint old = slot(1u) + v * 4u;
+    uint now_ = slot(0u) + v * 4u;
+    uint start = floatBitsToUint(voices[old]);
+    float hertz = voices[old + 1u];
+    float loud = voices[old + 2u];
+    float lasts = voices[old + 3u];
+    uint n = (when[0] + 1u) * when[2];
+    bool free_ = begins() || loud <= 0.0 || float(n - start) / second() > 7.0 * lasts;
+    if (free_) {
+        loud = 0.0;
+        uint dice = v * 7919u + when[0] * 104729u;
+        vec2 p = somewhere(dice);
+        if (!begins() && all(lessThan(abs(p), vec2(0.99)))) {
+            ivec2 c = cell_of(p);
+            float deep = bed_of(c, 1);
+            if (v < BUBBLES) {
+                float fast = speed(c, deep);
+                if (deep > 0.0008 && chance(dice + 2u) < (0.004 + 0.13 * pow(surge(p), 2.0)) * smoothstep(0.03, 0.50, fast)) {
+                    hertz = mix(1750.0, 330.0, smoothstep(0.0008, 0.016, deep)) * exp2(1.7 * chance(dice + 3u) - 0.85);
+                    hertz = max(hertz, 190.0);
+                    lasts = (7.0 + 22.0 * pow(chance(dice + 4u), 2.0)) / hertz + 0.003;
+                    loud = near(p) * pow(hertz / 400.0, -0.55) * (0.12 + 1.5 * pow(chance(dice + 5u), 5.0));
+                }
+            } else {
+                int g = (cell_of(p).y * 3 + 1) * 1152 + cell_of(p).x * 3 + 1;
+                float life = ground[g * 18 + 8];
+                float ripe = ground[g * 18 + 9];
+                if (life > 0.18 && life < 0.60 && ripe < 0.30 && chance(dice + 2u) < 0.045) {
+                    // The higher up the hill, the higher it rings. The river has made that hill what it is.
+                    float partial = 3.0 + floor(clamp(bed_of(c, 0), 0.0, 0.25) * 44.0 + 2.5 * chance(dice + 3u));
+                    const float grounds[5] = float[5](8.0, 9.0, 7.0, 10.0, 6.0);
+                    hertz = 12.25 * grounds[uint(told[0].x / 8.0) % 5u] * partial * (1.0 + 0.006 * (chance(dice + 4u) - 0.5));
+                    lasts = 0.25 + 1.5 * pow(hertz / 196.0, -0.8);
+                    loud = 0.55 * near(p) * pow(hertz / 196.0, -0.5) * (0.4 + 0.6 * chance(dice + 5u));
+                }
+            }
+            start = n + uint(chance(dice + 6u) * float(when[2]));
+        }
+    }
+    voices[now_] = uintBitsToFloat(start);
+    voices[now_ + 1u] = hertz;
+    voices[now_ + 2u] = loud;
+    voices[now_ + 3u] = lasts;
+}
+
+/** What is so all round the ear: rushing water, muddy water, and beds that have run dry. */
+void feel()
+{
+    vec3 sum = vec3(0.0);
+    for (uint k = 0u; k < 196u; ++k) {
+        vec2 p = ear.xz + (vec2(k % 14u, k / 14u) - 6.5) * 0.065;
+        if (any(greaterThan(abs(p), vec2(0.99))))
+            continue;
+        ivec2 c = cell_of(p);
+        float deep = bed_of(c, 1);
+        float water = smoothstep(0.0006, 0.003, deep);
+        float much = near(p);
+        sum.x += much * water * smoothstep(0.1, 0.8, speed(c, deep));
+        sum.y += much * water * smoothstep(0.15, 0.9, bed_of(c, 2) / max(deep, 0.001));
+        sum.z += much * (1.0 - water) * smoothstep(0.45, 0.95, bed_of(c, 3));
+    }
+    vec3 was = vec3(voices[slot(1u) + RUSH], voices[slot(1u) + MUD], voices[slot(1u) + DRY]);
+    vec3 is = begins() ? vec3(0.0) : mix(was, sum / 14.0, 0.02);
+    voices[slot(0u) + RUSH] = is.x;
+    voices[slot(0u) + MUD] = is.y;
+    voices[slot(0u) + DRY] = is.z;
+}
+
+float level(uint n, float part) { return mix(voices[slot(2u) + n], voices[slot(1u) + n], part); }
+
+/** Noise with nothing above a chosen height. */
+float hiss(uint n, uint wide, uint salt)
+{
+    float f = smoothstep(0.0, 1.0, float(n % wide) / float(wide));
+    return mix(chance(n / wide + salt), chance(n / wide + 1u + salt), f) * 2.0 - 1.0;
+}
+
+/** A piece of what was sung lately, backwards and slower, and then another piece. */
+float again(uint n, uint who)
+{
+    uint wide = 9000u + 3100u * who;
+    uint at = n % wide;
+    uint piece = n / wide;
+    float part = float(at) / float(wide);
+    uint ago = 6000u + uint(chance(piece * 31u + who * 977u) * 180000.0) + at + uint(0.5 * float(at));
+    float window = smoothstep(0.0, 0.35, part) * (1.0 - smoothstep(0.55, 1.0, part));
+    return n > ago ? window * voices[ECHO + (n - ago) % LATELY] : 0.0;
+}
+
+/** A float as the two halves of a double. */
+uvec2 wide(float x)
+{
+    uint b = floatBitsToUint(x);
+    if ((b & 0x7f800000u) == 0u)
+        return uvec2(0u);
+    return uvec2((b & 7u) << 29u,
+        (b & 0x80000000u) | ((((b >> 23u) & 255u) + 896u) << 20u) | ((b & 0x7fffffu) >> 3u));
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= when[2])
+        return;
+    for (uint v = i; v < VOICES; v += when[2])
+        listen(v);
+    if (i == 0u)
+        feel();
+
+    uint n = when[0] * when[2] + i;
+    float part = (float(i) + 0.5) / float(when[2]);
+    float bubbles = 0.0;
+    float bells = 0.0;
+    for (uint v = 0u; v < VOICES; ++v) {
+        uint at = slot(1u) + v * 4u;
+        float loud = voices[at + 2u];
+        uint start = floatBitsToUint(voices[at]);
+        if (loud <= 0.0 || n < start)
+            continue;
+        float t = float(n - start) / second();
+        float hertz = voices[at + 1u];
+        float lasts = voices[at + 3u];
+        float rings = loud * exp(-t / lasts) * smoothstep(0.0, 1.2 / hertz, t) * (1.0 - smoothstep(5.5, 6.8, t / lasts));
+        if (v < BUBBLES)
+            bubbles += rings * sin(TAU * hertz * t * (1.0 + 0.09 * t / lasts));
+        else
+            bells += rings * sin(TAU * hertz * t);
+    }
+    float rush = level(RUSH, part);
+    float mud = level(MUD, part);
+    float dry = level(DRY, part);
+    float rushes = rush * (0.25 + 1.0 * surge(ear.xz)) * (hiss(n, 7u, 0u) - hiss(n + 9u, 19u, 900u)) * 0.22;
+    float sung = 0.62 * bubbles + 0.46 * bells;
+    voices[ECHO + n % LATELY] = begins() ? 0.0 : sung;
+
+    // The dry bed goes over what it sang.
+    float remembers = smoothstep(0.02, 0.30, dry) * (again(n, 0u) + again(n, 1u) + again(n, 2u));
+    float whole = tanh(sung + 0.5 * rushes + 1.1 * remembers);
+    // Soil in the water takes the edges off it, step by step.
+    float steps = mix(2048.0, 14.0, pow(smoothstep(0.02, 0.6, mud), 0.4));
+    float heard = mix(whole, floor(whole * steps + 0.5) / steps, 0.55 * smoothstep(0.02, 0.35, mud));
+    block[i] = wide(begins() ? 0.0 : 0.8 * heard);
+}

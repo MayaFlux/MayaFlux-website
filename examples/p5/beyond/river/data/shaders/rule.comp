@@ -1,0 +1,47 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// The ground, with water for its only neighbour. x is how alive a grain is, y what it has to live on, z how ripe,
+// and w how high the land was here before any water came.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+#define BED_SET 0
+#define BED 2
+#include "include/bed.glsl"
+layout(set = 0, binding = 3, std430) readonly buffer Told { vec4 told[]; };
+layout(push_constant) uniform PC { uint width; uint height; } pc;
+const int SIDE = 1152;
+
+vec4 cell_at(ivec2 c)
+{
+    ivec2 k = clamp(c, ivec2(0), ivec2(SIDE - 1));
+    return before[k.y * SIDE + k.x];
+}
+
+void main()
+{
+    ivec2 c = ivec2(gl_GlobalInvocationID.xy);
+    if (c.x >= SIDE || c.y >= SIDE)
+        return;
+    uint i = uint(c.y * SIDE + c.x);
+    vec4 cell = before[i];
+    vec2 p = (vec2(c) + 0.5) / float(SIDE) * 2.0 - 1.0;
+    float seconds = told[0].y;
+    float deep = bed_at(p, 1);
+    float wet = smoothstep(0.12, 0.6, bed_at(p, 3));
+    float drowns = smoothstep(0.0010, 0.0030, deep);
+
+    float others = 0.25 * (cell_at(c + ivec2(3, 0)).x + cell_at(c - ivec2(3, 0)).x
+        + cell_at(c + ivec2(0, 3)).x + cell_at(c - ivec2(0, 3)).x);
+    float life = mix(cell.x, others, 0.02);
+    // Something always comes up where it is wet, here and there.
+    life = max(life, 0.10 * wet * (1.0 - drowns) * step(0.70, rough(p * 34.0)) * step(0.6, chance(i)));
+    life += 0.55 * life * (1.0 - life) * wet * smoothstep(0.15, 0.5, cell.y) * seconds;
+    life -= (0.05 + 0.5 * (1.0 - wet) + 3.0 * drowns) * life * seconds;
+    float soil = cell.y - 0.05 * life * seconds + 0.06 * wet * (1.0 - cell.y) * seconds;
+    float ripe = cell.z + (smoothstep(0.45, 0.8, life) - cell.z) * 0.15 * seconds;
+    float was = told[0].z > 0.5 ? bed_at(p, 0) : cell.w;
+    after[i] = vec4(clamp(vec3(life, soil, ripe), 0.0, 1.0), was);
+}
