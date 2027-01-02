@@ -1,7 +1,7 @@
 ---
 title: "Coming from p5.js"
 url: "/onboarding/p5js/"
-description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it. Then a single stroke that is made of itself, and becomes a forest, cut stone, ink in water, a flock, and your own picture."
+description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it. Then a single stroke that is made of itself, and becomes a forest, cut stone, ink in water, a flock, and your own picture. And what such programs are, if they are not sketches."
 automatedDiscovery: true
 navigation:
   parent: "/onboarding/"
@@ -9,9 +9,14 @@ navigation:
 compatibility: "0.6.1"
 ---
 
+import BigClaim from '../../../components/BigClaim.astro';
 import ExampleDownload from '../../../components/ExampleDownload.astro';
 import FilmParts from '../../../components/FilmParts.astro';
+import MarkPairs from '../../../components/MarkPairs.astro';
+import MarkScale from '../../../components/MarkScale.astro';
+import MarkSeed from '../../../components/MarkSeed.astro';
 import MediaFrame from '../../../components/MediaFrame.astro';
+import OtherQuestions from '../../../components/OtherQuestions.astro';
 import PlayerStep from '../../../components/PlayerStep.astro';
 import P5Sketch from '../../../components/P5Sketch.astro';
 import PieceSet from '../../../components/PieceSet.astro';
@@ -24,7 +29,8 @@ import { Code } from 'astro:components';
 
 export const works = [
   { id: 'a-body', title: 'Somebody', hint: 'A million cells that remember you, and five other places to put them.', accent: 'mint' },
-  { id: 'a-stroke', title: 'One mark', hint: 'A stroke made of itself, and what else it can be made into.', accent: 'amber' },
+  { id: 'a-stroke', title: 'One mark', hint: 'A stroke, and six things it became that are not a stroke.', accent: 'amber' },
+  { id: 'beyond', title: 'Beyond the sketch', hint: 'What these are, if they are not sketches.', accent: 'lavender' },
 ];
 
 export const made = [
@@ -48,6 +54,8 @@ export const marks = [
 _Work in progress. For people who sketch in p5.js. The programs run on MayaFlux 0.6.1._
 
 You drew one circle, and then you wanted a thousand. Somewhere on the way up it stops being a lot of circles and turns into something else. This page is about that place, and about the machine you already own, which can take you there.
+
+<BigClaim href="#beyond" more="Beyond the sketch">From here on, it is no longer a sketch.</BigClaim>
 
 <SubjectTabs id="works" label="Works" subjects={works}>
 
@@ -492,6 +500,104 @@ Give it somebody you know. Scroll with the pointer on an eye, and you go there. 
 One stroke, and a few questions: where do they go, what are they made of, do they stay, and what have they seen. None of the answers looks like the others, and all of them are still that stroke.
 
 <ExampleDownload bundle="p5-mark" label="Download the programs" float={false} />
+
+</PieceSet>
+
+<Fragment slot="theory">
+
+<PieceSet accent="amber" note="Idea">
+
+## It only began as a stroke
+
+A stroke can get longer, or thicker, or take another colour. You can set it in motion, and repeat it a thousand times. It is still a stroke, and something has been done to it. Most things are made from other things in this way: what it began as says what may become of it.
+
+None of these programs does anything to the stroke. Each takes something from it, and goes where a stroke cannot go: into weight, into fright, into glass. A moment after you let go in the water, nothing asks for the line any more. What there is now is water that was pushed.
+
+### What it is, once it is in there
+
+It is 512 moments, and each of them is four numbers. Press one, and see what it became.
+
+<MarkSeed />
+
+Nothing in those numbers says ink. Three of the six never ask how quick you were. Another makes of it the push that everything after depends on. A number does not bring its meaning along. It is given one where it arrives.
+
+### Why nothing is in the way
+
+Between a mouse and a ray of light in a crystal there are usually four or five worlds, each with its own idea of what a thing is, and something has to be converted at every border. These are the reasons why there are no borders here.
+
+<MarkScale />
+
+- **It stays where it is worked on.** The water writes down how it moves, every drop reads that, and the picture reads where the drops are, all in the same memory on the graphics card. Nothing is brought home in between. So millions of things can turn into something else, and none of them has to travel for it.
+- **It has an address.** A shader can be handed the place where another one keeps its work, and go and look there. Vulkan calls this a buffer device address. What you write today can read something you had not thought of yet when you wrote the rest.
+- **It is strict about what a number is, and never asks what it is for.** Four floats are four floats, and that is checked at every step. Whether they are a colour, a place, a push or a way of being turned is for whoever reads them.
+- **Nobody waits for anybody.** A hand, a sound, a falling stone and a picture each go at their own pace. What one has for another is put down whole and picked up without a lock, so one more can join while the others go on.
+
+None of that says where the work has to be. In the cut stone, the falling is worked out on the processor and the light on the card, in one program, because that was easier to think about.
+
+### One route each
+
+Each of the six is one way through, made so that you can see that there is a way. It is not what a stroke can become. It is not even all that this one route can become.
+
+- **The forest** asks where the next one grows. Let it grow away from its neighbours, along a street, or down, and it is a lung, a city, or roots.
+- **The stone** asks what rests on what. Build a bridge of it, or a family, or a sentence, and strike it somewhere.
+- **The water** asks what is heavier. Let some of it be warm, and it is weather. Let it thicken, and it is marble.
+- **The flock** asks who is near. Give them something to be hungry for as well, and it is a market on a Saturday.
+- **The picture** asks which stroke belongs here. Ask that of a film, and it has to change its mind all the time. Ask it of a voice, and the strokes are syllables.
+- **Made of itself** asks what a part is. Put another mark on every level, and going in is a journey through a whole notebook.
+
+That is one at a time. But they all read the same kind of numbers, so any of them can read another. Press two.
+
+<MarkPairs />
+
+Six routes make fifteen pairs, and we have made none of them. With a seventh there are twenty-one, and the seventh is yours.
+
+### The seed, and not the ceiling
+
+It could have been your signature, a coastline, a fever chart, or the way you walked home. The programs would not know the difference. They ask for a place, for a width, and for how quick.
+
+So there is not much to find out by asking what else can be done to a stroke. Ask what it weighs. Ask what it is afraid of, what grows on it, and what it breaks into. Every one of those is a program, and none of them has to look like where it came from.
+
+<BigClaim>What it began as is not what it has to be.</BigClaim>
+
+</PieceSet>
+
+</Fragment>
+
+</Subject>
+
+<Subject id="beyond" title="Beyond the sketch" accent="lavender">
+
+<PieceSet accent="lavender" note="Idea">
+
+## Beyond the sketch
+
+<BigClaim>A sketch makes the next picture. These go on without one.</BigClaim>
+
+There is a way of thinking that comes with a sketch, and it is a good one. There is a picture, and a loop that makes the next. Whatever is in the program is in there for the picture: a position, so that something can be drawn at it, and a colour, so that it can be seen.
+
+Somebody and One mark began there, in the two sketches on this page. They did not go on by doing more of it. At some point the picture stopped being what the program is for.
+
+<OtherQuestions />
+
+### It is there when nobody looks
+
+Strike the crystal and turn away. The pieces are still coming down. They knock against each other, and lie where they came to rest, on the side they fell on. Come back, and the heap is how you left it, and not how somebody drew it for your return.
+
+[Somebody](#a-body) keeps the place where you were kind. [The flock](#a-flock) is afraid for twenty seconds, whether you stay to see it or not.
+
+### The picture is one of the things you can ask
+
+In [the water](#let-go-in-water), every one of two million places knows how fast it is moving and where it is pressed. The ink is one way to see some of that. You could ask for the sound instead, or for the force on a boat, or for the quietest corner. The water would not have to be told.
+
+So the picture can change completely, and nothing underneath has changed. And something can change underneath that no picture shows yet.
+
+### It has no last version
+
+A drawing is finished when it looks right. A place is not finished. Something can move in, and what was there has to get along with it. That is why [any two of these](#one-route-each) make a third, and why none of them is a good place to stop.
+
+### What to bring
+
+You do not have to begin with something large. Both of these began with what a mouse can do in a second. Bring a gesture, a sentence, a photograph, half a melody. Then do not ask how it should look. Ask what it would do, if it were there.
 
 </PieceSet>
 

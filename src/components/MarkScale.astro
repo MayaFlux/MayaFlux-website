@@ -1,0 +1,30 @@
+---
+// What the program of Let go in water sends for one picture, and what the water is made of, drawn to one scale by area.
+const cells = 168 * 144 * 96;
+const sent = (220 + 512 + 4) * 16; // the list that water.glsl calls told
+const held = cells * (4 * 16 + 5 * 4); // two places each for velocity and ink, two for pressure and weight, one for divergence
+const side = 460;
+const dot = side * Math.sqrt(sent / held);
+---
+<figure class="mark-scale not-content">
+  <svg viewBox={`0 0 1000 ${side + 20}`} role="img" aria-label={`A large square for ${Math.round(held / 1e6)} megabytes of water, and beside it a dot for the ${Math.round(sent / 1e3)} kilobytes that the program sends`}>
+    <rect class="held" x="0" y="10" width={side} height={side} />
+    <rect class="sent" x={side + 60} y={10 + side / 2 - dot / 2} width={dot} height={dot} />
+    <text x={side + 84} y={10 + side / 2 - 34}>your hand, your stroke, the time</text>
+    <text class="much" x={side + 84} y={10 + side / 2 + 12}>{Math.round(sent / 1e3)} kilobytes, for every picture</text>
+    <text x="28" y="56">the water, and the ink in it</text>
+    <text class="much" x="28" y="102">{Math.round(held / 1e6)} megabytes that stay</text>
+  </svg>
+  <figcaption>Let go in water, drawn to scale.</figcaption>
+</figure>
+
+<style>
+  .mark-scale { margin: 1.8rem 0 2.4rem; }
+  .mark-scale svg { display: block; inline-size: 100%; }
+  .mark-scale .held { fill: color-mix(in srgb, var(--study-accent) 16%, var(--bg-alt)); stroke: color-mix(in srgb, var(--study-accent) 45%, var(--border)); }
+  .mark-scale .sent { fill: var(--text); }
+  .mark-scale text { fill: var(--text-light); font: 22px Georgia, "Times New Roman", serif; }
+  .mark-scale .much { fill: var(--text); font-size: 30px; }
+  .mark-scale figcaption { margin-block-start: 0.5rem; color: var(--text-light); font: 0.98rem / 1.45 Georgia, "Times New Roman", serif; }
+  @media (max-width: 40rem) { .mark-scale text { font-size: 30px; } .mark-scale .much { font-size: 34px; } }
+</style>

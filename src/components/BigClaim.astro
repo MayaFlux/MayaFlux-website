@@ -1,0 +1,15 @@
+---
+// One sentence that a page stands on, set large. With an href it leads to where it is argued.
+interface Props { href?: string; more?: string; }
+const { href, more } = Astro.props;
+---
+<div class="big-claim">
+  <p><slot /></p>
+  {href && <a href={href}>{more} <span aria-hidden="true">→</span></a>}
+</div>
+
+<style>
+  .big-claim { margin-block: 2.6rem 3rem; font-family: Georgia, "Times New Roman", serif; }
+  .big-claim p { max-inline-size: 24ch; margin: 0; color: var(--text); font-size: clamp(2.1rem, 5.4vw, 4.2rem); line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
+  .big-claim a { display: inline-block; margin-block-start: 1.1rem; font-size: 1.15rem; }
+</style>
