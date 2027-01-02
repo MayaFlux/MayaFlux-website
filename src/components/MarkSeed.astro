@@ -1,0 +1,117 @@
+---
+// What a stroke is once it is in the program, and what each of its numbers became in the six programs of One mark. The traces are the stroke the programs open with, worked out as src/mark.hpp does it. Press a number to read it through all six; without script all of it is open in turn.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const hand = [[-0.42, -0.95, 0.012], [-0.5, -0.45, 0.07], [-0.46, 0.15, 0.1], [-0.22, 0.68, 0.092], [0.18, 0.9, 0.07], [0.5, 0.7, 0.052], [0.52, 0.38, 0.034], [0.34, 0.24, 0.004]];
+const through = (t: number) => {
+  const at = Math.min(Math.max(t, 0), 1) * (hand.length - 1);
+  const n = Math.min(Math.floor(at), hand.length - 2);
+  const p = (k: number) => hand[Math.min(Math.max(k, 0), hand.length - 1)];
+  const u = at - n;
+  return [0, 1, 2].map((i) => 0.5 * (2 * p(n)[i] + (p(n + 1)[i] - p(n - 1)[i]) * u
+    + (2 * p(n - 1)[i] - 5 * p(n)[i] + 4 * p(n + 1)[i] - p(n + 2)[i]) * u * u
+    + (3 * (p(n)[i] - p(n + 1)[i]) + p(n + 2)[i] - p(n - 1)[i]) * u * u * u));
+};
+const moments = Array.from({ length: 128 }, (_, n) => {
+  const t = n / 127;
+  const [x, y, wide] = through(t);
+  const [a, b] = [through(t + 0.01), through(t - 0.01)];
+  return { x, y, wide, hurry: Math.hypot(a[0] - b[0], a[1] - b[1]) };
+});
+const scaled = (of: (m: typeof moments[number]) => number) => {
+  const all = moments.map(of);
+  const [low, high] = [Math.min(...all), Math.max(...all)];
+  return all.map((v, n) => `${n ? 'L' : 'M'}${(n / 127 * 600).toFixed(1)} ${(52 - (v - low) / (high - low) * 46).toFixed(1)}`).join('');
+};
+const edge = (side: number) => moments.map((m, n) => {
+  const [a, b] = [moments[Math.min(n + 1, 127)], moments[Math.max(n - 1, 0)]];
+  const long = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  return `${(150 + 130 * (m.x - side * (a.y - b.y) / long * m.wide)).toFixed(1)} ${(150 - 130 * (m.y + side * (a.x - b.x) / long * m.wide)).toFixed(1)}`;
+});
+const outline = `M${edge(1).join('L')}L${edge(-1).reverse().join('L')}Z`;
+
+const numbers = [
+  { id: 'where', name: 'Where', note: 'two numbers', traces: [scaled((m) => m.x), scaled((m) => m.y)] },
+  { id: 'wide', name: 'How wide', note: 'one number', traces: [scaled((m) => m.wide)] },
+  { id: 'quick', name: 'How quick', note: 'one number', traces: [scaled((m) => m.hurry)] },
+];
+const routes = [
+  { image: 'mark', title: 'Made of itself', where: 'where a smaller mark lies', wide: 'how large the smaller ones are', quick: 'where the ink runs dry' },
+  { image: 'forest', title: 'A forest', where: 'the line of a trunk, a branch and a leaf', wide: 'how thick the wood is', quick: '' },
+  { image: 'stones', title: 'Cut stone', where: 'what rests on what', wide: 'how large a crystal grows', quick: '' },
+  { image: 'water', title: 'Let go in water', where: 'where the ink hangs before it falls', wide: 'how much of it there is', quick: 'how hard the water is pushed' },
+  { image: 'flock', title: 'A flock', where: 'the place each of them goes home to', wide: 'how many sit side by side', quick: '' },
+  { image: 'picture', title: 'Your own picture', where: 'the way of the brush', wide: 'how much of the face one stroke covers', quick: 'where the first stroke runs dry' },
+] as const;
+---
+<mark-seed class="mark-seed not-content">
+  <div class="mark-seed__numbers">
+    <svg class="stroke" viewBox="0 0 300 300" role="img" aria-label="The stroke that the programs open with, a tall hook"><path d={outline} /></svg>
+    <div class="traces">
+      {numbers.map(({ id, name, note, traces }) => (
+        <button type="button" data-number={id}>
+          <span><strong>{name}</strong><small>{note}</small></span>
+          <svg viewBox="0 -2 600 58" preserveAspectRatio="none" aria-hidden="true">{traces.map((d) => <path d={d} />)}</svg>
+        </button>
+      ))}
+    </div>
+  </div>
+  <ol>
+    {routes.map((route) => (
+      <li>
+        <img src={`${base}/images/onboarding/p5-${route.image}.jpg`} alt="" loading="lazy" decoding="async" />
+        <strong>{route.title}</strong>
+        {numbers.map(({ id, name }) => {
+          const became = route[id as 'where' | 'wide' | 'quick'];
+          return <p data-of={id} class:list={{ none: !became }}><span class="which">{name}: </span>{became || 'never asked for'}</p>;
+        })}
+      </li>
+    ))}
+  </ol>
+</mark-seed>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('mark-seed')) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-number]')];
+    const show = (id: string) => {
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.number === id)));
+      root.querySelectorAll<HTMLElement>('[data-of]').forEach((line) => { line.hidden = line.dataset.of !== id; });
+    };
+    buttons.forEach((button) => button.addEventListener('click', () => show(button.dataset.number!)));
+    root.classList.add('is-live');
+    show('where');
+  }
+</script>
+
+<style>
+  .mark-seed { display: block; margin-block: 2rem 2.6rem; font-family: Georgia, "Times New Roman", serif; }
+  .mark-seed__numbers { display: grid; grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 4vw, 3.5rem); }
+  .stroke { display: block; inline-size: 100%; }
+  .stroke path { fill: var(--text); }
+  .traces { display: grid; gap: 0.5rem; }
+  .traces button { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: 1.2rem; min-block-size: 44px; padding: 0.7rem 1rem; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text); font: inherit; text-align: start; }
+  .is-live .traces button { border-color: var(--border); cursor: pointer; }
+  .is-live .traces button:hover { border-color: var(--text-light); }
+  .traces button[aria-pressed="true"] { border-color: color-mix(in srgb, var(--study-accent) 60%, var(--border)); background: color-mix(in srgb, var(--text) 6%, transparent); }
+  .traces button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .traces strong { display: block; font-size: 1.3rem; font-weight: 400; }
+  .traces small { color: var(--text-light); font-size: 0.95rem; }
+  .traces svg { inline-size: 100%; block-size: 3.4rem; overflow: visible; }
+  .traces path { fill: none; stroke: var(--text-light); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  .traces button[aria-pressed="true"] path { stroke: var(--study-accent); }
+  .mark-seed ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8rem 1.4rem; margin: 2.2rem 0 0; padding: 0; list-style: none; }
+  .mark-seed li { margin: 0; }
+  .mark-seed li::marker { content: ""; }
+  .mark-seed img { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .mark-seed li strong { display: block; margin-block: 0.7rem 0.15rem; color: var(--text-light); font-size: 1rem; font-weight: 400; }
+  .mark-seed li p { margin: 0; color: var(--text); font-size: 1.28rem; line-height: 1.3; text-wrap: balance; }
+  .mark-seed li p.none { color: var(--text-light); font-style: italic; }
+  .mark-seed [hidden], .is-live .which { display: none; }
+  .mark-seed:not(.is-live) li p { font-size: 1.05rem; }
+  @media (max-width: 48rem) {
+    .mark-seed__numbers { grid-template-columns: minmax(0, 1fr); }
+    .stroke { max-inline-size: 11rem; }
+    .traces button { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.7rem; }
+    .mark-seed ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 0.9rem; }
+    .mark-seed li p { font-size: 1.1rem; }
+  }
+</style>

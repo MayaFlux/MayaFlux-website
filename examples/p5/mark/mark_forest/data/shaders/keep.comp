@@ -1,0 +1,15 @@
+#version 460
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// The mark stays as it was made.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+layout(push_constant) uniform PC { uint width; uint height; } pc;
+
+void main()
+{
+    uvec2 me = gl_GlobalInvocationID.xy;
+    if (me.x < pc.width && me.y < pc.height)
+        after[me.y * pc.width + me.x] = before[me.y * pc.width + me.x];
+}

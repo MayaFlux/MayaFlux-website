@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>One mark, in p5.js</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #e9e5d9; }
+canvas { display: block; touch-action: none; }
+</style>
+</head>
+<body>
+<script src="sketch.js"></script>
+<script src="../p5.min.js"></script>
+<script>
+// The page that holds the sketch turns its rules on and off, and lets it rest while nobody sees it.
+addEventListener('message', ({ data, origin }) => {
+  if (origin !== location.origin || !data) return;
+  if (data.rule in on) on[data.rule] = data.value;
+  if (data.run === true) window.loop?.();
+  if (data.run === false) window.noLoop?.();
+});
+</script>
+</body>
+</html>

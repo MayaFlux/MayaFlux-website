@@ -1,0 +1,17 @@
+#version 460
+layout(local_size_x = 256) in;
+
+// What the bed reads of the flow.
+
+layout(set = 0, binding = 0, std430) readonly buffer Cells { vec4 cells[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer Seen { float seen[]; };
+layout(push_constant) uniform PC { uint width; uint height; float extent; float point_size; } pc;
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height)
+        return;
+    for (uint n = 0u; n < 18u; ++n)
+        seen[i * 18u + n] = n < 4u ? cells[i][n] : 0.0;
+}

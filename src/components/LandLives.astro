@@ -1,0 +1,73 @@
+---
+// How much of the ground is alive, second by second, for each way of tying it, in Let go unless other runs are given. Measured with the program itself: the same hand gives it life for four seconds, and then nobody touches it. Without script it is the drawings and the words.
+import letGo from '../data/let-go-lives.json';
+
+interface Props { runs?: typeof letGo }
+const { runs = letGo } = Astro.props;
+
+const WIDE = 300;
+const HIGH = 92;
+const most = Math.max(...runs.flatMap(({ alive }) => alive));
+const x = (second: number) => +((second / (runs[0].alive.length - 1)) * WIDE).toFixed(1);
+const y = (alive: number) => +(HIGH - (alive / most) * (HIGH - 6)).toFixed(1);
+const line = (alive: number[]) => alive.map((value, second) => `${second ? 'L' : 'M'}${x(second)} ${y(value)}`).join('');
+const share = (value: number) => (value < 0.0005 ? 'nothing alive' : `${(value * 100).toFixed(1)}% alive`);
+---
+<land-lives class="land-lives not-content">
+  {runs.map(({ name, threads, says, alive }) => (
+    <figure data-alive={alive.join(' ')}>
+      <figcaption><strong>{name}</strong><span>{threads}</span></figcaption>
+      <svg viewBox={`0 -4 ${WIDE} ${HIGH + 8}`} role="img" aria-label={`${name}: ${says}`}>
+        <rect class="hand" x={x(1)} y="0" width={x(4)} height={HIGH} />
+        <path class="ground" d={`M0 ${HIGH}H${WIDE}`} />
+        <path class="area" d={`${line(alive)}L${WIDE} ${HIGH}L0 ${HIGH}Z`} />
+        <path class="line" d={line(alive)} />
+        <path class="now" d={`M0 0V${HIGH}`} visibility="hidden" />
+      </svg>
+      <p class="reads" aria-hidden="true" data-reads>two minutes, and at most {share(Math.max(...alive))}</p>
+      <p>{says}</p>
+    </figure>
+  ))}
+</land-lives>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('land-lives')) {
+    const figures = [...root.querySelectorAll<HTMLElement>('figure')].map((figure) => ({
+      svg: figure.querySelector('svg')!, now: figure.querySelector('.now')!, reads: figure.querySelector<HTMLElement>('[data-reads]')!,
+      rest: figure.querySelector('[data-reads]')!.textContent, alive: figure.dataset.alive!.split(' ').map(Number),
+    }));
+    // One moment, read in all of them at once.
+    const read = (part?: number) => figures.forEach(({ now, reads, rest, alive }) => {
+      now.setAttribute('visibility', part === undefined ? 'hidden' : 'visible');
+      if (part === undefined) { reads.textContent = rest; return; }
+      const second = Math.round(part * (alive.length - 1));
+      now.setAttribute('transform', `translate(${(second / (alive.length - 1)) * 300} 0)`);
+      const share = alive[second] < 0.0005 ? 'nothing alive' : `${(alive[second] * 100).toFixed(1)}% alive`;
+      reads.textContent = `${Math.floor(second / 60)}:${String(second % 60).padStart(2, '0')}, ${share}`;
+    });
+    figures.forEach(({ svg }) => {
+      svg.addEventListener('pointermove', (event) => {
+        const box = svg.getBoundingClientRect();
+        read(Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1));
+      });
+      svg.addEventListener('pointerleave', () => read());
+    });
+  }
+</script>
+
+<style>
+  .land-lives { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.2rem 2.4rem; margin-block: 2rem 2.6rem; font-family: Georgia, "Times New Roman", serif; }
+  .land-lives figure { margin: 0; }
+  .land-lives figcaption { display: grid; gap: 0.1rem; margin: 0 0 0.7rem; color: var(--text); text-align: start; }
+  .land-lives strong { font-size: 1.35rem; font-weight: 400; letter-spacing: -0.015em; }
+  .land-lives figcaption span { color: var(--text-light); font-size: 1rem; }
+  .land-lives svg { display: block; inline-size: 100%; overflow: visible; }
+  .land-lives path { fill: none; vector-effect: non-scaling-stroke; }
+  .land-lives .hand { fill: color-mix(in srgb, var(--text) 9%, transparent); }
+  .land-lives .ground { stroke: var(--border); stroke-width: 1; }
+  .land-lives .area { fill: color-mix(in srgb, var(--study-accent) 16%, transparent); }
+  .land-lives .line { stroke: var(--study-accent); stroke-width: 2; stroke-linejoin: round; }
+  .land-lives .now { stroke: var(--text); stroke-width: 1; }
+  .land-lives p { margin: 0.5rem 0 0; color: var(--text); font-size: 1.05rem; line-height: 1.45; }
+  .land-lives .reads { margin-block-start: 0.4rem; color: var(--text-light); font: 0.82rem / 1.4 var(--font-mono); }
+</style>

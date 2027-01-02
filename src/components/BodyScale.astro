@@ -1,0 +1,157 @@
+---
+// The sentence about fright in the rule of Somebody, on 2,000 cells and on 200,000, with the same two strikes. Worked out in the page, with a calm rim. Measured at this place, as long as 30 s each: the small one never kept going, in 1,020 runs with the second blow 22 to 55 steps behind the first fright. The large one always did, for 15 to 40 steps. With both blows anywhere, 163 of 3,000 kept going on the small one and 9 of 21 on the large one.
+const sizes = [
+  { across: 58, down: 36, name: '2,000 cells' },
+  { across: 566, down: 354, name: '200,000 cells' },
+];
+---
+<body-scale class="body-scale not-content">
+  <div class="body-scale__two">
+    {sizes.map(({ across, down, name }) => (
+      <figure>
+        <figcaption><strong>{name}</strong><span data-says>quiet</span></figcaption>
+        <canvas width={across} height={down} role="img" aria-label={across < 100 ? 'A sheet of coarse cells. A fright runs over it once and is gone' : 'A sheet of fine cells. The same fright runs over it, curls round its own end, and goes on turning'}></canvas>
+      </figure>
+    ))}
+  </div>
+  <div class="body-scale__do" data-markdown-exclude="true">
+    <button type="button" data-strike>Strike both</button>
+    <span>Two blows, the second close behind the first fright.</span>
+  </div>
+</body-scale>
+
+<script>
+  const BEHIND = 30; // how many steps after the first fright has passed there the second blow falls
+
+  class Sheet {
+    fear: Float32Array; tired: Float32Array; nextFear: Float32Array; nextTired: Float32Array;
+    picture: ImageData; draw: CanvasRenderingContext2D; says: HTMLElement;
+    wide: number; high: number; steps = 0; second = 0; afraid = false;
+
+    constructor(figure: HTMLElement) {
+      const canvas = figure.querySelector('canvas')!;
+      this.says = figure.querySelector('[data-says]')!;
+      this.wide = canvas.width;
+      this.high = canvas.height;
+      const all = this.wide * this.high;
+      [this.fear, this.tired, this.nextFear, this.nextTired] = [0, 1, 2, 3].map(() => new Float32Array(all)) as [Float32Array, Float32Array, Float32Array, Float32Array];
+      this.draw = canvas.getContext('2d', { alpha: false })!;
+      this.picture = this.draw.createImageData(this.wide, this.high);
+      this.show();
+    }
+
+    begin() {
+      this.fear.fill(0);
+      this.tired.fill(0);
+      this.steps = this.second = 0;
+      this.afraid = true;
+      this.strike(0.06);
+    }
+
+    strike(x: number) {
+      for (let j = 3; j < this.high - 3; j += 1) for (let i = 3; i < this.wide - 3; i += 1) {
+        if (Math.hypot(i - x * this.wide, j - this.high / 2) < 0.14 * this.high) this.fear[j * this.wide + i] = this.tired[j * this.wide + i] = 1;
+      }
+    }
+
+    /** Be afraid if a neighbour is, and then be tired of it for a while. */
+    go() {
+      if (!this.afraid) return;
+      const { fear, tired, nextFear, nextTired, wide, high } = this;
+      this.steps += 1;
+      if (this.steps === this.second) this.strike(0.4);
+      const turn = Math.random();
+      const near = Int32Array.from({ length: 8 }, (_, k) => {
+        const a = ((k + turn) / 8) * Math.PI * 2;
+        return Math.round(Math.cos(a) * 2.4) + wide * Math.round(Math.sin(a) * 2.4);
+      });
+      let most = 0;
+      for (let y = 3; y < high - 3; y += 1) for (let i = y * wide + 3, end = y * wide + wide - 3; i < end; i += 1) {
+        let f = fear[i] * 0.945;
+        let t = tired[i] * 0.965;
+        if (t < 0.08) {
+          let alarm = 0;
+          for (let k = 0; k < 8; k += 1) alarm = Math.max(alarm, fear[i + near[k]]);
+          if (alarm > 0.16) {
+            f = alarm;
+            t = 1;
+          }
+        }
+        nextFear[i] = f;
+        nextTired[i] = t;
+        if (f > most) most = f;
+      }
+      [this.fear, this.nextFear, this.tired, this.nextTired] = [nextFear, fear, nextTired, tired];
+      if (!this.second && this.tired[Math.round(high / 2) * wide + Math.round(0.4 * wide)] === 1) this.second = this.steps + BEHIND;
+      // Below this, nobody takes fright from it any more.
+      this.afraid = most > 0.16 || !this.second || this.steps < this.second;
+    }
+
+    show() {
+      const { picture, wide, high } = this;
+      const to = picture.data;
+      for (let y = 0; y < high; y += 1) for (let x = 0; x < wide; x += 1) {
+        const from = Math.min(Math.max(y, 3), high - 4) * wide + Math.min(Math.max(x, 3), wide - 4);
+        const at = (y * wide + x) * 4;
+        const f = this.fear[from];
+        const t = this.tired[from];
+        to[at] = 42 + 168 * f + 110 * t * (1 - f);
+        to[at + 1] = 50 + 180 * f + 14 * t * (1 - f);
+        to[at + 2] = 60 + 192 * f - 6 * t * (1 - f);
+        to[at + 3] = 255;
+      }
+      this.draw.putImageData(picture, 0, 0);
+      const seconds = Math.round(this.steps / 30);
+      this.says.textContent = !this.steps ? 'quiet' : this.afraid ? `afraid for ${seconds} s` : `over after ${seconds} s`;
+    }
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('body-scale')) {
+    const sheets = [...root.querySelectorAll('figure')].map((figure) => new Sheet(figure));
+    let seen = false;
+    let running = false;
+    let last = 0;
+    const frame = (at: number) => {
+      if (at - last >= 31) {
+        last = at;
+        sheets.forEach((sheet) => {
+          if (!sheet.afraid) return;
+          sheet.go();
+          sheet.show();
+        });
+      }
+      running = seen && sheets.some((sheet) => sheet.afraid);
+      if (running) requestAnimationFrame(frame);
+    };
+    const run = () => {
+      if (running || !seen) return;
+      running = true;
+      requestAnimationFrame(frame);
+    };
+    root.querySelector('[data-strike]')!.addEventListener('click', () => {
+      sheets.forEach((sheet) => sheet.begin());
+      run();
+    });
+    // It rests while it is out of sight.
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      run();
+    }).observe(root);
+  }
+</script>
+
+<style>
+  .body-scale { display: block; margin-block: 1.8rem 2.2rem; font-family: Georgia, "Times New Roman", serif; }
+  .body-scale__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.8rem, 2.5vw, 2rem); }
+  .body-scale figure { margin: 0; }
+  .body-scale canvas { display: block; inline-size: 100%; aspect-ratio: 8 / 5; image-rendering: pixelated; }
+  .body-scale figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin-block-end: 0.6rem; }
+  .body-scale strong { color: var(--text); font-size: clamp(1.3rem, 2.6vw, 2.1rem); font-weight: 400; letter-spacing: -0.02em; }
+  .body-scale figcaption span { color: var(--text-light); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .body-scale__do { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; margin-block-start: 1.1rem; }
+  .body-scale button { min-block-size: 44px; padding: 0.4rem 1.3rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-alt); color: var(--text); font: 600 0.88rem / 1.3 var(--font-mono); cursor: pointer; }
+  .body-scale button:hover { border-color: var(--text-light); }
+  .body-scale button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .body-scale__do span { color: var(--text-light); font-size: 1.05rem; }
+  @media (max-width: 40rem) { .body-scale__two { grid-template-columns: minmax(0, 1fr); } }
+</style>

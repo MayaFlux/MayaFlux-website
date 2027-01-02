@@ -1,0 +1,937 @@
+---
+title: "Coming from p5.js"
+url: "/onboarding/p5js/"
+description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it. Then a single stroke that is made of itself, and becomes a forest, cut stone, ink in water, a flock, and your own picture. And a land of four bodies that you tie together and then leave alone: what such programs are, if they are not sketches."
+automatedDiscovery: true
+navigation:
+  parent: "/onboarding/"
+  unlisted: true
+compatibility: "0.6.1"
+---
+
+import BigClaim from '../../../components/BigClaim.astro';
+import BodyScale from '../../../components/BodyScale.astro';
+import ExampleDownload from '../../../components/ExampleDownload.astro';
+import FilmParts from '../../../components/FilmParts.astro';
+import LandLives from '../../../components/LandLives.astro';
+import MarkPairs from '../../../components/MarkPairs.astro';
+import MarkScale from '../../../components/MarkScale.astro';
+import MarkSeed from '../../../components/MarkSeed.astro';
+import MediaFrame from '../../../components/MediaFrame.astro';
+import OtherQuestions from '../../../components/OtherQuestions.astro';
+import PlayerStep from '../../../components/PlayerStep.astro';
+import P5Sketch from '../../../components/P5Sketch.astro';
+import PieceSet from '../../../components/PieceSet.astro';
+import ProgramFiles from '../../../components/ProgramFiles.astro';
+import StepPlayer from '../../../components/StepPlayer.astro';
+import StudyProgram from '../../../components/StudyProgram.astro';
+import Subject from '../../../components/Subject.astro';
+import SubjectTabs from '../../../components/SubjectTabs.astro';
+import { Code } from 'astro:components';
+import hungryLives from '../../../data/hungry-lives.json';
+
+export const works = [
+  { id: 'a-body', title: 'Somebody', hint: 'A million cells that remember you, and five other places to put them.', accent: 'mint' },
+  { id: 'a-stroke', title: 'One mark', hint: 'A stroke, and six things it became that are not a stroke.', accent: 'amber' },
+  { id: 'beyond', title: 'Beyond the sketch', hint: 'A land that has to do without you, and what such programs are.', accent: 'lavender' },
+];
+
+export const made = [
+  { id: 'each-remembers', title: 'Each remembers', accent: 'mint', src: '/video/onboarding/p5-somebody.mp4', poster: '/images/onboarding/p5-somebody.jpg', alt: 'A grey, folded body of fine points. A strike sends a cloud of dust across it. Where it is stroked it opens into red and gold terraces. Then the view goes through the skin, into a chamber crossed by ridged columns, where the stroked part glows through the wall', caption: 'The hand is a script here. In the program it is yours. No sound yet.' },
+  { id: 'wound-round-itself', title: 'Wound round itself', accent: 'coral', src: '/video/onboarding/p5-wound.mp4', poster: '/images/onboarding/p5-wound.jpg', alt: 'A rope of grey and golden threads, tied into a knot. A strike bursts it into red, raw sinews that snap and whip about in every direction. Then they wind themselves up again, until it is whole', caption: 'It is one thread, all the way round, and it pulls itself together twice.' },
+  { id: 'no-end-of-them', title: 'No end of them', accent: 'blue', src: '/video/onboarding/p5-endless.mp4', poster: '/images/onboarding/p5-endless.jpg', alt: 'The same wound body, again and again in every direction, each with its terraces in the same place. A strike turns all of them to dust at once', caption: 'One hand, on all of them.' },
+  { id: 'a-throat', title: 'A throat', accent: 'rose', src: '/video/onboarding/p5-throat.mp4', poster: '/images/onboarding/p5-throat.jpg', alt: 'A long dark passage whose walls are the folds of the body, seen from within', caption: 'Going in, without going in.' },
+  { id: 'a-land', title: 'A land', accent: 'amber', src: '/video/onboarding/p5-land.mp4', poster: '/images/onboarding/p5-land.jpg', alt: 'A grey country under a black sky. Where the hand has been, red and gold terraced hills rise, and trees, flowers, stone houses and towers with lit windows grow on them. A blow strips the leaves and takes the walls apart, and they are put together again', caption: 'Everything that stands there stands on somebody who knows you.' },
+  { id: 'a-city-at-night', title: 'A city at night', accent: 'lavender', src: '/video/onboarding/p5-city.mp4', poster: '/images/onboarding/p5-city.jpg', alt: 'A lit room with nobody in it, seen through its window. Then the house, the street, and a city to the horizon. One part of it grows warm. A blow puts out the lights from street to street, and only the warm part stays lit. Back at the first window, somebody is standing in the room', caption: 'It begins and ends at the same window.' },
+];
+
+export const marks = [
+  { id: 'made-of-itself', title: 'Made of itself', accent: 'amber', src: '/video/onboarding/p5-mark.mp4', poster: '/images/onboarding/p5-mark.jpg', alt: 'A black ink stroke on light paper, shaped like a hook. Closer, it is a crowd of the same small stroke, one of them red, and that red one is a crowd too', caption: 'The red one is where you go.' },
+  { id: 'another-mark', title: 'Another mark', accent: 'coral', src: '/video/onboarding/p5-yours.mp4', poster: '/images/onboarding/p5-yours.jpg', alt: 'A new winding stroke is drawn over the empty paper. It settles in the middle, and opens into knots and chains made of itself', caption: 'Drawn while the program runs. The hand is a script.' },
+  { id: 'a-forest', title: 'A forest', accent: 'lime', src: '/video/onboarding/p5-forest.mp4', poster: '/images/onboarding/p5-forest.jpg', alt: 'The same hook stands up as a trunk. Branches, twigs and leaves grow out of it, all in its shape, and then there is a misty wood to walk through', caption: 'Trunk, branch, twig and leaf are the one stroke.' },
+  { id: 'cut-stone', title: 'Cut stone', accent: 'blue', src: '/video/onboarding/p5-stones.mp4', poster: '/images/onboarding/p5-stones.jpg', alt: 'The stroke stands on a pale floor as a column of blue and violet crystal, with one red stone in it, and throws a blue shadow. Something strikes it, and its end comes down in pieces. Then it is struck near the foot, and all of it falls into a glittering heap', caption: 'The blows are a script. In the program they are yours.' },
+  { id: 'let-go-in-water', title: 'Let go in water', accent: 'mint', src: '/video/onboarding/p5-water.mp4', poster: '/images/onboarding/p5-water.jpg', alt: 'The stroke hangs in clear water as blue and red ink. Then it is let go: it sinks in rings and mushroom heads on thin threads, and the view goes round it and closer. At last something turns in the middle, and winds all of it into long veils', caption: 'The hand that stirs is a script. In the program it is yours.' },
+  { id: 'a-flock', title: 'A flock', accent: 'coral', src: '/video/onboarding/p5-flock.mp4', poster: '/images/onboarding/p5-flock.jpg', alt: 'The stroke stands dark against an evening sky. Something passes, and it breaks up from one end to the other into thousands of birds. They wheel in front of the sunset, and then they settle into the stroke again', caption: 'The quick hand is a script. In the program it is yours.' },
+  { id: 'your-own-picture', title: 'Your own picture', accent: 'lavender', src: '/video/onboarding/p5-picture.mp4', poster: '/images/onboarding/p5-picture.jpg', alt: 'One ink stroke, then a few broad ones in green and grey, then thousands of small ones, and it is a young owl. The view goes into its yellow eye, and the strokes get finer all the way', caption: 'The owl: Jake Bonello, U.S. Fish and Wildlife Service, public domain.' },
+];
+
+_Work in progress. For people who sketch in p5.js. The programs run on MayaFlux 0.6.1._
+
+You drew one circle, and then you wanted a thousand. Somewhere on the way up it stops being a lot of circles and turns into something else. This page is about that place, and about the machine you already own, which can take you there.
+
+<BigClaim href="#beyond" more="Beyond the sketch">From here on, it is no longer a sketch.</BigClaim>
+
+<SubjectTabs id="works" label="Works" subjects={works}>
+
+<Subject id="a-body" title="Somebody" accent="mint">
+
+<PieceSet accent="mint" note="A body">
+
+## Somebody
+
+A cloud of points, and four short rules. Turn them on one at a time, and put your hand in.
+
+<P5Sketch sketch="somebody" title="A cloud of points that breathes" rules={[
+  { id: 'breathe', name: 'Breathe', on: true },
+  { id: 'turn', name: 'Turn inside' },
+  { id: 'fringe', name: 'A fringe' },
+  { id: 'hand', name: 'My hand', on: true },
+]} />
+
+It is alive within a few lines, and nobody animated it. But it has one mood for all of its points, and when your hand has gone, nothing of you is left in it.
+
+Then your hand has gone, and it is as if you had never been there. What if each of them remembered?
+
+<StepPlayer label="What is made of Somebody" steps={made} wide>
+
+<PlayerStep step={made[0]}>
+
+<Fragment slot="film">
+
+<FilmParts label="One visit" seconds={51} parts={[
+  { at: 0, title: 'Strike it', text: 'The fright goes from one to the next, and the skin comes apart as it passes.' },
+  { at: 9, title: 'Stroke it slowly', text: 'Where you were, it opens.' },
+  { at: 18, title: 'Strike it again', text: 'Watch the place that knows you. The fright goes round it.' },
+  { at: 20, title: 'Go in', text: 'It lets you through, and closes behind you.' },
+  { at: 33.5, title: 'From inside', text: 'The columns join one side to another, so a fright can take the short way.' },
+]}>
+
+<MediaFrame kind="loop" src={made[0].src} poster={made[0].poster} alt={made[0].alt} caption={made[0].caption} />
+
+</FilmParts>
+
+</Fragment>
+
+Here are more than a million, and they close into a skin. Each has a fear, a trust and a breath of its own, and knows only its neighbours.
+
+Nobody drew the terraces, and no line of the program says where a fright should go. There is a rule for one cell, and it is short: be frightened when enough of your neighbours are, be tired afterwards, and trust whoever is slow with you. The skin, the way in and the lit wall are what a million of them make of it.
+
+#### To try
+
+Move the pointer slowly or quickly: that is the whole instrument. Scroll to walk in yourself, and your hand works from inside too. In `rule.comp`, let trust grow more slowly, and it is harder to win.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/body/somebody" files={[
+  { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you. Start here.' },
+  { path: 'src/visit.hpp', about: 'Your side of it: where your hand is, and the way in, through and out. Move the stands to take another way.' },
+  { path: 'data/shaders/rule.comp', about: 'What one cell does. The fear, the tiredness, the trust and the breath are all here.' },
+  { path: 'data/shaders/cell.glsl', about: 'The shape: where a cell sits, how the skin folds, and where the columns go.' },
+  { path: 'data/shaders/emit.comp', about: 'How it looks, and where the points go.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={made[1]}>
+
+<Code code={`// A rope goes twice round the ring, and winds\n// round itself on the way. That is a knot.\nfloat a = 1.5f * w.x;\nvec2 at = vec2(cos(a), sin(a)) * (0.34f + 0.10f * w.z);\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
+
+The same cells, and the body is drawn out into a thread. Three threads are twisted into a rope, and the rope is tied into a knot. But follow one of them twice round, and it has become the next. So there is only one, six times round, and it meets itself everywhere.
+
+Then strike it. The fright runs along the thread, and where it has been, the thread bursts. It is seven sinews inside, and they come apart, snap, curl back and whip about, and you see what it looks like in there. None of that is an animation that plays. Every sinew asks the cells how they are.
+
+Those who know you were not afraid, so they hold. That is what it pulls itself together by. The ends find each other, the sinews close, the threads wind up again, and you would not know that anything had happened. It does.
+
+The way the thread goes is a field, a few lines of C++ among the rest. MayaFlux keeps their text, so they go into the shaders too, and two and a half million corners ask them where they are.
+
+#### To try
+
+Be kind to one length of it, and then strike. In `space.hpp`, `1.5f` is the knot: with `2.5f` it is another one. In `thread.glsl`, `torn_by` says how soon it tears and how long it lies open.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/body/somebody_wound" files={[
+  { path: 'src/space.hpp', about: 'The way of the thread, whole and torn, and where you stand. Start here.' },
+  { path: 'data/shaders/thread.glsl', about: 'What a fright does to it: seven sinews, where each of them snaps, and how they close.' },
+  { path: 'src/user_project.hpp', about: 'How many cells there are, how they begin, and the surface that asks them.' },
+  { path: 'src/visit.hpp', about: 'Your hand and your walk. The pointer looks for the nearest thread.' },
+  { path: 'src/body.hpp', about: 'Puts your lines into the shaders.' },
+  { path: 'data/shaders/sinew.glsl', about: 'The surface of every sinew, corner by corner.' },
+  { path: 'data/shaders/sinew.frag', about: 'Skin outside, and raw inside.' },
+  { path: 'data/shaders/emit.glsl', about: 'The dust: every cell that is afraid lets go.' },
+  { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
+  { path: 'data/shaders/cell.glsl', about: 'The skin: how it folds and what opens.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={made[2]}>
+
+<Code code={`p = p - floor(p / 2.6f + 0.5f) * 2.6f;\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
+
+Here it is round again, and a little twisted, and in front of that is one line. Every place is told that it is near the middle, whichever way you go and however far.
+
+They are not copies. There is one body with one memory, and you meet it everywhere. Be slow with one and they all open. Strike one, and all of them take fright.
+
+#### To try
+
+`2.6f` is how far it is from one to the next, and it is there twice. At `2.2f` they crowd each other, and at `3.6f` each of them is alone.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/body/somebody_endless" files={[
+  { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
+  { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
+  { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
+  { path: 'src/visit.hpp', about: 'Your hand and your walk. The pointer asks the same line where it is.' },
+  { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
+  { path: 'data/shaders/cell.glsl', about: 'The shape: how the skin folds and what opens.' },
+  { path: 'data/shaders/emit.glsl', about: 'How it is drawn. Every point looks along its own line, and stays where it meets the skin.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={made[3]}>
+
+<Code code={`return normalize(vec3(p.x, p.y, sin(p.z * 0.7f) + 0.3f))
+    * (2.3f - length(vec3(p.x, p.y, 0.0f)));\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
+
+What is *out*, for a body? Away from its middle. Here it is towards the middle, and the middle is a line that goes on. So the skin is all round you, facing you.
+
+Nothing was hollowed out. The word *out* means something else.
+
+#### To try
+
+`2.3f` is how wide it is, and at `1.6f` it closes in on you. `0.7f` is how soon you come past the same place again.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/body/somebody_throat" files={[
+  { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
+  { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
+  { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
+  { path: 'src/visit.hpp', about: 'Your hand and your walk. The pointer asks the same line where it is.' },
+  { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
+  { path: 'data/shaders/cell.glsl', about: 'The shape: how the skin folds and what opens.' },
+  { path: 'data/shaders/emit.glsl', about: 'How it is drawn. Every point looks along its own line, and stays where it meets the skin.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={made[4]}>
+
+<Code code={`return normalize(vec3(p.x, -p.z, 1.6f)) * (p.y + 1.9f);\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
+
+And here *out* is up. That is all, and there is no body any more. The folds are valleys, and the places that know you are hills, with terraces.
+
+Then others move in. Where a cell knows you, something can stand on it: an olive or an oak, grass with flowers in it, a house, a tower with somebody at home. Woods and villages grow under your hand, and where you have not been there is nothing.
+
+They are not made of the land. A tree is bark and four hundred single leaves, and a wall is laid of stones. But each of them stands on one cell, and asks it how it is. So a fright goes through the village too. The leaves come off one by one and the walls come down, and when it is over, everything finds its way back, the lowest stones first.
+
+#### To try
+
+Be slow with a bare hill, and wait. In `built.vert`, `back_` is how long a leaf or a stone stays away. In `things.glsl`, `kind_of` says what grows where.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/body/somebody_land" files={[
+  { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
+  { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
+  { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
+  { path: 'src/visit.hpp', about: 'Your hand and your walk. The pointer asks the same line where it is.' },
+  { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
+  { path: 'data/shaders/cell.glsl', about: 'The shape: how the skin folds and what opens.' },
+  { path: 'data/shaders/emit.glsl', about: 'How it is drawn. Every point looks along its own line, and stays where it meets the skin.' },
+  { path: 'data/shaders/things.glsl', about: 'What stands on the land, and where: woods, villages, and the clearings between them.' },
+  { path: 'data/shaders/built.vert', about: 'How it is made, leaf by leaf and stone by stone, and how it comes apart.' },
+  { path: 'data/shaders/built.frag', about: 'Bark, leaves, stones, shingles, and the light in the windows.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={made[5]}>
+
+<Code code={`// Some are out or asleep. Where they know you,\n// they have left the light on.\nfloat home = step(chance(i * 3u + 7u),\n    mix(0.34, 0.86, knows));\n\n`} lang="glsl" theme="github-dark-dimmed" wrap />
+
+There is no skin any more. Every cell lives behind a window, and there are two million windows, in streets of towers with eight hundred each.
+
+Their rule is the one from Somebody, to the letter. But where a cell knows you, somebody has left the light on and come to the window. And where it is afraid, it sits in the dark, until the fright wears off and the lights come back one by one.
+
+Go close, and it is a room, with a lamp and a picture on the wall. Go far enough, and it is the glow over a city. Nothing is exchanged on the way. Strike, and the dark goes from street to street, until you can see the stars.
+
+#### To try
+
+Move slowly over a few streets before you strike. In `show.comp`, `waits` is how long they stay in the dark. With `15.0` in place of `9.5`, the last of them take a quarter of a minute.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/body/somebody_city" files={[
+  { path: 'data/shaders/show.comp', about: 'What can be seen of a cell from outside: whether there is light behind its window. Start here.' },
+  { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
+  { path: 'src/visit.hpp', about: 'Your hand over the roofs, and your way through the town.' },
+  { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
+  { path: 'data/shaders/cell.glsl', about: 'Where a cell sits: which house, which side and which floor.' },
+  { path: 'data/shaders/night.frag', about: 'The city: its streets, its houses, and a room behind every window.' },
+  { path: 'data/shaders/night.vert', about: 'One triangle, as large as the window.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+</StepPlayer>
+
+The body, and then a knot, a crowd, a throat, a country and a city. The rule has been the same from the first to the last, and each of them would know you.
+
+<ExampleDownload bundle="p5-somebody" label="Download the programs" float={false} />
+
+</PieceSet>
+
+<Fragment slot="theory">
+
+<PieceSet accent="mint" note="Idea">
+
+## A hundred times as many is not more of it
+
+With two thousand, you have two thousand things. You can look at each, and say where it goes. With two hundred thousand you would expect the same again, only finer, or fuller.
+
+That is not what happens. Something comes into it that was not there before in a smaller size. It was not there at all.
+
+<BigClaim>More of them is another kind of thing.</BigClaim>
+
+### One rule, twice
+
+Here is one sentence of Somebody's rule: be afraid if your neighbour is, and then be tired of it for a while. It is the same on both sides, with the same numbers, and it gets the same two blows.
+
+<BodyScale />
+
+On the left it is over in a few seconds. On the right the second blow begins something else. Ahead of it everybody is still tired, so its fright can only run back, and round both sides. When the two ends meet, the place where you struck has just rested, and they go through it and begin again. Now it needs no blow any more. It feeds itself, and it will still be turning when you have read this page.
+
+The left one has the same rule and got the same blows. But a way round has to be long enough for somebody to rest in the meantime, and in there it is over before they have. Other blows, in other places, do find a way in the small one, about one pair in twenty. On the large one it was nearly every second. Nobody forbade it in the small one. It hardly has anywhere to be.
+
+### What there is from then on
+
+Nothing in the rule speaks of any of these. They need room, and that is all they need.
+
+- **A way round.** A fright can come from behind, or meet itself. So it matters what stands in the middle.
+- **Here and there.** News takes time. One side is in panic while the other has not heard, and for those seconds there are two truths in one body.
+- **A place for the past.** Be slow with one spot, and that spot knows you. Its neighbours have only heard of you. With a few cells you could be liked or not liked. Here you can be liked *there*.
+- **An inside.** Enough of them close into a skin, and something is kept from the rest of the world.
+- **A weather.** Several things go on at once, and they get in each other's way. Nobody has to be thinking of something next.
+
+### The smallest part
+
+What you look at, and what you write, are no longer the same size. That is the real change. With two thousand, a cell is a dot, and you place it, and it looks placed. With a million it is smaller than anything you can see of the body, and the folds, the edge of a wound and the calm spot under your hand are what they do together.
+
+Nor do you go from point to point and ask each what to do. You write what one of them does, and all of them do it at once, on the graphics card, and stay there. Your hand, your place and the hour go in. Nobody has to carry a million points to the screen.
+
+So you do not work on the thing any more. You work on what it is made of. Change what a dot does, and there is another dot. Change what one of these does, and it is another substance. Let them rest for longer, and it turns sluggish. Let fear pass more easily one way than the other, and it has a grain, like wood. Let them pull where they now only tell, and it is cloth.
+
+### Skin, or a city
+
+[The city at night](#a-city-at-night) has the same cells and the same rule. All that changed is what a cell shows of itself: a light behind a window.
+
+It is two million rooms, and it is the glow over a town. Those are not two models. Seen from one window, the other two million are a light on the horizon that can go out. With two thousand you would have to choose which of them you are making.
+
+### The seed, and not the ceiling
+
+Fear and trust are the first two things we thought of, and skin and windows the first two ways to show them.
+
+- **A choir.** Every cell is a voice, and a fright is a breath held that runs through the rows. Those who know you go on singing, and the others find their note again from them.
+- **A language.** Every cell is a word and its neighbours are what it is said with. What you were careless with is no longer used when you are there.
+- **A forest floor.** Every cell is a thread that feeds the next. Cut one, and something wilts a long way off.
+
+Do not ask what you could draw with a million dots. Ask what one of them should know about the next. Then make enough of them, and go and see what it is.
+
+</PieceSet>
+
+</Fragment>
+
+</Subject>
+
+<Subject id="a-stroke" title="One mark" accent="amber">
+
+<PieceSet accent="amber" note="A stroke">
+
+## One mark
+
+Draw one. Everything after it is made of it.
+
+<P5Sketch sketch="mark" title="A stroke that is made of itself" rules={[
+  { id: 'itself', name: 'Made of itself', on: true },
+  { id: 'turned', name: 'Turned as the hand went', on: true },
+  { id: 'hurry', name: 'Thin where you hurried', on: true },
+]} />
+
+Each small one is your stroke again. Then you look at a small one, and it is a line. What if it were not?
+
+<StepPlayer label="What is made of one mark" steps={marks} wide>
+
+<PlayerStep step={marks[0]}>
+
+The stroke is a crowd of itself. Go into the red one, and that is a crowd too, with a red one in it.
+
+There is no last one. Nothing was drawn beforehand, and nothing is kept: each drop of ink asks which small mark it belongs to, and which smaller one in that, until they are too small to tell apart. So it is always as fine as you are near.
+
+#### To try
+
+Scroll to go in and out yourself. `many` in `mark.hpp` is how many it is made of, and `MANY` in `ink.comp` has to say the same.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_ink" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, what the card is told, and how you go in and out. Start here.' },
+  { path: 'data/shaders/ink.comp', about: 'How the ink finds its place: from the one mark into a mark it is made of, and on.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark stays as it was made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[1]}>
+
+The same program. Press, draw, and let go.
+
+Where you were slow it is wide, and where you hurried it is thin and runs dry. That is in every one of them, all the way down. One bend more in your hand, and what was hanging branches is knots and chains.
+
+Nobody designed either place. You find out what your mark was when you are in it.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_ink" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, what the card is told, and how you go in and out. Start here.' },
+  { path: 'data/shaders/ink.comp', about: 'How the ink finds its place: from the one mark into a mark it is made of, and on.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark stays as it was made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[2]}>
+
+What changed is where the smaller ones go. They no longer lie along the stroke. They grow out of it, each one further round than the last, and a little towards the light.
+
+That is a trunk, a branch, a twig and a leaf, and every one of them is the stroke. Draw another, and it is another wood.
+
+#### To try
+
+In `forest.comp`, `open` is how far a branch leans away from what it grows on. With `mix(1.3, 1.8, h)` they stand straight out and begin to hang.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_forest" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, how the stroke is stood on the ground, and the way through the wood. Start here.' },
+  { path: 'data/shaders/forest.comp', about: 'Where the smaller marks go, and the light between them.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark stays as it was made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[3]}>
+
+Here the stroke is something you could walk into. It stands on its foot, in two hundred and twenty crystals, and every one of them is a solid with its own faces.
+
+Nobody painted how they shine. For every spot you see, the light goes into the stone, bends, is thrown back by the faces from within, and comes out somewhere else. Red bends a little less than blue, so the edges have colours. What gets through falls on the floor, and it is blue as well.
+
+Strike one, and it breaks along cuts that were in it from the beginning. What it held up has nothing to stand on any more, and comes down, and what lands hard enough breaks too. Each piece falls, turns, knocks against the others and lies still.
+
+#### To try
+
+Strike with the right button, near the end and then near the foot. In `user_project.hpp`, `breaks` is how hard a stone has to land before it breaks. At `9.0F` only what you strike goes to pieces, and the rest lands whole.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_stones" files={[
+  { path: 'src/user_project.hpp', about: 'How the stones stand on the stroke, what a blow does, and where you look from. Start here.' },
+  { path: 'src/stone.hpp', about: 'How a crystal is cut, and how it is broken into pieces.' },
+  { path: 'src/fall.hpp', about: 'Falling, turning, knocking against each other, and lying still.' },
+  { path: 'data/shaders/glass.frag', about: 'The way of the light through a stone.' },
+  { path: 'data/shaders/glass.vert', about: 'Puts every face where its stone is now.' },
+  { path: 'data/shaders/cast.vert', about: 'The coloured shadow: the stones once more, laid flat along the light.' },
+  { path: 'data/shaders/cast.frag', about: 'It lets the rest of the light through.' },
+  { path: 'data/shaders/room.frag', about: 'The floor and the walls behind them.' },
+  { path: 'data/shaders/room.vert', about: 'One triangle, as large as the window.' },
+  { path: 'data/shaders/include/studio.glsl', about: 'The room they stand in, its windows, and the colour of each stone.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[4]}>
+
+Your stroke hangs in a tank of clear water, and then nobody holds it.
+
+This is not a picture of water. The tank is more than two million small cells, and thirty times a second every one of them works out how the water moves, from its neighbours and from its pressure. The ink is a little heavier than water, and that is all it is told. The rings, the mushroom heads and the threads they hang from are what water does with that.
+
+As many drops of ink go wherever the water goes. They give no light, they only take some away, so the ink is blue where it is thin and black where it is not.
+
+Where your hand was quick, the water gets a push. So another stroke does not only look different, it falls apart differently.
+
+#### To try
+
+Move your hand through it, and scroll to go in. In `user_project.hpp`, `heavier` is how much the ink weighs: below zero, it rises like smoke.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_water" files={[
+  { path: 'src/user_project.hpp', about: 'The tank, the stages the water goes through, and where you look from. Start here.' },
+  { path: 'data/shaders/stir.comp', about: 'What moves the water: the push of your stroke, and your hand.' },
+  { path: 'data/shaders/weigh.comp', about: 'Where the ink is when you let go, and how heavy.' },
+  { path: 'data/shaders/carry.comp', about: 'One drop of ink, going where the water goes.' },
+  { path: 'data/shaders/drop.vert', about: 'Where a drop is seen, and how much light it takes.' },
+  { path: 'data/shaders/drop.frag', about: 'It lets the rest of the light through.' },
+  { path: 'data/shaders/include/water.glsl', about: 'What all of them know: the cells, your stroke and your hand.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[5]}>
+
+And here they were only sitting on it. Pass over them quickly, and they let go.
+
+One that is afraid flies with whoever is near: it keeps to their way, stays close, and leaves them room. That is the whole rule, and nobody in it knows what shape the flock has. The fright goes along the line from neighbour to neighbour, so the far end is still asleep when the near end is in the air.
+
+Each of them remembers one thing, its place on the line. When the fright is over, they go home, and it is your stroke again.
+
+#### To try
+
+Scroll in, and stand among them. In `flock.comp`, `LONG` is how many seconds they stay afraid, and `push` is everything that pulls at one of them. Take one of its lines away, and see what a flock is without it.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_flock" files={[
+  { path: 'src/user_project.hpp', about: 'What opens, where you stand, and how quick your hand is. Start here.' },
+  { path: 'data/shaders/flock.comp', about: 'What one of them does: sit, take fright, fly with the others, go home.' },
+  { path: 'data/shaders/dusk.comp', about: 'The evening, and how a stroke is folded into wings.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={marks[6]}>
+
+The program asks you for a picture. Then it has one stroke to paint it with.
+
+It begins with a few as long as the window is high, and each takes one colour from where it lies. Smaller ones go over them, along the edges they find, and only where there is more to see. At some moment it stops being strokes and looks back at you.
+
+Go nearer, and they get finer under you. There is always a stroke, and it is always yours.
+
+#### To try
+
+Give it somebody you know. Scroll with the pointer on an eye, and you go there. Then draw another stroke: the same face, in another hand.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/mark/mark_picture" files={[
+  { path: 'src/user_project.hpp', about: 'Asks for the picture, lays it down behind the stroke, and takes you nearer. Start here.' },
+  { path: 'data/shaders/paint.comp', about: 'Which strokes there are, what colour each one takes, and which way it lies.' },
+  { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
+  { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
+  { path: 'data/shaders/keep.comp', about: 'The mark and the picture stay as they were made.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+</StepPlayer>
+
+One stroke, and a few questions: where do they go, what are they made of, do they stay, and what have they seen. None of the answers looks like the others, and all of them are still that stroke.
+
+<ExampleDownload bundle="p5-mark" label="Download the programs" float={false} />
+
+</PieceSet>
+
+<Fragment slot="theory">
+
+<PieceSet accent="amber" note="Idea">
+
+## It only began as a stroke
+
+A stroke can get longer, or thicker, or take another colour. You can set it in motion, and repeat it a thousand times. It is still a stroke, and something has been done to it. Most things are made from other things in this way: what it began as says what may become of it.
+
+None of these programs does anything to the stroke. Each takes something from it, and goes where a stroke cannot go: into weight, into fright, into glass. A moment after you let go in the water, nothing asks for the line any more. What there is now is water that was pushed.
+
+### What it is, once it is in there
+
+It is 512 moments, and each of them is four numbers. Press one, and see what it became.
+
+<MarkSeed />
+
+Nothing in those numbers says ink. Three of the six never ask how quick you were. Another makes of it the push that everything after depends on. A number does not bring its meaning along. It is given one where it arrives.
+
+### Why nothing is in the way
+
+Between a mouse and a ray of light in a crystal there are usually four or five worlds, each with its own idea of what a thing is, and something has to be converted at every border. These are the reasons why there are no borders here.
+
+<MarkScale />
+
+- **It stays where it is worked on.** The water writes down how it moves, every drop reads that, and the picture reads where the drops are, all in the same memory on the graphics card. Nothing is brought home in between. So millions of things can turn into something else, and none of them has to travel for it.
+- **It has an address.** A shader can be handed the place where another one keeps its work, and go and look there. Vulkan calls this a buffer device address. What you write today can read something you had not thought of yet when you wrote the rest.
+- **It is strict about what a number is, and never asks what it is for.** Four floats are four floats, and that is checked at every step. Whether they are a colour, a place, a push or a way of being turned is for whoever reads them.
+- **Nobody waits for anybody.** A hand, a sound, a falling stone and a picture each go at their own pace. What one has for another is put down whole and picked up without a lock, so one more can join while the others go on.
+
+None of that says where the work has to be. In the cut stone, the falling is worked out on the processor and the light on the card, in one program, because that was easier to think about.
+
+### One route each
+
+Each of the six is one way through, made so that you can see that there is a way. It is not what a stroke can become. It is not even all that this one route can become.
+
+- **The forest** asks where the next one grows. Let it grow away from its neighbours, along a street, or down, and it is a lung, a city, or roots.
+- **The stone** asks what rests on what. Build a bridge of it, or a family, or a sentence, and strike it somewhere.
+- **The water** asks what is heavier. Let some of it be warm, and it is weather. Let it thicken, and it is marble.
+- **The flock** asks who is near. Give them something to be hungry for as well, and it is a market on a Saturday.
+- **The picture** asks which stroke belongs here. Ask that of a film, and it has to change its mind all the time. Ask it of a voice, and the strokes are syllables.
+- **Made of itself** asks what a part is. Put another mark on every level, and going in is a journey through a whole notebook.
+
+That is one at a time. But they all read the same kind of numbers, so any of them can read another. Press two.
+
+<MarkPairs />
+
+Six routes make fifteen pairs, and we have made none of them. With a seventh there are twenty-one, and the seventh is yours.
+
+### The seed, and not the ceiling
+
+It could have been your signature, a coastline, a fever chart, or the way you walked home. The programs would not know the difference. They ask for a place, for a width, and for how quick.
+
+So there is not much to find out by asking what else can be done to a stroke. Ask what it weighs. Ask what it is afraid of, what grows on it, and what it breaks into. Every one of those is a program, and none of them has to look like where it came from.
+
+<BigClaim>What it began as is not what it has to be.</BigClaim>
+
+</PieceSet>
+
+</Fragment>
+
+</Subject>
+
+<Subject id="beyond" title="Beyond the sketch" accent="lavender">
+
+<PieceSet accent="lavender" note="A land">
+
+## Let go
+
+There is no sketch in front of this one. It did not begin with a picture.
+
+<FilmParts label="One land, left alone twice" seconds={63.5} parts={[
+  { at: 0, title: 'Give it life', text: 'A few seconds of it, with your hand.' },
+  { at: 4.6, title: 'Tie three threads', text: 'The ground to the air, the air to the swarm, the swarm to the ground. Then leave.' },
+  { at: 11, title: 'Go in', text: 'Where it lives the air is warm, and takes the seeds up with it.' },
+  { at: 27.4, title: 'Lead it into memory', text: 'The air has no part in it any more. The seeds come down, and the land dies.' },
+  { at: 54.4, title: 'Nobody is there', text: 'It comes back where it remembers having been.' },
+]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/p5-let-go.mp4" poster="/images/onboarding/p5-let-go.jpg" alt="A pale country of fine grains. A hand draws a green ring on it, which turns orange and grows. Red and dark seeds rise from it in tall plumes, and the view goes up through them. Then the plumes fall, and the view is down among the grains as the last of them fade. The ground turns blue in places, and red seeds burst out of it again" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+
+</FilmParts>
+
+**Why it is all little balls.** They are there to illustrate. The ground, the seeds, and whatever lives in the lands further down are drawn as plain balls, so that you can see each one do what its rule says. A membrane stretched over them, or real solids, would be more beautiful. It would also make these programs far larger than what they are here to show. What happens in them would stay the same. Only the drawing would be another, and that part is yours to take further.
+
+There is a ground, the air over it, a swarm of seeds, and a memory. Each of them goes by itself, and left to itself each comes to rest. What lives on the ground eats what is under it, and burns out. The air grows still. The seeds stay where they fell.
+
+Tie a thread from any of them to any other, and the second feels what the first one does. The living ground warms the air. The air takes up the ripe seeds. Where they come down, the ground begins again. That goes all the way round, and then the hardest thing is left for you to do, which is nothing.
+
+You have three threads. It can starve, and it can run wild. You have done it when it does not need you.
+
+And it sounds. A thousand places on the land have a voice each, and you hear one while what lives there is young. So you hear life go over the ground, and you hear best what is near you. What is remembered sings in another voice.
+
+**To try:** tie the ground to the swarm and the swarm to the ground, and nothing else. Then fly down, and wait for it. In `world.hpp`, `behind` is how many seconds late the memory is, and `threads` is how many of them you have.
+
+<StudyProgram id="let-go-program" title="Let go">
+
+<ProgramFiles example="p5/beyond/let_go" files={[
+  { path: 'src/user_project.hpp', about: 'The window, your flight and your hand, and the moment in which everything is joined. Start here.' },
+  { path: 'src/world.hpp', about: 'The four bodies, the threads that are tied, and where you are.' },
+  { path: 'src/bodies.hpp', about: 'The ground, the air and the swarm, and what each can read of the others.' },
+  { path: 'src/memory.hpp', about: 'What the ground was told to keep, and how it comes back late.' },
+  { path: 'src/sound.hpp', about: 'Two ears, and what they are given.' },
+  { path: 'src/marks.hpp', about: 'The marks and the threads, over everything else.' },
+  { path: 'data/shaders/rule.comp', about: 'What one grain of the ground does. It lives, eats, burns out, and hears of seeds, warmth and the past.' },
+  { path: 'data/shaders/warm.comp', about: 'Where the ground lives, the air gets warm.' },
+  { path: 'data/shaders/stir.comp', about: 'What drags the air along: falling seeds, and you.' },
+  { path: 'data/shaders/carry.comp', about: 'What one seed does: lie, fly, and come down.' },
+  { path: 'data/shaders/sing.comp', about: 'One sample of sound, from the same ground.' },
+  { path: 'data/shaders/include/between.glsl', about: 'What lies between the bodies: what landed, what flies where, how warm it is and how windy.' },
+  { path: 'data/shaders/include/air.glsl', about: 'What every stage of the air knows.' },
+  { path: 'data/shaders/show.comp', about: 'The ground as it is seen, and as the others read it.' },
+  { path: 'data/shaders/grain.vert', about: 'One grain, as large as the room it has.' },
+  { path: 'data/shaders/grain.frag', about: 'Far off it is a speck. Near by it is round.' },
+  { path: 'data/shaders/seed.vert', about: 'One seed, if it flies.' },
+  { path: 'data/shaders/threads.vert', about: 'The marks lie flat on the window.' },
+  { path: 'data/shaders/threads.frag', about: 'The marks, the threads, and the time it has lived without you.' },
+]} />
+
+</StudyProgram>
+
+## The hungry
+
+Something has moved in. Seven dark heaps go over the same land, and they have to eat.
+
+<FilmParts label="The same land, with the hungry on it" seconds={63.5} parts={[
+  { at: 0, title: 'They are there already', text: 'They go about, keep out of each other\'s way, and find nothing.' },
+  { at: 4.8, title: 'Set it alight', text: 'The ground to the swarm, and the swarm to the ground. The hungry walk through it, and do not know that it is there.' },
+  { at: 20, title: 'See it from above', text: 'It is a ring by now, round a place where nothing is left.' },
+  { at: 27.6, title: 'Let them know of it', text: 'Three more threads. They turn round, and go in.' },
+  { at: 50, title: 'It is no ring any more', text: 'They have eaten it into pieces, and where they have been something grows again.' },
+]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/p5-hungry.mp4" poster="/images/onboarding/p5-hungry.jpg" alt="Dark heaps of grain roll slowly over a pale land and trail loose grains behind them. Life is given to the ground in the middle, and it spreads as a red and orange ring round burnt ground. The heaps turn towards it and push into it. The view goes down among the grains with them, and when it rises again the ring has broken into bands" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+
+</FilmParts>
+
+One of them is a heap of a hundred and twenty thousand grains. It smells its way, it keeps clear of the others, and it gets smaller until it finds something. When it has had enough there are two of them. When it has had nothing for too long it falls apart, and lies there as dust.
+
+It has a mark like the others, and can be tied to each of them, both ways. The ground feeds them, and they leave it richer than they found it. They swallow ripe seeds, or carry them off on their backs. Warm air draws them. They go back to where memory says that something lived.
+
+You have five threads here, and the circle only fills while something is alive.
+
+And the land sounds otherwise. A place is struck when life comes to it, and then it rings out. The more there is alive, the further up the harmony opens. Over burnt ground the sound itself is worn down. A seed that lands near you is a single tick. And the hungry chew on what the land sang a few seconds ago, backwards.
+
+**To try:** leave the air and the memory alone, and let the hungry carry the seeds. In `hungry.hpp`, `starves` is how soon they need something, and `first` is how many of them are there when you come.
+
+<StudyProgram id="hungry-program" title="The hungry">
+
+<ProgramFiles example="p5/beyond/hungry" files={[
+  { path: 'src/hungry.hpp', about: 'The hungry: how they smell, feed, divide and die, and how they are let in. Start here.' },
+  { path: 'src/user_project.hpp', about: 'The window, your flight and your hand, and the moment in which everything is joined.' },
+  { path: 'src/world.hpp', about: 'The five bodies, the threads that are tied, and where you are.' },
+  { path: 'src/bodies.hpp', about: 'The ground, the air and the swarm, and who tells them where the hungry are.' },
+  { path: 'src/memory.hpp', about: 'What the ground was told to keep. The hungry hear from here what is alive and what is ripe.' },
+  { path: 'src/sound.hpp', about: 'Two ears, what they are given, and what the land sang lately.' },
+  { path: 'src/marks.hpp', about: 'The marks and the threads, over everything else.' },
+  { path: 'data/shaders/heap.vert', about: 'One grain of one of the hungry. It rolls, drags behind, and glows with what was eaten.' },
+  { path: 'data/shaders/rule.comp', about: 'What one grain of the ground does. Under one of the hungry it is eaten, and where one was it is richer.' },
+  { path: 'data/shaders/carry.comp', about: 'What one seed does: lie, fly, come down, ride, or be swallowed.' },
+  { path: 'data/shaders/stir.comp', about: 'What drags the air along: falling seeds, you, and a heap that goes by.' },
+  { path: 'data/shaders/sing.comp', about: 'One sample of sound: what is struck, what is worn, and what is chewed.' },
+  { path: 'data/shaders/include/between.glsl', about: 'What lies between the bodies, and who of the hungry is nearest.' },
+  { path: 'data/shaders/include/air.glsl', about: 'What every stage of the air knows.' },
+  { path: 'data/shaders/warm.comp', about: 'Where the ground lives, the air gets warm.' },
+  { path: 'data/shaders/show.comp', about: 'The ground as it is seen, and as the others read it.' },
+  { path: 'data/shaders/grain.vert', about: 'One crumb. Near by, every grain of the ground is twenty seven of them.' },
+  { path: 'data/shaders/grain.frag', about: 'Far off it is a speck. Near by it is not quite round, and no two are alike.' },
+  { path: 'data/shaders/seed.vert', about: 'One seed, if it flies. Near by it is a little dust.' },
+  { path: 'data/shaders/threads.vert', about: 'The marks lie flat on the window.' },
+  { path: 'data/shaders/threads.frag', about: 'The marks, the threads, and the time it has lived without you.' },
+]} />
+
+</StudyProgram>
+
+## The river
+
+Until now the land had one shape, and everything happened on top of it. Water does not leave it at that.
+
+<FilmParts label="A river, from the first drop to a dry valley" seconds={49.5} parts={[
+  { at: 0, title: 'Give it water', text: 'Your hand is a spring, high up on a dry hill.' },
+  { at: 10, title: 'It finds a way', text: 'It spreads, and then it cuts. Behind it stands a red wall, and that is what the hill is made of.' },
+  { at: 18.7, title: 'Stand on the bank', text: 'Where the ground is wet something comes up, and its roots hold the bank.' },
+  { at: 29.7, title: 'Take your hand away', text: 'No more water comes. What is there runs off.' },
+  { at: 40, title: 'The valley stays', text: 'The sandbanks lie bare, and the arms that it has left turn green.' },
+]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/p5-river.mp4" poster="/images/onboarding/p5-river.jpg" alt="A pale hill of fine grains. Dark, shining water wells up near the top, spreads, and runs down. It cuts a red wall into the hill, and green and orange growth lines its banks. The view goes down to the water and along it. Then the water drains away, and a branching valley with bare sandbanks is left" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+
+</FilmParts>
+
+Nobody drew where it runs. There is how water wants to go, which is down. And there is what it does on its way: fast water takes soil up, slow water sets it down, and a bank that is too steep slides in. So it makes its own bed, and then has to run in it.
+
+No soil is made, and none gets lost. Every sandbank was a piece of the hill, and what runs over the edge of the land is gone for good.
+
+And it sounds the way water does, which is by its bubbles. Each of them is one voice: small ones in the shallows are high, large ones in the deep are low. They come in surges that go down the river. A bank that comes alive rings, and how high depends on how high the river has left it. Soil in the water makes it all coarser. When the water has gone, the dry bed goes over what it sang, backwards.
+
+**To try:** give it water in one place, then in another, and see whether the two rivers meet. In `bed.comp`, `can` is how much soil the water is able to carry.
+
+<StudyProgram id="river-program" title="The river">
+
+<ProgramFiles example="p5/beyond/river" files={[
+  { path: 'src/river.hpp', about: 'Two grids that read each other, the surface of the water, and the ground that stands on what they leave. Start here.' },
+  { path: 'src/user_project.hpp', about: 'The window, your flight and your hand, and the moment in which everything is joined.' },
+  { path: 'src/world.hpp', about: 'Where you are, and where your hand gives water.' },
+  { path: 'src/sound.hpp', about: 'Two ears, and what they are given.' },
+  { path: 'data/shaders/flow.comp', about: 'How much water wants to leave a cell, and to which side.' },
+  { path: 'data/shaders/bed.comp', about: 'What the river does to the land: it takes soil, carries it and sets it down, and banks slide.' },
+  { path: 'data/shaders/rule.comp', about: 'What one grain of the ground does. It lives where it is wet, and drowns where it is deep.' },
+  { path: 'data/shaders/show.comp', about: 'The ground as it is seen. Where it is cut open you see its layers.' },
+  { path: 'data/shaders/water.vert', about: 'One corner of the water, as high as the bed says.' },
+  { path: 'data/shaders/water.frag', about: 'Dark where it is deep, brown where it carries soil, and everywhere a mirror.' },
+  { path: 'data/shaders/sing.comp', about: 'One sample of sound: bubbles, ringing banks, and a dry bed that remembers.' },
+  { path: 'data/shaders/include/bed.glsl', about: 'How the others ask the bed for a place.' },
+  { path: 'data/shaders/flows.comp', about: 'What the bed reads of the flow.' },
+  { path: 'data/shaders/lies.comp', about: 'What the others read of the bed.' },
+  { path: 'data/shaders/grain.vert', about: 'One crumb. Near by, every grain of the ground is twelve of them.' },
+  { path: 'data/shaders/grain.frag', about: 'Far off it is a speck. Near by it is not quite round, and no two are alike.' },
+]} />
+
+</StudyProgram>
+
+## The fire
+
+Here there is no land to begin with. There is only air, in the dark, and a knot of rope that stands in it.
+
+<FilmParts label="A knot, from the first spark to the first green" seconds={41.5} parts={[
+  { at: 0, title: 'Set it alight', text: 'One touch at its foot. The fire finds its own way up, and seeds fly off what burns.' },
+  { at: 2.7, title: 'Turn the air', text: 'Your hand draws circles round it, and the seeds show you the wind.' },
+  { at: 10.7, title: 'Let go', text: 'The fire pulls the wind up, and the wind feeds the fire. It stands as a column and needs nobody.' },
+  { at: 24, title: 'Nothing is left to burn', text: 'The light goes out of the smoke. On the ground lies what the whirl has drawn in the ash.' },
+  { at: 31, title: 'Something comes up', text: 'One seed in many was a good one.' },
+]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/p5-ember.mp4" poster="/images/onboarding/p5-fire.jpg" alt="A knot of thick rope stands in the dark. It catches fire at its foot, and glowing cracks climb along it. The flames begin to turn and rise in a twisting column, lit smoke winding round them. Glowing seeds ride the wind up in the middle and come down outside. The rope breaks into pieces that burn away, and the light goes out. Then a faint light comes in low over drifts of pale ash, and green shoots come up in them" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+
+</FilmParts>
+
+All of it is one volume of air. Each of its cells knows how fast the air goes there, how hot it is, how much smoke is in it, and what is left to burn. There is one rule for fire: where there is something to burn, and air, and heat, there is more heat, and smoke.
+
+The rest follows. Heat lifts the air, and more air comes in from the sides. That wind makes the fire hotter, and carries it to what is not burning yet. Smoke takes the air away again. And if the air was turning already, it turns faster the closer it is drawn in. Nobody made a tornado. There is a fire, and there is a hand that has gone round it a few times.
+
+You do not see the wind. You see what it does, and what it carries. Everything that burns lets go of seeds. They glow as long as they are hot, go where the air goes, and come down as ash. Where the whirl has swept the ground it is bare, and round that the ash lies in drifts.
+
+It does not end with the fire. When it is dark and the ground has come to rest, one seed in many comes up. It is the same thing that [the first land](#let-go) began with.
+
+And you hear it. The flames roar as hot as they are. What burns cracks, and the thinner it gets, the higher it rings. Air that turns howls, and smoke takes the brightness out of everything. Afterwards the seeds tick where they land, and each shoot has one note, and says it once.
+
+**To try:** light it at the top, and do not touch it again. Then light it at the foot, and circle one way until it stands, and then the other way. In `burn.comp`, the line with `blows` is how much the wind feeds it.
+
+<StudyProgram id="fire-program" title="The fire">
+
+<ProgramFiles example="p5/beyond/fire" files={[
+  { path: 'src/fire.hpp', about: 'The volume of air and what it carries, how you look through it, and two ears. Start here.' },
+  { path: 'src/after.hpp', about: 'What the fire leaves: the seeds, the ground with its ash, and what comes up.' },
+  { path: 'src/world.hpp', about: 'Where you are, where your hand is, and how the circles it draws turn the air.' },
+  { path: 'src/user_project.hpp', about: 'The window, your flight and your hand, and the moment in which everything is joined.' },
+  { path: 'data/shaders/burn.comp', about: 'The one rule of fire, the knot it begins with, and how light spreads.' },
+  { path: 'data/shaders/wind.comp', about: 'What moves the air: heat, smoke, your hand, and whatever stands in the way.' },
+  { path: 'data/shaders/sight.frag', about: 'You look through the air step by step. Flames shine, smoke dims, and below lies the ground with its ash.' },
+  { path: 'data/shaders/seed.comp', about: 'What one seed does: wait until something burns, fly off it, glow, and come down.' },
+  { path: 'data/shaders/ground.comp', about: 'What one place on the ground does: take ash, cool down, and let something come up once it is dark.' },
+  { path: 'data/shaders/spark.vert', about: 'One seed in flight, if nothing stands in front of it.' },
+  { path: 'data/shaders/green.vert', about: 'One shoot, a line of thirty six crumbs, lit from behind by the morning.' },
+  { path: 'data/shaders/point_of.frag', about: 'One crumb of either.' },
+  { path: 'data/shaders/sing.comp', about: 'One sample of sound: a roar, cracks, a howl, seeds that tick, and a note for each shoot.' },
+  { path: 'data/shaders/include/air.glsl', about: 'What every stage of the air knows.' },
+  { path: 'data/shaders/include/ground.glsl', about: 'Where a place on the ground is, and how high a shoot gets there.' },
+  { path: 'data/shaders/told_on.comp', about: 'What the others read of the seeds and of the ground.' },
+  { path: 'data/shaders/whole.vert', about: 'It is drawn over the whole window.' },
+]} />
+
+</StudyProgram>
+
+<ExampleDownload bundle="p5-let-go" label="Download the programs" float={false} />
+
+</PieceSet>
+
+<Fragment slot="theory">
+
+<PieceSet accent="lavender" note="Idea">
+
+## It was never a picture
+
+<BigClaim>A sketch makes the next picture. These go on without one.</BigClaim>
+
+There is a way of thinking that comes with a sketch, and it is a good one. There is a picture, and a loop that makes the next. Whatever is in the program is in there for the picture: a position, so that something can be drawn at it, and a colour, so that it can be seen.
+
+Somebody and One mark began there, in the two sketches on this page, and at some point the picture stopped being what they were for. Let go has no such point. There never was a picture that it was made to show.
+
+<OtherQuestions />
+
+### Who feels whom
+
+In each of these it is the same program, the same ground and the same hand. The hand gives it life for four seconds, which is the grey band, and then nobody touches it for two minutes. Only the threads are different.
+
+<LandLives />
+
+There is no wildfire in the program, and no return. There is what one grain does, what warm air does, what a seed does, and how late a memory is. Everything else is in who feels whom.
+
+Twelve threads can be tied, and three of them in two hundred and twenty ways. We have tried a handful.
+
+### One ground, and whoever asks it
+
+The eye asks the ground what colour it is. The air asks it how warm, a seed asks whether it is ripe, and the sound asks how loud. They all ask the same grains, where they lie on the graphics card. Only memory takes a copy, because that is what a memory is.
+
+So the sound is not laid under the picture, and the picture is not drawn to the sound. Shut your eyes, and the land goes on, and you hear it. The picture is one of the things you can ask.
+
+- **The ground** is a grid with one rule for 590,000 grains.
+- **The air** is a volume with a flow in it, and carries a seed in each of its cells.
+- **The memory** keeps the last of what the ground was, and something walks 26 seconds behind it.
+- **You** are a place in it. Fly through, and the air goes with you.
+- **The sound** is worked out like the picture is, once for every sample, and for each of your ears.
+
+Each of these is a part of MayaFlux that you can use alone, and on other pages it is. None of them was made for the others. What was written for this land is what one of them tells the next.
+
+### It is there when nobody looks
+
+Lead the ground into memory, and go away. For a while nothing lives there. You could think it was over, and nothing on the screen would tell you otherwise.
+
+It is not waiting for you to come back. [Somebody](#a-body) keeps the place where you were kind, [the cut stone](#cut-stone) stays fallen as it fell, and this land remembers on time, whether anybody is there to see it or not.
+
+### It has no last version
+
+A drawing is finished when it looks right. A place is not finished. Something can move in, and what was there has to get along with it.
+
+[The hungry](#the-hungry) did. They are one new file, and a few lines in most of the others that say what each makes of them. Nobody told them to save anything. They look for something to eat, and a fire that is eaten into does not burn out all at once.
+
+<LandLives runs={hungryLives} />
+
+They do not go the same way twice, so the lines come out a little differently each time. We let the fire burn three times with them, and it lived through the two minutes each time. Without them it was gone well before that.
+
+[The river](#the-river) has a land to itself, because it changes what all the others took for granted. A hill was a hill. Now it is how things lie at the moment, and whoever lives there has to live with that.
+
+[The fire](#the-fire) has let go of the land as well. What is left is the air, which had been there all the time, and something for it to work on. In the end it makes a ground of its own.
+
+Others could come:
+
+- **Your voice.** It is a wind, and the land grows where you have been talking.
+- **Another land.** It lies under this one, and whatever burns out above begins down there.
+
+Each of them can be tied to all the others on the day it arrives. With the hungry there are twenty threads, and with a sixth body there are thirty.
+
+### How large it can get
+
+This is a small game. But it is made of what the large ones are made of: things that go by themselves and know of each other, and one world for the eye, the ear and the hand.
+
+Between this and the largest worlds you have walked through there are people, and years, and a great deal of making. There is not another kind of program.
+
+### What to bring
+
+You do not have to begin with something large. Bring two things that have nothing to do with each other, and ask what one of them would feel if the other were there. Then do not ask how it should look. Ask whether it could do without you.
+
+</PieceSet>
+
+</Fragment>
+
+</Subject>
+
+</SubjectTabs>
+
+## What it asks of you
+
+- **There is no link to send.** Whoever wants to see it comes to you, or gets a film.
+- **There is an install**, and a build before you see anything.
+- **It is C++**, which says more words for the same circle, and the rule for one cell is written in GLSL.
+
+If it is meant to be a link, make it a link. p5.js is very good at that, and it is where many of us found out that a picture can be written.
+
+If it is meant to be somewhere, and to know who was there, it can live on your own machine.
+
+- For a dot and a pointer carried on, step by step, see [one very basic sketch](/onboarding/openframeworks/#one-very-basic-sketch-carried-on).
+- To take hold of a picture with your hand, go to [Touch](/personas/visual_artist_starting/touch/).
+- For material that grows by a rule, go to [Living Material](/personas/visual_artist_starting/living/).

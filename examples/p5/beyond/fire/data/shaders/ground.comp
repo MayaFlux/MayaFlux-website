@@ -1,0 +1,52 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// The ground. x is life, y ash, z how warm it still is from what came down, and w the morning. Nothing comes up while it burns.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+layout(set = 0, binding = 2, std430) readonly buffer Told { vec4 told[]; };
+layout(set = 0, binding = 3, std430) readonly buffer Burning { vec4 burning[]; };
+layout(set = 0, binding = 4, std430) buffer Landed { uint landed[]; };
+layout(push_constant) uniform PC { uint width; uint height; } pc;
+#include "include/air.glsl"
+#include "include/ground.glsl"
+
+vec4 cell_at(ivec2 c)
+{
+    ivec2 k = clamp(c, ivec2(0), ivec2(SIDE - 1));
+    return before[k.y * SIDE + k.x];
+}
+
+void main()
+{
+    ivec2 c = ivec2(gl_GlobalInvocationID.xy);
+    if (c.x >= SIDE || c.y >= SIDE)
+        return;
+    uint me = uint(c.y * SIDE + c.x);
+    if (told[0].z > 0.5) {
+        landed[me] = 0u;
+        after[me] = vec4(0.0);
+        return;
+    }
+    vec4 cell = before[me];
+    float seconds = told[0].y;
+    vec2 p = place_of(c);
+    uint fell = landed[me];
+    vec4 around = 0.25 * (cell_at(c + ivec2(1, 0)) + cell_at(c - ivec2(1, 0)) + cell_at(c + ivec2(0, 1)) + cell_at(c - ivec2(0, 1)));
+
+    float ash = mix(cell.y, around.y, 0.06) + 0.22 * min(float(fell), 4.0);
+    float warm = max(mix(cell.z, around.z, 0.02) * exp(-0.11 * seconds), fell > 0u ? 1.0 : 0.0);
+    landed[me] = 0u;
+
+    // In the dark, where enough has come down, one of the seeds was a good one.
+    float light = burning[at(ivec3((vec3(p.x, 0.3, p.y) - LOWEST) / CELL))].w + burning[at(ivec3(64, 50, 64))].w;
+    float rests = 1.0 - smoothstep(0.03, 0.16, light);
+    float good = step(0.965, chance(me * 3u)) * smoothstep(0.52, 0.70, rough(vec3(p * 5.5, 3.0))) * smoothstep(0.15, 0.6, ash);
+    float life = mix(cell.x, around.x, 0.014);
+    life = max(life, good * rests * 0.10 * step(chance(me * 5u + uint(told[0].x * 30.0) * 31u), 0.03));
+    life += 1.15 * life * (1.0 - life) * rests * smoothstep(0.02, 0.10, life) * seconds;
+    after[me] = vec4(clamp(life, 0.0, 1.0), min(ash, 3.0), warm,
+        clamp(cell.w + (rests > 0.5 ? 0.085 : -0.5) * seconds, 0.0, 1.0));
+}

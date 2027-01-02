@@ -1,0 +1,61 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+layout(set = 0, binding = 4, std430) readonly buffer Told { vec4 told[]; };
+layout(set = 0, binding = 5, std430) buffer Burning { vec4 burning[]; };
+layout(push_constant) uniform PC { uint width; uint height; uint depth; uint pad; float x; float y; float z; } pc;
+#include "include/air.glsl"
+
+// What moves the air: heat lifts it, smoke weighs on it, and what stands in it holds it back.
+
+vec3 v(ivec3 c) { return before[at(c)].xyz; }
+vec3 curl(ivec3 c)
+{
+    vec3 x = v(c + ivec3(1, 0, 0)) - v(c - ivec3(1, 0, 0));
+    vec3 y = v(c + ivec3(0, 1, 0)) - v(c - ivec3(0, 1, 0));
+    vec3 z = v(c + ivec3(0, 0, 1)) - v(c - ivec3(0, 0, 1));
+    return vec3(y.z - z.y, z.x - x.z, x.y - y.x) / (2.0 * CELL);
+}
+
+void main()
+{
+    if (any(greaterThanEqual(gl_GlobalInvocationID, AIR)))
+        return;
+    ivec3 c = ivec3(gl_GlobalInvocationID);
+    uint me = at(c);
+    float seconds = told[0].y;
+    vec3 p = LOWEST + (vec3(c) + 0.5) * CELL;
+    vec3 goes = before[me].xyz;
+    if (told[0].z > 0.5) {
+        after[me] = vec4(0.0);
+        return;
+    }
+    vec4 fire = burning[me];
+    goes.y += (6.5 * min(fire.x, 1.6) - 0.35 * min(fire.y, 2.0)) * seconds;
+
+    // The grid rubs small whirls away, and this gives them back.
+    vec3 w = curl(c);
+    vec3 up = vec3(length(curl(c + ivec3(2, 0, 0))) - length(curl(c - ivec3(2, 0, 0))),
+        length(curl(c + ivec3(0, 2, 0))) - length(curl(c - ivec3(0, 2, 0))),
+        length(curl(c + ivec3(0, 0, 2))) - length(curl(c - ivec3(0, 0, 2))));
+    goes += 0.34 * CELL * 60.0 * cross(up / (length(up) + 1e-3), w) * seconds * 0.35;
+
+    // The air already turns a little before anything burns.
+    float off = length(p.xz);
+    goes += vec3(-p.z, 0.0, p.x) / max(off, 0.05) * told[5].w * 2.6 * smoothstep(0.12, 0.55, off)
+        * (1.0 - smoothstep(0.80, 1.0, off)) * exp(-p.y * 0.45) * seconds;
+
+    // Near the ground it is drawn in, and has nowhere to go but up.
+    goes.xz -= p.xz / max(off, 0.05) * abs(told[5].w) * 1.1 * smoothstep(0.15, 0.6, off) * exp(-p.y * 3.0) * seconds;
+
+    vec3 gap = p - told[1].xyz;
+    goes += told[5].xyz * exp(-dot(gap, gap) * 30.0) * seconds;
+    goes *= 1.0 - 0.92 * smoothstep(0.25, 0.6, fire.z);
+    float side = max(abs(p.x), abs(p.z));
+    goes *= 1.0 - (0.15 + 2.0 * smoothstep(0.85, 1.0, side)) * seconds;
+    if (c.y == 0)
+        goes.y = max(goes.y, 0.0);
+    after[me] = vec4(clamp(goes, -5.0, 5.0), 0.0);
+}

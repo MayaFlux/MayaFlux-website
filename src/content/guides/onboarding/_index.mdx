@@ -1,7 +1,7 @@
 ---
 title: "Coming from another tool"
 url: "/onboarding/"
-description: "Guides for people who already make things in openFrameworks, Pure Data, Max, SuperCollider, Processing or p5.js, and want to see what they can carry on into MayaFlux."
+description: "Guides for people who already make things in openFrameworks, Pure Data, Max, SuperCollider or p5.js, and want to see what they can carry on into MayaFlux."
 navigation:
   kind: "section"
   unlisted: true
@@ -81,6 +81,32 @@ export const entries = [
     ],
   },
   {
+    id: 'p5js',
+    title: 'p5.js',
+    accent: 'mint',
+    status: 'available',
+    statusLabel: 'Work in progress. Three works are there.',
+    question: 'What if every point had a past of its own?',
+    body: [
+      'It begins with a sketch you can play with in the page, and goes on with a work that grew out of it: a body of more than a million cells that remembers how you touched it, and lets you in.',
+    ],
+    primary: { label: 'Open the p5.js guide', href: '/onboarding/p5js/' },
+    groups: [
+      { label: 'What is in it', links: [
+        { label: 'Somebody', href: '/onboarding/p5js/#somebody', note: 'A cloud with four rules, and then a skin that knows who was slow with it.' },
+        { label: 'One mark', href: '/onboarding/p5js/#one-mark', note: 'Draw a stroke, and go into it. Then it is a forest, and then it is cut stone.' },
+        { label: 'Let go', href: '/onboarding/p5js/#let-go', note: 'Tie a ground, the air, a swarm and a memory together, and leave them alone.' },
+        { label: 'The hungry', href: '/onboarding/p5js/#the-hungry', note: 'Something moves into that land, and it has to eat.' },
+        { label: 'The river', href: '/onboarding/p5js/#the-river', note: 'Give a hill water, and it is not the same hill any more.' },
+        { label: 'The fire', href: '/onboarding/p5js/#the-fire', note: 'A knot in the dark, one spark, a hand that turns the air, and what comes up in the ash.' },
+      ] },
+      { label: 'If you want the familiar things first', links: [
+        { label: 'One very basic sketch, carried on', href: '/onboarding/openframeworks/#one-very-basic-sketch-carried-on' },
+        { label: 'Forms, lamps, particles, loops, pictures and controls in a few lines', href: '/personas/visual_artist_starting/familiar/' },
+      ] },
+    ],
+  },
+  {
     id: 'supercollider',
     title: 'SuperCollider',
     accent: 'lavender',
@@ -95,42 +121,6 @@ export const entries = [
         { label: 'Who decides what comes next', href: '/personas/musician_starting/words/' },
         { label: 'Several lines, two instruments', href: '/personas/musician_starting/lines/' },
         { label: 'Take a recording to pieces', href: '/personas/musician_starting/grains/' },
-      ] },
-    ],
-  },
-  {
-    id: 'processing',
-    title: 'Processing',
-    accent: 'blue',
-    status: 'planned',
-    statusLabel: 'Not written yet.',
-    question: 'What can a sketch remember?',
-    body: [
-      'You know what it is to have an idea in the morning and see it move by noon. Keep that. The first sketch of the openFrameworks guide starts where yours do, with a dot and a pointer, and by its second step the path you drew is material.',
-    ],
-    groups: [
-      { label: 'Until the guide exists', links: [
-        { label: 'One very basic sketch, carried on', href: '/onboarding/openframeworks/#one-very-basic-sketch-carried-on' },
-        { label: 'Ghosts: keep where things have been', href: '/personas/visual_artist_starting/ghosts/' },
-        { label: 'Form: from a rule', href: '/personas/visual_artist_starting/form/' },
-      ] },
-    ],
-  },
-  {
-    id: 'p5js',
-    title: 'p5.js',
-    accent: 'mint',
-    status: 'planned',
-    statusLabel: 'Not written yet.',
-    question: 'Can I take hold of what I drew, and hear it?',
-    body: [
-      'You make things that answer whoever opens them. Here the answer can go through a picture, a sound and a body at once, because all of them are the same kind of data. MayaFlux runs on your computer and not in a browser.',
-    ],
-    groups: [
-      { label: 'Until the guide exists', links: [
-        { label: 'Touch: take hold of the picture', href: '/personas/visual_artist_starting/touch/' },
-        { label: 'Play a picture', href: '/personas/musician_starting/pictures/' },
-        { label: 'A sheet, seen and heard', href: '/onboarding/openframeworks/#a-sheet-seen-and-heard' },
       ] },
     ],
   },

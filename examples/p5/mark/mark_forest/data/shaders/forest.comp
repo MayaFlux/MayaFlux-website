@@ -1,0 +1,215 @@
+#version 460
+layout(local_size_x = 256) in;
+
+// The marks no longer lie along the stroke. They grow out of it, towards the light.
+
+layout(set = 0, binding = 0, std430) readonly buffer Mark { vec4 kept[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer Vertices { float vertices[]; };
+
+layout(push_constant) uniform PC {
+    uint width;
+    uint height;
+    float now;
+    float down;
+    vec4 mist;  // the colour of the air
+    vec4 eye;
+    vec4 ahead;
+} pc;
+
+const uint MANY = 220u;
+const uint STEPS = 512u;
+const float TAU = 6.2831853;
+const float APART = 2.3;
+const vec3 SUN = normalize(vec3(0.45, 0.62, -0.65));
+
+uint seed;
+float chance()
+{
+    seed = seed * 747796405u + 2891336453u;
+    uint n = ((seed >> ((seed >> 28u) + 4u)) ^ seed) * 277803737u;
+    return float((n >> 22u) ^ n) / 4294967295.0;
+}
+
+/** The same for everybody who asks about the same thing. */
+float fixed_(uvec3 what)
+{
+    uint n = what.x * 73856093u ^ what.y * 19349663u ^ what.z * 83492791u;
+    n = (n ^ (n >> 15u)) * 2246822519u;
+    n = (n ^ (n >> 13u)) * 3266489917u;
+    return float(n ^ (n >> 16u)) / 4294967295.0;
+}
+
+vec4 line(float t)
+{
+    float at = clamp(t, 0.0, 1.0) * float(STEPS - 1u);
+    uint n = min(uint(at), STEPS - 2u);
+    return mix(kept[MANY + n], kept[MANY + n + 1u], at - float(n));
+}
+
+float path(float z) { return 1.0 + 0.55 * sin(z * 0.45) + 0.2 * sin(z * 1.1); }
+
+/** Light that comes down between the leaves. */
+float shaft(vec3 p)
+{
+    vec2 q = p.xz - SUN.xz / SUN.y * p.y;
+    float s = sin(q.x * 2.3 + 1.1 * sin(q.y * 1.3)) * sin(q.y * 2.9 + 0.9 * sin(q.x * 1.7) + pc.now * 0.05);
+    return smoothstep(-0.35, 1.05, s + 0.35 * sin(q.x * 7.1 + q.y * 5.3));
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= pc.width * pc.height)
+        return;
+    seed = i * 1973u + 9277u;
+
+    float woods = smoothstep(8.6, 9.4, pc.now);
+    vec3 right = normalize(cross(pc.ahead.xyz, vec3(0.0, 1.0, 0.0)));
+    vec3 over = cross(right, pc.ahead.xyz);
+    vec3 place, normal;
+    float wide, turned;
+    int kind;
+    bool floor_, first;
+    bool lost = true;
+
+    // One that you could not see is sent somewhere else.
+    for (int again = 0; again < 6 && lost; ++again) {
+    lost = false;
+    floor_ = false;
+    first = chance() > woods * 0.95;
+
+    // Which tree: nearer ones take more.
+    float since = 99.0;
+    vec2 base = vec2(0.0);
+    uvec2 name = uvec2(7u, 7u);
+    if (!first) {
+        float r = 0.3 + 14.0 * pow(chance(), 1.7);
+        float a = atan(pc.ahead.z, pc.ahead.x) + (chance() - 0.5) * 2.0;
+        vec2 there = pc.eye.xz + r * vec2(cos(a), sin(a));
+        floor_ = chance() < 0.36;
+        base = there;
+        if (!floor_) {
+            ivec2 cell = ivec2(floor(there / APART));
+            name = uvec2(cell + 1000);
+            base = (vec2(cell) + 0.5 + 0.62 * (vec2(fixed_(uvec3(name, 1u)), fixed_(uvec3(name, 2u))) - 0.5)) * APART;
+            // They come up one after the other, the near ones first.
+            since = pc.now - 8.8 - 0.28 * length(base) - 1.5 * fixed_(uvec3(name, 6u));
+            lost = since < 0.0 || abs(base.x - path(base.y)) < 0.45 || length(base) < 0.9;
+        }
+    }
+
+    float size = first ? 2.5 : mix(2.0, 4.4, fixed_(uvec3(name, 3u))) * smoothstep(-0.2, 3.2, since);
+    vec3 from = vec3(base.x, 0.0, base.y);
+    float yaw = first ? 0.0 : TAU * fixed_(uvec3(name, 4u));
+    mat3 frame = mat3(vec3(cos(yaw), 0.0, sin(yaw)), vec3(0.0, 1.0, 0.0), vec3(-sin(yaw), 0.0, cos(yaw)));
+    wide = 0.0;
+    kind = 3;
+    turned = 0.0;
+
+    if (floor_) {
+        // What has fallen.
+        vec2 on_floor = from.xz;
+        vec2 cell = floor(on_floor / 0.085);
+        name = uvec2(ivec2(cell) + 20000);
+        float a = TAU * fixed_(uvec3(name, 11u));
+        size = mix(0.07, 0.17, fixed_(uvec3(name, 12u)));
+        from.xz = (cell + vec2(fixed_(uvec3(name, 13u)), fixed_(uvec3(name, 14u)))) * 0.085;
+        bool soil = chance() < 0.62;
+        float t = chance();
+        vec4 l = line(t);
+        vec2 on = l.xy * size;
+        place = from + vec3(on.x * cos(a) - on.y * sin(a), 0.012 + 0.02 * fixed_(uvec3(name, 15u)) + 0.05 * sin(from.x * 1.3) * sin(from.z * 1.7), on.x * sin(a) + on.y * cos(a));
+        place.xz += vec2(chance() - 0.5, chance() - 0.5) * l.z * size * 2.0;
+        if (soil)
+            place = vec3(on_floor.x, -0.012 + 0.05 * sin(on_floor.x * 1.3) * sin(on_floor.y * 1.7), on_floor.y);
+        normal = vec3(0.0, 1.0, 0.0);
+        wide = l.z * size * 1.5;
+        turned = fixed_(uvec3(name, 16u));
+        kind = soil ? 5 : 4;
+    } else {
+        uint so_far = 0u;
+        for (int depth = 0; depth < 4; ++depth) {
+            float stop = depth == 0 ? 0.11 : depth == 1 ? 0.13 : depth == 2 ? 0.15 : 1.0;
+            float grown = first ? smoothstep(2.6 + 1.5 * float(depth), 5.0 + 1.6 * float(depth), pc.now) : smoothstep(0.7 * float(depth) - 0.1, 0.7 * float(depth) + 2.2, since);
+            if (first && depth > 0 && grown <= 0.001) {
+                lost = true;
+                break;
+            }
+            if (chance() < stop || (first && pc.now < 2.6)) {
+                float t = chance() * (first && depth == 0 ? smoothstep(0.5, 2.3, pc.now) : 1.0);
+                vec4 l = line(t);
+                vec2 on = normalize(line(t + 0.006).xy - line(t - 0.006).xy + 1e-6);
+                float round_ = TAU * chance();
+                float flat_ = depth == 3 ? 0.12 : 1.0;
+                vec3 side = vec3(-on.y, on.x, 0.0) * cos(round_) + vec3(0.0, 0.0, flat_) * sin(round_);
+                float body = depth == 3 ? 1.7 * sqrt(chance()) : mix(1.0, 0.34, first ? smoothstep(2.4, 6.5, pc.now) : 1.0) * (1.0 - 0.45 * t);
+                wide = l.z * 0.5 * body * size;
+                place = from + frame * (vec3(l.xy, 0.0) * size + side * wide);
+                normal = normalize(frame * side);
+                kind = depth;
+                turned = fixed_(uvec3(name.x * 31u + name.y, so_far, 9u));
+                break;
+            }
+
+            // Out of the stroke, each one further round than the last.
+            uint k = uint(chance() * 13.0);
+            so_far = so_far * 13u + k + 1u;
+            float h = fixed_(uvec3(name.x * 31u + name.y, so_far, uint(depth)));
+            float u = depth == 2 ? (float(k) + 0.5 + 0.6 * (h - 0.5)) / 13.0 : 0.26 + 0.74 * (float(k) + 0.5) / 13.0;
+            vec4 l = line(u);
+            vec2 on = normalize(line(u + 0.02).xy - line(u - 0.02).xy + 1e-6);
+            float round_ = 2.39996 * float(k) + 1.4 * h;
+            float open = mix(0.65, 1.15, h) + 0.05 * sin(pc.now * (1.1 + h) + from.x * 2.0 + from.z);
+            vec3 away = vec3(-on.y, on.x, 0.0) * cos(round_) + vec3(0.0, 0.0, 1.0) * sin(round_);
+            vec3 grows = normalize(frame * (vec3(on, 0.0) * cos(open) + away * sin(open)) + vec3(0.0, depth == 2 ? 0.0 : 0.30, 0.0));
+            from = from + frame * vec3(l.xy, 0.0) * size;
+            vec3 beside = normalize(cross(grows, frame * vec3(0.0, 0.0, 1.0) + 0.01));
+            frame = mat3(beside, grows, cross(beside, grows));
+            size *= (depth == 2 ? 0.34 : 0.50 * (1.15 - 0.55 * u)) * mix(0.75, 1.2, h) * grown;
+        }
+    }
+
+    vec3 sent = place - pc.eye.xyz;
+    float in_front = dot(sent, pc.ahead.xyz);
+    lost = lost || in_front < 0.15 || abs(dot(sent, right)) > in_front * pc.ahead.w * pc.eye.w * 1.03
+        || abs(dot(sent, over)) > in_front * pc.ahead.w * 1.03;
+    }
+
+    vec3 to = place - pc.eye.xyz;
+    float away = length(to);
+    float unit = pc.down * 0.5 / pc.ahead.w;
+
+    float light = shaft(place);
+    float back = pow(max(dot(normalize(to), SUN), 0.0), 3.0);
+    vec3 colour;
+    if (kind < 3) {
+        vec3 bark = mix(vec3(0.045, 0.035, 0.030), vec3(0.11, 0.10, 0.075), turned);
+        colour = bark * (0.5 + 0.9 * max(dot(normal, SUN), 0.0)) + vec3(0.50, 0.42, 0.24) * pow(max(dot(normal, SUN), 0.0), 2.0) * light * 0.55;
+        colour = mix(vec3(0.010, 0.012, 0.020), colour, smoothstep(3.0, 9.0, pc.now));
+    } else if (kind == 3) {
+        vec3 leaf = mix(vec3(0.045, 0.13, 0.05), vec3(0.22, 0.34, 0.05), turned);
+        leaf = turned > 0.985 ? vec3(0.62, 0.06, 0.02) : leaf;
+        colour = leaf * (0.55 + 0.5 * abs(dot(normal, SUN))) + leaf * vec3(2.6, 2.2, 1.0) * light * (0.35 + 1.1 * back);
+    } else {
+        vec3 fallen = mix(vec3(0.07, 0.13, 0.04), vec3(0.33, 0.17, 0.045), turned);
+        fallen = turned > 0.975 ? vec3(0.50, 0.05, 0.02) : fallen;
+        if (kind == 5)
+            fallen = vec3(0.040, 0.048, 0.030);
+        colour = fallen * (0.40 + 1.5 * light);
+    }
+
+    // The air takes what is far, and most of it near the ground.
+    float thick = mix(0.0, 0.095 + 0.10 * exp(-1.4 * max(place.y, 0.0)), woods);
+    float gone = 1.0 - exp(-thick * max(away - 0.6, 0.0));
+    vec3 air = pc.mist.rgb * mix(1.0, 1.16, back * woods);
+    colour = mix(colour, air, gone);
+
+    uint v = i * 18u;
+    if (lost)
+        place = vec3(0.0, 0.0, 1000.0);
+    float drawn = kind == 5 ? clamp(0.016 * unit / max(away, 0.1), 2.2, 11.0) : clamp(wide * 1.5 * unit / max(away, 0.1), 1.7, 6.0);
+    float point[18] = float[](place.x, place.y, place.z, colour.r, colour.g, colour.b, 1.0, drawn, 0.0, 0.0,
+        normal.x, normal.y, normal.z, 1.0, 0.0, 0.0, 1.0, 0.0);
+    for (uint k = 0u; k < 18u; ++k)
+        vertices[v + k] = point[k];
+}

@@ -1,0 +1,209 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 256) in;
+
+// One sample of sound. A thousand places on the land are struck when life comes to them, and ring out.
+// What they are struck with is the land as it is just then, so the harmony has an age too.
+
+layout(set = 0, binding = 0, std430) writeonly buffer Block { uvec2 block[]; };
+#define TOLD 1
+#define BETWEEN 2
+#define REMEMBERED 3
+#define HEAPS 8
+#include "include/between.glsl"
+layout(set = 0, binding = 4, std430) readonly buffer Ground { float ground[]; };
+layout(set = 0, binding = 5, std430) buffer Voices { float voices[]; };     // all of it, for three blocks
+layout(set = 0, binding = 6, std430) readonly buffer When { uint when[]; }; // which block, samples a second, samples in a block
+layout(set = 0, binding = 7, std430) readonly buffer Ear { vec4 ear; };
+
+const uint PLACES = 1024u;
+const uint RINGS = 0u;               // how loud a place still rings
+const uint PITCH = PLACES;           // what it was struck with
+const uint YOUNG = PLACES * 2u;      // how much young life there was
+const uint PAST = PLACES * 3u;       // how the remembered swells
+const uint WIND = PLACES * 4u;
+const uint GRIND = WIND + 1u;        // one for each of the hungry
+const uint BURNT = GRIND + MOST;     // how exhausted the ground is round the ear
+const uint EACH = BURNT + 1u;
+const uint ECHO = EACH * 3u;         // after the three blocks, what was heard lately
+const uint LATELY = 131072u;
+const float TAU = 6.28318530718;
+
+vec2 place(uint v)
+{
+    vec2 c = vec2(v % 32u, v / 32u) + 0.2 + 0.6 * vec2(chance(v * 2u), chance(v * 2u + 1u));
+    return c / 32.0 * 2.0 - 1.0;
+}
+
+/**
+ * What a place is struck with. Little life is a few pure tones, and more of it opens upwards.
+ * The ground tone goes on.
+ */
+float pitch(uint v)
+{
+    const float grounds[6] = float[6](8.0, 7.0, 9.0, 6.0, 10.0, 7.5);
+    float ground_ = 110.0 * grounds[uint(now() / 9.0) % 6u] / 8.0;
+    float open_ = clamp(told[1].y * 5.0, 0.0, 1.0);
+    float partial = 2.0 + floor(chance(v * 3u + uint(now() / 9.0) * 977u) * mix(4.0, 17.0, open_));
+    return ground_ * pow(partial, 1.0 + 0.07 * open_) * (1.0 + 0.010 * open_ * (chance(v + 5000u) - 0.5));
+}
+
+float before(uint n, uint back) { return voices[((when[0] + 3u - back) % 3u) * EACH + n]; }
+
+/** From how loud it was to how loud it has become, over the length of a block. */
+float level(uint n, float part) { return mix(before(n, 2u), before(n, 1u), part); }
+
+void put(uint n, float value) { voices[(when[0] % 3u) * EACH + n] = when[0] < 4u ? 0.0 : value; }
+void keep(uint n, float loud) { put(n, mix(before(n, 1u), loud, 0.10)); }
+
+/** What a place will be like in the next block. */
+void listen(uint v)
+{
+    vec2 p = place(v);
+    float young = 0.0;
+    for (uint k = 0u; k < 16u; ++k) {
+        vec2 q = p + (vec2(k & 3u, k >> 2u) - 1.5) / 4.0 * 0.0625;
+        uint g = ground_at(q) * 18u;
+        young += smoothstep(0.15, 0.45, ground[g + 8u]) * (1.0 - smoothstep(0.45, 0.85, ground[g + 9u])) / 16.0;
+    }
+    vec3 gap = (vec3(p.x, lie(p), p.y) - ear.xyz) / 0.38;
+    float near = 1.0 / (1.0 + dot(gap, gap));
+
+    // Life has come when there is suddenly more of it. Then it is struck, if it has nearly rung out.
+    float was_young = before(YOUNG + v, 1u);
+    float rings = before(RINGS + v, 1u);
+    float hertz = before(PITCH + v, 1u);
+    bool struck = was_young < 0.22 && young >= 0.22 && rings < 0.02;
+    if (struck) {
+        hertz = pitch(v);
+        rings = near * pow(hertz / 220.0, -0.45);
+    } else {
+        float lasts = 0.22 + 2.4 * pow(max(hertz, 110.0) / 220.0, -0.9);
+        rings *= exp(-float(when[2]) / float(when[1]) / lasts);
+    }
+    put(RINGS + v, rings);
+    put(PITCH + v, hertz);
+    put(YOUNG + v, young >= 0.22 ? max(young, 0.22) : young);
+
+    // What is remembered comes up slowly, and goes again.
+    float comes = before(PAST + v, 1u);
+    put(PAST + v, mix(comes, smoothstep(0.05, 0.4, was(p)) * near, 0.012));
+}
+
+/** A sine, without losing its place however long it runs. */
+float sine(float hertz, uint n)
+{
+    uint turn = uint(hertz / float(when[1]) * 4294967296.0) * n;
+    return sin(float(turn >> 8u) / 16777216.0 * TAU);
+}
+
+/** Noise with nothing above a chosen height. */
+float hiss(uint n, uint wide, uint salt)
+{
+    float f = smoothstep(0.0, 1.0, float(n % wide) / float(wide));
+    return mix(chance(n / wide + salt), chance(n / wide + 1u + salt), f) * 2.0 - 1.0;
+}
+
+/** What the land sang a while ago. Nothing of this block or the last is asked for. */
+float sang(uint n, uint ago) { return n > ago ? voices[ECHO + (n - ago) % LATELY] : 0.0; }
+
+/** A piece of that, backwards and at its own speed, and then another piece. */
+float chewed(uint n, uint who)
+{
+    uint wide_ = 1900u + 610u * (who % 7u);
+    uint at = n % wide_;
+    uint piece = n / wide_;
+    uint ago = 4000u + uint(chance(piece * 31u + who * 977u) * 90000.0);
+    float speed = chance(piece * 17u + who) < 0.5 ? 1.0 : 1.5;
+    float part = float(at) / float(wide_);
+    float window = smoothstep(0.0, 0.12, part) * (1.0 - smoothstep(0.80, 1.0, part));
+    return window * sang(n, ago + at + uint(float(at) * speed));
+}
+
+/** A float as the two halves of a double. */
+uvec2 wide(float x)
+{
+    uint b = floatBitsToUint(x);
+    if ((b & 0x7f800000u) == 0u)
+        return uvec2(0u);
+    return uvec2((b & 7u) << 29u, (b & 0x80000000u) | ((((b >> 23u) & 255u) + 896u) << 20u) | ((b & 0x7fffffu) >> 3u));
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= when[2])
+        return;
+    for (uint v = i; v < PLACES; v += when[2])
+        listen(v);
+    if (i == 0u) {
+        float blows = 0.0;
+        for (uint k = 0u; k < 25u; ++k) {
+            vec2 q = ear.xz + (vec2(k % 5u, k / 5u) - 2.0) * 0.06;
+            blows += uintBitsToFloat(between[BREEZE + floor_at(q)]) / 25.0;
+        }
+        keep(WIND, clamp(blows, 0.0, 1.0));
+    }
+    if (i == 1u) {
+        float worn = 0.0;
+        for (uint k = 0u; k < 64u; ++k) {
+            vec2 q = clamp(ear.xz + (vec2(k & 7u, k >> 3u) - 3.5) * 0.075, -0.99, 0.99);
+            // Bare grains are darker the less there is left in them.
+            uint g = ground_at(q) * 18u;
+            worn += ground[g + 8u] < 0.05 ? 1.0 - smoothstep(0.38, 0.62, ground[g + 4u]) : 0.0;
+        }
+        keep(BURNT, worn / 64.0);
+    }
+    if (i < MOST) {
+        vec4 heap = hungry[2u * i];
+        vec3 gap = (vec3(heap.x, lie(heap.xy), heap.y) - ear.xyz) / 0.30;
+        float drags = smoothstep(0.0, 0.07, length(hungry[2u * i + 1u].xy));
+        // It grinds as it goes over, twice each time round.
+        float step_ = pow(0.5 + 0.5 * sin(2.0 * hungry[2u * i + 1u].z + 1.7 * float(i)), 5.0);
+        float loud = heap.w > 0.0 ? drags * (0.10 + 1.6 * step_) : 0.0;
+        keep(GRIND + i, loud * heap.z * 8.0 / (1.0 + dot(gap, gap)));
+    }
+
+    uint n = when[0] * when[2] + i;
+    float part = (float(i) + 0.5) / float(when[2]);
+    float sum = 0.0;
+    for (uint v = 0u; v < PLACES; ++v) {
+        float rings = level(RINGS + v, part);
+        float past = level(PAST + v, part);
+        if (rings > 2e-4)
+            sum += rings * sine(before(PITCH + v, 1u), n);
+        if (past > 2e-4)
+            sum += 0.05 * past * sine(55.0 * float(5u + (v * 7u) % 9u) * (1.0 + 0.004 * chance(v)), n);
+    }
+    float blows = level(WIND, part);
+    float wind = blows * (0.5 * hiss(n, 7u, 0u) + 0.8 * hiss(n, 23u, 900u)) * 0.35;
+    // The hungry chew on what the land sang a while ago.
+    float grinds = 0.0;
+    for (uint h = 0u; h < MOST; ++h) {
+        float loud = level(GRIND + h, part);
+        if (loud < 1e-4)
+            continue;
+        grinds += loud * (3.2 * chewed(n, h) + 0.10 * hiss(n, 9u + h % 5u, 31000u + 977u * h));
+    }
+
+    // What has just rung is kept as it was, before anything happens to it.
+    voices[ECHO + n % LATELY] = first() ? 0.0 : sum;
+
+    // Each seed that comes down near you is one sample.
+    float ticks = 0.0;
+    for (uint k = 0u; k < 4u; ++k) {
+        uint c = i + k * when[2];
+        vec2 q = ear.xz + (vec2(c % 45u, c / 45u) - 22.0) / float(LANDS) * 2.0;
+        uint last = between[land_at(clamp(q, -0.99, 0.99))];
+        if (last > 0u && last == picture() && chance(c * 13u + when[0] * 7919u) < 0.35)
+            ticks += (chance(c + when[0]) < 0.5 ? -1.0 : 1.0) * (0.3 + 0.7 * chance(c * 3u));
+    }
+
+    // On burnt ground the sound wears out as well: it has fewer steps to go.
+    float worn = smoothstep(0.10, 0.75, level(BURNT, part));
+    float whole = tanh(0.30 * sum + 0.8 * wind + 0.60 * grinds);
+    float steps = mix(4096.0, 9.0, pow(worn, 0.35));
+    float broken = floor(whole * steps + 0.5) / steps;
+    float heard = (mix(whole, broken, smoothstep(0.0, 0.3, worn)) + 0.22 * ticks) * 0.75;
+    block[i] = wide(first() ? 0.0 : heard);
+}

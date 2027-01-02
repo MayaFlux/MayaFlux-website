@@ -1,0 +1,47 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 256) in;
+
+// The ground as it is seen, and as the air and the swarm read it.
+
+layout(set = 0, binding = 0, std430) readonly buffer Cells { vec4 cells[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer Seen { float seen[]; };
+#define TOLD 2
+#define BETWEEN 3
+#define REMEMBERED 4
+#include "include/between.glsl"
+
+layout(push_constant) uniform PC { uint width; uint height; float extent; float point_size; } pc;
+
+vec3 stands(ivec2 c)
+{
+    uvec2 k = uvec2(clamp(c, ivec2(0), ivec2(SIDE) - 1));
+    uint i = k.y * SIDE + k.x;
+    vec2 p = (vec2(k) + 0.5) / float(SIDE) * 2.0 - 1.0;
+    float grown = cells[i].x * (0.018 + 0.045 * chance(i));
+    return vec3(p.x, lie(p) + grown, p.y);
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= SIDE * SIDE)
+        return;
+    ivec2 c = ivec2(i % SIDE, i / SIDE);
+    vec4 cell = cells[i];
+    vec3 p = stands(c);
+    vec3 normal = normalize(cross(stands(c + ivec2(0, 3)) - stands(c - ivec2(0, 3)),
+        stands(c + ivec2(3, 0)) - stands(c - ivec2(3, 0))));
+    float lit = 0.45 + 0.65 * max(dot(normal, normalize(vec3(0.5, 0.75, 0.3))), 0.0);
+
+    vec3 bare = mix(vec3(0.40, 0.33, 0.30), vec3(0.86, 0.82, 0.74), cell.y);
+    bare = mix(bare, vec3(0.30, 0.42, 0.66), 0.75 * smoothstep(0.02, 0.5, was(p.xz)));
+    vec3 alive = mix(vec3(0.10, 0.42, 0.36), vec3(0.95, 0.38, 0.16), cell.z);
+    vec3 colour = mix(bare * (0.86 + 0.28 * chance(i * 7u)), alive * (0.75 + 0.5 * chance(i * 5u)), smoothstep(0.03, 0.35, cell.x)) * lit;
+
+    uint b = i * 18u;
+    float all[18] = float[18](p.x, p.y, p.z, colour.r, colour.g, colour.b, 1.0, pc.point_size,
+        cell.x, cell.z, normal.x, normal.y, normal.z, 1.0, 0.0, 0.0, 1.0, 0.0);
+    for (uint n = 0u; n < 18u; ++n)
+        seen[b + n] = all[n];
+}

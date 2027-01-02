@@ -1,0 +1,33 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+#include "include/air.glsl"
+
+// Left alone the air comes to rest. Where many seeds fly, they drag it down with them.
+
+void main()
+{
+    uvec3 c = gl_GlobalInvocationID;
+    if (outside(c))
+        return;
+    uint me = at(ivec3(c));
+    vec3 v = before[me].xyz;
+    float flying = first() ? 0.0 : float(between[WEIGHS + me]);
+    between[WEIGHS + me] = 0u;
+    v.y -= tied(SWARM, AIR_) * 0.5 * min(flying, 12.0) * passed();
+
+    // And where you pass, you take some of it with you.
+    vec3 away = middle_of(c) - eye();
+    v = mix(v, eye_goes(), exp(-dot(away, away) * 70.0) * min(0.5 * length(eye_goes()), 0.35));
+
+    // So does a heap that goes by, and the air over it goes up a little.
+    vec3 here = middle_of(c);
+    vec2 heap = nearest(here.xz);
+    vec4 who = hungry[2u * uint(heap.x)];
+    float high = (here.y - lie(here.xz)) / max(who.z, 0.01);
+    float by = tied(HUNGRY, AIR_) * exp(-0.5 * heap.y * heap.y) * exp(-0.35 * high * high) * step(0.0, who.w);
+    vec2 goes = hungry[2u * uint(heap.x) + 1u].xy;
+    v = mix(v, vec3(goes.x, 0.10 + 1.6 * length(goes), goes.y) * 1.4, 0.18 * by);
+    after[me] = vec4(v * (1.0 - 0.45 * passed()), 0.0);
+}

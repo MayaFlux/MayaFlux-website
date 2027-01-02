@@ -1,0 +1,50 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+#include "include/water.glsl"
+
+// What moves the water: the way your stroke was going when you let it go, and your hand.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+
+const float CURLS = 0.06; // how much the small curls are kept alive
+const float DRAG = 0.22;  // how much of its speed the water loses in a second
+
+vec3 curl(ivec3 c)
+{
+    vec3 h = 0.5 / cell_size();
+    vec3 x = (before[at(c + ivec3(1, 0, 0))].xyz - before[at(c - ivec3(1, 0, 0))].xyz) * h.x;
+    vec3 y = (before[at(c + ivec3(0, 1, 0))].xyz - before[at(c - ivec3(0, 1, 0))].xyz) * h.y;
+    vec3 z = (before[at(c + ivec3(0, 0, 1))].xyz - before[at(c - ivec3(0, 0, 1))].xyz) * h.z;
+    return vec3(y.z - z.y, z.x - x.z, x.y - y.x);
+}
+
+void main()
+{
+    uvec3 cell = gl_GlobalInvocationID;
+    if (outside(cell))
+        return;
+    ivec3 c = ivec3(cell);
+    uint me = at(c);
+    if (held()) {
+        after[me] = vec4(0.0);
+        return;
+    }
+    vec3 v = before[me].xyz;
+    vec3 p = middle_of(cell);
+
+    if (since() < 0.25) {
+        vec2 ink = ink_at(p);
+        v += ink.x * along(ink.y) * (0.15 + 1.1 * line(ink.y).w) * passed() * 4.0;
+    }
+
+    vec3 away = p - hand();
+    v = mix(v, hand_goes(), exp(-dot(away, away) * 30.0) * min(length(hand_goes()) * 0.8, 0.5));
+
+    vec3 spin = curl(c);
+    vec3 towards = vec3(length(curl(c + ivec3(1, 0, 0))) - length(curl(c - ivec3(1, 0, 0))),
+        length(curl(c + ivec3(0, 1, 0))) - length(curl(c - ivec3(0, 1, 0))),
+        length(curl(c + ivec3(0, 0, 1))) - length(curl(c - ivec3(0, 0, 1))));
+    v += CURLS * cell_size().x * cross(towards / (length(towards) + 0.01), spin) * passed() * 10.0;
+    after[me] = vec4(v * (1.0 - DRAG * passed()), 0.0);
+}

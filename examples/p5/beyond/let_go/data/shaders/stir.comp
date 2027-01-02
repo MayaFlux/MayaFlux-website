@@ -1,0 +1,24 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+#include "include/air.glsl"
+
+// Left alone the air comes to rest. Where many seeds fly, they drag it down with them.
+
+void main()
+{
+    uvec3 c = gl_GlobalInvocationID;
+    if (outside(c))
+        return;
+    uint me = at(ivec3(c));
+    vec3 v = before[me].xyz;
+    float flying = first() ? 0.0 : float(between[WEIGHS + me]);
+    between[WEIGHS + me] = 0u;
+    v.y -= tied(SWARM, AIR_) * 0.5 * min(flying, 12.0) * passed();
+
+    // And where you pass, you take some of it with you.
+    vec3 away = middle_of(c) - eye();
+    v = mix(v, eye_goes(), exp(-dot(away, away) * 70.0) * min(0.5 * length(eye_goes()), 0.35));
+    after[me] = vec4(v * (1.0 - 0.45 * passed()), 0.0);
+}

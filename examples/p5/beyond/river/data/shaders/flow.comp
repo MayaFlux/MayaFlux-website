@@ -1,0 +1,36 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// How much water wants to leave a cell in one step: to the left, the right, the back and the front.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+#define BED_SET 0
+#define BED 2
+#include "include/bed.glsl"
+layout(push_constant) uniform PC { uint width; uint height; } pc;
+
+/** How high the water stands. Past the edge of the land it falls. */
+float stands(ivec2 c, float here)
+{
+    if (any(lessThan(c, ivec2(0))) || any(greaterThanEqual(c, ivec2(WIDE))))
+        return here - 0.004;
+    return bed_of(c, 0) + bed_of(c, 1);
+}
+
+void main()
+{
+    ivec2 c = ivec2(gl_GlobalInvocationID.xy);
+    if (c.x >= WIDE || c.y >= WIDE)
+        return;
+    int i = c.y * WIDE + c.x;
+    float deep = bed_of(c, 1);
+    float here = bed_of(c, 0) + deep;
+    vec4 falls = here - vec4(stands(c - ivec2(1, 0), here), stands(c + ivec2(1, 0), here),
+        stands(c - ivec2(0, 1), here), stands(c + ivec2(0, 1), here));
+    // Thin water clings to the ground.
+    vec4 goes = max(before[i] * mix(0.90, 0.985, smoothstep(0.0, 0.006, deep)) + 0.19 * falls, 0.0);
+    float sum = goes.x + goes.y + goes.z + goes.w;
+    after[i] = goes * min(1.0, max(deep - 0.0002, 0.0) / max(sum, 1e-9));
+}

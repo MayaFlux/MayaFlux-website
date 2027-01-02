@@ -1,0 +1,23 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+#include "include/water.glsl"
+
+// Ink is a little heavier than water, and nowhere quite as heavy as next to it. That is enough to pull it apart.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { float before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { float after[]; };
+
+void main()
+{
+    uvec3 c = gl_GlobalInvocationID;
+    if (outside(c))
+        return;
+    uint me = at(ivec3(c));
+    if (!held()) {
+        after[me] = before[me];
+        return;
+    }
+    vec3 p = middle_of(c);
+    float lumps = 0.55 + 0.45 * sin(p.x * 31.0 + 2.0 * sin(p.y * 17.0)) * sin(p.y * 27.0 + 2.0 * sin(p.z * 23.0));
+    after[me] = ink_at(p).x * (lumps + 0.35 * (chance(me) - 0.5));
+}

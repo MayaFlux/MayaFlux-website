@@ -1,0 +1,25 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(set = 0, binding = 0, std430) readonly buffer Before { float before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { float after[]; };
+#include "include/air.glsl"
+
+// Where the ground is alive, the air on it gets warm. And the ground is told how warm it is.
+
+void main()
+{
+    uvec3 c = gl_GlobalInvocationID;
+    if (outside(c))
+        return;
+    uint me = at(ivec3(c));
+    vec3 p = middle_of(c);
+    float warm = before[me];
+    if (abs(p.y - lie(p.xz) - 0.02) <= 0.55 * pc.cell_y) {
+        float alive = 0.0;
+        for (uint k = 0u; k < 8u; ++k)
+            alive += ground[ground_at(p.xz + (vec2(k & 3u, k >> 2u) / vec2(4.0, 2.0) - 0.4) * cell_size().xz) * 18u + 8u] / 8.0;
+        warm += (tied(GROUND, AIR_) * alive * 2.2 + tied(MEMORY, AIR_) * was(p.xz) * 2.0) * passed();
+        between[WARMTH + floor_at(p.xz)] = floatBitsToUint(warm);
+    }
+    after[me] = min(warm, 3.0);
+}

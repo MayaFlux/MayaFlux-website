@@ -1,0 +1,104 @@
+---
+// The six routes of One mark in a ring. Press two of them to read what they make together. None of the fifteen has been made. Without script they are a list.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const routes = [
+  { id: 'ink', name: 'Itself', image: 'mark' }, { id: 'forest', name: 'Forest', image: 'forest' }, { id: 'stone', name: 'Stone', image: 'stones' },
+  { id: 'water', name: 'Water', image: 'water' }, { id: 'flock', name: 'Flock', image: 'flock' }, { id: 'picture', name: 'Picture', image: 'picture' },
+];
+const pairs: Record<string, string> = {
+  'ink forest': 'Go into a leaf, and there is a wood in it.',
+  'ink stone': 'Every crystal is the whole mark in small. Break it, and you have a hundred of them.',
+  'ink water': 'You let go of the small marks, and the large one tears at every depth at once. The red one goes down, and you with it.',
+  'ink flock': 'Every bird is a flock. From far off you frighten one of them, and from near by six thousand.',
+  'ink picture': 'Go into the eye, and the stroke that paints it is the whole face again.',
+  'forest stone': 'A wood of glass. Strike one trunk, and its crown comes down on the next.',
+  'forest water': 'The wood stands on the ground of a lake and leans with the current. What falls from it takes all day to land.',
+  'forest flock': 'They sleep in the crowns. Where many have slept, nothing grows the year after.',
+  'forest picture': 'A photograph says where there is light, and that is where it grows.',
+  'stone water': 'Throw the heap into the tank. Every piece drags water down behind it, and the ink shows how much.',
+  'stone flock': 'What you strike off does not fall. It flies, and when you have been gone for a while it comes back and is stone again.',
+  'stone picture': 'Somebody’s face, seen through the crystal. Every facet has another part of it, and a blow takes it apart.',
+  'water flock': 'The air they fly in is the water. Every wing moves it, and those behind are carried by those in front.',
+  'water picture': 'The paint is still wet. Hang the face in water, and let go.',
+  'flock picture': 'From one place on the ground they are a face. Take a step, and they are birds.',
+};
+const at = routes.map((_, n) => {
+  const a = (n / 6) * Math.PI * 2 - Math.PI / 2;
+  return [300 + 205 * Math.cos(a), 260 + 205 * Math.sin(a)];
+});
+const named = Object.fromEntries(routes.map(({ id, name }) => [id, name]));
+const ends = Object.keys(pairs).map((key) => key.split(' ').map((id) => routes.findIndex((route) => route.id === id)));
+---
+<mark-pairs class="mark-pairs not-content">
+  <svg viewBox="0 0 600 520" role="group" aria-label="The six routes, each joined to all the others">
+    <defs>{at.map(([x, y], n) => <clipPath id={`pair-${n}`}><circle cx={x} cy={y} r="46" /></clipPath>)}</defs>
+    {ends.map(([a, b], n) => <path data-line={Object.keys(pairs)[n]} d={`M${at[a].join(' ')}L${at[b].join(' ')}`} />)}
+    {routes.map(({ id, name, image }, n) => (
+      <g data-route={id} aria-label={name}>
+        <image href={`${base}/images/onboarding/p5-${image}.jpg`} x={at[n][0] - 82} y={at[n][1] - 46} width="164" height="92" preserveAspectRatio="xMidYMid slice" clip-path={`url(#pair-${n})`} />
+        <circle cx={at[n][0]} cy={at[n][1]} r="46" />
+        <text x={at[n][0]} y={at[n][1] + (n === 0 ? -58 : 70)} text-anchor="middle">{name}</text>
+      </g>
+    ))}
+  </svg>
+  <dl>
+    {Object.entries(pairs).map(([key, text]) => (
+      <div data-pair={key}><dt>{key.split(' ').map((id) => named[id]).join(' and ')}</dt><dd>{text}</dd></div>
+    ))}
+  </dl>
+</mark-pairs>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('mark-pairs')) {
+    const routes = [...root.querySelectorAll<SVGGElement>('[data-route]')];
+    const order = routes.map((route) => route.dataset.route!);
+    let chosen = ['water', 'flock'];
+    const show = () => {
+      const key = [...chosen].sort((a, b) => order.indexOf(a) - order.indexOf(b)).join(' ');
+      routes.forEach((route) => route.setAttribute('aria-pressed', String(chosen.includes(route.dataset.route!))));
+      root.querySelectorAll<SVGElement>('[data-line]').forEach((line) => line.toggleAttribute('data-on', line.dataset.line === key));
+      root.querySelectorAll<HTMLElement>('[data-pair]').forEach((pair) => { pair.hidden = pair.dataset.pair !== key; });
+    };
+    // The one pressed last stays, and is joined by the next.
+    const press = (id: string) => {
+      if (id === chosen[1]) return;
+      chosen = [chosen[1], id];
+      show();
+    };
+    routes.forEach((route) => {
+      route.setAttribute('role', 'button');
+      route.setAttribute('tabindex', '0');
+      route.addEventListener('click', () => press(route.dataset.route!));
+      route.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        press(route.dataset.route!);
+      });
+    });
+    root.querySelector('dl')!.setAttribute('aria-live', 'polite');
+    root.classList.add('is-live');
+    show();
+  }
+</script>
+
+<style>
+  .mark-pairs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 4vw, 3.5rem); margin-block: 1.6rem 2.4rem; font-family: Georgia, "Times New Roman", serif; }
+  .mark-pairs svg { display: block; inline-size: 100%; overflow: visible; }
+  .mark-pairs path { fill: none; stroke: var(--border); stroke-width: 1.2; }
+  .mark-pairs path[data-on] { stroke: var(--study-accent); stroke-width: 3; }
+  .mark-pairs circle { fill: none; stroke: var(--border); stroke-width: 2; }
+  .mark-pairs text { fill: var(--text-light); font-size: 19px; stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+  .is-live g[data-route] { cursor: pointer; outline: none; }
+  .is-live g[data-route] image { opacity: 0.55; }
+  .is-live g[data-route]:hover image, .is-live g[aria-pressed="true"] image { opacity: 1; }
+  .mark-pairs g[aria-pressed="true"] circle { stroke: var(--study-accent); stroke-width: 3; }
+  .mark-pairs g[aria-pressed="true"] text { fill: var(--text); }
+  .mark-pairs g:focus-visible circle { stroke: var(--text); stroke-width: 5; }
+  .mark-pairs dl { margin: 0; }
+  .mark-pairs dt { margin: 0; color: var(--text-light); font-size: 1.05rem; font-weight: 400; }
+  .mark-pairs dd { margin: 0 0 0.9rem; color: var(--text); font-size: 1.1rem; line-height: 1.4; }
+  .is-live dl { min-block-size: 13rem; display: grid; align-content: center; }
+  .is-live dd { margin: 0.5rem 0 0; font-size: clamp(1.5rem, 2.5vw, 2.15rem); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+  .mark-pairs [hidden] { display: none; }
+  @media (max-width: 48rem) { .mark-pairs { grid-template-columns: minmax(0, 1fr); } .mark-pairs text { font-size: 24px; } .is-live dl { min-block-size: 11rem; align-content: start; } }
+</style>
