@@ -7,8 +7,9 @@ layout(set = 1, binding = 0, std430) readonly buffer Told { vec4 told[]; };
 layout(set = 1, binding = 1, std430) readonly buffer Hungries { vec4 hungry[]; };
 layout(location = 0) out vec3 colour;
 layout(location = 1) out float round_;
+layout(location = 2) flat out float who_;
 
-const uint GRAINS = 20000u;
+const uint GRAINS = 120000u;
 
 float chance(uint n)
 {
@@ -39,6 +40,7 @@ void main()
     vec4 heap = hungry[2u * n];
     vec4 way = hungry[2u * n + 1u];
     gl_PointSize = 1.0;
+    who_ = chance(k * 43u + n);
     colour = vec3(0.0);
     round_ = 0.0;
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -84,9 +86,9 @@ void main()
 
     vec4 seen = view * vec4(p, 1.0);
     gl_Position = projection * seen;
-    float wide = mix(0.0038, 0.0062, chance(k * 41u));
+    float wide = mix(0.0015, 0.0025, chance(k * 41u));
     float high = told[13].w;
     float size = wide * abs(projection[1][1]) * 0.5 * high / max(-seen.z, 0.01);
-    gl_PointSize = clamp(size, 1.5, 0.0625 * high);
+    gl_PointSize = clamp(size, 1.5, 0.022 * high);
     round_ = smoothstep(4.0, 9.0, gl_PointSize);
 }

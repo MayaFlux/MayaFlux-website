@@ -55,7 +55,12 @@ inline auto make_ground(World& world, const std::shared_ptr<Buffers::VKBuffer>& 
     tell(world, ground->step_processor(), between, { 2, 3, 4 });
     tell_heaps(ground->step_processor(), heaps, 5);
     tell(world, ground->emit_processor(), between, { 2, 3, 4 });
-    show(world, ground->get_render_processor());
+    // It is drawn as crumbs, and each of them asks the ground where it lies.
+    auto draw = ground->get_render_processor();
+    draw->add_binding("ground", { 1, 1 });
+    draw->bind_buffer("ground", ground);
+    draw->set_vertex_range(0, made.side * made.side * made.crumbs);
+    show(world, draw);
     return ground;
 }
 
@@ -117,7 +122,7 @@ inline auto make_swarm(World& world, const std::shared_ptr<Buffers::VolumeGridBu
     swarm->setup_rendering(where);
     auto draw = swarm->get_render_processor();
     draw->add_binding("seeds", { 0, 1 });
-    draw->set_vertex_range(0, air->get_cell_count());
+    draw->set_vertex_range(0, air->get_cell_count() * made.seeds);
     show(world, draw);
     return swarm;
 }

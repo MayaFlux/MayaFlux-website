@@ -9,6 +9,8 @@
 /** @brief How large everything is, and how late memory is. */
 constexpr struct {
     uint32_t side = 768; ///< grains along the ground
+    uint32_t crumbs = 27; ///< what each of them is drawn as, near by
+    uint32_t seeds = 8; ///< and each seed
     glm::uvec3 air { 96, 48, 96 }; ///< cells of air over it, and one seed for each
     size_t floor = 96UL * 96UL; ///< cells of air that lie on the ground
     size_t lands = 384UL * 384UL; ///< places where a seed can land

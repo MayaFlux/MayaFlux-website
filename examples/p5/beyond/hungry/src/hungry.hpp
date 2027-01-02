@@ -9,7 +9,7 @@
 constexpr struct {
     size_t most = 24; ///< there is never room for more
     size_t first = 7;
-    uint32_t grains = 20000; ///< what one of them is made of
+    uint32_t grains = 120000; ///< what one of them is made of
     float apart = 0.46F; ///< how far off they feel each other
     float starves = 0.015F; ///< what it uses up in a second
     float grazes = 0.13F; ///< what it takes from living ground
