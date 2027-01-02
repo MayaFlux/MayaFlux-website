@@ -59,7 +59,7 @@ struct Visit {
         const auto& here = way[size_t(along)];
         const auto& next = way[size_t(along) + 1];
         const float part = along - std::floor(along);
-        const float much = 1.0F - std::exp(-pace.ease * seconds);
+        const float much = Kinesis::damp(0.0F, 1.0F, 1.0F / pace.ease, seconds);
         eye = glm::mix(eye, glm::mix(here.from, next.from, part), much);
         sees = glm::mix(sees, glm::mix(here.to, next.to, part), much);
 
@@ -85,9 +85,10 @@ struct Visit {
     /** @brief Follows the pointer down to the roofs. */
     void reach()
     {
-        const float away = (pace.roofs - eye.y) / points.y;
-        const auto there = eye + points * away;
-        const bool on_it = away > 0.0F && away < 40.0F;
+        const auto away = Kinesis::ray_plane_parameter(
+            { eye, points }, { 0.0F, pace.roofs, 0.0F }, { 0.0F, 1.0F, 0.0F });
+        const bool on_it = away && *away < 40.0F;
+        const auto there = eye + points * away.value_or(0.0F);
         hand = on_it ? glm::vec3(there.x, 0.0F, there.z) * 0.095F : nowhere;
     }
 };

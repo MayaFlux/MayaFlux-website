@@ -44,12 +44,10 @@ struct Watch {
     }
 
     /** @brief Which way the pointer points, and how quick it is. */
-    [[nodiscard]] glm::vec4 points(const Hand& hand) const
+    [[nodiscard]] glm::vec4 points(const Hand& hand, const std::shared_ptr<Core::Window>& window) const
     {
-        const auto right = glm::normalize(glm::cross(ahead(), glm::vec3(0.0F, 1.0F, 0.0F)));
-        const auto over = glm::cross(right, ahead());
-        const auto aside = right * hand.at.x + over * hand.at.y;
-        return { glm::normalize(ahead() + std::tan(drops.angle * 0.5F) * aside), quick };
+        const glm::vec2 ndc { hand.at.x / aspect_ratio(window), hand.at.y };
+        return { Kinesis::ray_through(ndc, view(window)).direction, quick };
     }
 
     /** @brief Where the line is. While you draw, it stays under your hand. */
@@ -111,7 +109,8 @@ void compose()
         const float passed = 1.0F / drops.a_second;
         watch.go_on(hand, passed);
         return GpuValue { glm::vec2(watch.now, passed) }; }, 8);
-    rule->feed("points", [&watch, &hand] { return GpuValue { watch.points(hand) }; }, 16);
+    rule->feed("points", [&watch, &hand, window] {
+        return GpuValue { watch.points(hand, window) }; }, 16);
     rule->feed("eye", [&watch] { return GpuValue { glm::vec4(watch.eye(), 0.0F) }; }, 32);
     rule->feed("whole", [&watch, &hand] { return GpuValue { watch.whole(hand) }; }, 48);
 

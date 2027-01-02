@@ -53,7 +53,7 @@ struct Water {
         return Kinesis::look_at_perspective(eye(), sees(), tank.angle, aspect, 0.02F, 20.0F);
     }
 
-    void go_on(const Hand& by, float seconds)
+    void go_on(const Hand& by, float shape, float seconds)
     {
         if (!by.down)
             now += seconds;
@@ -61,10 +61,9 @@ struct Water {
             in = 0.72F * glm::smoothstep(7.5F, 14.0F, now) - 0.4F * glm::smoothstep(17.0F, 23.0F, now);
 
         // Your hand is as far away as what you look at.
-        const auto ahead = glm::normalize(sees() - eye());
-        const auto right = glm::normalize(glm::cross(ahead, glm::vec3(0.0F, 1.0F, 0.0F)));
-        const float reach = glm::distance(sees(), eye()) * std::tan(tank.angle * 0.5F);
-        const auto there = sees() + reach * (right * by.at.x + glm::cross(right, ahead) * by.at.y);
+        const auto ray = Kinesis::ray_through({ by.at.x / shape, by.at.y }, view(shape));
+        const auto away = Kinesis::ray_plane_parameter(ray, sees(), sees() - eye());
+        const auto there = ray.origin + ray.direction * away.value_or(0.0F);
         goes = glm::mix(goes, (there - hand) / seconds, 0.5F);
         if (held(by) || glm::length(goes) > 9.0F)
             goes = glm::vec3(0.0F);
@@ -166,10 +165,10 @@ void compose()
         [&water, window] { return water.view(aspect_ratio(window)); }, false,
         Portal::Graphics::CullMode::NONE);
 
-    schedule_metro(1.0 / 60.0, [&hand, &water] {
+    schedule_metro(1.0 / 60.0, [&hand, &water, window] {
         const float passed = 1.0F / tank.a_second;
         hand.go_on(passed);
-        water.go_on(hand, passed);
+        water.go_on(hand, aspect_ratio(window), passed);
         water.tell(hand, passed); }, "water", Vruta::ProcessingToken::FRAME_ACCURATE);
 
     listen(hand, window, [&water](bool made_one) { water.begin(made_one); });

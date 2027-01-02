@@ -29,10 +29,13 @@ inline Stroke stroke_of(const std::vector<glm::vec3>& hand)
     const auto through = [&hand](float t) {
         const float at = std::clamp(t, 0.0F, 1.0F) * (hand.size() - 1.0F);
         const int n = std::min(int(at), int(hand.size()) - 2);
-        const auto p = [&hand](int k) { return hand[std::clamp(k, 0, int(hand.size()) - 1)]; };
-        const float u = at - n;
-        return 0.5F * (2.0F * p(n) + (p(n + 1) - p(n - 1)) * u + (2.0F * p(n - 1) - 5.0F * p(n) + 4.0F * p(n + 1) - p(n + 2)) * u * u
-            + (3.0F * (p(n) - p(n + 1)) + p(n + 2) - p(n - 1)) * u * u * u);
+        Eigen::MatrixXd four(3, 4);
+        for (int k = 0; k < 4; ++k) {
+            const auto& p = hand[std::clamp(n + k - 1, 0, int(hand.size()) - 1)];
+            four.col(k) << p.x, p.y, p.z;
+        }
+        const Eigen::Vector3f on = Kinesis::catmull_rom_spline(four, at - n).cast<float>();
+        return glm::vec3(on.x(), on.y(), on.z());
     };
     std::vector<Moment> line;
     glm::vec2 low(1e9F);

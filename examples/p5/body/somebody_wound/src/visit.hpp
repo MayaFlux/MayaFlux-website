@@ -11,13 +11,6 @@ constexpr struct {
     float angle = 1.05F; ///< how wide you see
 } pace;
 
-/** @brief Goes part of the way from one value to another, as much as fits in this time. */
-template <typename T>
-T towards(const T& from, const T& to, float speed, float seconds)
-{
-    return from + (to - from) * (1.0F - std::exp(-speed * seconds));
-}
-
 /** @brief Your hand, when it is on nothing. */
 constexpr glm::vec3 nowhere { 4.0F, 0.0F, 0.0F };
 
@@ -70,8 +63,9 @@ struct Visit {
         const auto& here = way[size_t(along)];
         const auto& next = way[size_t(along) + 1];
         const float part = along - std::floor(along);
-        eye = towards(eye, glm::mix(here.from, next.from, part), pace.ease, seconds);
-        sees = towards(sees, glm::mix(here.to, next.to, part), pace.ease, seconds);
+        const float much = Kinesis::damp(0.0F, 1.0F, 1.0F / pace.ease, seconds);
+        eye = glm::mix(eye, glm::mix(here.from, next.from, part), much);
+        sees = glm::mix(sees, glm::mix(here.to, next.to, part), much);
 
         reach();
         // The next thread is near you and far away for the body. So it is your hand that is quick or slow.

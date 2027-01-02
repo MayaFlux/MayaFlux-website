@@ -125,7 +125,7 @@ private:
         // It slows down where it finds something, and it never turns quickly.
         const float finds = std::min(1.5F * smell(world, heap.at), 1.0F);
         const float pace = glm::mix(0.095F, 0.032F, finds);
-        heap.goes = glm::mix(heap.goes, wants * pace, 1.0F - std::exp(-0.9F * seconds));
+        heap.goes = glm::mix(heap.goes, wants * pace, Kinesis::damp(0.0F, 1.0F, 1.0F / 0.9F, seconds));
         heap.at = glm::clamp(heap.at + heap.goes * seconds, -0.94F, 0.94F);
         heap.rolled += glm::length(heap.goes) * seconds / heap.size();
 

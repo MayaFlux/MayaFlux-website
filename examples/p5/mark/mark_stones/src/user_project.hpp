@@ -174,9 +174,8 @@ struct Crystals {
         float nearest = 1e9F;
         for (const auto& stone : stones) {
             const auto& b = bodies[stone.body];
-            const auto gap = b.at - from;
-            const float away = glm::dot(gap, way);
-            const float off = glm::length(gap - way * away);
+            float away = 0.0F;
+            const float off = std::sqrt(Kinesis::point_ray_distance_sq({ from, way }, b.at, &away));
             if (b.size > 0.0F && !b.free && away < nearest && off < b.size * 0.3F) {
                 nearest = away;
                 hit = &stone;
