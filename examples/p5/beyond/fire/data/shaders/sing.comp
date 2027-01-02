@@ -1,0 +1,132 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 256) in;
+
+// One sample of sound. Ninety six places in the air roar as hot as they are. What burns cracks, and the
+// thinner it gets the higher it rings. Air that turns howls. And smoke takes the brightness away.
+
+layout(set = 0, binding = 0, std430) writeonly buffer Block { uvec2 block[]; };
+layout(set = 0, binding = 1, std430) readonly buffer Told { vec4 told[]; };
+layout(set = 0, binding = 2, std430) readonly buffer Burning { vec4 burning[]; };
+layout(set = 0, binding = 3, std430) buffer Voices { float voices[]; };
+layout(set = 0, binding = 4, std430) readonly buffer When { uint when[]; }; // which block, samples a second, samples in a block
+layout(set = 0, binding = 5, std430) readonly buffer Ear { vec4 ear; };
+#include "include/air.glsl"
+
+const uint FLAMES = 96u;
+const uint CRACKS = 64u;
+const uint STATE = FLAMES + CRACKS * 4u; // smoke, heat, howl, its height, and where it is in its turn
+const uint EACH = STATE + 5u;
+const float TAU = 6.28318530718;
+
+float chance(uint n) { return corner(ivec3(int(n & 1023u), int((n >> 10u) & 1023u), int(n >> 20u))); }
+uint slot(uint back) { return ((when[0] + 3u - back) % 3u) * EACH; }
+bool begins() { return when[0] < 4u || told[0].z > 0.5; }
+float second() { return float(when[1]); }
+float was(uint n) { return voices[slot(1u) + n]; }
+void put(uint n, float x) { voices[slot(0u) + n] = begins() ? 0.0 : x; }
+float level(uint n, float part) { return mix(voices[slot(2u) + n], voices[slot(1u) + n], part); }
+
+vec3 place(uint dice) { return vec3(chance(dice) * 1.3 - 0.65, 0.05 + 2.2 * pow(chance(dice + 1u), 1.3), chance(dice + 2u) * 1.3 - 0.65); }
+vec4 there(vec3 p) { return burning[at(ivec3((p - LOWEST) / CELL))]; }
+float near(vec3 p) { vec3 gap = (p - ear.xyz) / 1.6; return 1.0 / (0.25 + dot(gap, gap)); }
+
+float hiss(uint n, uint wide, uint salt)
+{
+    float f = smoothstep(0.0, 1.0, float(n % wide) / float(wide));
+    return mix(chance(n / wide + salt), chance(n / wide + 1u + salt), f) * 2.0 - 1.0;
+}
+
+void crack(uint v)
+{
+    uint to = FLAMES + v * 4u;
+    uint start = floatBitsToUint(was(to));
+    float hertz = was(to + 1u), loud = was(to + 2u), lasts = was(to + 3u);
+    uint n = (when[0] + 1u) * when[2];
+    if (begins() || loud <= 0.0 || float(n - start) / second() > 7.0 * lasts) {
+        loud = 0.0;
+        uint dice = v * 7919u + when[0] * 15013u;
+        vec3 p = vec3(chance(dice) * 1.3 - 0.65, chance(dice + 1u) * 1.25, chance(dice + 2u) * 1.3 - 0.65);
+        vec4 is = there(p);
+        float turn = rough(vec3(told[0].x * 1.7, 3.0, 7.0)); // they come in flurries
+        if (is.z > 0.08 && is.z < 0.97 && is.x > 0.25 && chance(dice + 3u) < 0.10 + 0.9 * smoothstep(0.45, 0.8, turn)) {
+            bool rings = chance(dice + 4u) < 0.22;
+            float thin = 1.0 - is.z;
+            hertz = rings ? 196.0 * floor(2.0 + 7.0 * thin + 2.0 * chance(dice + 5u)) * 0.5 : 900.0 * exp2(2.0 * chance(dice + 5u));
+            lasts = rings ? 0.05 + 0.16 * chance(dice + 6u) : 0.0012 + 0.006 * pow(chance(dice + 6u), 2.0);
+            loud = near(p) * (rings ? 0.20 : 0.15 + 0.85 * pow(chance(dice + 7u), 4.0));
+            start = n + uint(chance(dice + 8u) * float(when[2]));
+        }
+    }
+    put(to, uintBitsToFloat(start));
+    put(to + 1u, hertz);
+    put(to + 2u, loud);
+    put(to + 3u, lasts);
+}
+
+uvec2 wide(float x)
+{
+    uint b = floatBitsToUint(x);
+    if ((b & 0x7f800000u) == 0u)
+        return uvec2(0u);
+    return uvec2((b & 7u) << 29u, (b & 0x80000000u) | ((((b >> 23u) & 255u) + 896u) << 20u) | ((b & 0x7fffffu) >> 3u));
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= when[2])
+        return;
+    if (i < FLAMES) {
+        vec3 p = place(i * 31u);
+        put(i, mix(was(i), smoothstep(0.08, 1.1, there(p).x) * near(p), 0.30));
+    }
+    if (i >= FLAMES && i < FLAMES + CRACKS)
+        crack(i - FLAMES);
+    if (i == 255u) {
+        vec2 sum = vec2(0.0);
+        for (uint k = 0u; k < 128u; ++k)
+            sum += min(there(place(k * 47u + 9000u)).yx, 2.0) / 128.0;
+        put(STATE, mix(was(STATE), sum.x, 0.05));
+        put(STATE + 1u, mix(was(STATE + 1u), sum.y, 0.05));
+        float turns = abs(told[5].w);
+        put(STATE + 2u, mix(was(STATE + 2u), smoothstep(0.5, 2.5, turns) * smoothstep(0.02, 0.35, sum.y), 0.03));
+        float hertz = mix(max(was(STATE + 3u), 60.0), 92.0 + 46.0 * turns + 60.0 * sum.y, 0.02);
+        put(STATE + 3u, hertz);
+        put(STATE + 4u, fract(was(STATE + 4u) + was(STATE + 3u) * float(when[2]) / second()));
+    }
+
+    uint n = when[0] * when[2] + i;
+    float part = (float(i) + 0.5) / float(when[2]);
+    float dim = smoothstep(0.10, 0.9, level(STATE, part));
+
+    float roar = 0.0;
+    for (uint v = 0u; v < FLAMES; ++v) {
+        float hot_ = level(v, part);
+        if (hot_ < 1e-4)
+            continue;
+        uint w = 7u + (v * 13u) % 31u;
+        roar += hot_ * (hiss(n + v * 977u, w, v * 4001u) - hiss(n + v * 977u + w, w, v * 4001u));
+        roar += hot_ * hot_ * 0.35 * (1.0 - 0.8 * dim) * hiss(n + v * 331u, 3u, v * 997u);
+    }
+    float cracks = 0.0;
+    for (uint v = 0u; v < CRACKS; ++v) {
+        uint to = FLAMES + v * 4u;
+        float loud = was(to + 2u);
+        uint start = floatBitsToUint(was(to));
+        if (loud <= 0.0 || n < start)
+            continue;
+        float s = float(n - start) / second();
+        float lasts = was(to + 3u), hertz = was(to + 1u);
+        float shape = smoothstep(0.0, 0.0004, s) * exp(-s / lasts) * (1.0 - smoothstep(5.5, 6.8, s / lasts));
+        cracks += loud * shape * (sin(TAU * hertz * s) + (lasts < 0.02 ? 0.8 * hiss(n, 4u, v * 51u) : 0.0));
+    }
+    // The howl of air that turns, with its breath in it.
+    float howls = level(STATE + 2u, part);
+    float turn = was(STATE + 4u) + was(STATE + 3u) * float(i) / second();
+    float gust = 0.6 + 0.4 * sin(TAU * 0.37 * told[0].x) * sin(TAU * 0.23 * told[0].x + 1.0);
+    float howl = howls * gust * (0.5 * sin(TAU * 2.0 * turn) + 0.34 * sin(TAU * 3.0 * turn + 0.6 * hiss(n, 60u, 5u))
+        + 0.16 * sin(TAU * 5.0 * turn) + 0.30 * hiss(n, 12u, 70u) * sin(TAU * 4.0 * turn));
+    float heard = tanh(0.42 * roar + 1.1 * cracks * (1.0 - 0.45 * dim) + 0.36 * howl);
+    block[i] = wide(begins() ? 0.0 : 0.85 * heard);
+}
