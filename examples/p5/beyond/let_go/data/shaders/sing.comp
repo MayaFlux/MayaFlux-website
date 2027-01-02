@@ -1,0 +1,118 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 256) in;
+
+// One sample of sound. A thousand places on the land sing, each its own partial of one long spectrum.
+// A place is heard while what lives there is young, so what you hear is life moving over the ground.
+
+layout(set = 0, binding = 0, std430) writeonly buffer Block { uvec2 block[]; };
+#define TOLD 1
+#define BETWEEN 2
+#define REMEMBERED 3
+#include "include/between.glsl"
+layout(set = 0, binding = 4, std430) readonly buffer Ground { float ground[]; };
+layout(set = 0, binding = 5, std430) buffer Voices { float voices[]; };     // how loud, for the last three blocks
+layout(set = 0, binding = 6, std430) readonly buffer When { uint when[]; }; // which block, samples a second, samples in a block
+layout(set = 0, binding = 7, std430) readonly buffer Ear { vec4 ear; };
+
+const uint PLACES = 1024u;
+const uint EACH = PLACES * 2u + 1u; // alive, then remembered, and last the wind
+const float TAU = 6.28318530718;
+
+vec2 place(uint v)
+{
+    vec2 c = vec2(v % 32u, v / 32u) + 0.2 + 0.6 * vec2(chance(v * 2u), chance(v * 2u + 1u));
+    return c / 32.0 * 2.0 - 1.0;
+}
+
+/** Neighbours are far apart in the spectrum, so even a small piece of land has low and high ones. */
+float partial(uint v) { return float(2u + ((v % 32u) * 5u + (v / 32u) * 3u) % 19u); }
+
+float pitch(uint v)
+{
+    return 88.0 * pow(partial(v), 1.06) * (1.0 + 0.012 * (chance(v + 5000u) - 0.5));
+}
+
+float before(uint n, uint back) { return voices[((when[0] + 3u - back) % 3u) * EACH + n]; }
+
+/** From how loud it was to how loud it has become, over the length of a block. */
+float level(uint n, float part) { return mix(before(n, 2u), before(n, 1u), part); }
+
+void keep(uint n, float loud)
+{
+    voices[(when[0] % 3u) * EACH + n] = when[0] < 4u ? 0.0 : mix(before(n, 1u), loud, 0.10);
+}
+
+/** What a place will be like in the next block. */
+void listen(uint v)
+{
+    vec2 p = place(v);
+    float young = 0.0;
+    for (uint k = 0u; k < 16u; ++k) {
+        vec2 q = p + (vec2(k & 3u, k >> 2u) - 1.5) / 4.0 * 0.0625;
+        uint g = ground_at(q) * 18u;
+        float life = ground[g + 8u];
+        young += smoothstep(0.15, 0.45, life) * (1.0 - smoothstep(0.45, 0.85, ground[g + 9u])) / 16.0;
+    }
+    vec3 gap = (vec3(p.x, lie(p), p.y) - ear.xyz) / 0.38;
+    float near = 1.0 / (1.0 + dot(gap, gap));
+    keep(v, young * near);
+    keep(PLACES + v, smoothstep(0.02, 0.4, was(p)) * near);
+}
+
+/** A sine, without losing its place however long it runs. */
+float sine(float hertz, uint n)
+{
+    uint turn = uint(hertz / float(when[1]) * 4294967296.0) * n;
+    return sin(float(turn >> 8u) / 16777216.0 * TAU);
+}
+
+/** Noise with nothing above a chosen height. */
+float hiss(uint n, uint wide, uint salt)
+{
+    float f = smoothstep(0.0, 1.0, float(n % wide) / float(wide));
+    return mix(chance(n / wide + salt), chance(n / wide + 1u + salt), f) * 2.0 - 1.0;
+}
+
+/** A float as the two halves of a double. */
+uvec2 wide(float x)
+{
+    uint b = floatBitsToUint(x);
+    if ((b & 0x7f800000u) == 0u)
+        return uvec2(0u);
+    return uvec2((b & 7u) << 29u, (b & 0x80000000u) | ((((b >> 23u) & 255u) + 896u) << 20u) | ((b & 0x7fffffu) >> 3u));
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= when[2])
+        return;
+    for (uint v = i; v < PLACES; v += when[2])
+        listen(v);
+    if (i == 0u) {
+        float blows = 0.0;
+        for (uint k = 0u; k < 25u; ++k) {
+            vec2 q = ear.xz + (vec2(k % 5u, k / 5u) - 2.0) * 0.06;
+            blows += uintBitsToFloat(between[BREEZE + floor_at(q)]) / 25.0;
+        }
+        keep(EACH - 1u, clamp(blows, 0.0, 1.0));
+    }
+
+    uint n = when[0] * when[2] + i;
+    float part = (float(i) + 0.5) / float(when[2]);
+    float sum = 0.0;
+    for (uint v = 0u; v < PLACES; ++v) {
+        float alive = level(v, part);
+        float past = level(PLACES + v, part);
+        float tilt = pow(partial(v), -0.55);
+        if (alive > 1e-4)
+            sum += alive * tilt * sine(pitch(v), n);
+        if (past > 1e-4)
+            sum += 0.30 * past * tilt * sine(44.0 * pow(partial(v) + 3.0, 1.06), n);
+    }
+    float blows = level(EACH - 1u, part);
+    float wind = blows * (0.5 * hiss(n, 7u, 0u) + 0.8 * hiss(n, 23u, 900u)) * 0.35;
+    float heard = tanh(1.5 * sum + 1.3 * wind) * 0.7;
+    block[i] = wide(first() ? 0.0 : heard);
+}

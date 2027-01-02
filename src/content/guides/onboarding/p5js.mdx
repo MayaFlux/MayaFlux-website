@@ -1,7 +1,7 @@
 ---
 title: "Coming from p5.js"
 url: "/onboarding/p5js/"
-description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it. Then a single stroke that is made of itself, and becomes a forest, cut stone, ink in water, a flock, and your own picture. And what such programs are, if they are not sketches."
+description: "MayaFlux for people who sketch in p5.js: a cloud of points you can play with in the page, and what it becomes when each point has a memory and neighbours, with the films and the programs, and what one changed line makes of it. Then a single stroke that is made of itself, and becomes a forest, cut stone, ink in water, a flock, and your own picture. And a land of four bodies that you tie together and then leave alone: what such programs are, if they are not sketches."
 automatedDiscovery: true
 navigation:
   parent: "/onboarding/"
@@ -13,6 +13,7 @@ import BigClaim from '../../../components/BigClaim.astro';
 import BodyScale from '../../../components/BodyScale.astro';
 import ExampleDownload from '../../../components/ExampleDownload.astro';
 import FilmParts from '../../../components/FilmParts.astro';
+import LandLives from '../../../components/LandLives.astro';
 import MarkPairs from '../../../components/MarkPairs.astro';
 import MarkScale from '../../../components/MarkScale.astro';
 import MarkSeed from '../../../components/MarkSeed.astro';
@@ -23,6 +24,7 @@ import P5Sketch from '../../../components/P5Sketch.astro';
 import PieceSet from '../../../components/PieceSet.astro';
 import ProgramFiles from '../../../components/ProgramFiles.astro';
 import StepPlayer from '../../../components/StepPlayer.astro';
+import StudyProgram from '../../../components/StudyProgram.astro';
 import Subject from '../../../components/Subject.astro';
 import SubjectTabs from '../../../components/SubjectTabs.astro';
 import { Code } from 'astro:components';
@@ -30,7 +32,7 @@ import { Code } from 'astro:components';
 export const works = [
   { id: 'a-body', title: 'Somebody', hint: 'A million cells that remember you, and five other places to put them.', accent: 'mint' },
   { id: 'a-stroke', title: 'One mark', hint: 'A stroke, and six things it became that are not a stroke.', accent: 'amber' },
-  { id: 'beyond', title: 'Beyond the sketch', hint: 'What these are, if they are not sketches.', accent: 'lavender' },
+  { id: 'beyond', title: 'Beyond the sketch', hint: 'A land that has to do without you, and what such programs are.', accent: 'lavender' },
 ];
 
 export const made = [
@@ -623,39 +625,132 @@ So there is not much to find out by asking what else can be done to a stroke. As
 
 <Subject id="beyond" title="Beyond the sketch" accent="lavender">
 
+<PieceSet accent="lavender" note="A land">
+
+## Let go
+
+There is no sketch in front of this one. It did not begin with a picture.
+
+<FilmParts label="One land, left alone twice" seconds={63.5} parts={[
+  { at: 0, title: 'Give it life', text: 'A few seconds of it, with your hand.' },
+  { at: 4.6, title: 'Tie three threads', text: 'The ground to the air, the air to the swarm, the swarm to the ground. Then leave.' },
+  { at: 11, title: 'Go in', text: 'Where it lives the air is warm, and takes the seeds up with it.' },
+  { at: 27.4, title: 'Lead it into memory', text: 'The air has no part in it any more. The seeds come down, and the land dies.' },
+  { at: 54.4, title: 'Nobody is there', text: 'It comes back where it remembers having been.' },
+]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/p5-let-go.mp4" poster="/images/onboarding/p5-let-go.jpg" alt="A pale country of fine grains. A hand draws a green ring on it, which turns orange and grows. Red and dark seeds rise from it in tall plumes, and the view goes up through them. Then the plumes fall, and the view is down among the grains as the last of them fade. The ground turns blue in places, and red seeds burst out of it again" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+
+</FilmParts>
+
+There is a ground, the air over it, a swarm of seeds, and a memory. Each of them goes by itself, and left to itself each comes to rest. What lives on the ground eats what is under it, and burns out. The air grows still. The seeds stay where they fell.
+
+Tie a thread from any of them to any other, and the second feels what the first one does. The living ground warms the air. The air takes up the ripe seeds. Where they come down, the ground begins again. That goes all the way round, and then the hardest thing is left for you to do, which is nothing.
+
+You have three threads. It can starve, and it can run wild. You have done it when it does not need you.
+
+And it sounds. A thousand places on the land have a voice each, and you hear one while what lives there is young. So you hear life go over the ground, and you hear best what is near you. What is remembered sings in another voice.
+
+**To try:** tie the ground to the swarm and the swarm to the ground, and nothing else. Then fly down, and wait for it. In `world.hpp`, `behind` is how many seconds late the memory is, and `threads` is how many of them you have.
+
+<StudyProgram id="let-go-program" title="Let go">
+
+<ProgramFiles example="p5/beyond/let_go" files={[
+  { path: 'src/user_project.hpp', about: 'The window, your flight and your hand, and the moment in which everything is joined. Start here.' },
+  { path: 'src/world.hpp', about: 'The four bodies, the threads that are tied, and where you are.' },
+  { path: 'src/bodies.hpp', about: 'The ground, the air and the swarm, and what each can read of the others.' },
+  { path: 'src/memory.hpp', about: 'What the ground was told to keep, and how it comes back late.' },
+  { path: 'src/sound.hpp', about: 'Two ears, and what they are given.' },
+  { path: 'src/marks.hpp', about: 'The marks and the threads, over everything else.' },
+  { path: 'data/shaders/rule.comp', about: 'What one grain of the ground does. It lives, eats, burns out, and hears of seeds, warmth and the past.' },
+  { path: 'data/shaders/warm.comp', about: 'Where the ground lives, the air gets warm.' },
+  { path: 'data/shaders/stir.comp', about: 'What drags the air along: falling seeds, and you.' },
+  { path: 'data/shaders/carry.comp', about: 'What one seed does: lie, fly, and come down.' },
+  { path: 'data/shaders/sing.comp', about: 'One sample of sound, from the same ground.' },
+  { path: 'data/shaders/include/between.glsl', about: 'What lies between the bodies: what landed, what flies where, how warm it is and how windy.' },
+  { path: 'data/shaders/include/air.glsl', about: 'What every stage of the air knows.' },
+  { path: 'data/shaders/show.comp', about: 'The ground as it is seen, and as the others read it.' },
+  { path: 'data/shaders/grain.vert', about: 'One grain, as large as the room it has.' },
+  { path: 'data/shaders/grain.frag', about: 'Far off it is a speck. Near by it is round.' },
+  { path: 'data/shaders/seed.vert', about: 'One seed, if it flies.' },
+  { path: 'data/shaders/threads.vert', about: 'The marks lie flat on the window.' },
+  { path: 'data/shaders/threads.frag', about: 'The marks, the threads, and the time it has lived without you.' },
+]} />
+
+</StudyProgram>
+
+<ExampleDownload bundle="p5-let-go" label="Download the program" float={false} />
+
+</PieceSet>
+
+<Fragment slot="theory">
+
 <PieceSet accent="lavender" note="Idea">
 
-## Beyond the sketch
+## It was never a picture
 
 <BigClaim>A sketch makes the next picture. These go on without one.</BigClaim>
 
 There is a way of thinking that comes with a sketch, and it is a good one. There is a picture, and a loop that makes the next. Whatever is in the program is in there for the picture: a position, so that something can be drawn at it, and a colour, so that it can be seen.
 
-Somebody and One mark began there, in the two sketches on this page. They did not go on by doing more of it. At some point the picture stopped being what the program is for.
+Somebody and One mark began there, in the two sketches on this page, and at some point the picture stopped being what they were for. Let go has no such point. There never was a picture that it was made to show.
 
 <OtherQuestions />
 
+### Who feels whom
+
+In each of these it is the same program, the same ground and the same hand. The hand gives it life for four seconds, which is the grey band, and then nobody touches it for two minutes. Only the threads are different.
+
+<LandLives />
+
+There is no wildfire in the program, and no return. There is what one grain does, what warm air does, what a seed does, and how late a memory is. Everything else is in who feels whom.
+
+Twelve threads can be tied, and three of them in two hundred and twenty ways. We have tried a handful.
+
+### One ground, and whoever asks it
+
+The eye asks the ground what colour it is. The air asks it how warm, a seed asks whether it is ripe, and the sound asks how loud. They all ask the same grains, where they lie on the graphics card. Only memory takes a copy, because that is what a memory is.
+
+So the sound is not laid under the picture, and the picture is not drawn to the sound. Shut your eyes, and the land goes on, and you hear it. The picture is one of the things you can ask.
+
+- **The ground** is a grid with one rule for 590,000 grains.
+- **The air** is a volume with a flow in it, and carries a seed in each of its cells.
+- **The memory** keeps the last of what the ground was, and something walks 26 seconds behind it.
+- **You** are a place in it. Fly through, and the air goes with you.
+- **The sound** is worked out like the picture is, once for every sample, and for each of your ears.
+
+Each of these is a part of MayaFlux that you can use alone, and on other pages it is. None of them was made for the others. What was written for this land is what one of them tells the next.
+
 ### It is there when nobody looks
 
-Strike the crystal and turn away. The pieces are still coming down. They knock against each other, and lie where they came to rest, on the side they fell on. Come back, and the heap is how you left it, and not how somebody drew it for your return.
+Lead the ground into memory, and go away. For a while nothing lives there. You could think it was over, and nothing on the screen would tell you otherwise.
 
-[Somebody](#a-body) keeps the place where you were kind. [The flock](#a-flock) is afraid for twenty seconds, whether you stay to see it or not.
-
-### The picture is one of the things you can ask
-
-In [the water](#let-go-in-water), every one of two million places knows how fast it is moving and where it is pressed. The ink is one way to see some of that. You could ask for the sound instead, or for the force on a boat, or for the quietest corner. The water would not have to be told.
-
-So the picture can change completely, and nothing underneath has changed. And something can change underneath that no picture shows yet.
+It is not waiting for you to come back. [Somebody](#a-body) keeps the place where you were kind, [the cut stone](#cut-stone) stays fallen as it fell, and this land remembers on time, whether anybody is there to see it or not.
 
 ### It has no last version
 
-A drawing is finished when it looks right. A place is not finished. Something can move in, and what was there has to get along with it. That is why [any two of these](#one-route-each) make a third, and why none of them is a good place to stop.
+A drawing is finished when it looks right. A place is not finished. Something can move in, and what was there has to get along with it.
+
+- **Something that is hungry.** It eats seeds, and where it dies the ground is rich.
+- **A river.** It takes seeds where no wind goes, and drowns what is in its way.
+- **Your voice.** It is a wind, and the land grows where you have been talking.
+- **Another land.** It lies under this one, and whatever burns out above begins down there.
+
+Each of them can be tied to all the others on the day it arrives. With a fifth body there are twenty threads, and with a sixth there are thirty.
+
+### How large it can get
+
+This is a small game. But it is made of what the large ones are made of: things that go by themselves and know of each other, and one world for the eye, the ear and the hand.
+
+Between this and the largest worlds you have walked through there are people, and years, and a great deal of making. There is not another kind of program.
 
 ### What to bring
 
-You do not have to begin with something large. Both of these began with what a mouse can do in a second. Bring a gesture, a sentence, a photograph, half a melody. Then do not ask how it should look. Ask what it would do, if it were there.
+You do not have to begin with something large. Bring two things that have nothing to do with each other, and ask what one of them would feel if the other were there. Then do not ask how it should look. Ask whether it could do without you.
 
 </PieceSet>
+
+</Fragment>
 
 </Subject>
 

@@ -256,6 +256,15 @@
       "from_library": []
     },
     {
+      "id": "p5-let-go",
+      "title": "Let go",
+      "folder": "p5/beyond",
+      "cards": [
+        "src/content/guides/onboarding/p5js.mdx"
+      ],
+      "from_library": []
+    },
+    {
       "id": "max-board",
       "title": "The board",
       "folder": "max",
