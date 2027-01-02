@@ -39,7 +39,7 @@ export const marks = [
   { id: 'made-of-itself', title: 'Made of itself', accent: 'amber', src: '/video/onboarding/p5-mark.mp4', poster: '/images/onboarding/p5-mark.jpg', alt: 'A black ink stroke on light paper, shaped like a hook. Closer, it is a crowd of the same small stroke, one of them red, and that red one is a crowd too', caption: 'The red one is where you go.' },
   { id: 'another-mark', title: 'Another mark', accent: 'coral', src: '/video/onboarding/p5-yours.mp4', poster: '/images/onboarding/p5-yours.jpg', alt: 'A new winding stroke is drawn over the empty paper. It settles in the middle, and opens into knots and chains made of itself', caption: 'Drawn while the program runs. The hand is a script.' },
   { id: 'a-forest', title: 'A forest', accent: 'lime', src: '/video/onboarding/p5-forest.mp4', poster: '/images/onboarding/p5-forest.jpg', alt: 'The same hook stands up as a trunk. Branches, twigs and leaves grow out of it, all in its shape, and then there is a misty wood to walk through', caption: 'Trunk, branch, twig and leaf are the one stroke.' },
-  { id: 'cut-stone', title: 'Cut stone', accent: 'blue', src: '/video/onboarding/p5-shards.mp4', poster: '/images/onboarding/p5-shards.jpg', alt: 'The stroke breaks out into blue and violet crystal with sharp faces, and one dark red stone among them. Smaller crystal shows through the faces', caption: 'Inside each stone is the whole mark again.' },
+  { id: 'cut-stone', title: 'Cut stone', accent: 'blue', src: '/video/onboarding/p5-stones.mp4', poster: '/images/onboarding/p5-stones.jpg', alt: 'The stroke stands on a pale floor as a column of blue and violet crystal, with one red stone in it, and throws a blue shadow. Something strikes it, and its end comes down in pieces. Then it is struck near the foot, and all of it falls into a glittering heap', caption: 'The blows are a script. In the program they are yours.' },
   { id: 'let-go-in-water', title: 'Let go in water', accent: 'mint', src: '/video/onboarding/p5-water.mp4', poster: '/images/onboarding/p5-water.jpg', alt: 'The stroke hangs in clear water as blue and red ink. Then it is let go: it sinks in rings and mushroom heads on thin threads, and the view goes round it and closer. At last something turns in the middle, and winds all of it into long veils', caption: 'The hand that stirs is a script. In the program it is yours.' },
   { id: 'a-flock', title: 'A flock', accent: 'coral', src: '/video/onboarding/p5-flock.mp4', poster: '/images/onboarding/p5-flock.jpg', alt: 'The stroke stands dark against an evening sky. Something passes, and it breaks up from one end to the other into thousands of birds. They wheel in front of the sunset, and then they settle into the stroke again', caption: 'The quick hand is a script. In the program it is yours.' },
   { id: 'your-own-picture', title: 'Your own picture', accent: 'lavender', src: '/video/onboarding/p5-picture.mp4', poster: '/images/onboarding/p5-picture.jpg', alt: 'One ink stroke, then a few broad ones in green and grey, then thousands of small ones, and it is a young owl. The view goes into its yellow eye, and the strokes get finer all the way', caption: 'The owl: Jake Bonello, U.S. Fish and Wildlife Service, public domain.' },
@@ -372,24 +372,31 @@ In `forest.comp`, `open` is how far a branch leans away from what it grows on. W
 
 <PlayerStep step={marks[3]}>
 
-Here it is what a mark is made of. Each one is a stone with six sides and a point, leaning its own way. A place belongs to whichever stands highest there, and takes the tone of that face.
+Here the stroke is something you could walk into. It stands on its foot, in two hundred and twenty crystals, and every one of them is a solid with its own faces.
 
-Nobody drew an edge. An edge is where one stone stops being the highest.
+Nobody painted how they shine. For every spot you see, the light goes into the stone, bends, is thrown back by the faces from within, and comes out somewhere else. Red bends a little less than blue, so the edges have colours. What gets through falls on the floor, and it is blue as well.
 
-The faces let you look in, and what you see there is the whole mark again, smaller and bent by the glass.
+Strike one, and it breaks along cuts that were in it from the beginning. What it held up has nothing to stand on any more, and comes down, and what lands hard enough breaks too. Each piece falls, turns, knocks against the others and lies still.
 
 #### To try
 
-In `shards.comp`, `wide` and `long_` say how the stones are cut. Thin and long, they are needles.
+Strike with the right button, near the end and then near the foot. In `user_project.hpp`, `breaks` is how hard a stone has to land before it breaks. At `9.0F` only what you strike goes to pieces, and the rest lands whole.
 
 <Fragment slot="program">
 
-<ProgramFiles example="p5/mark/mark_shards" files={[
-  { path: 'src/user_project.hpp', about: 'What opens, what the card is told, and how you go in and out. Start here.' },
-  { path: 'data/shaders/shards.comp', about: 'How a stone is cut, which one stands highest, and what shows through it.' },
+<ProgramFiles example="p5/mark/mark_stones" files={[
+  { path: 'src/user_project.hpp', about: 'How the stones stand on the stroke, what a blow does, and where you look from. Start here.' },
+  { path: 'src/stone.hpp', about: 'How a crystal is cut, and how it is broken into pieces.' },
+  { path: 'src/fall.hpp', about: 'Falling, turning, knocking against each other, and lying still.' },
+  { path: 'data/shaders/glass.frag', about: 'The way of the light through a stone.' },
+  { path: 'data/shaders/glass.vert', about: 'Puts every face where its stone is now.' },
+  { path: 'data/shaders/cast.vert', about: 'The coloured shadow: the stones once more, laid flat along the light.' },
+  { path: 'data/shaders/cast.frag', about: 'It lets the rest of the light through.' },
+  { path: 'data/shaders/room.frag', about: 'The floor and the walls behind them.' },
+  { path: 'data/shaders/room.vert', about: 'One triangle, as large as the window.' },
+  { path: 'data/shaders/include/studio.glsl', about: 'The room they stand in, its windows, and the colour of each stone.' },
   { path: 'src/hand.hpp', about: 'Your hand: where it was, how quick it was, and what the card is given of it.' },
   { path: 'src/mark.hpp', about: 'A stroke, and the strokes it is made of: where each one goes, how large it is, and which one is red.' },
-  { path: 'data/shaders/keep.comp', about: 'The mark stays as it was made.' },
 ]} />
 
 </Fragment>
