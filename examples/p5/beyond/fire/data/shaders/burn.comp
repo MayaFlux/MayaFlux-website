@@ -6,6 +6,7 @@ layout(set = 0, binding = 1, std430) readonly buffer Before { vec4 before[]; };
 layout(set = 0, binding = 2, std430) writeonly buffer After { vec4 after[]; };
 layout(set = 0, binding = 4, std430) readonly buffer Told { vec4 told[]; };
 layout(set = 0, binding = 5, std430) buffer Burning { vec4 burning[]; };
+layout(set = 0, binding = 6, std430) writeonly buffer Wind { vec4 wind[]; };
 layout(push_constant) uniform PC { uint width; uint height; uint depth; uint pad; float x; float y; float z; } pc;
 #include "include/air.glsl"
 
@@ -54,11 +55,13 @@ void main()
         vec4 begins = vec4(0.0, 0.0, clamp(0.5 - form(p) / (2.0 * CELL), 0.0, 1.0), 0.0);
         after[me] = begins;
         burning[me] = begins;
+        wind[me] = vec4(0.0);
         return;
     }
     vec3 back = vec3(c) - velocity[me].xyz * seconds / CELL;
     vec2 air = carried(back);
     vec4 here = before[me];
+    wind[me] = velocity[me];
     // Wood keeps its glow when the wind goes by.
     air.x = max(air.x, here.x * smoothstep(0.10, 0.45, here.z));
     vec4 round_ = vec4(0.0);

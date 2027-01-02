@@ -7,8 +7,11 @@
 
 constexpr struct {
     glm::uvec3 air { 128, 192, 128 }; ///< cells of air
+    uint32_t seeds = 512; ///< this many times this many
+    uint32_t side = 512; ///< grains along the ground
+    uint32_t crumbs = 36; ///< what one shoot is drawn as
     uint32_t a_second = 30;
-    size_t voices = 3 * (96 + 64 * 4 + 5); ///< what sounds, for three blocks
+    size_t voices = 3 * (96 + 112 * 4 + 5); ///< what sounds, for three blocks
     float lens = 0.80F; ///< how wide you see, from top to bottom
 } made;
 
@@ -16,6 +19,7 @@ struct World {
     float now = 0.0F;
     std::shared_ptr<Nexus::Locus> you;
     glm::vec2 window { 1280.0F, 720.0F };
+    float pixels = 720.0F; ///< how many there are from top to bottom, which can be more
     glm::vec3 hand { -0.25F, 0.16F, 0.15F };
     glm::vec3 hand_was { -0.25F, 0.16F, 0.15F };
     glm::vec3 hand_goes { 0.0F };
@@ -56,7 +60,7 @@ struct World {
         const float high = std::tan(made.lens * 0.5F);
         told[0] = { now, seconds, now < 0.1F ? 1.0F : 0.0F, 0.0F };
         told[1] = { hand, lights ? 1.0F : 0.0F };
-        told[2] = placed[3];
+        told[2] = { glm::vec3(placed[3]), pixels };
         told[3] = placed[0] * high * (window.x / window.y);
         told[4] = placed[1] * high;
         told[5] = { 9.0F * hand_goes, turns };

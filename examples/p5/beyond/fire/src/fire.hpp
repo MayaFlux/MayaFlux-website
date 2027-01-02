@@ -21,7 +21,8 @@ inline void read(const Shaders& stage, const std::shared_ptr<Buffers::VKBuffer>&
 }
 
 /** @brief The air, and what burns in it. Heat drives the wind, and the wind carries the heat. */
-inline auto make_air(World& world, const std::shared_ptr<Buffers::VKBuffer>& burning)
+inline auto make_air(World& world, const std::shared_ptr<Buffers::VKBuffer>& burning,
+    const std::shared_ptr<Buffers::VKBuffer>& wind)
 {
     auto air = vega.VolumeGridBuffer(Kinesis::Lattice3D { .resolution = made.air,
         .bounds = { .min = { -1.0F, 0.0F, -1.0F }, .max = { 1.0F, 3.0F, 1.0F } } });
@@ -43,12 +44,16 @@ inline auto make_air(World& world, const std::shared_ptr<Buffers::VKBuffer>& bur
     join(air->influx(velocity, {}, "wind.comp.spv"));
     air->setup_flow({ .velocity = velocity, .divergence = divergence, .pressure = pressure,
         .time_step = 1.0F / made.a_second, .jacobi_iterations = 28, .walls = false });
-    join(create_processor<Buffers::AdvectProcessor>(air, velocity, fire, "burn.comp.spv"));
+    auto burns = create_processor<Buffers::AdvectProcessor>(air, velocity, fire, "burn.comp.spv");
+    join(burns);
+    burns->add_binding("wind", { 0, 6 });
+    burns->bind_buffer("wind", wind);
     return air;
 }
 
 /** @brief One ear. The fire sounds as it burns where you are. */
-inline void hear(World& world, uint32_t side, const std::shared_ptr<Buffers::VKBuffer>& burning)
+inline void hear(World& world, uint32_t side, const std::shared_ptr<Buffers::VKBuffer>& burning,
+    const std::shared_ptr<Buffers::VKBuffer>& ground)
 {
     auto ear = vega.AudioBuffer();
     auto sings = std::make_shared<Buffers::AudioComputeProcessor>("sing.comp.spv", false);
@@ -58,6 +63,8 @@ inline void hear(World& world, uint32_t side, const std::shared_ptr<Buffers::VKB
     read(sings, burning, 0, 2);
     sings->add_binding("voices", { 0, 3 });
     sings->bind_buffer("voices", voices);
+    sings->add_binding("ground", { 0, 6 });
+    sings->bind_buffer("ground", ground);
     sings->add_binding("when", { 0, 4 });
     sings->feed("when", [block = 0U]() mutable {
         return Kakshya::DataVariant(
@@ -72,7 +79,7 @@ inline void hear(World& world, uint32_t side, const std::shared_ptr<Buffers::VKB
 
 /** @brief You look through all of it at once. */
 inline auto make_sight(World& world, const std::shared_ptr<Buffers::VKBuffer>& burning,
-    Portal::Graphics::RenderConfig where)
+    const std::shared_ptr<Buffers::VKBuffer>& ground, Portal::Graphics::RenderConfig where)
 {
     const std::vector<Kakshya::MeshVertex> wide {
         { { -1, -1, 0 } }, { { 3, -1, 0 } }, { { -1, 3, 0 } }
@@ -85,6 +92,8 @@ inline auto make_sight(World& world, const std::shared_ptr<Buffers::VKBuffer>& b
     auto draw = sight->get_render_processor();
     tell(world, draw, 1, 0);
     read(draw, burning, 1, 1);
+    draw->add_binding("ground", { 1, 2 });
+    draw->bind_buffer("ground", ground);
     draw->disable_depth_test();
     return sight;
 }

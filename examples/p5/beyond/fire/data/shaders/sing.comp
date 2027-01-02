@@ -3,7 +3,8 @@
 layout(local_size_x = 256) in;
 
 // One sample of sound. Ninety six places in the air roar as hot as they are. What burns cracks, and the
-// thinner it gets the higher it rings. Air that turns howls. And smoke takes the brightness away.
+// thinner it gets the higher it rings. Air that turns howls, and smoke takes the brightness away.
+// Seeds tick where they come down. And each shoot that comes up has a note, and says it once.
 
 layout(set = 0, binding = 0, std430) writeonly buffer Block { uvec2 block[]; };
 layout(set = 0, binding = 1, std430) readonly buffer Told { vec4 told[]; };
@@ -11,15 +12,16 @@ layout(set = 0, binding = 2, std430) readonly buffer Burning { vec4 burning[]; }
 layout(set = 0, binding = 3, std430) buffer Voices { float voices[]; };
 layout(set = 0, binding = 4, std430) readonly buffer When { uint when[]; }; // which block, samples a second, samples in a block
 layout(set = 0, binding = 5, std430) readonly buffer Ear { vec4 ear; };
+layout(set = 0, binding = 6, std430) readonly buffer Ground { float ground[]; };
 #include "include/air.glsl"
+#include "include/ground.glsl"
 
 const uint FLAMES = 96u;
-const uint CRACKS = 64u;
+const uint CRACKS = 112u; // the last forty eight of them belong to the ground
 const uint STATE = FLAMES + CRACKS * 4u; // smoke, heat, howl, its height, and where it is in its turn
 const uint EACH = STATE + 5u;
 const float TAU = 6.28318530718;
 
-float chance(uint n) { return corner(ivec3(int(n & 1023u), int((n >> 10u) & 1023u), int(n >> 20u))); }
 uint slot(uint back) { return ((when[0] + 3u - back) % 3u) * EACH; }
 bool begins() { return when[0] < 4u || told[0].z > 0.5; }
 float second() { return float(when[1]); }
@@ -27,7 +29,7 @@ float was(uint n) { return voices[slot(1u) + n]; }
 void put(uint n, float x) { voices[slot(0u) + n] = begins() ? 0.0 : x; }
 float level(uint n, float part) { return mix(voices[slot(2u) + n], voices[slot(1u) + n], part); }
 
-vec3 place(uint dice) { return vec3(chance(dice) * 1.3 - 0.65, 0.05 + 2.2 * pow(chance(dice + 1u), 1.3), chance(dice + 2u) * 1.3 - 0.65); }
+vec3 somewhere(uint dice) { return vec3(chance(dice) * 1.3 - 0.65, 0.05 + 2.2 * pow(chance(dice + 1u), 1.3), chance(dice + 2u) * 1.3 - 0.65); }
 vec4 there(vec3 p) { return burning[at(ivec3((p - LOWEST) / CELL))]; }
 float near(vec3 p) { vec3 gap = (p - ear.xyz) / 1.6; return 1.0 / (0.25 + dot(gap, gap)); }
 
@@ -46,6 +48,27 @@ void crack(uint v)
     if (begins() || loud <= 0.0 || float(n - start) / second() > 7.0 * lasts) {
         loud = 0.0;
         uint dice = v * 7919u + when[0] * 15013u;
+        if (v >= 64u) {
+            ivec2 c = ivec2(vec2(chance(dice), chance(dice + 1u)) * float(SIDE));
+            uint g = uint(c.y * SIDE + c.x) * 18u;
+            vec3 q = vec3(place_of(c).x, 0.0, place_of(c).y);
+            if (v < 88u && ground[g + 2u] > 0.985) {
+                hertz = 1300.0 * exp2(1.6 * chance(dice + 5u));
+                lasts = 0.0015 + 0.003 * chance(dice + 6u);
+                loud = near(q) * 0.10 * pow(chance(dice + 7u), 2.0);
+            } else if (v >= 88u && ground[g] > 0.10 && ground[g] < 0.55 && chance(dice + 3u) < 0.16) {
+                const float notes[8] = float[8](2.0, 3.0, 4.0, 4.5, 5.0, 6.0, 7.5, 9.0);
+                hertz = 98.0 * notes[uint(chance(dice + 5u) * 7.99)] * (1.0 + 0.004 * (chance(dice + 6u) - 0.5));
+                lasts = 0.35 + 0.75 * chance(dice + 7u);
+                loud = near(q) * 0.11 * (0.3 + 0.7 * chance(dice + 9u)) * sqrt(196.0 / hertz);
+            }
+            start = n + uint(chance(dice + 8u) * float(when[2]));
+            put(to, uintBitsToFloat(start));
+            put(to + 1u, hertz);
+            put(to + 2u, loud);
+            put(to + 3u, lasts);
+            return;
+        }
         vec3 p = vec3(chance(dice) * 1.3 - 0.65, chance(dice + 1u) * 1.25, chance(dice + 2u) * 1.3 - 0.65);
         vec4 is = there(p);
         float turn = rough(vec3(told[0].x * 1.7, 3.0, 7.0)); // they come in flurries
@@ -78,7 +101,7 @@ void main()
     if (i >= when[2])
         return;
     if (i < FLAMES) {
-        vec3 p = place(i * 31u);
+        vec3 p = somewhere(i * 31u);
         put(i, mix(was(i), smoothstep(0.08, 1.1, there(p).x) * near(p), 0.30));
     }
     if (i >= FLAMES && i < FLAMES + CRACKS)
@@ -86,7 +109,7 @@ void main()
     if (i == 255u) {
         vec2 sum = vec2(0.0);
         for (uint k = 0u; k < 128u; ++k)
-            sum += min(there(place(k * 47u + 9000u)).yx, 2.0) / 128.0;
+            sum += min(there(somewhere(k * 47u + 9000u)).yx, 2.0) / 128.0;
         put(STATE, mix(was(STATE), sum.x, 0.05));
         put(STATE + 1u, mix(was(STATE + 1u), sum.y, 0.05));
         float turns = abs(told[5].w);
@@ -118,7 +141,7 @@ void main()
             continue;
         float s = float(n - start) / second();
         float lasts = was(to + 3u), hertz = was(to + 1u);
-        float shape = smoothstep(0.0, 0.0004, s) * exp(-s / lasts) * (1.0 - smoothstep(5.5, 6.8, s / lasts));
+        float shape = smoothstep(0.0, lasts > 0.3 ? 0.045 : 0.0004, s) * exp(-s / lasts) * (1.0 - smoothstep(5.5, 6.8, s / lasts));
         cracks += loud * shape * (sin(TAU * hertz * s) + (lasts < 0.02 ? 0.8 * hiss(n, 4u, v * 51u) : 0.0));
     }
     // The howl of air that turns, with its breath in it.

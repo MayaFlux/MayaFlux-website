@@ -1,0 +1,73 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// One seed. It waits until something burns, flies off it glowing, and comes down somewhere. w is how it glows,
+// and less than nothing while it waits.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+layout(set = 0, binding = 2, std430) readonly buffer Told { vec4 told[]; };
+layout(set = 0, binding = 3, std430) readonly buffer Burning { vec4 burning[]; };
+layout(set = 0, binding = 4, std430) buffer Landed { uint landed[]; };
+layout(set = 0, binding = 5, std430) readonly buffer Wind { vec4 wind[]; };
+layout(push_constant) uniform PC { uint width; uint height; } pc;
+#include "include/air.glsl"
+#include "include/ground.glsl"
+
+vec3 blows(vec3 p)
+{
+    vec3 q = (p - LOWEST) / CELL - 0.5;
+    ivec3 c = ivec3(floor(q));
+    vec3 f = q - vec3(c);
+    vec3 sum = vec3(0.0);
+    for (int n = 0; n < 8; ++n) {
+        ivec3 k = ivec3(n & 1, (n >> 1) & 1, n >> 2);
+        vec3 w = mix(1.0 - f, f, vec3(k));
+        sum += wind[at(c + k)].xyz * w.x * w.y * w.z;
+    }
+    return sum;
+}
+
+void main()
+{
+    if (gl_GlobalInvocationID.x >= pc.width || gl_GlobalInvocationID.y >= pc.height)
+        return;
+    uint me = gl_GlobalInvocationID.y * pc.width + gl_GlobalInvocationID.x;
+    uint dice = me * 13u + uint(told[0].x * 30.0 + 0.5) * 7919u;
+    vec4 seed = before[me];
+    float seconds = told[0].y;
+    if (told[0].z > 0.5) {
+        after[me] = vec4(0.0, 0.0, 0.0, -1.0);
+        return;
+    }
+    if (seed.w < 0.0) {
+        vec3 p = vec3(chance(dice) * 1.3 - 0.65, chance(dice + 1u) * 1.25, chance(dice + 2u) * 1.3 - 0.65);
+        vec4 is = burning[at(ivec3((p - LOWEST) / CELL))];
+        if (is.z > 0.03 && is.z < 0.75 && is.x > 0.35 && chance(dice + 3u) < 0.30)
+            seed = vec4(p, 1.0);
+        after[me] = seed;
+        return;
+    }
+    vec3 p = seed.xyz;
+    bool in_air = all(lessThan(abs(p.xz), vec2(0.97))) && p.y < 2.95;
+    float heavy = 0.10 + 0.45 * chance(me);
+    vec3 goes;
+    if (in_air) {
+        goes = blows(p) - vec3(0.0, heavy, 0.0);
+        seed.w = max(seed.w, 0.85 * smoothstep(0.3, 1.0, burning[at(ivec3((p - LOWEST) / CELL))].x));
+    } else {
+        // Out there it is calm, and it sails down going round.
+        goes = vec3(-p.z, 0.0, p.x) * 0.30 * sign(told[5].w + 0.01) + vec3(p.x, 0.0, p.z) * 0.06;
+        goes.y = -0.35 - heavy;
+    }
+    goes += 0.5 * (vec3(chance(dice + 4u), chance(dice + 5u), chance(dice + 6u)) - 0.5);
+    p += goes * seconds;
+    seed = vec4(p, seed.w * exp(-seconds * (0.35 + 0.5 * chance(me + 9u))));
+    if (p.y < 0.004) {
+        if (all(lessThan(abs(p.xz), vec2(REACH))))
+            atomicAdd(landed[cell_of(p.xz).y * SIDE + cell_of(p.xz).x], 1u);
+        seed.w = -1.0;
+    }
+    after[me] = seed;
+}

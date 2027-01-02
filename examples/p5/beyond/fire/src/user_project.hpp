@@ -1,6 +1,7 @@
 #pragma once
 
-#include "fire.hpp"
+#include "after.hpp"
+#include "MayaFlux/Kakshya/Utils/SurfaceUtils.hpp"
 
 // Hold the left button on the knot, and it catches fire. Your hand moves the air, and circles turn it.
 // W, A, S, D, Q and E take you round, and the right button looks.
@@ -13,7 +14,7 @@ using Sight = std::shared_ptr<Buffers::MeshBuffer>;
 
 /** @brief Sets it all going, wherever it is drawn. Once there is something to see, you are told. */
 inline void begin(World& world, const Portal::Graphics::RenderConfig& where,
-    const std::function<void(const Sight&)>& then = {})
+    const std::function<void(const Sight&, const After&)>& then = {})
 {
     auto fabric = store(create_fabric("fire"));
     world.you = make_persistent_shared<Nexus::Locus>(
@@ -23,20 +24,30 @@ inline void begin(World& world, const Portal::Graphics::RenderConfig& where,
 
     const size_t room = made.air.x * made.air.y * made.air.z * sizeof(glm::vec4);
     auto burning = vega.VKBuffer(room, Buffers::VKBuffer::Usage::COMPUTE) | Graphics;
+    auto wind = vega.VKBuffer(room, Buffers::VKBuffer::Usage::COMPUTE) | Graphics;
     auto pipeline = create_buffer_pipeline();
     auto goes_on = Kriya::BufferOperation::modify_buffer(burning,
         [&world](const std::shared_ptr<Buffers::VKBuffer>&) { world.go_on(1.0F / made.a_second); });
     goes_on.as_streaming();
     *pipeline >> std::move(goes_on);
     pipeline->with_lifecycle(
-        [&world, where, burning, then](uint32_t cycle) {
+        [&world, where, burning, wind, then](uint32_t cycle) {
             if (cycle == 0) {
-                store(make_air(world, burning));
-                const auto sight = store(make_sight(world, burning, where));
-                hear(world, 0, burning);
-                hear(world, 1, burning);
+                store(make_air(world, burning, wind));
+                const auto after = make_after(world, burning, wind);
+                store(after.seeds);
+                store(after.ground);
+                const auto sight = store(make_sight(world, burning, after.ground, where));
+                store(make_points(world, burning, after.ground,
+                    made.side * made.side * made.crumbs, "green.vert.spv", where));
+                store(make_points(world, burning, after.seeds, made.seeds * made.seeds,
+                    "spark.vert.spv", where))
+                    ->get_render_processor()
+                    ->disable_depth_test();
+                hear(world, 0, burning, after.ground);
+                hear(world, 1, burning, after.ground);
                 if (then)
-                    then(sight);
+                    then(sight, after);
             }
         },
         nullptr);
@@ -47,10 +58,10 @@ void settings() { Config::get_global_graphics_config().target_frame_rate = made.
 
 void compose()
 {
-    auto window = create_window({ .title = "Fire", .width = 1280, .height = 720 });
+    auto window = create_window({ .title = "The fire", .width = 1280, .height = 720 });
     window->show();
     auto& world = make_persistent<World>();
-    begin(world, { .target_window = window }, [&world, window](const Sight& sight) {
+    begin(world, { .target_window = window }, [&world, window](const Sight& sight, const After&) {
         const auto flies = bind_fly_preset(window, sight->get_render_processor(), eyes).first;
         world.you->follow([flies] {
             auto [stands, lens] = flies->read();
@@ -61,6 +72,7 @@ void compose()
     const auto measure = [&world, window] {
         const auto& size = window->get_state();
         world.window = { size.current_width, size.current_height };
+        world.pixels = Kakshya::query_surface_extent(window).second;
     };
     schedule_metro(1.0 / 60.0, measure, "window", Vruta::ProcessingToken::FRAME_ACCURATE);
 
