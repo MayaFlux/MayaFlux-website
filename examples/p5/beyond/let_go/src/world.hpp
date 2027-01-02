@@ -43,6 +43,8 @@ struct World {
     glm::vec2 pointer { 0.0F }; ///< up is up, and 1 is half the height of the window
     glm::vec3 hand { 0.0F };
     bool gives = false; ///< your hand is on the ground
+    std::function<void()> ask; ///< asks the ground how it is
+    uint32_t pictures = 0;
     int from = -1; ///< the mark a thread is being drawn from
 
     /** @brief Ties a thread, or unties it. One too many takes the oldest away. */
@@ -100,6 +102,8 @@ struct World {
     void go_on(float seconds)
     {
         now += seconds;
+        if (++pictures % 8 == 0 && ask)
+            ask();
         alone = gives ? 0.0F : alone + seconds;
         const auto placed = you->view()->read().first;
         const glm::vec3 stands { placed[3] };

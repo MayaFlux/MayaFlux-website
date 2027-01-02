@@ -28,6 +28,7 @@ import StudyProgram from '../../../components/StudyProgram.astro';
 import Subject from '../../../components/Subject.astro';
 import SubjectTabs from '../../../components/SubjectTabs.astro';
 import { Code } from 'astro:components';
+import hungryLives from '../../../data/hungry-lives.json';
 
 export const works = [
   { id: 'a-body', title: 'Somebody', hint: 'A million cells that remember you, and five other places to put them.', accent: 'mint' },
@@ -679,7 +680,61 @@ And it sounds. A thousand places on the land have a voice each, and you hear one
 
 </StudyProgram>
 
-<ExampleDownload bundle="p5-let-go" label="Download the program" float={false} />
+## The hungry
+
+Something has moved in. Seven dark heaps go over the same land, and they have to eat.
+
+<FilmParts label="The same land, with the hungry on it" seconds={63.5} parts={[
+  { at: 0, title: 'They are there already', text: 'They go about, keep out of each other\'s way, and find nothing.' },
+  { at: 4.8, title: 'Set it alight', text: 'The ground to the swarm, and the swarm to the ground. The hungry walk through it, and do not know that it is there.' },
+  { at: 20, title: 'See it from above', text: 'It is a ring by now, round a place where nothing is left.' },
+  { at: 27.6, title: 'Let them know of it', text: 'Three more threads. They turn round, and go in.' },
+  { at: 50, title: 'It is no ring any more', text: 'They have eaten it into pieces, and where they have been something grows again.' },
+]}>
+
+<MediaFrame kind="loop" sound src="/video/onboarding/p5-hungry.mp4" poster="/images/onboarding/p5-hungry.jpg" alt="Dark heaps of grain roll slowly over a pale land and trail loose grains behind them. Life is given to the ground in the middle, and it spreads as a red and orange ring round burnt ground. The heaps turn towards it and push into it. The view goes down among the grains with them, and when it rises again the ring has broken into bands" caption="The hand and the way through it are a script here. In the program they are yours. With sound." />
+
+</FilmParts>
+
+One of them is a heap of twenty thousand grains. It smells its way, it keeps clear of the others, and it gets smaller until it finds something. When it has had enough there are two of them. When it has had nothing for too long it falls apart, and lies there as dust.
+
+It has a mark like the others, and can be tied to each of them, both ways. The ground feeds them, and they leave it richer than they found it. They swallow ripe seeds, or carry them off on their backs. Warm air draws them. They go back to where memory says that something lived.
+
+You have five threads here, and the circle only fills while something is alive.
+
+And the land sounds otherwise. A place is struck when life comes to it, and then it rings out. The more there is alive, the further up the harmony opens. Over burnt ground the sound itself is worn down. A seed that lands near you is a single tick. And the hungry chew on what the land sang a few seconds ago, backwards.
+
+**To try:** leave the air and the memory alone, and let the hungry carry the seeds. In `hungry.hpp`, `starves` is how soon they need something, and `first` is how many of them are there when you come.
+
+<StudyProgram id="hungry-program" title="The hungry">
+
+<ProgramFiles example="p5/beyond/hungry" files={[
+  { path: 'src/hungry.hpp', about: 'The hungry: how they smell, feed, divide and die, and how they are let in. Start here.' },
+  { path: 'src/user_project.hpp', about: 'The window, your flight and your hand, and the moment in which everything is joined.' },
+  { path: 'src/world.hpp', about: 'The five bodies, the threads that are tied, and where you are.' },
+  { path: 'src/bodies.hpp', about: 'The ground, the air and the swarm, and who tells them where the hungry are.' },
+  { path: 'src/memory.hpp', about: 'What the ground was told to keep. The hungry hear from here what is alive and what is ripe.' },
+  { path: 'src/sound.hpp', about: 'Two ears, what they are given, and what the land sang lately.' },
+  { path: 'src/marks.hpp', about: 'The marks and the threads, over everything else.' },
+  { path: 'data/shaders/heap.vert', about: 'One grain of one of the hungry. It rolls, drags behind, and glows with what was eaten.' },
+  { path: 'data/shaders/rule.comp', about: 'What one grain of the ground does. Under one of the hungry it is eaten, and where one was it is richer.' },
+  { path: 'data/shaders/carry.comp', about: 'What one seed does: lie, fly, come down, ride, or be swallowed.' },
+  { path: 'data/shaders/stir.comp', about: 'What drags the air along: falling seeds, you, and a heap that goes by.' },
+  { path: 'data/shaders/sing.comp', about: 'One sample of sound: what is struck, what is worn, and what is chewed.' },
+  { path: 'data/shaders/include/between.glsl', about: 'What lies between the bodies, and who of the hungry is nearest.' },
+  { path: 'data/shaders/include/air.glsl', about: 'What every stage of the air knows.' },
+  { path: 'data/shaders/warm.comp', about: 'Where the ground lives, the air gets warm.' },
+  { path: 'data/shaders/show.comp', about: 'The ground as it is seen, and as the others read it.' },
+  { path: 'data/shaders/grain.vert', about: 'One grain, as large as the room it has.' },
+  { path: 'data/shaders/grain.frag', about: 'Far off it is a speck. Near by it is round.' },
+  { path: 'data/shaders/seed.vert', about: 'One seed, if it flies.' },
+  { path: 'data/shaders/threads.vert', about: 'The marks lie flat on the window.' },
+  { path: 'data/shaders/threads.frag', about: 'The marks, the threads, and the time it has lived without you.' },
+]} />
+
+</StudyProgram>
+
+<ExampleDownload bundle="p5-let-go" label="Download the programs" float={false} />
 
 </PieceSet>
 
@@ -731,12 +786,19 @@ It is not waiting for you to come back. [Somebody](#a-body) keeps the place wher
 
 A drawing is finished when it looks right. A place is not finished. Something can move in, and what was there has to get along with it.
 
-- **Something that is hungry.** It eats seeds, and where it dies the ground is rich.
+[The hungry](#the-hungry) did. They are one new file, and a few lines in most of the others that say what each makes of them. Nobody told them to save anything. They look for something to eat, and a fire that is eaten into does not burn out all at once.
+
+<LandLives runs={hungryLives} />
+
+They do not go the same way twice, so the lines come out a little differently each time. We let the fire burn three times with them, and it lived through the two minutes each time. Without them it was gone well before that.
+
+Others could come:
+
 - **A river.** It takes seeds where no wind goes, and drowns what is in its way.
 - **Your voice.** It is a wind, and the land grows where you have been talking.
 - **Another land.** It lies under this one, and whatever burns out above begins down there.
 
-Each of them can be tied to all the others on the day it arrives. With a fifth body there are twenty threads, and with a sixth there are thirty.
+Each of them can be tied to all the others on the day it arrives. With the hungry there are twenty threads, and with a sixth body there are thirty.
 
 ### How large it can get
 

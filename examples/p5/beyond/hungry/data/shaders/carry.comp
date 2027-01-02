@@ -1,0 +1,103 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(set = 0, binding = 0, std430) readonly buffer Velocity { vec4 velocity[]; };
+layout(set = 0, binding = 1, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 2, std430) writeonly buffer After { vec4 after[]; };
+#include "include/air.glsl"
+
+// One seed. w is 0 while it lies still, 1 while it flies, and 2 if it was ripe when it left.
+// From 4 on it rides on one of the hungry.
+
+vec3 wind(vec3 p)
+{
+    vec3 q = (p - LOWEST) / cell_size() - 0.5;
+    ivec3 c = ivec3(floor(q));
+    vec3 f = q - vec3(c);
+    vec3 sum = vec3(0.0);
+    for (int n = 0; n < 8; ++n) {
+        ivec3 corner = ivec3(n & 1, (n >> 1) & 1, n >> 2);
+        vec3 w = mix(1.0 - f, f, vec3(corner));
+        sum += velocity[at(c + corner)].xyz * w.x * w.y * w.z;
+    }
+    return sum;
+}
+
+void main()
+{
+    uvec3 c = gl_GlobalInvocationID;
+    if (outside(c))
+        return;
+    uint me = at(ivec3(c));
+    vec3 here = middle_of(c);
+    if (abs(here.y - lie(here.xz) - 0.02) <= 0.55 * pc.cell_y)
+        between[BREEZE + floor_at(here.xz)] = floatBitsToUint(length(velocity[me].xyz));
+
+    uint dice = me * 3u + uint(now() * 30.0) * 7919u;
+    if (first()) {
+        if (me < WEIGHS)
+            between[me] = 0u;
+        if (me < MOST)
+            between[EATEN + me] = 0u;
+        vec2 p = vec2(chance(me * 5u), chance(me * 5u + 1u)) * 2.0 - 1.0;
+        after[me] = vec4(p.x, lie(p) + 0.003, p.y, 0.0);
+        return;
+    }
+    vec4 seed = before[me];
+    vec3 p = seed.xyz;
+    vec2 heap = nearest(p.xz);
+    uint by = uint(heap.x);
+    vec4 who = hungry[2u * by];
+    bool ripe_here = seed.w > 1.5 || ground[ground_at(p.xz) * 18u + 9u] > 0.35;
+    bool touched = who.w > 0.0 && heap.y < 1.25 && p.y < lie(p.xz) + 1.3 * who.z;
+
+    if (seed.w > 3.5) {
+        // It sits on a heap and goes where that goes, until it is shaken off.
+        vec4 on = hungry[2u * uint(seed.w - 4.0)];
+        float a = 6.2831853 * chance(me * 7u) + 0.6 * hungry[2u * uint(seed.w - 4.0) + 1u].z;
+        float out_ = 0.80 * sqrt(chance(me * 7u + 1u));
+        p = vec3(on.x, 0.0, on.y) + on.z * vec3(cos(a) * out_, 0.0, sin(a) * out_);
+        p.y = lie(p.xz) + on.z * 0.60 * sqrt(1.0 - out_ * out_ * 0.95);
+        if (on.w <= 0.0 || tied(HUNGRY, SWARM) < 0.5 || chance(dice) < 0.006) {
+            float b = 6.2831853 * chance(dice + 3u);
+            p += vec3(cos(b), 0.6, sin(b)) * 0.07;
+            seed.w = 2.0;
+        }
+        p.xz = clamp(p.xz, vec2(-0.995), vec2(0.995));
+        after[me] = vec4(p, seed.w);
+        return;
+    }
+    if (touched && ripe_here && tied(SWARM, HUNGRY) > 0.5 && chance(dice + 5u) < 0.20) {
+        // Swallowed. What is left of it comes to lie somewhere else.
+        atomicAdd(between[EATEN + by], 1u);
+        vec2 q = vec2(chance(dice + 6u), chance(dice + 7u)) * 2.0 - 1.0;
+        after[me] = vec4(q.x, lie(q) + 0.003, q.y, 0.0);
+        return;
+    }
+    if (touched && ripe_here && tied(HUNGRY, SWARM) > 0.5 && chance(dice + 8u) < 0.05)
+        seed.w = 4.5 + float(by);
+    else if (seed.w < 0.5) {
+        bool ripe = ground[ground_at(p.xz) * 18u + 9u] > 0.35;
+        float blows = length(wind(p + vec3(0.0, 0.03, 0.0)));
+        if (tied(AIR_, SWARM) > 0.5 && chance(dice) < 0.30 * smoothstep(0.02, 0.16, blows)) {
+            seed.w = ripe ? 2.0 : 1.0;
+            p.y += 0.02;
+        } else if ((tied(GROUND, SWARM) > 0.5 && ripe || tied(MEMORY, SWARM) > 0.5 && was(p.xz) > 0.35) && chance(dice) < 0.012) {
+            float a = 6.2831853 * chance(dice + 1u);
+            seed.w = 2.0;
+            p += vec3(cos(a), 0.0, sin(a)) * 0.10 * chance(dice + 2u) + vec3(0.0, 0.10, 0.0);
+        }
+    } else {
+        vec3 goes = tied(AIR_, SWARM) * wind(p) - vec3(0.0, 0.035 + 0.11 * chance(me), 0.0);
+        goes += 0.35 * (vec3(chance(dice), chance(dice + 1u), chance(dice + 2u)) - 0.5);
+        p += goes * passed();
+        atomicAdd(between[WEIGHS + at(ivec3((p - LOWEST) / cell_size()))], 1u);
+        if (p.y < lie(p.xz) + 0.004) {
+            if (seed.w > 1.5)
+                atomicMax(between[land_at(p.xz)], picture());
+            seed.w = 0.0;
+        }
+    }
+    p.xz = clamp(p.xz, vec2(-0.995), vec2(0.995));
+    p.y = clamp(p.y, lie(p.xz) + 0.003, 0.99);
+    after[me] = vec4(p, seed.w);
+}

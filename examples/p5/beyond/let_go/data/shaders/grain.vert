@@ -15,7 +15,7 @@ void main()
     vec4 seen = view * vec4(place, 1.0);
     gl_Position = projection * seen;
     float wide = mix(0.0042, 0.0062, lives.x);
-    gl_PointSize = clamp(wide * abs(projection[1][1]) * 0.5 * told[7].w / max(-seen.z, 0.01), 1.5, 90.0);
+    gl_PointSize = clamp(wide * abs(projection[1][1]) * 0.5 * told[7].w / max(-seen.z, 0.01), 1.5, 0.0625 * told[7].w);
     colour = tint;
     round_ = smoothstep(4.0, 9.0, gl_PointSize);
 }

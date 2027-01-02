@@ -13,7 +13,7 @@ void main()
     vec4 seed = seeds[gl_VertexIndex];
     vec4 seen = view * vec4(seed.xyz, 1.0);
     gl_Position = seed.w < 0.5 ? vec4(2.0, 2.0, 2.0, 1.0) : projection * seen;
-    gl_PointSize = clamp(0.0045 * abs(projection[1][1]) * 0.5 * told[7].w / max(-seen.z, 0.01), 1.5, 60.0);
+    gl_PointSize = clamp(0.0045 * abs(projection[1][1]) * 0.5 * told[7].w / max(-seen.z, 0.01), 1.5, 0.042 * told[7].w);
     colour = seed.w > 1.5 ? vec3(0.86, 0.20, 0.07) : vec3(0.17, 0.18, 0.22);
     round_ = smoothstep(4.0, 9.0, gl_PointSize);
 }

@@ -1,6 +1,9 @@
 ---
-// How much of the ground in Let go is alive, second by second, for each way of tying it. Measured with the program itself: the same hand gives it life for four seconds, and then nobody touches it. Without script it is the drawings and the words.
-import runs from '../data/let-go-lives.json';
+// How much of the ground is alive, second by second, for each way of tying it, in Let go unless other runs are given. Measured with the program itself: the same hand gives it life for four seconds, and then nobody touches it. Without script it is the drawings and the words.
+import letGo from '../data/let-go-lives.json';
+
+interface Props { runs?: typeof letGo }
+const { runs = letGo } = Astro.props;
 
 const WIDE = 300;
 const HIGH = 92;

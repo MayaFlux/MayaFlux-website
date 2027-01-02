@@ -25,7 +25,7 @@ inline std::shared_ptr<Field> kept(World& world, const std::vector<uint8_t>& byt
     return field;
 }
 
-/** @brief Four times a second the ground is asked. A reflow follows far behind the answers. */
+/** @brief Every eighth picture the ground is asked. A reflow follows far behind the answers. */
 inline auto make_memory(World& world, const std::shared_ptr<Nexus::Fabric>& fabric,
     const std::shared_ptr<Buffers::RelaxationGridBuffer>& ground)
 {
@@ -45,6 +45,6 @@ inline auto make_memory(World& world, const std::shared_ptr<Nexus::Fabric>& fabr
             ring->append(kept(world, bytes), world.now);
         })
         .finalise();
-    schedule_metro(0.25, [ground] { ground->request_snapshot(); }, "ask");
+    world.ask = [ground] { ground->request_snapshot(); };
     return memory;
 }

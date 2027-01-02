@@ -1,0 +1,73 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+layout(local_size_x = 16, local_size_y = 16) in;
+
+// The ground. x is how alive a cell is, y what it has to live on, z how ripe it is, w what memory is told of it.
+// Left alone it fades. Nothing here makes life out of nothing but your hand and a seed.
+
+layout(set = 0, binding = 0, std430) readonly buffer Before { vec4 before[]; };
+layout(set = 0, binding = 1, std430) writeonly buffer After { vec4 after[]; };
+#define TOLD 2
+#define BETWEEN 3
+#define REMEMBERED 4
+#define HEAPS 5
+#include "include/between.glsl"
+
+layout(push_constant) uniform PC { uint width; uint height; } pc;
+
+vec4 cell_at(ivec2 c)
+{
+    uvec2 k = uvec2(clamp(c, ivec2(0), ivec2(SIDE) - 1));
+    return before[k.y * SIDE + k.x];
+}
+
+void main()
+{
+    uvec2 me = gl_GlobalInvocationID.xy;
+    if (me.x >= SIDE || me.y >= SIDE)
+        return;
+    uint i = me.y * SIDE + me.x;
+    vec4 cell = before[i];
+    vec2 p = (vec2(me) + 0.5) / float(SIDE) * 2.0 - 1.0;
+    uint last = between[land_at(p)];
+    float landed = last > 0u && last + 3u >= picture() && last <= picture() ? 1.0 : 0.0;
+    uint f = floor_at(p);
+    float warm = first() ? 0.0 : uintBitsToFloat(between[WARMTH + f]);
+    float wind = first() ? 0.0 : uintBitsToFloat(between[BREEZE + f]);
+
+    ivec2 c = ivec2(me);
+    float others = 0.25 * (cell_at(c + ivec2(2, 0)).x + cell_at(c - ivec2(2, 0)).x
+        + cell_at(c + ivec2(0, 2)).x + cell_at(c - ivec2(0, 2)).x);
+
+    float seconds = passed();
+    float life = mix(cell.x, others, 0.006);
+    life = max(life, landed * tied(SWARM, GROUND) * 0.55 * smoothstep(0.35, 0.60, cell.y));
+
+    life = max(life, tied(MEMORY, GROUND) * 0.9 * was(p) * smoothstep(0.35, 0.60, cell.y));
+
+    // Where it has taken hold it grows, until it has eaten what is under it.
+    life += 1.5 * life * (1.0 - life) * smoothstep(0.20, 0.45, life) * smoothstep(0.15, 0.50, cell.y) * seconds;
+    life -= (0.20 + 0.9 * (1.0 - smoothstep(0.08, 0.30, cell.y))) * life * seconds;
+
+    // Warm air helps it along, and wind brings it something to live on and takes some of it away.
+    life += tied(AIR_, GROUND) * 0.35 * life * cell.y * min(warm, 1.0) * seconds;
+    life -= tied(AIR_, GROUND) * 0.5 * life * min(wind, 1.0) * seconds;
+
+    vec2 gap = p - hand().xz;
+    life += hand().w * exp(-dot(gap, gap) * 90.0) * 1.6 * cell.y * seconds;
+
+    // Under one of the hungry it is eaten down to the ground. Where one has been, and where it dies, there is more to live on.
+    vec2 heap = nearest(p);
+    vec4 who = hungry[2u * uint(heap.x)];
+    float under = 1.0 - smoothstep(0.75, 1.15, heap.y);
+    life -= tied(GROUND, HUNGRY) * (who.w > 0.0 ? 3.0 : 0.0) * under * life * seconds;
+    float gives = tied(HUNGRY, GROUND) * (who.w < 0.0 ? 1.1 : 0.45) * (1.0 - smoothstep(0.9, 1.7, heap.y));
+
+    float soil = cell.y + gives * (1.0 - cell.y) * seconds - 0.11 * life * seconds + 0.020 * (1.0 - cell.y) * seconds;
+    soil += tied(AIR_, GROUND) * 0.10 * min(wind, 1.0) * (1.0 - cell.y) * seconds;
+    float ripe = cell.z + (smoothstep(0.25, 0.5, life) - cell.z) * 0.5 * seconds;
+    float tells = max(tied(GROUND, MEMORY) * life, tied(AIR_, MEMORY) * min(warm, 1.0));
+    tells = max(tells, max(tied(SWARM, MEMORY) * landed, tied(SWARM, MEMORY) * cell.w * (1.0 - 1.5 * seconds)));
+    tells = max(tells, tied(HUNGRY, MEMORY) * under);
+    after[i] = vec4(clamp(life, 0.0, 1.0), clamp(soil, 0.0, 1.0), clamp(ripe, 0.0, 1.0), clamp(tells, 0.0, 1.0));
+}
