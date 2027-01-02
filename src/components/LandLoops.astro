@@ -1,0 +1,40 @@
+---
+// The circle that closes by itself in The river and in The fire, each beside its film's still.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const loops = [
+  { name: 'The river', image: 'river', steps: [
+    'Water runs to where it is lower.',
+    'Where it runs fast on a slope, it takes soil.',
+    'Where it slows, it sets the soil down.',
+    'Now somewhere else is lower.',
+  ] },
+  { name: 'The fire', image: 'fire', steps: [
+    'Heat lifts the air.',
+    'More air comes in from the sides.',
+    'Moving air feeds what burns.',
+    'There is more heat.',
+  ] },
+];
+---
+<div class="land-loops not-content">
+  {loops.map(({ name, image, steps }) => (
+    <figure>
+      <img src={`${base}/images/onboarding/p5-${image}.jpg`} alt="" loading="lazy" decoding="async" />
+      <figcaption>{name}</figcaption>
+      <ol>{steps.map((step) => <li>{step}</li>)}</ol>
+      <p aria-hidden="true">↺ and round again</p>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .land-loops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.2rem 2.4rem; margin-block: 2rem 2.6rem; font-family: Georgia, "Times New Roman", serif; }
+  .land-loops figure { margin: 0; }
+  .land-loops img { display: block; inline-size: 100%; aspect-ratio: 16 / 9; margin: 0; object-fit: cover; }
+  .land-loops figcaption { margin-block: 0.8rem 0.5rem; color: var(--text); font-size: 1.35rem; text-align: start; letter-spacing: -0.015em; }
+  .land-loops ol { margin: 0; padding: 0; list-style: none; counter-reset: turn; }
+  .land-loops li { display: grid; grid-template-columns: 2rem 1fr; margin: 0; padding: 0.55rem 0; border-block-start: 1px solid var(--border); color: var(--text); font-size: 1.15rem; line-height: 1.35; counter-increment: turn; }
+  .land-loops li::before { content: counter(turn); color: var(--study-accent); }
+  .land-loops li::marker { content: ""; }
+  .land-loops p { margin: 0; padding-block-start: 0.55rem; border-block-start: 1px solid var(--study-accent); color: var(--text-light); font-size: 1.05rem; }
+</style>

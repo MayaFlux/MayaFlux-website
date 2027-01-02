@@ -1,0 +1,112 @@
+---
+// The five bodies of The hungry in a ring. Press two of them to read the thread each way, as the shaders have it. Without script they are a list.
+const bodies = [
+  { id: 'ground', name: 'Ground' }, { id: 'air', name: 'Air' }, { id: 'swarm', name: 'Swarm' },
+  { id: 'memory', name: 'Memory' }, { id: 'hungry', name: 'The hungry' },
+];
+const threads: Record<string, [string, string]> = {
+  'ground air': ['Where something lives, the air gets warm.', 'Warm air helps it grow, and wind brings it food and takes some of it away.'],
+  'ground swarm': ['Ripe ground throws its seeds.', 'A ripe seed that comes down begins the ground again.'],
+  'ground memory': ['What lives is written down.', 'Long after, the same places are told to live.'],
+  'ground hungry': ['They smell what lives, go to it, and eat it down.', 'Where one goes there is more to live on, and most where one falls apart.'],
+  'air swarm': ['The wind lifts the seeds and carries them.', 'Many seeds flying drag the air down.'],
+  'air memory': ['Where the air was warm is written down.', 'What is remembered warms the air again, with nothing alive under it.'],
+  'air hungry': ['Warm air draws them.', 'One that goes by pulls the air along, and up.'],
+  'swarm memory': ['Where a seed came down is written down, and fades.', 'Remembered places throw seeds, though they are bare.'],
+  'swarm hungry': ['They smell what is ripe, and swallow the seeds.', 'They carry seeds off on their backs, and shake them off somewhere else.'],
+  'memory hungry': ['They go back to where something lived.', 'Where they have been is written down.'],
+};
+const at = bodies.map((_, n) => {
+  const a = (n / bodies.length) * Math.PI * 2 - Math.PI / 2;
+  return [300 + 200 * Math.cos(a), 265 + 200 * Math.sin(a)] as const;
+});
+const index = (id: string) => bodies.findIndex((body) => body.id === id);
+const pairs = Object.entries(threads).map(([key, [there, back]]) => {
+  const [a, b] = key.split(' ').map(index);
+  return { key, a, b, there, back };
+});
+const grains = Array.from({ length: 9 }, (_, n) => [7 * Math.sqrt(n) * Math.cos(n * 2.4), 7 * Math.sqrt(n) * Math.sin(n * 2.4)]);
+---
+<thread-pairs class="thread-pairs not-content">
+  <svg viewBox="0 0 600 530" role="group" aria-label="The five bodies, each joined to all the others">
+    {pairs.map(({ key, a, b }) => <path data-line={key} d={`M${at[a].join(' ')}L${at[b].join(' ')}`} />)}
+    {bodies.map(({ id, name }, n) => (
+      <g data-body={id} aria-label={name} transform={`translate(${at[n].join(' ')})`}>
+        <circle class="round" r="46" />
+        <g class="mark" aria-hidden="true">
+          {id === 'ground' && <rect x="-22" y="-6" width="44" height="12" />}
+          {id === 'air' && <circle class="ring" r="18" />}
+          {id === 'swarm' && grains.slice(0, 7).map(([x, y]) => <circle cx={x} cy={y} r="3.6" />)}
+          {id === 'memory' && [0, 1, 2].map((k) => <rect x={10 - 12 * k} y={-18 + 5 * k} width="6" height={36 - 10 * k} opacity={1 - 0.3 * k} />)}
+          {id === 'hungry' && grains.map(([x, y]) => <circle cx={x} cy={y} r="5.5" />)}
+        </g>
+        <text y={n === 0 ? -60 : 74} text-anchor="middle">{name}</text>
+      </g>
+    ))}
+  </svg>
+  <dl>
+    {pairs.map(({ key, a, b, there, back }) => (
+      <div data-pair={key}>
+        <dt>{bodies[a].name} to {bodies[b].name.toLowerCase()}</dt><dd>{there}</dd>
+        <dt>{bodies[b].name} to {bodies[a].name.toLowerCase()}</dt><dd>{back}</dd>
+      </div>
+    ))}
+  </dl>
+</thread-pairs>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('thread-pairs')) {
+    const bodies = [...root.querySelectorAll<SVGGElement>('[data-body]')];
+    const order = bodies.map((body) => body.dataset.body!);
+    let chosen = ['swarm', 'hungry'];
+    const show = () => {
+      const key = [...chosen].sort((a, b) => order.indexOf(a) - order.indexOf(b)).join(' ');
+      bodies.forEach((body) => body.setAttribute('aria-pressed', String(chosen.includes(body.dataset.body!))));
+      root.querySelectorAll<SVGElement>('[data-line]').forEach((line) => line.toggleAttribute('data-on', line.dataset.line === key));
+      root.querySelectorAll<HTMLElement>('[data-pair]').forEach((pair) => { pair.hidden = pair.dataset.pair !== key; });
+    };
+    // The one pressed last stays, and is joined by the next.
+    const press = (id: string) => {
+      if (id === chosen[1]) return;
+      chosen = [chosen[1], id];
+      show();
+    };
+    bodies.forEach((body) => {
+      body.setAttribute('role', 'button');
+      body.setAttribute('tabindex', '0');
+      body.addEventListener('click', () => press(body.dataset.body!));
+      body.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        press(body.dataset.body!);
+      });
+    });
+    root.querySelector('dl')!.setAttribute('aria-live', 'polite');
+    root.classList.add('is-live');
+    show();
+  }
+</script>
+
+<style>
+  .thread-pairs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 4vw, 3.5rem); margin-block: 1.6rem 2.4rem; font-family: Georgia, "Times New Roman", serif; }
+  .thread-pairs svg { display: block; inline-size: 100%; overflow: visible; }
+  .thread-pairs path { fill: none; stroke: var(--border); stroke-width: 1.2; }
+  .thread-pairs path[data-on] { stroke: var(--study-accent); stroke-width: 3; }
+  .thread-pairs .round { fill: var(--bg); stroke: var(--border); stroke-width: 2; }
+  .thread-pairs .mark { fill: var(--text-light); }
+  .thread-pairs .mark .ring { fill: none; stroke: var(--text-light); stroke-width: 5; }
+  .thread-pairs text { fill: var(--text-light); font-size: 19px; stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+  .is-live g[data-body] { cursor: pointer; outline: none; }
+  .thread-pairs g[aria-pressed="true"] .round { stroke: var(--study-accent); stroke-width: 3; }
+  .thread-pairs g[aria-pressed="true"] .mark, .thread-pairs g[data-body]:hover .mark { fill: var(--text); }
+  .thread-pairs g[aria-pressed="true"] .ring { stroke: var(--text); }
+  .thread-pairs g[aria-pressed="true"] text { fill: var(--text); }
+  .thread-pairs g:focus-visible .round { stroke: var(--text); stroke-width: 5; }
+  .thread-pairs dl { margin: 0; }
+  .thread-pairs dt { margin: 0; color: var(--text-light); font-size: 1.05rem; font-weight: 400; }
+  .thread-pairs dd { margin: 0 0 0.9rem; color: var(--text); font-size: 1.1rem; line-height: 1.4; }
+  .is-live dl { min-block-size: 15rem; display: grid; align-content: center; }
+  .is-live dd { margin: 0.35rem 0 1.3rem; font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+  .thread-pairs [hidden] { display: none; }
+  @media (max-width: 48rem) { .thread-pairs { grid-template-columns: minmax(0, 1fr); } .thread-pairs text { font-size: 24px; } .is-live dl { align-content: start; } }
+</style>
