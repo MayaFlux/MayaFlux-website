@@ -1019,6 +1019,91 @@
     "size": 2466413,
     "sha256": "4a1e9365bcce22294d0196a88ef434670e1bf1ec1c13559e10ed31159accf0f6"
   },
+  "/video/onboarding/p5-city.mp4": {
+    "object": "video/onboarding/p5-city.702b7d039275.mp4",
+    "size": 44695655,
+    "sha256": "702b7d039275dc91cb69c9bba5be7ce7438ef41ea76e0a1ce15d048894725873"
+  },
+  "/video/onboarding/p5-ember.mp4": {
+    "object": "video/onboarding/p5-ember.17b232df170e.mp4",
+    "size": 196472195,
+    "sha256": "17b232df170edd8ed2be76c9f0780d47fdd263a389593a779ab12f2f353bba71"
+  },
+  "/video/onboarding/p5-endless.mp4": {
+    "object": "video/onboarding/p5-endless.55435c6c5856.mp4",
+    "size": 180904217,
+    "sha256": "55435c6c5856772eb0f5a31a79bcd869a9a8a5e17da6c63a242fc24bd496bc34"
+  },
+  "/video/onboarding/p5-flock.mp4": {
+    "object": "video/onboarding/p5-flock.9d75a2cb13f7.mp4",
+    "size": 75933525,
+    "sha256": "9d75a2cb13f7bcb5ee4f93a44cda45d4b42726ab5637f11b770d19902fc19e2f"
+  },
+  "/video/onboarding/p5-forest.mp4": {
+    "object": "video/onboarding/p5-forest.0d7ce59a59c2.mp4",
+    "size": 203383109,
+    "sha256": "0d7ce59a59c26835d655a3ed773d17e5fc9027bf7c04b6d158afecb2b5007e6b"
+  },
+  "/video/onboarding/p5-hungry.mp4": {
+    "object": "video/onboarding/p5-hungry.54473663f4bc.mp4",
+    "size": 194328543,
+    "sha256": "54473663f4bcd6c1bd52d682de6d2db14bd2a9a0e9a732b6940835d0fd0883bb"
+  },
+  "/video/onboarding/p5-land.mp4": {
+    "object": "video/onboarding/p5-land.cf807f2d6d05.mp4",
+    "size": 247360614,
+    "sha256": "cf807f2d6d054fccebc5d3d5ceb253c9e8b2592d28aec51ef118b491c01c567f"
+  },
+  "/video/onboarding/p5-let-go.mp4": {
+    "object": "video/onboarding/p5-let-go.ce4c37f215a1.mp4",
+    "size": 318182562,
+    "sha256": "ce4c37f215a11c8df2054fdf8ce8d09f26199d90c2715d8ece50604a335071f5"
+  },
+  "/video/onboarding/p5-mark.mp4": {
+    "object": "video/onboarding/p5-mark.706b50ec961b.mp4",
+    "size": 222147240,
+    "sha256": "706b50ec961b0e1992cc1dac9a9c404dcdbd017c08c6355a6d648663586a20c9"
+  },
+  "/video/onboarding/p5-picture.mp4": {
+    "object": "video/onboarding/p5-picture.8c6a98fe8d7b.mp4",
+    "size": 86252739,
+    "sha256": "8c6a98fe8d7bf3106fd30b48cad7a9a140339b348e202a8917e69a378893de76"
+  },
+  "/video/onboarding/p5-river.mp4": {
+    "object": "video/onboarding/p5-river.9e90a16a0211.mp4",
+    "size": 128849854,
+    "sha256": "9e90a16a0211b179e520c210cf6efcc53be736f1c82515a122f236b94c5104b9"
+  },
+  "/video/onboarding/p5-somebody.mp4": {
+    "object": "video/onboarding/p5-somebody.faa433e93305.mp4",
+    "size": 257952838,
+    "sha256": "faa433e9330504f41a4dbeda8deaa3aa544cd0493325719aa3040a4df7039b46"
+  },
+  "/video/onboarding/p5-stones.mp4": {
+    "object": "video/onboarding/p5-stones.d471b14aeb6d.mp4",
+    "size": 38463040,
+    "sha256": "d471b14aeb6d7b1283fcdec3db510f21578ff777b714a2c85addfc5459bb0ca8"
+  },
+  "/video/onboarding/p5-throat.mp4": {
+    "object": "video/onboarding/p5-throat.bde15c847e26.mp4",
+    "size": 88864276,
+    "sha256": "bde15c847e2627170d589b1c6b231e2f56408f4e175ee4be9749769abb072375"
+  },
+  "/video/onboarding/p5-water.mp4": {
+    "object": "video/onboarding/p5-water.9a253a6d2290.mp4",
+    "size": 33255459,
+    "sha256": "9a253a6d22906d8e785f1c53ae02b0e66e9bd221eb8b3824ca21b9f0f1938f15"
+  },
+  "/video/onboarding/p5-wound.mp4": {
+    "object": "video/onboarding/p5-wound.ead18c014e97.mp4",
+    "size": 104435537,
+    "sha256": "ead18c014e9729e6f33dd63430b9115633108a6255be9fdc33574502de539a61"
+  },
+  "/video/onboarding/p5-yours.mp4": {
+    "object": "video/onboarding/p5-yours.257ba2d8d467.mp4",
+    "size": 178113523,
+    "sha256": "257ba2d8d467a858c62d517397ca3fb75c1c8656ba4adae84041354dfc61f175"
+  },
   "/video/onboarding/relations-body.mp4": {
     "object": "video/onboarding/relations-body.3e0ff066260b.mp4",
     "size": 4358319,
