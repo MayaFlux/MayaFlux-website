@@ -26,10 +26,13 @@ const auto middle = MF_FIELD(middle, [](vec4 w) -> vec2 {
     return vec2(at.x < -0.45f ? -0.45f + (at.x + 0.45f) * 0.4f : at.x, at.y);
 });
 
-/** How wide the ring is, and how thick a thread. */
-constexpr float ring = 0.85F;
-constexpr float thread = 0.118F;
 }
+
+/** @brief How large the knot is. thread.glsl has the same numbers. */
+constexpr struct {
+    float ring = 0.85F; ///< how wide
+    float thick = 0.118F; ///< how thick a thread
+} knot;
 
 /** @brief A place to stand, and what to look at from there. */
 struct Stand {

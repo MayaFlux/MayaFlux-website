@@ -21,6 +21,27 @@ T towards(const T& from, const T& to, float speed, float seconds)
 /** @brief Your hand, when it is on nothing. */
 constexpr glm::vec3 nowhere { 4.0F, 0.0F, 0.0F };
 
+/** @brief The nearest thread, as the body knows it: a way out of its middle, and how far along that. */
+[[nodiscard]] inline glm::vec3 nearest(const glm::vec3& place)
+{
+    const float turn = std::atan2(place.y, place.x);
+    const glm::vec2 cut { glm::length(glm::vec2(place)) - knot.ring, place.z };
+    glm::vec3 best { 100.0F };
+    for (int n = 0; n < 6; ++n) {
+        const float along = turn + glm::two_pi<float>() * float(n / 3);
+        const float which = float(n % 3);
+        const auto off = cut - Fields::middle(glm::vec4(along, which, 0.0F, 0.0F));
+        const float out = glm::length(off) / knot.thick;
+        if (out >= glm::length(best))
+            continue;
+        const float side = std::atan2(off.y, off.x);
+        const float whole = (along + 2.0F * glm::two_pi<float>() * which) / 6.0F + 0.35F * std::cos(side);
+        const float up = 1.1F * std::sin(side);
+        best = glm::vec3(std::cos(up) * std::cos(whole), std::sin(up), std::cos(up) * std::sin(whole)) * out;
+    }
+    return best;
+}
+
 struct Visit {
     float now = 0.0F;
     float along = 0.0F; ///< how far along the way
@@ -77,27 +98,6 @@ struct Visit {
         const auto& state = window->get_state();
         const auto ray = Kinesis::screen_to_ray(x, y, state.current_width, state.current_height, view(window));
         points = ray.direction;
-    }
-
-    /** @brief The nearest thread, as the body knows it: a way out of its middle, and how far along that. */
-    [[nodiscard]] static glm::vec3 nearest(const glm::vec3& place)
-    {
-        const float turn = std::atan2(place.y, place.x);
-        const glm::vec2 cut { glm::length(glm::vec2(place)) - Fields::ring, place.z };
-        glm::vec3 best { 100.0F };
-        for (int n = 0; n < 6; ++n) {
-            const float along = turn + glm::two_pi<float>() * float(n / 3);
-            const float which = float(n % 3);
-            const auto off = cut - Fields::middle(glm::vec4(along, which, 0.0F, 0.0F));
-            const float out = glm::length(off) / Fields::thread;
-            if (out >= glm::length(best))
-                continue;
-            const float side = std::atan2(off.y, off.x);
-            const float whole = (along + 2.0F * glm::two_pi<float>() * which) / 6.0F + 0.35F * std::cos(side);
-            const float up = 1.1F * std::sin(side);
-            best = glm::vec3(std::cos(up) * std::cos(whole), std::sin(up), std::cos(up) * std::sin(whole)) * out;
-        }
-        return best;
     }
 
     /** @brief Follows the pointer until it meets the thread, where that is when it is whole. */
