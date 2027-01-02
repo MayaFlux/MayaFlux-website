@@ -20,7 +20,7 @@ inline std::string as_shader(const Kinesis::FieldSource& field)
 inline std::string drawn_in(const Kinesis::FieldSource& space, const Kinesis::FieldSource& when)
 {
     auto text = text_of("emit.glsl");
-    text.replace(text.find("//CELL"), 6, text_of("cell.glsl"));
+    text.replace(text.find("//CELL"), 6, text_of("cell.glsl") + text_of("things.glsl"));
     text.replace(text.find("//FIELDS"), 8, as_shader(space) + as_shader(when));
     return text;
 }

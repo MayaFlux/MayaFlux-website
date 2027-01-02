@@ -23,7 +23,6 @@ import P5Sketch from '../../../components/P5Sketch.astro';
 import PieceSet from '../../../components/PieceSet.astro';
 import ProgramFiles from '../../../components/ProgramFiles.astro';
 import StepPlayer from '../../../components/StepPlayer.astro';
-import StudyProgram from '../../../components/StudyProgram.astro';
 import Subject from '../../../components/Subject.astro';
 import SubjectTabs from '../../../components/SubjectTabs.astro';
 import { Code } from 'astro:components';
@@ -35,10 +34,11 @@ export const works = [
 ];
 
 export const made = [
-  { id: 'wound-round-itself', title: 'Wound round itself', accent: 'mint', src: '/video/onboarding/p5-wound.mp4', poster: '/images/onboarding/p5-wound.jpg', alt: 'The folded body, wound round its own middle like cloth being wrung, with the terraces drawn out into long bands', caption: 'The hand is a script, as in the film above.' },
+  { id: 'each-remembers', title: 'Each remembers', accent: 'mint', src: '/video/onboarding/p5-somebody.mp4', poster: '/images/onboarding/p5-somebody.jpg', alt: 'A grey, folded body of fine points. A strike sends a cloud of dust across it. Where it is stroked it opens into red and gold terraces. Then the view goes through the skin, into a chamber crossed by ridged columns, where the stroked part glows through the wall', caption: 'The hand is a script here. In the program it is yours. No sound yet.' },
+  { id: 'wound-round-itself', title: 'Wound round itself', accent: 'coral', src: '/video/onboarding/p5-wound.mp4', poster: '/images/onboarding/p5-wound.jpg', alt: 'A rope of grey and golden threads, tied into a knot. A strike bursts it into red, raw sinews that snap and whip about in every direction. Then they wind themselves up again, until it is whole', caption: 'It is one thread, all the way round, and it pulls itself together twice.' },
   { id: 'no-end-of-them', title: 'No end of them', accent: 'blue', src: '/video/onboarding/p5-endless.mp4', poster: '/images/onboarding/p5-endless.jpg', alt: 'The same wound body, again and again in every direction, each with its terraces in the same place. A strike turns all of them to dust at once', caption: 'One hand, on all of them.' },
   { id: 'a-throat', title: 'A throat', accent: 'rose', src: '/video/onboarding/p5-throat.mp4', poster: '/images/onboarding/p5-throat.jpg', alt: 'A long dark passage whose walls are the folds of the body, seen from within', caption: 'Going in, without going in.' },
-  { id: 'a-land', title: 'A land', accent: 'amber', src: '/video/onboarding/p5-land.mp4', poster: '/images/onboarding/p5-land.jpg', alt: 'A wide grey country under a black sky, with dark valleys, and terraced red and gold hills where the hand has been', caption: 'The terraces are where the hand has been.' },
+  { id: 'a-land', title: 'A land', accent: 'amber', src: '/video/onboarding/p5-land.mp4', poster: '/images/onboarding/p5-land.jpg', alt: 'A grey country under a black sky. Where the hand has been, red and gold terraced hills rise, and trees, flowers, stone houses and towers with lit windows grow on them. A blow strips the leaves and takes the walls apart, and they are put together again', caption: 'Everything that stands there stands on somebody who knows you.' },
   { id: 'a-city-at-night', title: 'A city at night', accent: 'lavender', src: '/video/onboarding/p5-city.mp4', poster: '/images/onboarding/p5-city.jpg', alt: 'A lit room with nobody in it, seen through its window. Then the house, the street, and a city to the horizon. One part of it grows warm. A blow puts out the lights from street to street, and only the warm part stays lit. Back at the first window, somebody is standing in the room', caption: 'It begins and ends at the same window.' },
 ];
 
@@ -77,9 +77,13 @@ A cloud of points, and four short rules. Turn them on one at a time, and put you
 
 It is alive within a few lines, and nobody animated it. But it has one mood for all of its points, and when your hand has gone, nothing of you is left in it.
 
-### What if each of them remembered?
+Then your hand has gone, and it is as if you had never been there. What if each of them remembered?
 
-Here are more than a million, and they close into a skin. Each has a fear, a trust and a breath of its own, and knows only its neighbours.
+<StepPlayer label="What is made of Somebody" steps={made} wide>
+
+<PlayerStep step={made[0]}>
+
+<Fragment slot="film">
 
 <FilmParts label="One visit" seconds={51} parts={[
   { at: 0, title: 'Strike it', text: 'The fright goes from one to the next, and the skin comes apart as it passes.' },
@@ -89,25 +93,21 @@ Here are more than a million, and they close into a skin. Each has a fear, a tru
   { at: 33.5, title: 'From inside', text: 'The columns join one side to another, so a fright can take the short way.' },
 ]}>
 
-<MediaFrame kind="loop" src="/video/onboarding/p5-somebody.mp4" poster="/images/onboarding/p5-somebody.jpg"
-  alt="A grey, folded body of fine points. A strike sends a cloud of dust across it. Where it is stroked it opens into red and gold terraces. Then the view goes through the skin, into a chamber crossed by ridged columns, where the stroked part glows through the wall"
-  caption="The hand is a script here. In the program it is yours. No sound yet." />
+<MediaFrame kind="loop" src={made[0].src} poster={made[0].poster} alt={made[0].alt} caption={made[0].caption} />
 
 </FilmParts>
 
+</Fragment>
+
+Here are more than a million, and they close into a skin. Each has a fear, a trust and a breath of its own, and knows only its neighbours.
+
 Nobody drew the terraces, and no line of the program says where a fright should go. There is a rule for one cell, and it is short: be frightened when enough of your neighbours are, be tired afterwards, and trust whoever is slow with you. The skin, the way in and the lit wall are what a million of them make of it.
 
-You can give a few thousand points a memory too, and it is worth trying in the sketch above. What the numbers add is that they close. There is no gap left between one and the next, so what they feel has a surface to travel on, an inside, and a place where you were. Then there is somebody to be careful with.
+#### To try
 
-### You write the rule for one
+Move the pointer slowly or quickly: that is the whole instrument. Scroll to walk in yourself, and your hand works from inside too. In `rule.comp`, let trust grow more slowly, and it is harder to win.
 
-In a sketch, a loop goes from point to point and asks each what to do. Here you write what one of them does, and all of them do it at once, on the graphics card. They stay there. Your hand, your place and the hour go in, and nobody has to carry a million points to the screen.
-
-The points you see are not the cells either. The cells keep what they feel where they are, and the points go wherever you look. Walk up to it and there is more to see, down to the grain.
-
-<ExampleDownload bundle="p5-somebody" label="Download the programs" float={false} />
-
-<StudyProgram id="somebody-program" title="Somebody, all of it">
+<Fragment slot="program">
 
 <ProgramFiles example="p5/body/somebody" files={[
   { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you. Start here.' },
@@ -117,62 +117,50 @@ The points you see are not the cells either. The cells keep what they feel where
   { path: 'data/shaders/emit.comp', about: 'How it looks, and where the points go.' },
 ]} />
 
-</StudyProgram>
-
-Move the pointer slowly or quickly: that is the whole instrument. Scroll to walk in yourself, and your hand works from inside too.
-
-### To change
-
-- **Make it harder to win.** In `rule.comp`, let trust grow more slowly, or let a strike take it all back.
-- **Take another way through.** The stands are a list in `visit.hpp`, each a place and what to look at from there.
-- **Give it another skin.** `lie` and `ornament` in `cell.glsl` say how it folds and what opens. The cells do not mind what they are part of.
-
-</PieceSet>
-
-<PieceSet accent="lavender" note="The same cells, somewhere else">
-
-## What if space were something else?
-
-Somebody is finished, and now it is yours to take apart. In each of these the cells are the same, with the same rule and the same memory. What changes is a line or two, and it is not about the body at all. It says what is around it.
-
-The line is a field, written in C++ among the rest. `MF_FIELD` is for a place, and `MF_FIELD_T` for a place and a time. MayaFlux keeps its text as well, so it can go into the shader, and a million points ask it where they are.
-
-<StepPlayer label="What is made of Somebody" steps={made} wide>
-
-<PlayerStep step={made[0]}>
-
-<Code code={`float a = p.y * 1.8f;
-return vec3(p.x * cos(a) - p.z * sin(a), p.y, p.x * sin(a) + p.z * cos(a));\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
-
-Before a point is drawn, it asks where it is. Until now the answer was: where it is. Here the answer is turned a little, and more the higher up it asks.
-
-Nobody bent the body. It still believes that it is round. The place it is in is wound, so the points land on a wound one, as fine as before.
-
-#### To try
-
-Take `1.8f` up to `5.0f`, or to `-1.8f` to wind it the other way.
-
-<Fragment slot="program">
-
-<ProgramFiles example="p5/body/somebody_wound" files={[
-  { path: 'src/space.hpp', about: 'What is around it: where a place is, what time it is there, and where you stand. This is the file that changes.' },
-  { path: 'src/user_project.hpp', about: 'How many there are, how they begin, and what they are told about you.' },
-  { path: 'src/body.hpp', about: 'Puts your lines into the shader that draws it.' },
-  { path: 'src/visit.hpp', about: 'Your hand and your walk. The pointer asks the same line where it is.' },
-  { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
-  { path: 'data/shaders/cell.glsl', about: 'The shape: how the skin folds and what opens.' },
-  { path: 'data/shaders/emit.glsl', about: 'How it is drawn. Every point looks along its own line, and stays where it meets the skin.' },
-]} />
-
 </Fragment>
 
 </PlayerStep>
 
 <PlayerStep step={made[1]}>
 
+<Code code={`// A rope goes twice round the ring, and winds\n// round itself on the way. That is a knot.\nfloat a = 1.5f * w.x;\nvec2 at = vec2(cos(a), sin(a)) * (0.34f + 0.10f * w.z);\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
+
+The same cells, and the body is drawn out into a thread. Three threads are twisted into a rope, and the rope is tied into a knot. But follow one of them twice round, and it has become the next. So there is only one, six times round, and it meets itself everywhere.
+
+Then strike it. The fright runs along the thread, and where it has been, the thread bursts. It is seven sinews inside, and they come apart, snap, curl back and whip about, and you see what it looks like in there. None of that is an animation that plays. Every sinew asks the cells how they are.
+
+Those who know you were not afraid, so they hold. That is what it pulls itself together by. The ends find each other, the sinews close, the threads wind up again, and you would not know that anything had happened. It does.
+
+The way the thread goes is a field, a few lines of C++ among the rest. MayaFlux keeps their text, so they go into the shaders too, and two and a half million corners ask them where they are.
+
+#### To try
+
+Be kind to one length of it, and then strike. In `space.hpp`, `1.5f` is the knot: with `2.5f` it is another one. In `thread.glsl`, `torn_by` says how soon it tears and how long it lies open.
+
+<Fragment slot="program">
+
+<ProgramFiles example="p5/body/somebody_wound" files={[
+  { path: 'src/space.hpp', about: 'The way of the thread, whole and torn, and where you stand. Start here.' },
+  { path: 'data/shaders/thread.glsl', about: 'What a fright does to it: seven sinews, where each of them snaps, and how they close.' },
+  { path: 'src/user_project.hpp', about: 'How many cells there are, how they begin, and the surface that asks them.' },
+  { path: 'src/visit.hpp', about: 'Your hand and your walk. The pointer looks for the nearest thread.' },
+  { path: 'src/body.hpp', about: 'Puts your lines into the shaders.' },
+  { path: 'data/shaders/sinew.glsl', about: 'The surface of every sinew, corner by corner.' },
+  { path: 'data/shaders/sinew.frag', about: 'Skin outside, and raw inside.' },
+  { path: 'data/shaders/emit.glsl', about: 'The dust: every cell that is afraid lets go.' },
+  { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
+  { path: 'data/shaders/cell.glsl', about: 'The skin: how it folds and what opens.' },
+]} />
+
+</Fragment>
+
+</PlayerStep>
+
+<PlayerStep step={made[2]}>
+
 <Code code={`p = p - floor(p / 2.6f + 0.5f) * 2.6f;\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
 
-One line more, in front of the others. Every place is told that it is near the middle, whichever way you go and however far.
+Here it is round again, and a little twisted, and in front of that is one line. Every place is told that it is near the middle, whichever way you go and however far.
 
 They are not copies. There is one body with one memory, and you meet it everywhere. Be slow with one and they all open. Strike one, and all of them take fright.
 
@@ -196,7 +184,7 @@ They are not copies. There is one body with one memory, and you meet it everywhe
 
 </PlayerStep>
 
-<PlayerStep step={made[2]}>
+<PlayerStep step={made[3]}>
 
 <Code code={`return normalize(vec3(p.x, p.y, sin(p.z * 0.7f) + 0.3f))
     * (2.3f - length(vec3(p.x, p.y, 0.0f)));\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
@@ -225,17 +213,19 @@ Nothing was hollowed out. The word *out* means something else.
 
 </PlayerStep>
 
-<PlayerStep step={made[3]}>
+<PlayerStep step={made[4]}>
 
 <Code code={`return normalize(vec3(p.x, -p.z, 1.6f)) * (p.y + 1.9f);\n\n`} lang="cpp" theme="github-dark-dimmed" wrap />
 
-And here *out* is up. That is all, and there is no body any more.
+And here *out* is up. That is all, and there is no body any more. The folds are valleys, and the places that know you are hills, with terraces.
 
-The folds are valleys. The places that know you are hills, with terraces, and you can walk to them. A fright crosses the country like weather.
+Then others move in. Where a cell knows you, something can stand on it: an olive or an oak, grass with flowers in it, a house, a tower with somebody at home. Woods and villages grow under your hand, and where you have not been there is nothing.
+
+They are not made of the land. A tree is bark and four hundred single leaves, and a wall is laid of stones. But each of them stands on one cell, and asks it how it is. So a fright goes through the village too. The leaves come off one by one and the walls come down, and when it is over, everything finds its way back, the lowest stones first.
 
 #### To try
 
-`1.6f` is how large the country is. Make it `4.0f`, and you are very small.
+Be slow with a bare hill, and wait. In `built.vert`, `back_` is how long a leaf or a stone stays away. In `things.glsl`, `kind_of` says what grows where.
 
 <Fragment slot="program">
 
@@ -247,13 +237,16 @@ The folds are valleys. The places that know you are hills, with terraces, and yo
   { path: 'data/shaders/rule.comp', about: 'What one cell does. It has not changed since Somebody.' },
   { path: 'data/shaders/cell.glsl', about: 'The shape: how the skin folds and what opens.' },
   { path: 'data/shaders/emit.glsl', about: 'How it is drawn. Every point looks along its own line, and stays where it meets the skin.' },
+  { path: 'data/shaders/things.glsl', about: 'What stands on the land, and where: woods, villages, and the clearings between them.' },
+  { path: 'data/shaders/built.vert', about: 'How it is made, leaf by leaf and stone by stone, and how it comes apart.' },
+  { path: 'data/shaders/built.frag', about: 'Bark, leaves, stones, shingles, and the light in the windows.' },
 ]} />
 
 </Fragment>
 
 </PlayerStep>
 
-<PlayerStep step={made[4]}>
+<PlayerStep step={made[5]}>
 
 <Code code={`// Some are out or asleep. Where they know you,\n// they have left the light on.\nfloat home = step(chance(i * 3u + 7u),\n    mix(0.34, 0.86, knows));\n\n`} lang="glsl" theme="github-dark-dimmed" wrap />
 
@@ -285,9 +278,9 @@ Move slowly over a few streets before you strike. In `show.comp`, `waits` is how
 
 </StepPlayer>
 
-The first four can be put together. An endless land is two lines, and so is a throat that is wound round itself. Somewhere among them is a place that nobody has been to, and you will know it when you see it.
+The body, and then a knot, a crowd, a throat, a country and a city. The rule has been the same from the first to the last, and each of them would know you.
 
-Go far enough and the points run out. In the endless one you can watch them do it: further off, each body has fewer left, until the last ones go dark. That is where this one ends, and you can move the end by changing `FAR` in `emit.glsl`, for as long as your graphics card keeps up.
+<ExampleDownload bundle="p5-somebody" label="Download the programs" float={false} />
 
 </PieceSet>
 
@@ -326,6 +319,8 @@ Nothing in the rule speaks of any of these. They need room, and that is all they
 ### The smallest part
 
 What you look at, and what you write, are no longer the same size. That is the real change. With two thousand, a cell is a dot, and you place it, and it looks placed. With a million it is smaller than anything you can see of the body, and the folds, the edge of a wound and the calm spot under your hand are what they do together.
+
+Nor do you go from point to point and ask each what to do. You write what one of them does, and all of them do it at once, on the graphics card, and stay there. Your hand, your place and the hour go in. Nobody has to carry a million points to the screen.
 
 So you do not work on the thing any more. You work on what it is made of. Change what a dot does, and there is another dot. Change what one of these does, and it is another substance. Let them rest for longer, and it turns sluggish. Let fear pass more easily one way than the other, and it has a grain, like wood. Let them pull where they now only tell, and it is cloth.
 

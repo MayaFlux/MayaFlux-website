@@ -18,14 +18,17 @@ T towards(const T& from, const T& to, float speed, float seconds)
     return from + (to - from) * (1.0F - std::exp(-speed * seconds));
 }
 
+/** @brief Your hand, when it is on nothing. */
+constexpr glm::vec3 nowhere { 4.0F, 0.0F, 0.0F };
+
 struct Visit {
     float now = 0.0F;
     float along = 0.0F; ///< how far along the way
     bool led = true; ///< nobody has scrolled yet
     glm::vec3 eye = way.front().from;
     glm::vec3 sees = way.front().to;
-    glm::vec3 hand { 4.0F, 0.0F, 0.0F };
-    glm::vec3 before { 4.0F, 0.0F, 0.0F };
+    glm::vec3 hand = nowhere;
+    glm::vec3 before = nowhere;
     glm::vec3 points { 0.0F, 1.0F, 0.0F }; ///< which way the pointer points
     float speed = 0.0F;
 
@@ -50,7 +53,9 @@ struct Visit {
         sees = towards(sees, glm::mix(here.to, next.to, part), pace.ease, seconds);
 
         reach();
-        speed = std::lerp(speed, glm::distance(hand, before) / seconds, 0.5F);
+        // To arrive is not a blow.
+        const bool arrives = before == nowhere || hand == nowhere;
+        speed = arrives ? 0.0F : std::lerp(speed, glm::distance(hand, before) / seconds, 0.5F);
         before = hand;
     }
 
@@ -85,6 +90,6 @@ struct Visit {
             }
             away += std::min(off * 0.65F, 0.7F);
         }
-        hand = { 4.0F, 0.0F, 0.0F };
+        hand = nowhere;
     }
 };

@@ -15,6 +15,13 @@ constexpr struct {
     uint32_t a_second = 30; ///< how often they are asked
 } cells;
 
+/** @brief The surface of the thread. sinew.glsl has the same numbers. */
+constexpr struct {
+    uint32_t lengths = 3000;
+    uint32_t sinews = 7;
+    uint32_t round = 20;
+} thread;
+
 void settings()
 {
     Config::get_global_graphics_config().target_frame_rate = cells.a_second;
@@ -40,7 +47,7 @@ void compose()
             .rule = { .state = Kakshya::GpuDataFormat::VEC4_F32, .shader = "rule.comp.spv",
                 .constants = std::vector<Grid::Constant>(6, 0.0F) },
             .emit = { .state = Kakshya::GpuDataFormat::VEC4_F32,
-                .shader = drawn_in(Fields::space.source, Fields::when.source),
+                .shader = drawn_in("emit.glsl", Fields::middle.source),
                 .constants = std::vector<Grid::Constant>(14, 0.0F) },
         },
         begin, { .target_window = window });
@@ -63,6 +70,26 @@ void compose()
     look->feed("ahead", [&visit] { return GpuValue { visit.ahead() }; }, 48);
 
     body->get_render_processor()->set_view_transform_source(
+        [&visit, window] { return visit.view(window); }, true, Portal::Graphics::CullMode::NONE);
+
+    // The thread is a surface, and every corner of it asks the cells where it is.
+    auto sinews = vega.GeometryBuffer(vega.PointCollectionNode(std::vector<PointVertex>(1))) | Graphics;
+    auto lives = std::make_shared<Buffers::RaymarchProcessor>(
+        [body] { return body->get_buffer_resources().back_buffers[body->front_index()].buffer; },
+        body->get_state_bytes(), Kinesis::Lattice3D { .resolution = { cells.around, cells.rows, 1 } });
+    lives->set_processing_token(Buffers::ProcessingToken::GRAPHICS_BACKEND);
+    add_processor(lives, sinews, Buffers::ProcessingToken::GRAPHICS_BACKEND);
+    sinews->setup_rendering({ .target_window = window,
+        .vertex_shader = written("sinew.vert", drawn_in("sinew.glsl", Fields::middle.source)),
+        .fragment_shader = "sinew.frag.spv",
+        .topology = Portal::Graphics::PrimitiveTopology::TRIANGLE_LIST });
+    auto draw = sinews->get_render_processor();
+    draw->add_binding("cells", { 0, 1 });
+    draw->add_binding("told", { 1, 0 });
+    draw->feed("told", [&visit] {
+        return Kakshya::DataVariant(std::vector { glm::vec4(visit.hand, visit.now) }); });
+    draw->set_vertex_range(0, thread.lengths * thread.sinews * thread.round * 6);
+    draw->set_view_transform_source(
         [&visit, window] { return visit.view(window); }, true, Portal::Graphics::CullMode::NONE);
 
     on_mouse_move(window, [&visit, window](double x, double y) { visit.point_at(x, y, window); });

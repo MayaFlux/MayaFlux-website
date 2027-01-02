@@ -15,6 +15,13 @@ constexpr struct {
     uint32_t a_second = 30; ///< how often they are asked
 } cells;
 
+/** @brief What is built on them. things.glsl and built.vert have the same numbers. */
+constexpr struct {
+    uint32_t across = 160;
+    uint32_t down = 80;
+    uint32_t corners = 480 * 3; ///< leaves, or stones
+} things;
+
 void settings()
 {
     Config::get_global_graphics_config().target_frame_rate = cells.a_second;
@@ -63,6 +70,25 @@ void compose()
     look->feed("ahead", [&visit] { return GpuValue { visit.ahead() }; }, 48);
 
     body->get_render_processor()->set_view_transform_source(
+        [&visit, window] { return visit.view(window); }, true, Portal::Graphics::CullMode::NONE);
+
+    // For every eighty cells there is a thing. It stands on one of them, and grows as that one knows you.
+    auto built = vega.GeometryBuffer(vega.PointCollectionNode(std::vector<PointVertex>(1))) | Graphics;
+    auto lives = std::make_shared<Buffers::RaymarchProcessor>(
+        [body] { return body->get_buffer_resources().back_buffers[body->front_index()].buffer; },
+        body->get_state_bytes(), Kinesis::Lattice3D { .resolution = { cells.around, cells.rows, 1 } });
+    lives->set_processing_token(Buffers::ProcessingToken::GRAPHICS_BACKEND);
+    add_processor(lives, built, Buffers::ProcessingToken::GRAPHICS_BACKEND);
+    built->setup_rendering({ .target_window = window, .vertex_shader = "built.vert.spv",
+        .fragment_shader = "built.frag.spv",
+        .topology = Portal::Graphics::PrimitiveTopology::TRIANGLE_LIST });
+    auto draw = built->get_render_processor();
+    draw->add_binding("cells", { 0, 1 });
+    draw->add_binding("told", { 1, 0 });
+    draw->feed("told", [&visit] {
+        return Kakshya::DataVariant(std::vector { glm::vec4(visit.hand, visit.now) }); });
+    draw->set_vertex_range(0, things.across * things.down * things.corners);
+    draw->set_view_transform_source(
         [&visit, window] { return visit.view(window); }, true, Portal::Graphics::CullMode::NONE);
 
     on_mouse_move(window, [&visit, window](double x, double y) { visit.point_at(x, y, window); });

@@ -1,5 +1,5 @@
 ---
-// One step inside a StepPlayer. The default slot is its text, the program slot its whole program.
+// One step inside a StepPlayer. The default slot is its text, the program slot its whole program. The film slot takes the place of its film, for one with its moments set out.
 import type { Step } from './StepPlayer.astro';
 import MediaFrame from './MediaFrame.astro';
 import StudyProgram from './StudyProgram.astro';
@@ -9,7 +9,7 @@ interface Props { step: Step; }
 const { id, title, accent, src, poster, alt, caption, sound } = Astro.props.step;
 ---
 <section class="step" data-step-panel={id} data-study-accent={accent} data-study-example={id} aria-labelledby={id}>
-  <div class="step__film"><MediaFrame kind="loop" {src} {poster} {alt} {caption} {sound} /></div>
+  <div class="step__film"><slot name="film"><MediaFrame kind="loop" {src} {poster} {alt} {caption} {sound} /></slot></div>
   <div class="step__text">
     <h3 id={id}>{title}</h3>
     <slot />

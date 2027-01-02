@@ -16,11 +16,19 @@ inline std::string as_shader(const Kinesis::FieldSource& field)
     return field.return_type + " " + field.name + "(" + field.params + ")\n{" + field.body + "}\n";
 }
 
-/** @brief The drawing, with the space it is in and the time it keeps. */
-inline std::string drawn_in(const Kinesis::FieldSource& space, const Kinesis::FieldSource& when)
+/** @brief A shader, with the way the thread goes put into it. */
+inline std::string drawn_in(const std::string& file, const Kinesis::FieldSource& middle)
 {
-    auto text = text_of("emit.glsl");
+    auto text = text_of(file);
     text.replace(text.find("//CELL"), 6, text_of("cell.glsl"));
-    text.replace(text.find("//FIELDS"), 8, as_shader(space) + as_shader(when));
+    text.replace(text.find("//FIELDS"), 8, as_shader(middle));
+    text.replace(text.find("//THREAD"), 8, text_of("thread.glsl"));
     return text;
+}
+
+/** @brief Writes a shader beside the others, and says what it is called. */
+inline std::string written(const std::string& file, const std::string& text)
+{
+    std::ofstream(Config::project_root() + "/data/shaders/" + file) << text;
+    return file;
 }
